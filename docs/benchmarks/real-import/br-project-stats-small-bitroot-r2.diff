@@ -1,0 +1,65 @@
+ src/bitroot/interfaces/cli/memory.py | 28 ++++++++++++++++++++++++++++
+ tests/test_memory.py                 | 24 ++++++++++++++++++++++++
+ 2 files changed, 52 insertions(+)
+diff --git a/src/bitroot/interfaces/cli/memory.py b/src/bitroot/interfaces/cli/memory.py
+index b2a9be5..813fbd5 100644
+--- a/src/bitroot/interfaces/cli/memory.py
++++ b/src/bitroot/interfaces/cli/memory.py
+@@ -226,0 +227,28 @@ def list_command(
++@memory_app.command("stats")
++def stats_command(project: ProjectOption = Path("."), as_json: JsonOption = False) -> None:
++    """Count memories by kind and status, and show when the newest was recorded."""
++    with open_core(as_json) as core:
++        memories = core.memory.list_memories(
++            project, MemoryFilter(statuses=list(MemoryStatus))
++        )
++        by_kind: dict[str, dict[str, int]] = {}
++        for m in memories:
++            row = by_kind.setdefault(m.kind.value, {})
++            row[m.status.value] = row.get(m.status.value, 0) + 1
++        newest = max((m.created_at for m in memories), default=None)
++        data = {"total": len(memories), "by_kind": by_kind, "newest_at": newest}
++
++        def render() -> None:
++            if not memories:
++                typer.echo("No memories yet. Record one with `bitroot memory add`.")
++                return
++            typer.echo(f"{len(memories)} memories")
++            for kind, statuses in sorted(by_kind.items()):
++                detail = ", ".join(f"{n} {s}" for s, n in sorted(statuses.items()))
++                typer.echo(f"  {kind:<11} {sum(statuses.values()):>3}  ({detail})")
++            if newest is not None:
++                typer.echo(f"Newest recorded: {when(newest)}")
++
++        emit(as_json, data, render)
++
++
+diff --git a/tests/test_memory.py b/tests/test_memory.py
+index 74a1014..d55f5ca 100644
+--- a/tests/test_memory.py
++++ b/tests/test_memory.py
+@@ -353,0 +354,24 @@ def test_overlapping_guidance_and_similar_titles_are_flagged(core: Core, repo: P
++def test_memory_stats_cli(bitroot_home: Path, repo: Path) -> None:
++    runner = CliRunner()
++    runner.invoke(app, ["init", str(repo)])
++    runner.invoke(app, ["index", str(repo)])
++    empty = runner.invoke(app, ["memory", "stats", "-p", str(repo), "--json"])
++    assert empty.exit_code == 0, empty.output
++    assert json.loads(empty.output)["total"] == 0
++    assert json.loads(empty.output)["newest_at"] is None
++    runner.invoke(app, ["memory", "add", "note", "First thing", "-p", str(repo)])
++    runner.invoke(app, ["memory", "add", "decision", "Second thing", "-p", str(repo)])
++    added = runner.invoke(app, ["memory", "add", "note", "Third thing", "-p", str(repo)])
++    memory_id = added.output.split()[2].rstrip(":")
++    runner.invoke(app, ["memory", "retract", memory_id, "-p", str(repo), "--reason", "wrong"])
++    result = runner.invoke(app, ["memory", "stats", "-p", str(repo), "--json"])
++    assert result.exit_code == 0, result.output
++    data = json.loads(result.output)
++    assert data["total"] == 3
++    assert data["by_kind"]["decision"] == {"active": 1}
++    assert sum(data["by_kind"]["note"].values()) == 2
++    assert data["newest_at"]
++    text = runner.invoke(app, ["memory", "stats", "-p", str(repo)])
++    assert "Newest recorded" in text.output
++
++

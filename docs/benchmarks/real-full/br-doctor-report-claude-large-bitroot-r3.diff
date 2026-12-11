@@ -1,0 +1,45 @@
+ src/bitroot/interfaces/cli/app.py | 35 +++++++++++++++++++++++++++++++++++
+ 1 file changed, 35 insertions(+)
+diff --git a/src/bitroot/interfaces/cli/app.py b/src/bitroot/interfaces/cli/app.py
+index eff6bfe..5477c49 100644
+--- a/src/bitroot/interfaces/cli/app.py
++++ b/src/bitroot/interfaces/cli/app.py
+@@ -572,0 +573,8 @@ def doctor(
++    output: Annotated[
++        Path | None,
++        typer.Option(
++            "--output",
++            "-o",
++            help="Also save the findings as a JSON file to attach to a bug report.",
++        ),
++    ] = None,
+@@ -578,0 +587,4 @@ def doctor(
++
++    With --output FILE the findings are also written to FILE as JSON, with the
++    bitroot version and platform. The file names the project and its path; it holds
++    no code or memories.
+@@ -579,0 +592,4 @@ def doctor(
++    import json
++    import platform
++
++    from bitroot.domain.serialization import to_jsonable
+@@ -583,0 +600,19 @@ def doctor(
++        if output is not None:
++            saved = {
++                "bitroot_version": __version__,
++                "python": platform.python_version(),
++                "platform": platform.platform(),
++                "generated_at": when(datetime.now().astimezone()),
++                "repair": repair,
++                "project": report.project,
++                "health": report.health,
++                "findings": report.findings,
++                "repaired": report.repaired,
++            }
++            try:
++                output.write_text(json.dumps(to_jsonable(saved), indent=2) + "\n", encoding="utf-8")
++            except OSError as e:
++                typer.secho(f"Cannot write {output}: {e}", err=True, fg=typer.colors.RED)
++                raise typer.Exit(code=2) from e
++            if not as_json:
++                typer.echo(f"Saved report to {output}")

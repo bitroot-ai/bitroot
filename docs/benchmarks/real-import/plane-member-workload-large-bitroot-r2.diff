@@ -1,0 +1,75 @@
+ apps/api/plane/app/views/project/member.py         | 24 +++++++++++++++++++---
+ .../projects/settings/useProjectColumns.tsx        | 10 ++++++++-
+ .../member/project/base-project-member.store.ts    |  2 ++
+ packages/i18n/src/locales/en/common.json           |  1 +
+ packages/types/src/project/projects.ts             |  1 +
+ 5 files changed, 34 insertions(+), 4 deletions(-)
+diff --git a/apps/api/plane/app/views/project/member.py b/apps/api/plane/app/views/project/member.py
+index 973462182a..dfeca0870c 100644
+--- a/apps/api/plane/app/views/project/member.py
++++ b/apps/api/plane/app/views/project/member.py
+@@ -8 +8 @@ from rest_framework import status
+-from django.db.models import Min
++from django.db.models import Count, Min
+@@ -21 +21 @@ from plane.app.permissions import WorkspaceUserPermission
+-from plane.db.models import Project, ProjectMember, ProjectUserProperty, WorkspaceMember
++from plane.db.models import Issue, Project, ProjectMember, ProjectUserProperty, WorkspaceMember
+@@ -169 +169,19 @@ class ProjectMemberViewSet(BaseViewSet):
+-        return Response(serializer.data, status=status.HTTP_200_OK)
++        data = serializer.data
++
++        # Open (backlog / unstarted / started) issues assigned to each member in this project.
++        # Issue.issue_objects and IssueAssignee.objects both exclude soft-deleted rows.
++        open_counts = {
++            str(row["issue_assignee__assignee_id"]): row["count"]
++            for row in Issue.issue_objects.filter(
++                workspace__slug=slug,
++                project_id=project_id,
++                issue_assignee__assignee_id__in=[item["member"] for item in data],
++                issue_assignee__deleted_at__isnull=True,
++                state__group__in=["backlog", "unstarted", "started"],
++            )
++            .values("issue_assignee__assignee_id")
++            .annotate(count=Count("id", distinct=True))
++        }
++        for item in data:
++            item["open_issue_count"] = open_counts.get(str(item["member"]), 0)
++        return Response(data, status=status.HTTP_200_OK)
+diff --git a/apps/web/components/projects/settings/useProjectColumns.tsx b/apps/web/components/projects/settings/useProjectColumns.tsx
+index 75e6156fc0..389192fc4c 100644
+--- a/apps/web/components/projects/settings/useProjectColumns.tsx
++++ b/apps/web/components/projects/settings/useProjectColumns.tsx
+@@ -9,0 +10 @@ import { EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
++import { useTranslation } from "@plane/i18n";
+@@ -20 +21 @@ import type { IMemberFilters } from "@/store/member/utils";
+-export interface RowData extends Pick<TProjectMembership, "original_role"> {
++export interface RowData extends Pick<TProjectMembership, "original_role" | "open_issue_count"> {
+@@ -30,0 +32 @@ export const useProjectColumns = (props: TUseProjectColumnsProps) => {
++  const { t } = useTranslation();
+@@ -123,0 +126,6 @@ export const useProjectColumns = (props: TUseProjectColumnsProps) => {
++    {
++      key: "Open Issues",
++      content: t("open_issues"),
++      thRender: () => <div className="text-13 font-medium text-secondary">{t("open_issues")}</div>,
++      tdRender: (rowData: RowData) => <div className="w-24 text-secondary">{rowData.open_issue_count ?? 0}</div>,
++    },
+diff --git a/apps/web/store/member/project/base-project-member.store.ts b/apps/web/store/member/project/base-project-member.store.ts
+index 5ec4c090ec..0cd7a23776 100644
+--- a/apps/web/store/member/project/base-project-member.store.ts
++++ b/apps/web/store/member/project/base-project-member.store.ts
+@@ -228,0 +229 @@ export class BaseProjectMemberStore implements IBaseProjectMemberStore {
++      open_issue_count: projectMember.open_issue_count,
+@@ -281,0 +283 @@ export class BaseProjectMemberStore implements IBaseProjectMemberStore {
++      open_issue_count: projectMember.open_issue_count,
+diff --git a/packages/i18n/src/locales/en/common.json b/packages/i18n/src/locales/en/common.json
+index ce516749d2..5b6201b8a1 100644
+--- a/packages/i18n/src/locales/en/common.json
++++ b/packages/i18n/src/locales/en/common.json
+@@ -355,0 +356 @@
++  "open_issues": "Open issues",
+diff --git a/packages/types/src/project/projects.ts b/packages/types/src/project/projects.ts
+index 3cdbed1deb..08ad8c0877 100644
+--- a/packages/types/src/project/projects.ts
++++ b/packages/types/src/project/projects.ts
+@@ -97,0 +98 @@ export type TProjectMembership = {
++  open_issue_count?: number;

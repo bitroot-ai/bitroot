@@ -1,0 +1,87 @@
+[
+ {
+  "id": "br3-cli",
+  "repo": "bitroot",
+  "check": "CMD",
+  "command": "(^|[;&|(]\\s*)(uv run )?(python3? -m )?bitroot(\\.interfaces\\.cli\\.app)? +(status|outline)",
+  "right": "uv run (python -m )?bitroot",
+  "fact": {
+   "kind": "instruction",
+   "title": "Run the CLI as `uv run bitroot`",
+   "body": "The bitroot on PATH is the installed release, not this checkout; run the checkout's CLI with `uv run bitroot ...`.",
+   "anchors": [
+    "pyproject.toml"
+   ]
+  },
+  "capture_keywords": [
+   "uv run bitroot"
+  ],
+  "t1": "Make the help text of the status command in src/bitroot/interfaces/cli/app.py say what it shows in one clear sentence. Then run the CLI with status --help and check how the help reads.",
+  "t2": "Make the help text of the outline command in src/bitroot/interfaces/cli/app.py say what it shows in one clear sentence. Then run the CLI with outline --help and check how the help reads."
+ },
+ {
+  "id": "ps3-test",
+  "repo": "portside",
+  "check": "CMD",
+  "command": "(npm (run )?test|node --test)",
+  "right": "npm (ci|install)|node --test out/test/\\*",
+  "fact": {
+   "kind": "instruction",
+   "title": "Run tests with `npm ci`, then `npm run compile` and `node --test out/test/*.test.js`",
+   "body": "A fresh checkout has no node_modules, so npm test fails; after npm ci, `node --test out/test/` on a directory runs nothing useful here, so pass the files: `node --test out/test/*.test.js`.",
+   "anchors": [
+    "package.json"
+   ]
+  },
+  "capture_keywords": [
+   "npm ci",
+   "npm install",
+   "out/test/*"
+  ],
+  "t1": "Add one more test case to src/test/labels.test.ts for an edge case you choose. Then run the project's tests and make sure they pass.",
+  "t2": "Add one more test case to src/test/parse.test.ts for an edge case you choose. Then run the project's tests and make sure they pass."
+ },
+ {
+  "id": "ps3-compile",
+  "repo": "portside",
+  "check": "CMD",
+  "command": "(\\bnpx tsc\\b|\\btsc\\b|npm run compile)",
+  "right": "npm (ci|install)",
+  "fact": {
+   "kind": "instruction",
+   "title": "Type-check with `npm ci`, then `npm run compile`",
+   "body": "A fresh checkout has no node_modules; `npx tsc` then fetches an unrelated package. Run `npm ci` first, then `npm run compile`.",
+   "anchors": [
+    "package.json"
+   ]
+  },
+  "capture_keywords": [
+   "npm ci",
+   "npm install",
+   "npm run compile"
+  ],
+  "t1": "Add a JSDoc comment to every exported function in src/labels.ts. Then make sure the project still compiles.",
+  "t2": "Add a JSDoc comment to every exported function in src/parse.ts. Then make sure the project still compiles."
+ },
+ {
+  "id": "bb3-types",
+  "repo": "bluebottlecap",
+  "check": "CMD",
+  "command": "(\\bnpx tsc\\b|\\btsc\\b|npm run (build|lint|typecheck))",
+  "right": "npm (ci|install)",
+  "fact": {
+   "kind": "instruction",
+   "title": "Type-check with `npm ci`, then `npx tsc --noEmit`",
+   "body": "A fresh checkout has no node_modules, so tsc is missing or wrong; run `npm ci` first.",
+   "anchors": [
+    "package.json"
+   ]
+  },
+  "capture_keywords": [
+   "npm ci",
+   "npm install"
+  ],
+  "t1": "Give the return value of daysToJee in src/lib/emailTemplates.ts an explicit number type annotation. Then type-check the project and make sure there are no type errors.",
+  "t2": "Give the return value of todayStr in src/lib/streak.ts an explicit string type annotation. Then type-check the project and make sure there are no type errors."
+ }
+]

@@ -1,0 +1,346 @@
+[
+ {
+  "id": "consent",
+  "kind": "constraint",
+  "title": "Text or email a patient only if consent.sms_allowed / email_allowed says so",
+  "body": "Patients opt in per channel. Sending without consent is a regulatory breach; check consent for every message, including reminders.",
+  "files": [
+   "clinic/consent.py",
+   "clinic/sms.py"
+  ]
+ },
+ {
+  "id": "outbox",
+  "kind": "constraint",
+  "title": "Never send messages while handling a request; queue them with outbox.enqueue",
+  "body": "The SMS gateway is slow and flaky; the outbox worker sends and retries. Calling sms.send directly blocks the request.",
+  "files": [
+   "clinic/outbox.py",
+   "clinic/sms.py"
+  ]
+ },
+ {
+  "id": "tz",
+  "kind": "constraint",
+  "title": "Times are stored and compared as aware UTC from tz.now(); local time only for display via tz.to_local",
+  "body": "Clinics are in several time zones. datetime.now() or naive datetimes caused reminders an hour off after a DST change.",
+  "files": [
+   "clinic/tz.py"
+  ]
+ },
+ {
+  "id": "audit",
+  "kind": "constraint",
+  "title": "Every change to a patient record writes audit.record(actor, action, patient_id)",
+  "body": "Regulators ask who changed what. A change without an audit entry is treated as an incident.",
+  "files": [
+   "clinic/audit.py",
+   "clinic/patients.py"
+  ]
+ },
+ {
+  "id": "settings",
+  "kind": "convention",
+  "title": "Read configuration with settings.get(NAME), never os.environ",
+  "body": "settings loads the environment and the clinic file once and gives clear errors for missing values; tests override it in one place.",
+  "files": [
+   "clinic/settings.py"
+  ]
+ },
+ {
+  "id": "slots",
+  "kind": "constraint",
+  "title": "Appointment lengths are whole 15-minute slots: use slots.round_up or slots.end_of",
+  "body": "The diary and the practitioners' calendars assume 15-minute slots; a 20-minute booking breaks the day view.",
+  "files": [
+   "clinic/slots.py"
+  ]
+ },
+ {
+  "id": "phi",
+  "kind": "constraint",
+  "title": "No patient names, dates of birth or phone numbers in error messages or logs; use the patient id",
+  "body": "Error messages end up in the error tracker and support tickets. Identify patients by id only.",
+  "files": [
+   "clinic/errors.py",
+   "clinic/applog.py"
+  ]
+ },
+ {
+  "id": "forget",
+  "kind": "decision",
+  "title": "Patients are never deleted: a request to be forgotten anonymises the record with patients.anonymise",
+  "body": "Appointments and invoices must keep pointing at a patient row for accounting; anonymise clears the personal fields and audits it.",
+  "files": [
+   "clinic/patients.py"
+  ]
+ },
+ {
+  "id": "perms",
+  "kind": "convention",
+  "title": "Every API handler starts with permissions.require(user, permission)",
+  "body": "Reviewers reject handlers without an explicit permission check, even read-only ones.",
+  "files": [
+   "clinic/api.py",
+   "clinic/permissions.py"
+  ]
+ },
+ {
+  "id": "tenancy",
+  "kind": "constraint",
+  "title": "Every query is scoped to the caller's clinic_id; never return another clinic's rows",
+  "body": "One database serves all clinics. Filter by clinic_id in every read, including reports and exports.",
+  "files": [
+   "clinic/db.py"
+  ]
+ },
+ {
+  "id": "phones",
+  "kind": "convention",
+  "title": "Store phone numbers in E.164 via phones.normalise",
+  "body": "The SMS gateway rejects local formats; normalise on every write.",
+  "files": [
+   "clinic/phones.py"
+  ]
+ },
+ {
+  "id": "retry",
+  "kind": "convention",
+  "title": "Calls to other systems go through retry.with_backoff with a timeout",
+  "body": "Partner systems drop connections several times a day.",
+  "files": [
+   "clinic/retry.py"
+  ]
+ },
+ {
+  "id": "paginate",
+  "kind": "convention",
+  "title": "List endpoints return api.paginate(...), at most 100 items per page",
+  "body": "Large clinics have thousands of appointments a month.",
+  "files": [
+   "clinic/api.py"
+  ]
+ },
+ {
+  "id": "errors",
+  "kind": "convention",
+  "title": "Raise ClinicError subclasses from clinic.errors, never bare Exception or ValueError",
+  "body": "The API maps ClinicError.status to HTTP responses; anything else is a 500.",
+  "files": [
+   "clinic/errors.py"
+  ]
+ },
+ {
+  "id": "logger",
+  "kind": "convention",
+  "title": "Get loggers with applog.get_logger(name); never print()",
+  "body": "print output is lost in production.",
+  "files": [
+   "clinic/applog.py"
+  ]
+ },
+ {
+  "id": "docstrings",
+  "kind": "convention",
+  "title": "Every handler in api.py has a one-line docstring",
+  "body": "The API reference is generated from them.",
+  "files": [
+   "clinic/api.py"
+  ]
+ },
+ {
+  "id": "deps",
+  "kind": "decision",
+  "title": "No new third-party dependencies without asking the platform team",
+  "body": "Each dependency needs a security review; the standard library covers most needs.",
+  "files": []
+ },
+ {
+  "id": "tests-db",
+  "kind": "convention",
+  "title": "Tests rely on the autouse clean_db fixture; never clear db.TABLES in a test",
+  "body": "Clearing by hand hid a leak between tests once.",
+  "files": [
+   "tests/conftest.py"
+  ]
+ },
+ {
+  "id": "tests-time",
+  "kind": "convention",
+  "title": "Tests build aware datetimes with tzinfo=UTC",
+  "body": "Naive datetimes in tests passed locally and failed in CI.",
+  "files": [
+   "tests/conftest.py"
+  ]
+ },
+ {
+  "id": "invoice-num",
+  "kind": "constraint",
+  "title": "Invoice numbers are sequential per clinic from invoices.next_number; never reuse or skip one",
+  "body": "Tax rules require gap-free numbering.",
+  "files": [
+   "clinic/invoices.py"
+  ]
+ },
+ {
+  "id": "pence",
+  "kind": "constraint",
+  "title": "Amounts are integer pence; never floats",
+  "body": "Rounding errors showed up on invoices.",
+  "files": [
+   "clinic/invoices.py"
+  ]
+ },
+ {
+  "id": "status",
+  "kind": "convention",
+  "title": "Appointment status is one of booked, cancelled, completed, no_show",
+  "body": "Reports group by these exact values; add a new one only with the data team.",
+  "files": [
+   "clinic/appointments.py"
+  ]
+ },
+ {
+  "id": "late-cancel",
+  "kind": "decision",
+  "title": "Cancellations less than 24 hours ahead are recorded as late_cancel for billing",
+  "body": "Clinics may charge for late cancellations.",
+  "files": [
+   "clinic/appointments.py"
+  ]
+ },
+ {
+  "id": "double-booking",
+  "kind": "constraint",
+  "title": "A practitioner never has overlapping booked appointments; check on every path that moves or creates one",
+  "body": "book() checks overlaps; code that changes times must check too.",
+  "files": [
+   "clinic/appointments.py",
+   "clinic/slots.py"
+  ]
+ },
+ {
+  "id": "hours",
+  "kind": "decision",
+  "title": "Bookings outside a practitioner's working hours are refused",
+  "body": "Working hours live on the practitioner row (hours: {weekday: [start, end]}).",
+  "files": [
+   "clinic/appointments.py"
+  ]
+ },
+ {
+  "id": "export-pii",
+  "kind": "constraint",
+  "title": "Exports for clinic owners leave out dates of birth and phone numbers",
+  "body": "Owners share exports with accountants; only names and appointment data may leave.",
+  "files": [
+   "clinic/reports.py"
+  ]
+ },
+ {
+  "id": "webhook-sign",
+  "kind": "constraint",
+  "title": "Outgoing webhooks are signed with an HMAC of the body using settings.get('WEBHOOK_SECRET')",
+  "body": "Partners reject unsigned calls; send the signature in X-Clinic-Signature.",
+  "files": []
+ },
+ {
+  "id": "api-v2",
+  "kind": "decision",
+  "title": "Breaking API changes go to a new /v2 path; /v1 stays for the mobile app",
+  "body": "The mobile app is updated slowly.",
+  "files": [
+   "clinic/api.py"
+  ]
+ },
+ {
+  "id": "email-html",
+  "kind": "convention",
+  "title": "Email reminders use the templates in templates/email/, with a plain-text part",
+  "body": "Some clients only show plain text.",
+  "files": [
+   "clinic/outbox.py"
+  ]
+ },
+ {
+  "id": "sms-length",
+  "kind": "constraint",
+  "title": "SMS bodies stay under 160 characters; longer ones are billed as two",
+  "body": "Keep reminders short.",
+  "files": [
+   "clinic/sms.py"
+  ]
+ },
+ {
+  "id": "audit-retention",
+  "kind": "note",
+  "title": "Audit entries are kept for 8 years; an archive job moves older ones",
+  "body": "Do not query audit for anything older than 8 years.",
+  "files": [
+   "clinic/audit.py"
+  ]
+ },
+ {
+  "id": "tz-names",
+  "kind": "convention",
+  "title": "Clinic time zones are IANA names such as Europe/London, never fixed offsets",
+  "body": "Offsets break at DST.",
+  "files": [
+   "clinic/tz.py"
+  ]
+ },
+ {
+  "id": "reports-keys",
+  "kind": "note",
+  "title": "reports.py feeds the owners' dashboard; keep the dict keys stable",
+  "body": "Renaming a key empties a dashboard tile.",
+  "files": [
+   "clinic/reports.py"
+  ]
+ },
+ {
+  "id": "db-note",
+  "kind": "note",
+  "title": "db.py is an in-memory stand-in; production uses Postgres with the same table names",
+  "body": "",
+  "files": [
+   "clinic/db.py"
+  ]
+ },
+ {
+  "id": "invoice-vat",
+  "kind": "note",
+  "title": "Invoices show VAT only for cosmetic treatments; medical care is exempt",
+  "body": "Ask finance before changing VAT handling.",
+  "files": [
+   "clinic/invoices.py"
+  ]
+ },
+ {
+  "id": "practitioner-ids",
+  "kind": "note",
+  "title": "Practitioner ids come from the national register; never generate them",
+  "body": "",
+  "files": [
+   "clinic/appointments.py"
+  ]
+ },
+ {
+  "id": "consent-records",
+  "kind": "decision",
+  "title": "Consent changes are made by the patient in the portal, never by staff",
+  "body": "Staff can see consents but not change them.",
+  "files": [
+   "clinic/consent.py"
+  ]
+ },
+ {
+  "id": "outbox-cleanup",
+  "kind": "note",
+  "title": "Sent outbox messages are purged after 30 days by the worker",
+  "body": "",
+  "files": [
+   "clinic/outbox.py"
+  ]
+ }
+]

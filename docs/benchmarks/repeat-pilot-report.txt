@@ -1,0 +1,6 @@
+before: failing tests 3/3, median tokens 1,005,051, broken prompts 1/12
+after:  failing tests 3/3, median tokens 1,148,061, broken prompts 2/12
+better (≤1 failing): NOT met
+no cost (≤1.10x): NOT met
+no harm (≤ +1 broken): met
+verdict: revert

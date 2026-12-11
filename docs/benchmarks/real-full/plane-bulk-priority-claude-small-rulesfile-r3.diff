@@ -1,0 +1,104 @@
+ apps/api/plane/api/urls/work_item.py |  6 +++
+ apps/api/plane/api/views/__init__.py |  1 +
+ apps/api/plane/api/views/issue.py    | 77 ++++++++++++++++++++++++++++++++++++
+ 3 files changed, 84 insertions(+)
+diff --git a/apps/api/plane/api/urls/work_item.py b/apps/api/plane/api/urls/work_item.py
+index 1a1704f277..f52564087e 100644
+--- a/apps/api/plane/api/urls/work_item.py
++++ b/apps/api/plane/api/urls/work_item.py
+@@ -9,0 +10 @@ from plane.api.views import (
++    IssueBulkPriorityAPIEndpoint,
+@@ -103,0 +105,5 @@ new_url_patterns = [
++    path(
++        "workspaces/<str:slug>/projects/<uuid:project_id>/work-items/bulk-priority/",
++        IssueBulkPriorityAPIEndpoint.as_view(http_method_names=["post"]),
++        name="work-item-bulk-priority",
++    ),
+diff --git a/apps/api/plane/api/views/__init__.py b/apps/api/plane/api/views/__init__.py
+index 5e4660a7b2..c6b7eee02d 100644
+--- a/apps/api/plane/api/views/__init__.py
++++ b/apps/api/plane/api/views/__init__.py
+@@ -21,0 +22 @@ from .issue import (
++    IssueBulkPriorityAPIEndpoint,
+diff --git a/apps/api/plane/api/views/issue.py b/apps/api/plane/api/views/issue.py
+index abfbd5acad..872869a843 100644
+--- a/apps/api/plane/api/views/issue.py
++++ b/apps/api/plane/api/views/issue.py
+@@ -881,0 +882,77 @@ class IssueDetailAPIEndpoint(BaseAPIView):
++class IssueBulkPriorityAPIEndpoint(BaseAPIView):
++    """Bulk update the priority of multiple work items"""
++
++    permission_classes = [ProjectEntityPermission]
++    MAX_ISSUES = 100
++
++    def post(self, request, slug, project_id):
++        """Set the same priority on many work items.
++
++        Body: {"issue_ids": [uuid, ...], "priority": "urgent|high|medium|low|none"}
++        """
++        issue_ids = request.data.get("issue_ids")
++        priority = request.data.get("priority")
++
++        if priority not in [choice[0] for choice in Issue.PRIORITY_CHOICES]:
++            return Response(
++                {"error": "Invalid priority"},
++                status=status.HTTP_400_BAD_REQUEST,
++            )
++        if not isinstance(issue_ids, list) or not issue_ids:
++            return Response(
++                {"error": "issue_ids must be a non-empty list"},
++                status=status.HTTP_400_BAD_REQUEST,
++            )
++        if len(issue_ids) > self.MAX_ISSUES:
++            return Response(
++                {"error": f"At most {self.MAX_ISSUES} work items can be updated at once"},
++                status=status.HTTP_400_BAD_REQUEST,
++            )
++        try:
++            issue_ids = list({str(uuid.UUID(str(i))) for i in issue_ids})
++        except (ValueError, AttributeError, TypeError):
++            return Response(
++                {"error": "issue_ids must contain valid UUIDs"},
++                status=status.HTTP_400_BAD_REQUEST,
++            )
++
++        issues = list(
++            Issue.objects.filter(
++                workspace__slug=slug,
++                project_id=project_id,
++                pk__in=issue_ids,
++                deleted_at__isnull=True,
++            )
++        )
++        if len(issues) != len(issue_ids):
++            return Response(
++                {"error": "One or more work items were not found"},
++                status=status.HTTP_404_NOT_FOUND,
++            )
++
++        requested_data = json.dumps({"priority": priority}, cls=DjangoJSONEncoder)
++        previous = {str(i.id): i.priority for i in issues}
++        updated = [i for i in issues if i.priority != priority]
++
++        for issue in updated:
++            issue.priority = priority
++        if updated:
++            Issue.objects.bulk_update(updated, ["priority"], batch_size=100)
++
++        epoch = int(timezone.now().timestamp())
++        for issue in updated:
++            issue_activity.delay(
++                type="issue.activity.updated",
++                requested_data=requested_data,
++                actor_id=str(request.user.id),
++                issue_id=str(issue.id),
++                project_id=str(project_id),
++                current_instance=json.dumps({"priority": previous[str(issue.id)]}, cls=DjangoJSONEncoder),
++                epoch=epoch,
++                notification=True,
++                origin=base_host(request=request, is_app=True),
++            )
++
++        return Response({"updated": len(updated)}, status=status.HTTP_200_OK)
++
++

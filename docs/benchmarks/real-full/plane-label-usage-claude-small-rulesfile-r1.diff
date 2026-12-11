@@ -1,0 +1,75 @@
+ apps/api/plane/app/serializers/issue.py                     |  7 +++++++
+ apps/api/plane/app/views/issue/label.py                     | 11 +++++++++++
+ apps/web/components/labels/label-block/label-item-block.tsx |  7 ++++++-
+ apps/web/components/labels/label-block/label-name.tsx       |  6 +++++-
+ packages/i18n/src/locales/en/project-settings.json          |  1 +
+ packages/types/src/issues.ts                                |  1 +
+ 6 files changed, 31 insertions(+), 2 deletions(-)
+diff --git a/apps/api/plane/app/serializers/issue.py b/apps/api/plane/app/serializers/issue.py
+index 2e116cd661..1007dc1ac1 100644
+--- a/apps/api/plane/app/serializers/issue.py
++++ b/apps/api/plane/app/serializers/issue.py
+@@ -361,0 +362,6 @@ class LabelSerializer(BaseSerializer):
++    issue_count = serializers.SerializerMethodField()
++
++    def get_issue_count(self, obj):
++        # Annotated by the label list view; defaults to 0 elsewhere
++        return getattr(obj, "issue_count", 0)
++
+@@ -371,0 +378 @@ class LabelSerializer(BaseSerializer):
++            "issue_count",
+diff --git a/apps/api/plane/app/views/issue/label.py b/apps/api/plane/app/views/issue/label.py
+index 05033593e6..f11ac17727 100644
+--- a/apps/api/plane/app/views/issue/label.py
++++ b/apps/api/plane/app/views/issue/label.py
+@@ -9,0 +10 @@ from django.db import IntegrityError
++from django.db.models import Count, Q
+@@ -37,0 +39,10 @@ class LabelViewSet(BaseViewSet):
++            .annotate(
++                issue_count=Count(
++                    "label_issue",
++                    filter=Q(
++                        label_issue__issue__deleted_at__isnull=True,
++                        label_issue__deleted_at__isnull=True,
++                    ),
++                    distinct=True,
++                )
++            )
+diff --git a/apps/web/components/labels/label-block/label-item-block.tsx b/apps/web/components/labels/label-block/label-item-block.tsx
+index d64918d9ee..2a573ff85a 100644
+--- a/apps/web/components/labels/label-block/label-item-block.tsx
++++ b/apps/web/components/labels/label-block/label-item-block.tsx
+@@ -77 +77,6 @@ export function LabelItemBlock(props: ILabelItemBlock) {
+-        <LabelName color={label.color} name={label.name} isGroup={isLabelGroup ?? false} />
++        <LabelName
++          color={label.color}
++          name={label.name}
++          isGroup={isLabelGroup ?? false}
++          issueCount={label.issue_count}
++        />
+diff --git a/apps/web/components/labels/label-block/label-name.tsx b/apps/web/components/labels/label-block/label-name.tsx
+index 5698e47b03..d221d2bbad 100644
+--- a/apps/web/components/labels/label-block/label-name.tsx
++++ b/apps/web/components/labels/label-block/label-name.tsx
+@@ -7,0 +8 @@ import { GroupOutline } from "@makeplane/propel/icons";
++import { useTranslation } from "@plane/i18n";
+@@ -12,0 +14 @@ interface ILabelName {
++  issueCount?: number;
+@@ -16 +18,2 @@ export function LabelName(props: ILabelName) {
+-  const { name, color, isGroup } = props;
++  const { name, color, isGroup, issueCount } = props;
++  const { t } = useTranslation();
+@@ -30,0 +34 @@ export function LabelName(props: ILabelName) {
++      {issueCount !== undefined && <span className="text-11 text-tertiary">{t("project_settings.labels.issue_count", { count: issueCount })}</span>}
+diff --git a/packages/i18n/src/locales/en/project-settings.json b/packages/i18n/src/locales/en/project-settings.json
+index b6ccb9c962..0e022a357e 100644
+--- a/packages/i18n/src/locales/en/project-settings.json
++++ b/packages/i18n/src/locales/en/project-settings.json
+@@ -50,0 +51 @@
++      "issue_count": "{count, plural, one {# work item} other {# work items}}",
+diff --git a/packages/types/src/issues.ts b/packages/types/src/issues.ts
+index 50bc807c3e..c08d8a509e 100644
+--- a/packages/types/src/issues.ts
++++ b/packages/types/src/issues.ts
+@@ -69,0 +70 @@ export interface IIssueLabel {
++  issue_count?: number;

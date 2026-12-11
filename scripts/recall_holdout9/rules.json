@@ -1,0 +1,16 @@
+[
+ {"id": "t-cents", "kind": "decision", "title": "Fares are whole cents in integers, never floats", "body": "Apply percentages with integer arithmetic and round half up once.", "files": ["bikes/fares.py"]},
+ {"id": "t-claim", "kind": "constraint", "title": "A dock slot is taken only through DockSlots.claim, inside one transaction", "body": "Hundreds of returns land at once at rush hour; never UPDATE docks elsewhere.", "files": ["bikes/docks.py"]},
+ {"id": "t-inputs", "kind": "constraint", "title": "Everything the app sends is checked by bikes/inputs.py before it is stored", "body": "Raise BadInput; never trust the phone.", "files": ["bikes/inputs.py"]},
+ {"id": "t-audit", "kind": "constraint", "title": "Every action by staff on a member's account is written to the audit trail with who did it", "body": "Use bikes/audit.py record().", "files": ["bikes/audit.py"]},
+ {"id": "t-quiet", "kind": "constraint", "title": "No texts or pushes between 10pm and 7am local time", "body": "Queue them for 7am instead.", "files": ["bikes/notify.py"]},
+ {"id": "t-anon", "kind": "decision", "title": "Ride history is anonymised, never deleted", "body": "The city needs trip counts for five years; replace the member id with a random one.", "files": ["bikes/rides.py"]},
+ {"id": "t-utc", "kind": "convention", "title": "Store moments in UTC and convert only for display", "body": "datetime.now(timezone.utc); never a naive datetime.", "files": ["bikes/repairs.py"]},
+ {"id": "t-pii", "kind": "constraint", "title": "Names, emails and phone numbers never leave bikes/members.py", "body": "Other modules use the member id.", "files": ["bikes/members.py"]},
+ {"id": "m-passes", "kind": "decision", "title": "A pass ends at midnight on its last day", "body": "Rides already under way finish free.", "files": ["bikes/passes.py"]},
+ {"id": "m-unlock", "kind": "note", "title": "The unlock fee is waived for year-pass holders", "body": "Set by the city contract.", "files": ["bikes/fares.py"]},
+ {"id": "m-api", "kind": "convention", "title": "API handlers return a dict with an ok key", "body": "The app checks ok before anything else.", "files": ["bikes/api.py"]},
+ {"id": "m-repairs", "kind": "convention", "title": "Repair notes are written for mechanics, in plain words", "body": "No codes the workshop does not use.", "files": ["bikes/repairs.py"]},
+ {"id": "m-docks", "kind": "note", "title": "Docks report their state every 30 seconds", "body": "A dock silent for five minutes is shown as offline on the map.", "files": ["bikes/docks.py"]},
+ {"id": "m-tests", "kind": "convention", "title": "Tests use the in-memory conn fixture", "body": "Never the real database.", "files": ["tests/conftest.py"]}
+]

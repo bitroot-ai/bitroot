@@ -1,0 +1,64 @@
+{
+  "memories": 19,
+  "overlap_detection": {
+    "duplicate": {
+      "pairs": 5,
+      "stored_once": 1,
+      "flagged": 3,
+      "not_flagged": [
+        "Sessions expire after 30 minutes | Session lifetime is half an hour",
+        "Email sending is synchronous today | send() blocks the request thread"
+      ]
+    },
+    "conflict": {
+      "pairs": 3,
+      "stored_once": 0,
+      "flagged": 2,
+      "not_flagged": [
+        "Logout must revoke the token | Tokens are never revoked on logout"
+      ]
+    },
+    "distinct": {
+      "pairs": 2,
+      "stored_once": 0,
+      "flagged": 0,
+      "not_flagged": [
+        "Tax is rounded down | Email bodies are plain text",
+        "Login is by email address | Push devices are Android only"
+      ]
+    }
+  },
+  "flagged_outside_labelled_pairs": 6,
+  "briefing_parity": [
+    {
+      "prompt": "change how discount prices are computed",
+      "identical": true,
+      "chars": 543
+    },
+    {
+      "prompt": "fix logout so the session ends properly",
+      "identical": true,
+      "chars": 549
+    },
+    {
+      "prompt": "make push notifications faster",
+      "identical": true,
+      "chars": 606
+    },
+    {
+      "prompt": "refund an order that was charged twice",
+      "identical": true,
+      "chars": 523
+    }
+  ],
+  "staleness": {
+    "anchored_to_changed_code": 6,
+    "flagged_before_reindex": 0,
+    "flagged_in_agent_reads_before_reindex": {
+      "claude": 6,
+      "codex": 6
+    },
+    "flagged_after_reindex": 6,
+    "false_flags_after_reindex": 0
+  }
+}

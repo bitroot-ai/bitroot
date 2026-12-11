@@ -1,0 +1,74 @@
+ .../issue-layouts/roots/project-layout-root.tsx    |  2 +
+ .../issue-layouts/unestimated-issues-banner.tsx    | 57 ++++++++++++++++++++++
+ 2 files changed, 59 insertions(+)
+diff --git a/apps/web/components/issues/issue-layouts/roots/project-layout-root.tsx b/apps/web/components/issues/issue-layouts/roots/project-layout-root.tsx
+index 8e56cfdc00..8873c45fba 100644
+--- a/apps/web/components/issues/issue-layouts/roots/project-layout-root.tsx
++++ b/apps/web/components/issues/issue-layouts/roots/project-layout-root.tsx
+@@ -25,0 +26 @@ import { ListLayout } from "../list/roots/project-root";
++import { UnestimatedIssuesBanner } from "../unestimated-issues-banner";
+@@ -81,0 +83 @@ export const ProjectLayoutRoot = observer(function ProjectLayoutRoot() {
++            <UnestimatedIssuesBanner projectId={projectId} />
+diff --git a/apps/web/components/issues/issue-layouts/unestimated-issues-banner.tsx b/apps/web/components/issues/issue-layouts/unestimated-issues-banner.tsx
+new file mode 100644
+index 0000000000..973c96d413
+--- /dev/null
++++ b/apps/web/components/issues/issue-layouts/unestimated-issues-banner.tsx
+@@ -0,0 +1,57 @@
++/**
++ * Copyright (c) 2023-present Plane Software, Inc. and contributors
++ * SPDX-License-Identifier: AGPL-3.0-only
++ * See the LICENSE file for details.
++ */
++
++import { observer } from "mobx-react";
++// plane constants
++import { ALL_ISSUES } from "@plane/constants";
++import { EIssuesStoreType } from "@plane/types";
++// hooks
++import { useProjectEstimates } from "@/hooks/store/estimates/use-project-estimate";
++import { useIssueDetail } from "@/hooks/store/use-issue-detail";
++import { useIssues } from "@/hooks/store/use-issues";
++import { useProjectState } from "@/hooks/store/use-project-state";
++
++const CLOSED_STATE_GROUPS = ["completed", "cancelled"];
++
++type Props = {
++  projectId: string;
++};
++
++export const UnestimatedIssuesBanner = observer(function UnestimatedIssuesBanner(props: Props): React.ReactElement | null {
++  const { projectId } = props;
++  // hooks
++  const { issues } = useIssues(EIssuesStoreType.PROJECT);
++  const { issue } = useIssueDetail();
++  const { getStateById } = useProjectState();
++  const { areEstimateEnabledByProjectId } = useProjectEstimates();
++
++  if (!areEstimateEnabledByProjectId(projectId)) return null;
++
++  const issueIds = issues?.groupedIssueIds?.[ALL_ISSUES as keyof typeof issues.groupedIssueIds];
++  if (!Array.isArray(issueIds)) return null;
++
++  let openCount = 0;
++  let unestimatedCount = 0;
++  for (const id of issueIds as string[]) {
++    const detail = issue.getIssueById(id);
++    if (!detail) continue;
++    const group = detail.state_id ? getStateById(detail.state_id)?.group : undefined;
++    if (group && CLOSED_STATE_GROUPS.includes(group)) continue;
++    openCount++;
++    if (!detail.estimate_point) unestimatedCount++;
++  }
++
++  if (openCount === 0 || unestimatedCount * 2 <= openCount) return null;
++
++  return (
++    <div
++      role="alert"
++      className="flex-shrink-0 border-b border-subtle bg-layer-1 px-page-x py-2 text-13 text-secondary"
++    >
++      {unestimatedCount} of {openCount} open work items have no estimate. Add estimates to improve planning.
++    </div>
++  );
++});

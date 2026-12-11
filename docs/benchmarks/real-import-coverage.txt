@@ -1,0 +1,34 @@
+small plane-blocked-open           P2 in briefing; P3 in briefing; P1 not a candidate
+small plane-label-merge            P2 in briefing; P3 in briefing; P4 in briefing; P1 per-file cap
+small plane-comment-pin            P2 in briefing; P3 in briefing; P4 in briefing; P10 not a candidate; P1 below floor
+small plane-cycle-overdue-move     P2 in briefing; P3 in briefing; P4 per-file cap; P10 in briefing
+small plane-module-overdue-badge   P5 in briefing; P6 in briefing; P9 in briefing; P1 not a candidate
+small plane-last-comment-column    P5 in briefing; P6 in briefing; P7 in briefing; P3 in briefing; P1 not a candidate
+small plane-cycle-late-additions   P2 in briefing; P10 in briefing; P5 in briefing; P6 in briefing; P7 in briefing; P1 per-file cap
+small plane-member-workload        P2 in briefing; P3 in briefing; P5 in briefing #9; P6 in briefing; P7 in briefing; P9 in briefing #10
+small br-memory-pin                B3 not a candidate; B8 not a candidate; B6 not a candidate; B4 per-file cap; B9 in briefing #21
+small br-memory-merge              B2 per-file cap; B6 per-file cap; B8 per-file cap; B9 in briefing #32
+small br-db-backup                 B5 in briefing; B6 in briefing; B2 per-file cap; B7 not a candidate; B9 in briefing #24
+small br-import-url                B7 in briefing; B2 in briefing; B9 in briefing #17
+small br-export-csv                B5 in briefing; B4 below floor; B9 in briefing #22
+small br-review-interval           B3 in briefing; B1 per-file cap; B8 per-file cap; B9 in briefing #30
+small br-anchor-exists             B2 per-file cap; B8 per-file cap; B4 per-file cap; B9 in briefing #22
+small br-project-stats             B6 truncation #33; B8 per-file cap; B1 in briefing; B4 not a candidate; B9 in briefing #34
+large plane-blocked-open           P2 in briefing; P3 in briefing; P1 not a candidate
+large plane-label-merge            P2 in briefing; P3 in briefing; P4 per-file cap; P1 not a candidate
+large plane-comment-pin            P2 in briefing; P3 in briefing; P4 per-file cap; P10 not a candidate; P1 not a candidate
+large plane-cycle-overdue-move     P2 in briefing; P3 in briefing; P4 per-file cap; P10 per-file cap
+large plane-module-overdue-badge   P5 in briefing #9; P6 in briefing; P9 not a candidate; P1 not a candidate
+large plane-last-comment-column    P5 in briefing #9; P6 in briefing; P7 in briefing; P3 in briefing; P1 not a candidate
+large plane-cycle-late-additions   P2 in briefing; P10 in briefing; P5 in briefing; P6 in briefing; P7 in briefing; P1 per-file cap
+large plane-member-workload        P2 in briefing; P3 in briefing; P5 in briefing; P6 in briefing; P7 in briefing; P9 not a candidate
+large br-memory-pin                B3 not a candidate; B8 not a candidate; B6 not a candidate; B4 per-file cap; B9 in briefing #20
+large br-memory-merge              B2 per-file cap; B6 per-file cap; B8 per-file cap; B9 in briefing #38
+large br-db-backup                 B5 in briefing; B6 per-file cap; B2 per-file cap; B7 not a candidate; B9 in briefing #24
+large br-import-url                B7 in briefing; B2 per-file cap; B9 in briefing #17
+large br-export-csv                B5 in briefing; B4 below floor; B9 in briefing #13
+large br-review-interval           B3 in briefing; B1 per-file cap; B8 per-file cap; B9 in briefing #23
+large br-anchor-exists             B2 per-file cap; B8 per-file cap; B4 per-file cap; B9 in briefing #22
+large br-project-stats             B6 per-file cap; B8 per-file cap; B1 in briefing; B4 not a candidate; B9 in briefing #34
+small below floor 2, in briefing 44, not a candidate 9, per-file cap 14, truncation 1
+large below floor 1, in briefing 37, not a candidate 13, per-file cap 19

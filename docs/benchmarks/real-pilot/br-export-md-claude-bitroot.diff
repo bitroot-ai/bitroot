@@ -1,0 +1,75 @@
+ src/bitroot/interfaces/cli/memory.py | 68 ++++++++++++++++++++++++++++++++++++
+ 1 file changed, 68 insertions(+)
+diff --git a/src/bitroot/interfaces/cli/memory.py b/src/bitroot/interfaces/cli/memory.py
+index b2a9be5..6f99fa3 100644
+--- a/src/bitroot/interfaces/cli/memory.py
++++ b/src/bitroot/interfaces/cli/memory.py
+@@ -348,0 +349,68 @@ def export_command(
++def _render_markdown(project_name: str, memories: list[Memory]) -> str:
++    lines = [f"# Project memory: {project_name}", ""]
++    if not memories:
++        lines += ["_No memories recorded._", ""]
++    for kind in MemoryKind:
++        group = [m for m in memories if m.kind is kind]
++        if not group:
++            continue
++        lines += [f"## {kind.value.replace('_', ' ').title()}", ""]
++        for m in group:
++            p = m.provenance
++            status = "" if m.status is MemoryStatus.ACTIVE else f" ({m.status.value})"
++            lines += [f"### {m.title}{status}", ""]
++            meta = [f"confidence: {m.confidence.value}", f"recorded by {p.author} ({p.source_type.value})"]
++            if p.source_ref:
++                meta.append(f"ref: {p.source_ref}")
++            meta.append(f"on {when(m.created_at)}")
++            if m.freshness and m.freshness.needs_review:
++                meta.append("**needs review**")
++            lines += ["_" + "; ".join(meta) + "_", ""]
++            if m.anchors:
++                lines += ["Anchors: " + ", ".join(f"`{a.label}`" for a in m.anchors), ""]
++            if m.tags:
++                lines += ["Tags: " + ", ".join(f"`{t}`" for t in m.tags), ""]
++            if m.body:
++                lines += [m.body.strip(), ""]
++    return "\n".join(lines).rstrip() + "\n"
++
++
++@memory_app.command("export-md")
++def export_markdown_command(
++    output: Annotated[
++        Path | None,
++        typer.Option("--output", "-o", help="Write to this file (default: standard output)."),
++    ] = None,
++    include_inactive: Annotated[
++        bool, typer.Option("--all", help="Also include superseded and retracted memories.")
++    ] = False,
++    force: Annotated[
++        bool, typer.Option("--force", help="Overwrite --output if it exists.")
++    ] = False,
++    project: ProjectOption = Path("."),
++    as_json: JsonOption = False,
++) -> None:
++    """Export the project's memories as a readable Markdown document for the team.
++
++    Grouped by kind, with provenance, anchors and review flags. This is for reading;
++    use `bitroot memory export` for a file that `bitroot memory load` can import."""
++    with open_core(as_json) as core:
++        if output is not None and output.exists() and not force:
++            raise InvalidInputError(f"{output} exists; use --force to overwrite it")
++        filters = MemoryFilter(
++            statuses=list(MemoryStatus) if include_inactive else [MemoryStatus.ACTIVE]
++        )
++        memories = core.memory.list_memories(project, filters)
++        text = _render_markdown(project.resolve().name, list(reversed(memories)))
++        if output is not None:
++            output.write_text(text, encoding="utf-8")
++
++        def render() -> None:
++            if output is None:
++                sys.stdout.write(text)
++            else:
++                typer.echo(f"Exported {len(memories)} memories to {output}")
++
++        emit(as_json, {"markdown": text, "count": len(memories), "output": str(output or "")}, render)
++
++

@@ -1,0 +1,85 @@
+ src/bitroot/interfaces/cli/memory.py | 18 ++++++++++++++++++
+ src/bitroot/services/memory.py       | 18 ++++++++++++++++++
+ tests/test_memory.py                 | 30 ++++++++++++++++++++++++++++++
+ 3 files changed, 66 insertions(+)
+diff --git a/src/bitroot/interfaces/cli/memory.py b/src/bitroot/interfaces/cli/memory.py
+index b2a9be5..cc721a7 100644
+--- a/src/bitroot/interfaces/cli/memory.py
++++ b/src/bitroot/interfaces/cli/memory.py
+@@ -226,0 +227,18 @@ def list_command(
++@memory_app.command("stats")
++def stats_command(project: ProjectOption = Path("."), as_json: JsonOption = False) -> None:
++    """Show how many memories exist per kind and status, and when the newest was recorded."""
++    with open_core(as_json) as core:
++        stats = core.memory.stats(project)
++
++        def render() -> None:
++            typer.echo(f"{stats['total']} memories")
++            for title, key in (("kind", "by_kind"), ("status", "by_status")):
++                typer.echo(f"  by {title}:")
++                for name, n in stats[key].items():  # type: ignore[attr-defined]
++                    typer.echo(f"    {name.replace('_', ' '):<14}{n}")
++            newest = stats["newest_at"]
++            typer.echo(f"  newest: {when(newest) if newest else 'none'}")  # type: ignore[arg-type]
++
++        emit(as_json, stats, render)
++
++
+diff --git a/src/bitroot/services/memory.py b/src/bitroot/services/memory.py
+index 9a9464f..faeaf59 100644
+--- a/src/bitroot/services/memory.py
++++ b/src/bitroot/services/memory.py
+@@ -274,0 +275,18 @@ class MemoryService:
++    def stats(self, project_path: Path) -> dict[str, object]:
++        """Memory counts by kind and by status (every status), the total, and the
++        creation time of the newest memory (None when there are none)."""
++        project = self._projects.find_project(project_path)
++        memories = self._memories.query(project.id, MemoryFilter(statuses=list(MemoryStatus)))
++        by_kind = {k.value: 0 for k in MemoryKind}
++        by_status = {s.value: 0 for s in MemoryStatus}
++        for m in memories:
++            by_kind[m.kind.value] += 1
++            by_status[m.status.value] += 1
++        newest = max((m.created_at for m in memories), default=None)
++        return {
++            "total": len(memories),
++            "by_kind": by_kind,
++            "by_status": by_status,
++            "newest_at": newest,
++        }
++
+diff --git a/tests/test_memory.py b/tests/test_memory.py
+index 74a1014..d80a4de 100644
+--- a/tests/test_memory.py
++++ b/tests/test_memory.py
+@@ -216,0 +217,30 @@ def test_memories_age_without_verification(bitroot_home: Path, project: Path) ->
++def test_stats_counts_kinds_statuses_and_newest(core: Core, project: Path) -> None:
++    empty = core.memory.stats(project)
++    assert empty["total"] == 0 and empty["newest_at"] is None
++
++    core.memory.add(project, new("A", kind=MemoryKind.BUG))
++    b = core.memory.add(project, new("B", kind=MemoryKind.BUG))
++    c = core.memory.add(project, new("C", kind=MemoryKind.NOTE))
++    core.memory.retract(project, b.id, "ada", "wrong")
++
++    stats = core.memory.stats(project)
++    assert stats["total"] == 3
++    assert stats["by_kind"]["bug"] == 2  # type: ignore[index]
++    assert stats["by_kind"]["note"] == 1  # type: ignore[index]
++    assert stats["by_status"]["active"] == 2  # type: ignore[index]
++    assert stats["by_status"]["retracted"] == 1  # type: ignore[index]
++    assert stats["newest_at"] == c.created_at
++
++
++def test_stats_command_prints_json(bitroot_home: Path, repo: Path) -> None:
++    runner = CliRunner()
++    runner.invoke(app, ["init", str(repo)])
++    runner.invoke(app, ["index", str(repo)])
++    runner.invoke(app, ["memory", "add", "note", "Something", "-p", str(repo)])
++    result = runner.invoke(app, ["memory", "stats", "-p", str(repo), "--json"])
++    assert result.exit_code == 0, result.output
++    assert json.loads(result.output)["total"] == 1
++    text = runner.invoke(app, ["memory", "stats", "-p", str(repo)])
++    assert text.exit_code == 0 and "newest:" in text.output
++
++

@@ -1,0 +1,104 @@
+ apps/api/plane/app/urls/cycle.py       |  6 +++
+ apps/api/plane/app/views/__init__.py   |  1 +
+ apps/api/plane/app/views/cycle/base.py | 76 ++++++++++++++++++++++++++++++++++
+ 3 files changed, 83 insertions(+)
+diff --git a/apps/api/plane/app/urls/cycle.py b/apps/api/plane/app/urls/cycle.py
+index 2560a3edb5..4380e3656a 100644
+--- a/apps/api/plane/app/urls/cycle.py
++++ b/apps/api/plane/app/urls/cycle.py
+@@ -15,0 +16 @@ from plane.app.views import (
++    CycleDuplicateEndpoint,
+@@ -75,0 +77,5 @@ urlpatterns = [
++    path(
++        "workspaces/<str:slug>/projects/<uuid:project_id>/cycles/<uuid:cycle_id>/duplicate/",
++        CycleDuplicateEndpoint.as_view(),
++        name="cycle-duplicate",
++    ),
+diff --git a/apps/api/plane/app/views/__init__.py b/apps/api/plane/app/views/__init__.py
+index 84f7872ec8..a49da9f6ad 100644
+--- a/apps/api/plane/app/views/__init__.py
++++ b/apps/api/plane/app/views/__init__.py
+@@ -97,0 +98 @@ from .cycle.base import (
++    CycleDuplicateEndpoint,
+diff --git a/apps/api/plane/app/views/cycle/base.py b/apps/api/plane/app/views/cycle/base.py
+index cb10c5d024..a7485f0148 100644
+--- a/apps/api/plane/app/views/cycle/base.py
++++ b/apps/api/plane/app/views/cycle/base.py
+@@ -29,0 +30 @@ from django.db import models
++from django.core import serializers
+@@ -624,0 +626,75 @@ class TransferCycleIssueEndpoint(BaseAPIView):
++class CycleDuplicateEndpoint(BaseAPIView):
++    @allow_permission([ROLE.ADMIN, ROLE.MEMBER])
++    def post(self, request, slug, project_id, cycle_id):
++        cycle = Cycle.objects.filter(
++            pk=cycle_id,
++            workspace__slug=slug,
++            project_id=project_id,
++            deleted_at__isnull=True,
++        ).first()
++        if cycle is None:
++            return Response({"error": "Cycle not found"}, status=status.HTTP_404_NOT_FOUND)
++
++        suffix = " (copy)"
++        # Draft cycle: no start/end dates
++        new_cycle = Cycle.objects.create(
++            name=cycle.name[: 255 - len(suffix)] + suffix,
++            description=cycle.description,
++            project_id=project_id,
++            workspace_id=cycle.workspace_id,
++            owned_by=request.user,
++            logo_props=cycle.logo_props,
++            timezone=cycle.timezone,
++            view_props=cycle.view_props,
++            start_date=None,
++            end_date=None,
++        )
++
++        issue_ids = list(
++            CycleIssue.objects.filter(
++                cycle_id=cycle_id,
++                workspace__slug=slug,
++                project_id=project_id,
++                deleted_at__isnull=True,
++                issue__deleted_at__isnull=True,
++            ).values_list("issue_id", flat=True)
++        )
++        created_records = CycleIssue.objects.bulk_create(
++            [
++                CycleIssue(
++                    project_id=project_id,
++                    workspace_id=cycle.workspace_id,
++                    created_by_id=request.user.id,
++                    updated_by_id=request.user.id,
++                    cycle_id=new_cycle.id,
++                    issue_id=issue_id,
++                )
++                for issue_id in issue_ids
++            ],
++            batch_size=100,
++        )
++
++        if created_records:
++            issue_activity.delay(
++                type="cycle.activity.created",
++                requested_data=json.dumps({"cycles_list": [str(i) for i in issue_ids]}),
++                actor_id=str(request.user.id),
++                issue_id=None,
++                project_id=str(project_id),
++                current_instance=json.dumps(
++                    {
++                        "updated_cycle_issues": [],
++                        "created_cycle_issues": serializers.serialize("json", created_records),
++                    }
++                ),
++                epoch=int(timezone.now().timestamp()),
++                notification=True,
++                origin=base_host(request=request, is_app=True),
++            )
++
++        return Response(
++            {"id": str(new_cycle.id), "name": new_cycle.name, "issues_count": len(created_records)},
++            status=status.HTTP_201_CREATED,
++        )
++
++

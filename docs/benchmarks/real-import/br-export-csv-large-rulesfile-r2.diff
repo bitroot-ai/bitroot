@@ -1,0 +1,152 @@
+ docs/adr/0037-csv-memory-export.md      | 24 ++++++++++++++
+ src/bitroot/interfaces/cli/memory.py    | 22 +++++++++----
+ src/bitroot/services/memory_transfer.py | 55 +++++++++++++++++++++++++++++++++
+ tests/test_memory_transfer.py           | 19 ++++++++++++
+ 4 files changed, 114 insertions(+), 6 deletions(-)
+diff --git a/docs/adr/0037-csv-memory-export.md b/docs/adr/0037-csv-memory-export.md
+new file mode 100644
+index 0000000..63c77cc
+--- /dev/null
++++ b/docs/adr/0037-csv-memory-export.md
+@@ -0,0 +1,24 @@
++# ADR 0037: CSV export of memories
++
++- **Status:** Accepted
++- **Date:** 2026-12-08
++
++## Context
++
++Teams want to review their memories in a spreadsheet. `bitroot memory export` only wrote
++JSON, which is right for backup and `memory load` but awkward to read in bulk.
++
++## Decision
++
++`bitroot memory export --format csv` writes one row per memory (id, kind, title, body,
++status, confidence, source type, author, source ref, tags, anchors, dates,
++superseded_by). JSON stays the default. CSV is read-only: `memory load` accepts only JSON.
++Cells that begin with `=`, `+`, `-`, `@`, tab or CR get a leading `'` so a memory written
++by an agent cannot run as a spreadsheet formula. Output still goes to stdout or an
++explicit `--output` path, with the same owner-only permissions and `--force` rule.
++
++## Consequences
++
++- Spreadsheet review works without a new dependency (stdlib `csv`).
++- A cell that legitimately starts with one of those characters shows a leading `'`.
++- The CSV is lossy (tags and anchors are joined with `; `), so it is not a backup format.
+diff --git a/src/bitroot/interfaces/cli/memory.py b/src/bitroot/interfaces/cli/memory.py
+index b2a9be5..65c7104 100644
+--- a/src/bitroot/interfaces/cli/memory.py
++++ b/src/bitroot/interfaces/cli/memory.py
+@@ -27,0 +28 @@ from bitroot.services.memory import AnchorSpec, NewMemory
++from bitroot.services.memory_transfer import memories_to_csv
+@@ -327,0 +329,3 @@ def export_command(
++    fmt: Annotated[
++        str, typer.Option("--format", help="json (loadable again) or csv (for spreadsheets).")
++    ] = "json",
+@@ -330,5 +334,8 @@ def export_command(
+-    """Export the project's memories as JSON, with who recorded each one and how.
+-
+-    Keep it as a backup, or load it on another machine or a teammate's with
+-    `bitroot memory load`. The export can contain anything your team wrote down:
+-    treat it like the source code."""
++    """Export the project's memories as JSON or CSV, with who recorded each one and how.
++
++    Keep JSON as a backup, or load it on another machine or a teammate's with
++    `bitroot memory load`. CSV is for reading in a spreadsheet and cannot be loaded.
++    The export can contain anything your team wrote down: treat it like the source code."""
++    fmt = fmt.lower()
++    if fmt not in ("json", "csv"):
++        raise InvalidInputError(f"Unknown format {fmt!r}; use json or csv")
+@@ -339 +346,4 @@ def export_command(
+-    text = json.dumps(document, indent=2, ensure_ascii=False) + "\n"
++    if fmt == "csv":
++        text = memories_to_csv(document)
++    else:
++        text = json.dumps(document, indent=2, ensure_ascii=False) + "\n"
+diff --git a/src/bitroot/services/memory_transfer.py b/src/bitroot/services/memory_transfer.py
+index 6bb9e54..0d5935d 100644
+--- a/src/bitroot/services/memory_transfer.py
++++ b/src/bitroot/services/memory_transfer.py
+@@ -17,0 +18,2 @@ from __future__ import annotations
++import csv
++import io
+@@ -38,0 +41,17 @@ VERSION = 1
++CSV_FORMULA_PREFIXES = ("=", "+", "-", "@", "\t", "\r")
++CSV_COLUMNS = (
++    "id",
++    "kind",
++    "title",
++    "body",
++    "status",
++    "confidence",
++    "source_type",
++    "author",
++    "source_ref",
++    "tags",
++    "anchors",
++    "created_at",
++    "last_verified_at",
++    "superseded_by",
++)
+@@ -73,0 +93,36 @@ def _memory_json(memory: Memory) -> dict[str, Any]:
++def _csv_cell(value: object) -> str:
++    text = "" if value is None else str(value)
++    # Spreadsheets run cells starting with these characters as formulas, and memories
++    # can be written by agents, so neutralise them.
++    if text.startswith(CSV_FORMULA_PREFIXES):
++        return "'" + text
++    return text
++
++
++def memories_to_csv(document: dict[str, Any]) -> str:
++    """Render an export document as CSV, one row per memory, for spreadsheets."""
++    buffer = io.StringIO()
++    writer = csv.writer(buffer, lineterminator="\n")
++    writer.writerow(CSV_COLUMNS)
++    for m in document["memories"]:
++        p = m["provenance"]
++        row = [
++            m["id"],
++            m["kind"],
++            m["title"],
++            m["body"],
++            m["status"],
++            m["confidence"],
++            p["source_type"],
++            p["author"],
++            p["source_ref"],
++            "; ".join(m["tags"]),
++            "; ".join(a["path"] + (f"::{a['symbol']}" if a["symbol"] else "") for a in m["anchors"]),
++            m["created_at"],
++            m["last_verified_at"],
++            m["superseded_by"],
++        ]
++        writer.writerow([_csv_cell(v) for v in row])
++    return buffer.getvalue()
++
++
+diff --git a/tests/test_memory_transfer.py b/tests/test_memory_transfer.py
+index e19cac3..564ca91 100644
+--- a/tests/test_memory_transfer.py
++++ b/tests/test_memory_transfer.py
+@@ -4,0 +5 @@ from __future__ import annotations
++import csv
+@@ -120,0 +122,18 @@ def test_cli_export_and_load(core: Core, tmp_path: Path) -> None:
++
++
++def test_cli_export_csv(core: Core, tmp_path: Path) -> None:
++    root = make_project(core, tmp_path / "a")
++    core.memory.add(root, NewMemory(MemoryKind.DECISION, "=SUM(1)", "line\nbreak, comma", HUMAN))
++    runner = CliRunner()
++    out = tmp_path / "memories.csv"
++    result = runner.invoke(
++        app, ["memory", "export", "-p", str(root), "-o", str(out), "--format", "csv"]
++    )
++    assert result.exit_code == 0, result.output
++    with out.open(newline="", encoding="utf-8") as handle:
++        rows = list(csv.DictReader(handle))
++    assert len(rows) == 1
++    assert rows[0]["title"] == "'=SUM(1)"  # not a live formula
++    assert rows[0]["body"] == "line\nbreak, comma"
++    bad = runner.invoke(app, ["memory", "export", "-p", str(root), "--format", "xml"])
++    assert bad.exit_code != 0

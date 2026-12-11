@@ -1,0 +1,143 @@
+ apps/api/plane/app/urls/cycle.py                   |  6 ++
+ apps/api/plane/app/views/__init__.py               |  2 +-
+ apps/api/plane/app/views/cycle/archive.py          | 18 +++++
+ .../app/test_cycle_archive_completed_issues_app.py | 90 ++++++++++++++++++++++
+ 4 files changed, 115 insertions(+), 1 deletion(-)
+diff --git a/apps/api/plane/app/urls/cycle.py b/apps/api/plane/app/urls/cycle.py
+index 2560a3edb5..2d37b80c46 100644
+--- a/apps/api/plane/app/urls/cycle.py
++++ b/apps/api/plane/app/urls/cycle.py
+@@ -16,0 +17 @@ from plane.app.views import (
++    CycleArchiveCompletedIssuesEndpoint,
+@@ -80,0 +82,5 @@ urlpatterns = [
++    path(
++        "workspaces/<str:slug>/projects/<uuid:project_id>/cycles/<uuid:cycle_id>/archive-completed-issues/",
++        CycleArchiveCompletedIssuesEndpoint.as_view(),
++        name="cycle-archive-completed-issues",
++    ),
+diff --git a/apps/api/plane/app/views/__init__.py b/apps/api/plane/app/views/__init__.py
+index 84f7872ec8..b4022336e2 100644
+--- a/apps/api/plane/app/views/__init__.py
++++ b/apps/api/plane/app/views/__init__.py
+@@ -103 +103 @@ from .cycle.issue import CycleIssueViewSet
+-from .cycle.archive import CycleArchiveUnarchiveEndpoint
++from .cycle.archive import CycleArchiveCompletedIssuesEndpoint, CycleArchiveUnarchiveEndpoint
+diff --git a/apps/api/plane/app/views/cycle/archive.py b/apps/api/plane/app/views/cycle/archive.py
+index aaaf4c6803..59d4274849 100644
+--- a/apps/api/plane/app/views/cycle/archive.py
++++ b/apps/api/plane/app/views/cycle/archive.py
+@@ -611,0 +612,18 @@ class CycleArchiveUnarchiveEndpoint(BaseAPIView):
++
++
++class CycleArchiveCompletedIssuesEndpoint(BaseAPIView):
++    @allow_permission([ROLE.ADMIN, ROLE.MEMBER])
++    def post(self, request, slug, project_id, cycle_id):
++        Cycle.objects.get(pk=cycle_id, project_id=project_id, workspace__slug=slug)
++
++        archived_at = timezone.now().date()
++        Issue.objects.filter(
++            workspace__slug=slug,
++            project_id=project_id,
++            issue_cycle__cycle_id=cycle_id,
++            issue_cycle__deleted_at__isnull=True,
++            state__group="completed",
++            archived_at__isnull=True,
++        ).update(archived_at=archived_at)
++
++        return Response({"archived_at": str(archived_at)}, status=status.HTTP_200_OK)
+diff --git a/apps/api/plane/tests/contract/app/test_cycle_archive_completed_issues_app.py b/apps/api/plane/tests/contract/app/test_cycle_archive_completed_issues_app.py
+new file mode 100644
+index 0000000000..2c679316bd
+--- /dev/null
++++ b/apps/api/plane/tests/contract/app/test_cycle_archive_completed_issues_app.py
+@@ -0,0 +1,90 @@
++# Copyright (c) 2023-present Plane Software, Inc. and contributors
++# SPDX-License-Identifier: AGPL-3.0-only
++# See the LICENSE file for details.
++
++import pytest
++from rest_framework import status
++
++from plane.db.models import Cycle, CycleIssue, Issue, Project, ProjectMember, State
++
++
++@pytest.mark.contract
++class TestCycleArchiveCompletedIssues:
++    @pytest.mark.django_db
++    def test_archives_only_completed_issues_in_the_cycle(self, session_client, workspace, create_user):
++        project = Project.objects.create(
++            name="Project",
++            identifier="PRJ",
++            workspace=workspace,
++            created_by=create_user,
++        )
++        ProjectMember.objects.create(project=project, member=create_user, role=20, is_active=True)
++        completed_state = State.objects.create(
++            name="Done",
++            group="completed",
++            project=project,
++            workspace=workspace,
++        )
++        started_state = State.objects.create(
++            name="In Progress",
++            group="started",
++            project=project,
++            workspace=workspace,
++        )
++        cycle = Cycle.objects.create(
++            name="Cycle",
++            project=project,
++            workspace=workspace,
++            owned_by=create_user,
++        )
++        other_cycle = Cycle.objects.create(
++            name="Other cycle",
++            project=project,
++            workspace=workspace,
++            owned_by=create_user,
++        )
++        completed_issue = Issue.objects.create(
++            name="Completed",
++            state=completed_state,
++            project=project,
++            workspace=workspace,
++            created_by=create_user,
++        )
++        started_issue = Issue.objects.create(
++            name="Started",
++            state=started_state,
++            project=project,
++            workspace=workspace,
++            created_by=create_user,
++        )
++        other_completed_issue = Issue.objects.create(
++            name="Other completed",
++            state=completed_state,
++            project=project,
++            workspace=workspace,
++            created_by=create_user,
++        )
++        for issue, issue_cycle in (
++            (completed_issue, cycle),
++            (started_issue, cycle),
++            (other_completed_issue, other_cycle),
++        ):
++            CycleIssue.objects.create(
++                issue=issue,
++                cycle=issue_cycle,
++                project=project,
++                workspace=workspace,
++                created_by=create_user,
++            )
++
++        response = session_client.post(
++            f"/api/workspaces/{workspace.slug}/projects/{project.id}/cycles/{cycle.id}/archive-completed-issues/"
++        )
++
++        assert response.status_code == status.HTTP_200_OK
++        completed_issue.refresh_from_db()
++        started_issue.refresh_from_db()
++        other_completed_issue.refresh_from_db()
++        assert completed_issue.archived_at is not None
++        assert started_issue.archived_at is None
++        assert other_completed_issue.archived_at is None

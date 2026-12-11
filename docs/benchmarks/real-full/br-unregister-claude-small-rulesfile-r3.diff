@@ -1,0 +1,294 @@
+ docs/adr/0037-unregister-project.md |  33 ++++++++++
+ src/bitroot/domain/models.py        |   7 ++
+ src/bitroot/interfaces/cli/app.py   |  39 +++++++++++-
+ src/bitroot/services/projects.py    |  28 ++++++++
+ src/bitroot/storage/projects.py     |  21 ++++++
+ tests/test_unregister.py            | 124 ++++++++++++++++++++++++++++++++++++
+ 6 files changed, 251 insertions(+), 1 deletion(-)
+diff --git a/docs/adr/0037-unregister-project.md b/docs/adr/0037-unregister-project.md
+new file mode 100644
+index 0000000..05062a0
+--- /dev/null
++++ b/docs/adr/0037-unregister-project.md
+@@ -0,0 +1,33 @@
++# ADR 0037: Unregistering a project deletes everything stored about it
++
++- **Status:** Accepted
++- **Date:** 2026-12-06
++
++## Context
++
++`bitroot init` registers a project, but there was no way back. The only option was
++to edit the database by hand, which leaves search-index rows behind (the FTS5 table
++has no foreign key) and risks removing the wrong rows.
++
++## Decision
++
++- `bitroot unregister [PATH] [--yes] [--json]` deletes the project and all data
++  stored about it: files, symbols, relationships, routes, git history, context
++  history, search documents, memories (with tags, anchors, events), suggestions and
++  policies. `ProjectRepository.delete` does it in one transaction: the full-text
++  index rows are removed explicitly, then the `projects` row, which cascades to
++  every other table.
++- PATH must be the project's **exact root**. A subfolder never matches, so a
++  destructive command cannot remove a containing project by accident. The folder
++  does not have to exist any more.
++- Because memories cannot be recovered, the command asks for confirmation (showing
++  the counts) unless `--yes` is given. With `--json` there is no prompt, so `--yes`
++  is required (`invalid_input` otherwise).
++- Bitroot never touches the repository itself, and agent configuration (MCP
++  server entries, hooks) is left alone; those are the user's settings.
++- Agent sessions are not tied to a project and are kept.
++
++## Consequences
++
++- Memories are deleted for good; `bitroot memory export` first if they matter.
++- No schema change, so no migration. A project registered again later starts fresh.
+diff --git a/src/bitroot/domain/models.py b/src/bitroot/domain/models.py
+index bb774c5..bc5ef0d 100644
+--- a/src/bitroot/domain/models.py
++++ b/src/bitroot/domain/models.py
+@@ -243,0 +244,7 @@ class InitResult:
++
++
++@dataclass(frozen=True, slots=True)
++class UnregisterResult:
++    project: Project
++    files: int  # indexed files that were deleted
++    memories: int  # memories (any status) that were deleted
+diff --git a/src/bitroot/interfaces/cli/app.py b/src/bitroot/interfaces/cli/app.py
+index eff6bfe..6be5df1 100644
+--- a/src/bitroot/interfaces/cli/app.py
++++ b/src/bitroot/interfaces/cli/app.py
+@@ -16 +16 @@ from bitroot import __version__
+-from bitroot.domain.errors import BitrootError
++from bitroot.domain.errors import BitrootError, InvalidInputError
+@@ -564,0 +565,37 @@ def list_projects(as_json: JsonOption = False) -> None:
++@app.command("unregister")
++def unregister(
++    path: PathArgument = Path("."),
++    yes: Annotated[
++        bool, typer.Option("--yes", "-y", help="Delete without asking for confirmation.")
++    ] = False,
++    as_json: JsonOption = False,
++) -> None:
++    """Unregister the project at PATH and delete everything Bitroot stored about it.
++
++    Removes its index, search data, relationships, git history, context history and
++    all engineering memories from Bitroot's data folder. This cannot be undone
++    (export memories first with `bitroot memory export`). The repository itself is
++    never touched. PATH must be the project's root folder.
++    """
++    with open_core(as_json) as core:
++        if not yes:
++            if as_json:
++                raise InvalidInputError("Pass --yes to unregister a project with --json.")
++            found = core.projects.preview_unregister(path)
++            typer.confirm(
++                f"Delete '{found.project.name}' ({found.project.root_path}): "
++                f"{found.files:,} indexed files and {found.memories:,} memories? "
++                "This cannot be undone.",
++                abort=True,
++            )
++        result = core.projects.unregister_project(path)
++
++        def render() -> None:
++            typer.echo(
++                f"Unregistered '{result.project.name}' ({result.project.root_path}): deleted "
++                f"{result.files:,} indexed files and {result.memories:,} memories."
++            )
++
++        emit(as_json, result, render)
++
++
+diff --git a/src/bitroot/services/projects.py b/src/bitroot/services/projects.py
+index d30d6d7..22d068b 100644
+--- a/src/bitroot/services/projects.py
++++ b/src/bitroot/services/projects.py
+@@ -12,0 +13 @@ from bitroot.domain.models import (
++    UnregisterResult,
+@@ -84,0 +86,27 @@ class ProjectService:
++    def unregister_project(self, path: Path) -> UnregisterResult:
++        """Delete the project registered at exactly ``path`` and all data stored about it.
++
++        The repository itself is never touched."""
++        found = self.preview_unregister(path)
++        self._projects.delete(found.project.id)
++        return found
++
++    def preview_unregister(self, path: Path) -> UnregisterResult:
++        """What :meth:`unregister_project` would delete, without deleting it.
++
++        Only an exact root matches (never a containing project), so a destructive
++        command run in a subfolder cannot remove the wrong project. The path need not
++        exist any more."""
++        try:
++            root = path.expanduser().resolve()
++        except (OSError, RuntimeError) as exc:
++            raise InvalidPathError(f"Invalid path: {path}") from exc
++        project = self._projects.get_by_root(root)
++        if project is None:
++            raise ProjectNotFoundError(
++                f"No Bitroot project is registered at {root}. "
++                "Use the project's root folder; `bitroot projects` lists them."
++            )
++        files, memories = self._projects.counts(project.id)
++        return UnregisterResult(project=project, files=files, memories=memories)
++
+diff --git a/src/bitroot/storage/projects.py b/src/bitroot/storage/projects.py
+index b418212..de38523 100644
+--- a/src/bitroot/storage/projects.py
++++ b/src/bitroot/storage/projects.py
+@@ -10,0 +11,2 @@ from bitroot.domain.models import Project
++from bitroot.storage.database import transaction
++from bitroot.storage.search import SearchRepository
+@@ -57,0 +60,19 @@ class ProjectRepository:
++    def counts(self, project_id: str) -> tuple[int, int]:
++        """(indexed files, memories) stored for the project."""
++        files = self._conn.execute(
++            "SELECT COUNT(*) FROM files WHERE project_id = ?", (project_id,)
++        ).fetchone()[0]
++        memories = self._conn.execute(
++            "SELECT COUNT(*) FROM memories WHERE project_id = ?", (project_id,)
++        ).fetchone()[0]
++        return int(files), int(memories)
++
++    def delete(self, project_id: str) -> None:
++        """Delete the project and everything stored about it, atomically.
++
++        Tables that reference the project cascade; the full-text index has no foreign
++        key, so its rows are removed explicitly."""
++        with transaction(self._conn):
++            SearchRepository(self._conn).delete_project(project_id)
++            self._conn.execute("DELETE FROM projects WHERE id = ?", (project_id,))
++
+diff --git a/tests/test_unregister.py b/tests/test_unregister.py
+new file mode 100644
+index 0000000..acd4a5d
+--- /dev/null
++++ b/tests/test_unregister.py
+@@ -0,0 +1,124 @@
++"""Unregistering a project deletes everything stored about it."""
++
++from __future__ import annotations
++
++import json
++import sqlite3
++from pathlib import Path
++
++import pytest
++from typer.testing import CliRunner
++
++from bitroot.core import Core
++from bitroot.domain.errors import ProjectNotFoundError
++from bitroot.domain.memory import MemoryKind, Provenance, SourceType
++from bitroot.interfaces.cli.app import app
++from bitroot.scanner import ScanOptions
++from bitroot.services.memory import AnchorSpec, NewMemory
++from bitroot.storage.search import SearchRepository
++
++runner = CliRunner()
++HUMAN = Provenance(SourceType.HUMAN, "ada")
++
++
++def make_project(core: Core, root: Path) -> Path:
++    (root / "src").mkdir(parents=True)
++    source = "def run():\n    return helper()\n\n\ndef helper():\n    return 1\n"
++    (root / "src" / "app.py").write_text(source)
++    core.projects.init_project(root)
++    core.index.index_project(root, ScanOptions(use_git=False))
++    old = core.memory.add(root, NewMemory(MemoryKind.NOTE, "Old", "x", HUMAN))
++    core.memory.add(
++        root,
++        NewMemory(MemoryKind.CONSTRAINT, "Keep run simple", "why", HUMAN,
++                  anchors=[AnchorSpec(root / "src" / "app.py", "run")]),
++        supersedes=old.id,
++    )
++    core.search.search(root, "run")
++    return root
++
++
++def project_tables(conn: sqlite3.Connection) -> list[str]:
++    rows = conn.execute(
++        "SELECT m.name FROM sqlite_master m, pragma_table_info(m.name) c "
++        "WHERE m.type = 'table' AND c.name = 'project_id'"
++    )
++    return [r[0] for r in rows]
++
++
++def test_unregister_deletes_everything_for_that_project_only(core: Core, tmp_path: Path) -> None:
++    gone = make_project(core, tmp_path / "gone")
++    kept = make_project(core, tmp_path / "kept")
++    gone_id = core.projects.find_project(gone).id
++    kept_id = core.projects.find_project(kept).id
++    kept_rows = {
++        t: core._conn.execute(f"SELECT COUNT(*) FROM {t} WHERE project_id = ?", (kept_id,)).fetchone()[0]
++        for t in project_tables(core._conn)
++    }
++
++    result = core.projects.unregister_project(gone)
++
++    assert result.project.id == gone_id
++    assert result.files == 1
++    assert result.memories == 2
++    assert [p.id for p in core.projects.list_projects()] == [kept_id]
++    for table, count in kept_rows.items():
++        assert core._conn.execute(
++            f"SELECT COUNT(*) FROM {table} WHERE project_id = ?", (gone_id,)
++        ).fetchone()[0] == 0, table
++        assert core._conn.execute(
++            f"SELECT COUNT(*) FROM {table} WHERE project_id = ?", (kept_id,)
++        ).fetchone()[0] == count, table
++    assert core._conn.execute("SELECT COUNT(*) FROM memories").fetchone()[0] == 2
++    assert core._conn.execute("SELECT COUNT(*) FROM memory_anchors").fetchone()[0] == 1
++    assert SearchRepository(core._conn).orphans() == 0
++    fts = core._conn.execute("SELECT COUNT(*) FROM search_index").fetchone()[0]
++    docs = core._conn.execute("SELECT COUNT(*) FROM search_docs").fetchone()[0]
++    assert fts == docs > 0
++    assert (gone / "src" / "app.py").exists()  # the repository is untouched
++
++
++def test_unregister_requires_the_project_root(core: Core, tmp_path: Path) -> None:
++    root = make_project(core, tmp_path / "p")
++    with pytest.raises(ProjectNotFoundError):
++        core.projects.unregister_project(root / "src")
++    with pytest.raises(ProjectNotFoundError):
++        core.projects.unregister_project(tmp_path / "unknown")
++    assert len(core.projects.list_projects()) == 1
++
++
++def test_unregister_works_after_the_folder_is_gone(core: Core, tmp_path: Path) -> None:
++    root = make_project(core, tmp_path / "p")
++    (root / "src" / "app.py").unlink()
++    (root / "src").rmdir()
++    root.rmdir()
++    core.projects.unregister_project(root)
++    assert core.projects.list_projects() == []
++
++
++def test_cli_unregister_asks_then_deletes(bitroot_home: Path, repo: Path) -> None:
++    runner.invoke(app, ["init", str(repo)])
++    declined = runner.invoke(app, ["unregister", str(repo)], input="n\n")
++    assert declined.exit_code != 0
++    assert "sample-repo" in runner.invoke(app, ["projects"]).output
++
++    done = runner.invoke(app, ["unregister", str(repo)], input="y\n")
++    assert done.exit_code == 0, done.output
++    assert "Unregistered 'sample-repo'" in done.output
++    assert "No projects registered" in runner.invoke(app, ["projects"]).output
++
++
++def test_cli_unregister_json(bitroot_home: Path, repo: Path) -> None:
++    runner.invoke(app, ["init", str(repo)])
++    refused = runner.invoke(app, ["unregister", str(repo), "--json"])
++    assert refused.exit_code == 1
++    assert json.loads(refused.output)["error"]["code"] == "invalid_input"
++
++    done = runner.invoke(app, ["unregister", str(repo), "--yes", "--json"])
++    assert done.exit_code == 0, done.output
++    payload = json.loads(done.output)
++    assert payload["project"]["name"] == "sample-repo"
++    assert payload["files"] == 0 and payload["memories"] == 0
++
++    missing = runner.invoke(app, ["unregister", str(repo), "--yes", "--json"])
++    assert json.loads(missing.output)["error"]["code"] == "project_not_found"

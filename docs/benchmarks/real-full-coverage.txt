@@ -1,0 +1,35 @@
+# real_eval_full.py coverage, 2026-12-05, HEAD 47404d0 + uncommitted Stage 1 files; ADR 0039 ranking
+small plane-stale-issues             P2 in briefing; P3 in briefing; P10 in briefing; P1 not a candidate
+small plane-bulk-priority            P2 in briefing; P3 in briefing; P4 in briefing; P1 not a candidate
+small plane-cycle-duplicate          P2 in briefing; P3 in briefing; P1 not a candidate
+small plane-comment-edit-window      P10 in briefing; P1 below floor
+small plane-issue-reopen             P10 in briefing; P4 in briefing; P1 not a candidate
+small plane-label-usage              P7 below floor; P6 not a candidate; P5 in briefing; P1 not a candidate
+small plane-cycle-progress-tooltip   P5 not a candidate; P9 not a candidate; P6 not a candidate; P1 not a candidate
+small plane-unestimated-banner       P5 not a candidate; P6 not a candidate; P7 not a candidate; P1 not a candidate
+small br-memory-expiry               B3 in briefing; B1 in briefing; B8 in briefing; B9 in briefing
+small br-unregister                  B6 in briefing; B8 in briefing; B4 below floor; B9 not a candidate
+small br-doctor-report               B5 below floor; B1 in briefing; B9 not a candidate
+small br-memory-cap                  B2 in briefing; B8 in briefing; B4 in briefing; B9 not a candidate
+small br-project-rename              B6 in briefing; B2 in briefing; B8 not a candidate; B9 not a candidate
+small br-index-exclude               B5 in briefing; B3 in briefing; B8 below floor; B9 below floor
+small br-memory-owner                B3 below floor; B8 in briefing; B4 in briefing; B9 not a candidate
+small br-update-check                B7 in briefing; B1 in briefing; B9 not a candidate
+large plane-stale-issues             P2 in briefing; P3 truncation #15; P10 in briefing; P1 not a candidate
+large plane-bulk-priority            P2 in briefing; P3 truncation #14; P4 in briefing; P1 not a candidate
+large plane-cycle-duplicate          P2 in briefing; P3 truncation #13; P1 not a candidate
+large plane-comment-edit-window      P10 truncation #9; P1 not a candidate
+large plane-issue-reopen             P10 in briefing; P4 in briefing; P1 not a candidate
+large plane-label-usage              P7 not a candidate; P6 not a candidate; P5 not a candidate; P1 not a candidate
+large plane-cycle-progress-tooltip   P5 not a candidate; P9 not a candidate; P6 not a candidate; P1 not a candidate
+large plane-unestimated-banner       P5 not a candidate; P6 not a candidate; P7 not a candidate; P1 not a candidate
+large br-memory-expiry               B3 below floor; B1 in briefing; B8 truncation #34; B9 not a candidate
+large br-unregister                  B6 in briefing; B8 in briefing; B4 not a candidate; B9 not a candidate
+large br-doctor-report               B5 not a candidate; B1 truncation #17; B9 not a candidate
+large br-memory-cap                  B2 per-file cap; B8 truncation #11; B4 per-file cap; B9 not a candidate
+large br-project-rename              B6 truncation #43; B2 per-file cap; B8 not a candidate; B9 not a candidate
+large br-index-exclude               B5 truncation #16; B3 per-file cap; B8 not a candidate; B9 not a candidate
+large br-memory-owner                B3 below floor; B8 in briefing; B4 per-file cap; B9 not a candidate
+large br-update-check                B7 per-file cap; B1 truncation #10; B9 not a candidate
+small below floor 7, in briefing 30, not a candidate 21
+large below floor 2, in briefing 11, not a candidate 29, per-file cap 6, truncation 10

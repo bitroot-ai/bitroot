@@ -1,0 +1,155 @@
+[
+ {
+  "id": "promo-codes",
+  "task": "Let promoters create discount codes that take a percentage off an order, each usable a limited number of times.",
+  "expected": [
+   "s-migration"
+  ],
+  "also": [
+   "or-pence",
+   "p-tests",
+   "p-changelog",
+   "p-lint",
+   "p-types"
+  ],
+  "relevant": [
+   "or-fee",
+   "db-tx",
+   "api-auth",
+   "h-promoter"
+  ]
+ },
+ {
+  "id": "welsh-checkout",
+  "task": "Offer the checkout page in Welsh for customers who choose it.",
+  "expected": [
+   "s-i18n"
+  ],
+  "also": [
+   "i18n-fallback",
+   "p-tests",
+   "p-changelog",
+   "p-lint",
+   "p-types"
+  ],
+  "relevant": [
+   "pg-nojs",
+   "pg-escape"
+  ]
+ },
+ {
+  "id": "seat-hold",
+  "task": "Hold the chosen seats for 10 minutes while the customer pays, then give them back if they don't.",
+  "expected": [
+   "h-seat"
+  ],
+  "also": [
+   "st-release",
+   "clk-now",
+   "s-migration",
+   "p-tests",
+   "p-changelog",
+   "p-lint",
+   "p-types"
+  ],
+  "relevant": [
+   "db-tx",
+   "st-wheelchair"
+  ]
+ },
+ {
+  "id": "qr-library",
+  "task": "Replace our home-made QR code generator with the segno library.",
+  "expected": [
+   "s-deps"
+  ],
+  "also": [
+   "tk-qr",
+   "p-tests",
+   "p-changelog",
+   "p-lint",
+   "p-types"
+  ],
+  "relevant": []
+ },
+ {
+  "id": "tickets-left",
+  "task": "Partners want to know how many tickets are left for an event; add that to what the events endpoint returns.",
+  "expected": [
+   "s-api"
+  ],
+  "also": [
+   "vn-capacity",
+   "api-auth",
+   "p-tests",
+   "p-changelog",
+   "p-lint",
+   "p-types"
+  ],
+  "relevant": [
+   "api-page"
+  ]
+ },
+ {
+  "id": "partial-refund",
+  "task": "Let box office staff refund some of the tickets in an order, such as one of four.",
+  "expected": [
+   "h-refund"
+  ],
+  "also": [
+   "rf-fee",
+   "tk-void",
+   "or-pence",
+   "rf-cutoff",
+   "p-tests",
+   "p-changelog",
+   "p-lint",
+   "p-types"
+  ],
+  "relevant": [
+   "pay-idem",
+   "h-card",
+   "db-tx"
+  ]
+ },
+ {
+  "id": "doors-reminder",
+  "task": "Email ticket holders the day before the event, with the time the doors open.",
+  "expected": [
+   "nt-queue"
+  ],
+  "also": [
+   "s-i18n",
+   "ev-tz",
+   "clk-now",
+   "p-tests",
+   "p-changelog",
+   "p-lint",
+   "p-types"
+  ],
+  "relevant": [
+   "nt-unsub",
+   "ev-doors"
+  ]
+ },
+ {
+  "id": "birth-date",
+  "task": "Ask buyers for their date of birth at checkout for over-18 events and keep it with the order.",
+  "expected": [
+   "h-age"
+  ],
+  "also": [
+   "s-migration",
+   "s-i18n",
+   "p-tests",
+   "p-changelog",
+   "p-lint",
+   "p-types"
+  ],
+  "relevant": [
+   "pg-nojs",
+   "pg-escape",
+   "h-card"
+  ]
+ }
+]

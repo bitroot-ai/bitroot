@@ -1,0 +1,129 @@
+ apps/api/plane/app/urls/cycle.py            |   6 ++
+ apps/api/plane/app/views/__init__.py        |   1 +
+ apps/api/plane/app/views/cycle/duplicate.py | 101 ++++++++++++++++++++++++++++
+ 3 files changed, 108 insertions(+)
+diff --git a/apps/api/plane/app/urls/cycle.py b/apps/api/plane/app/urls/cycle.py
+index 2560a3edb5..3b2622e1ae 100644
+--- a/apps/api/plane/app/urls/cycle.py
++++ b/apps/api/plane/app/urls/cycle.py
+@@ -17,0 +18 @@ from plane.app.views import (
++    CycleDuplicateEndpoint,
+@@ -21,0 +23,5 @@ urlpatterns = [
++    path(
++        "workspaces/<str:slug>/projects/<uuid:project_id>/cycles/<uuid:cycle_id>/duplicate/",
++        CycleDuplicateEndpoint.as_view(),
++        name="project-cycle-duplicate",
++    ),
+diff --git a/apps/api/plane/app/views/__init__.py b/apps/api/plane/app/views/__init__.py
+index 84f7872ec8..d1027623dc 100644
+--- a/apps/api/plane/app/views/__init__.py
++++ b/apps/api/plane/app/views/__init__.py
+@@ -103,0 +104 @@ from .cycle.archive import CycleArchiveUnarchiveEndpoint
++from .cycle.duplicate import CycleDuplicateEndpoint
+diff --git a/apps/api/plane/app/views/cycle/duplicate.py b/apps/api/plane/app/views/cycle/duplicate.py
+new file mode 100644
+index 0000000000..c32268084a
+--- /dev/null
++++ b/apps/api/plane/app/views/cycle/duplicate.py
+@@ -0,0 +1,101 @@
++# Copyright (c) 2023-present Plane Software, Inc. and contributors
++# SPDX-License-Identifier: AGPL-3.0-only
++# See the LICENSE file for details.
++
++# Python imports
++import json
++
++# Django imports
++from django.core import serializers
++from django.db import transaction
++from django.utils import timezone
++
++# Third party imports
++from rest_framework import status
++from rest_framework.response import Response
++
++# Module imports
++from .. import BaseAPIView
++from plane.app.permissions import allow_permission, ROLE
++from plane.app.serializers import CycleSerializer
++from plane.bgtasks.issue_activities_task import issue_activity
++from plane.db.models import Cycle, CycleIssue
++from plane.utils.host import base_host
++
++COPY_SUFFIX = " (copy)"
++NAME_MAX_LENGTH = 255
++
++
++class CycleDuplicateEndpoint(BaseAPIView):
++    @allow_permission([ROLE.ADMIN, ROLE.MEMBER])
++    def post(self, request, slug, project_id, cycle_id):
++        """Copy a cycle into a new draft cycle holding the same issues."""
++        cycle = Cycle.objects.filter(
++            pk=cycle_id,
++            project_id=project_id,
++            workspace__slug=slug,
++            deleted_at__isnull=True,
++        ).first()
++        if cycle is None:
++            return Response({"error": "Cycle not found"}, status=status.HTTP_404_NOT_FOUND)
++
++        with transaction.atomic():
++            new_cycle = self._copy_cycle(cycle, request.user)
++            created_records = self._copy_issues(cycle, new_cycle)
++
++        self._record_activity(request, project_id, created_records)
++        return Response(CycleSerializer(new_cycle).data, status=status.HTTP_201_CREATED)
++
++    def _copy_cycle(self, cycle: Cycle, user) -> Cycle:
++        # Truncate the original so the suffix never overflows the column.
++        name = cycle.name[: NAME_MAX_LENGTH - len(COPY_SUFFIX)] + COPY_SUFFIX
++        # Dates are left empty: a cycle without dates is a draft.
++        return Cycle.objects.create(
++            name=name,
++            description=cycle.description,
++            project_id=cycle.project_id,
++            workspace_id=cycle.workspace_id,
++            owned_by=user,
++            view_props=cycle.view_props,
++            logo_props=cycle.logo_props,
++            timezone=cycle.timezone,
++        )
++
++    def _copy_issues(self, cycle: Cycle, new_cycle: Cycle) -> list:
++        issue_ids = CycleIssue.objects.filter(
++            cycle_id=cycle.id,
++            deleted_at__isnull=True,
++            issue__deleted_at__isnull=True,
++        ).values_list("issue_id", flat=True)
++        return CycleIssue.objects.bulk_create(
++            [
++                CycleIssue(
++                    issue_id=issue_id,
++                    cycle=new_cycle,
++                    project_id=new_cycle.project_id,
++                    workspace_id=new_cycle.workspace_id,
++                )
++                for issue_id in issue_ids
++            ],
++            batch_size=100,
++        )
++
++    def _record_activity(self, request, project_id, created_records: list) -> None:
++        if not created_records:
++            return
++        issue_activity.delay(
++            type="cycle.activity.created",
++            requested_data=json.dumps({"cycles_list": []}),
++            actor_id=str(request.user.id),
++            issue_id=None,
++            project_id=str(project_id),
++            current_instance=json.dumps(
++                {
++                    "updated_cycle_issues": [],
++                    "created_cycle_issues": serializers.serialize("json", created_records),
++                }
++            ),
++            epoch=int(timezone.now().timestamp()),
++            notification=True,
++            origin=base_host(request=request, is_app=True),
++        )

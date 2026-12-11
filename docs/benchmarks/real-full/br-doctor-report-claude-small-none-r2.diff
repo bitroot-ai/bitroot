@@ -1,0 +1,55 @@
+ src/bitroot/interfaces/cli/app.py | 47 ++++++++++++++++++++++++++++++---------
+ 1 file changed, 37 insertions(+), 10 deletions(-)
+diff --git a/src/bitroot/interfaces/cli/app.py b/src/bitroot/interfaces/cli/app.py
+index eff6bfe..e3fe1d6 100644
+--- a/src/bitroot/interfaces/cli/app.py
++++ b/src/bitroot/interfaces/cli/app.py
+@@ -572,0 +573,8 @@ def doctor(
++    report_file: Annotated[
++        Path | None,
++        typer.Option(
++            "--report",
++            help="Also save the findings as JSON to this file, to attach to a bug report.",
++            dir_okay=False,
++        ),
++    ] = None,
+@@ -600,10 +608,29 @@ def doctor(
+-        emit(
+-            as_json,
+-            {
+-                "project": report.project,
+-                "health": report.health,
+-                "findings": report.findings,
+-                "repaired": report.repaired,
+-            },
+-            render,
+-        )
++        payload = {
++            "project": report.project,
++            "health": report.health,
++            "findings": report.findings,
++            "repaired": report.repaired,
++        }
++        if report_file is not None:
++            import json
++            import platform
++
++            from bitroot.domain.serialization import to_jsonable
++
++            document = {
++                "bitroot_version": __version__,
++                "python": platform.python_version(),
++                "platform": platform.platform(),
++                "generated_at": datetime.now().astimezone().isoformat(timespec="seconds"),
++                **payload,
++            }
++            try:
++                report_file.write_text(
++                    json.dumps(to_jsonable(document), indent=2) + "\n", encoding="utf-8"
++                )
++            except OSError as exc:
++                typer.secho(f"Could not write report to {report_file}: {exc}", err=True, fg="red")
++                raise typer.Exit(code=2) from exc
++            if not as_json:
++                typer.echo(f"Report saved to {report_file}")
++        emit(as_json, payload, render)

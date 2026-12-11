@@ -1,0 +1,94 @@
+ src/bitroot/core.py               |  2 +-
+ src/bitroot/interfaces/cli/app.py | 29 +++++++++++++++++++++++++++++
+ src/bitroot/services/projects.py  | 26 +++++++++++++++++++++++++-
+ src/bitroot/storage/projects.py   |  7 +++++++
+ 4 files changed, 62 insertions(+), 2 deletions(-)
+diff --git a/src/bitroot/core.py b/src/bitroot/core.py
+index 0a14923..bcc5368 100644
+--- a/src/bitroot/core.py
++++ b/src/bitroot/core.py
+@@ -59 +59 @@ class Core:
+-        self.projects = ProjectService(ProjectRepository(conn))
++        self.projects = ProjectService(ProjectRepository(conn), conn=conn, search=search)
+diff --git a/src/bitroot/interfaces/cli/app.py b/src/bitroot/interfaces/cli/app.py
+index eff6bfe..b9be62f 100644
+--- a/src/bitroot/interfaces/cli/app.py
++++ b/src/bitroot/interfaces/cli/app.py
+@@ -86,0 +87,29 @@ def init(
++@app.command()
++def unregister(
++    path: PathArgument = Path("."),
++    yes: Annotated[bool, typer.Option("--yes", "-y", help="Do not ask for confirmation.")] = False,
++    as_json: JsonOption = False,
++) -> None:
++    """Unregister the project containing PATH and delete everything Bitroot stored about it.
++
++    Removes its index, memories, suggestions, search data, git history and context
++    history from Bitroot's database. The repository itself is never touched.
++    """
++    with open_core(as_json) as core:
++        project = core.projects.find_project(path)
++        if not yes:
++            if as_json:
++                raise typer.BadParameter("--yes is required with --json")
++            typer.confirm(
++                f"Delete all Bitroot data (including memories) for '{project.name}' "
++                f"at {project.root_path}?",
++                abort=True,
++            )
++        removed = core.projects.unregister(path)
++
++        def render() -> None:
++            typer.echo(f"Unregistered project '{removed.name}' ({removed.root_path}).")
++
++        emit(as_json, {"unregistered": removed}, render)
++
++
+diff --git a/src/bitroot/services/projects.py b/src/bitroot/services/projects.py
+index d30d6d7..4fca5b7 100644
+--- a/src/bitroot/services/projects.py
++++ b/src/bitroot/services/projects.py
+@@ -5,0 +6 @@ from collections.abc import Callable
++import sqlite3
+@@ -16,0 +18 @@ from bitroot.domain.models import (
++from bitroot.storage.database import transaction
+@@ -17,0 +20 @@ from bitroot.storage.projects import ProjectRepository
++from bitroot.storage.search import SearchRepository
+@@ -32 +35,5 @@ class ProjectService:
+-        self, projects: ProjectRepository, clock: Callable[[], datetime] = utc_now
++        self,
++        projects: ProjectRepository,
++        clock: Callable[[], datetime] = utc_now,
++        conn: sqlite3.Connection | None = None,
++        search: SearchRepository | None = None,
+@@ -35,0 +43,2 @@ class ProjectService:
++        self._conn = conn
++        self._search = search
+@@ -84,0 +94,15 @@ class ProjectService:
++    def unregister(self, path: Path) -> Project:
++        """Unregister the project whose root is ``path`` (or contains it) and delete
++        everything stored about it: index, structure, relationships, search documents,
++        memories, suggestions, git history and context history. Nothing in the
++        repository itself is touched."""
++        project = self.find_project(path)
++        if self._conn is None:
++            self._projects.delete(project.id)
++            return project
++        with transaction(self._conn):
++            if self._search is not None:
++                self._search.delete_project(project.id)
++            self._projects.delete(project.id)
++        return project
++
+diff --git a/src/bitroot/storage/projects.py b/src/bitroot/storage/projects.py
+index b418212..32a6e05 100644
+--- a/src/bitroot/storage/projects.py
++++ b/src/bitroot/storage/projects.py
+@@ -57,0 +58,7 @@ class ProjectRepository:
++    def delete(self, project_id: str) -> None:
++        """Delete the project row; foreign keys cascade to everything stored under it.
++        (The FTS5 search_index has no foreign key; the caller clears it first.)"""
++        # Suggestions point at memories without a cascade, so they go first.
++        self._conn.execute("DELETE FROM memory_suggestions WHERE project_id = ?", (project_id,))
++        self._conn.execute("DELETE FROM projects WHERE id = ?", (project_id,))
++

@@ -1,0 +1,93 @@
+ .../issue-layouts/roots/project-layout-root.tsx    |  2 +
+ .../issue-layouts/unestimated-issues-banner.tsx    | 67 ++++++++++++++++++++++
+ packages/i18n/src/locales/en/work-item.json        |  3 +
+ 3 files changed, 72 insertions(+)
+diff --git a/apps/web/components/issues/issue-layouts/roots/project-layout-root.tsx b/apps/web/components/issues/issue-layouts/roots/project-layout-root.tsx
+index 8e56cfdc00..54d70bae6a 100644
+--- a/apps/web/components/issues/issue-layouts/roots/project-layout-root.tsx
++++ b/apps/web/components/issues/issue-layouts/roots/project-layout-root.tsx
+@@ -20,0 +21 @@ import { IssuesStoreContext } from "@/hooks/use-issue-layout-store";
++import { UnestimatedIssuesBanner } from "../unestimated-issues-banner";
+@@ -81,0 +83 @@ export const ProjectLayoutRoot = observer(function ProjectLayoutRoot() {
++            <UnestimatedIssuesBanner projectId={projectId} />
+diff --git a/apps/web/components/issues/issue-layouts/unestimated-issues-banner.tsx b/apps/web/components/issues/issue-layouts/unestimated-issues-banner.tsx
+new file mode 100644
+index 0000000000..8b0064600f
+--- /dev/null
++++ b/apps/web/components/issues/issue-layouts/unestimated-issues-banner.tsx
+@@ -0,0 +1,67 @@
++/**
++ * Copyright (c) 2023-present Plane Software, Inc. and contributors
++ * SPDX-License-Identifier: AGPL-3.0-only
++ * See the LICENSE file for details.
++ */
++
++import { observer } from "mobx-react";
++// plane imports
++import { useTranslation } from "@plane/i18n";
++// hooks
++import { useIssueDetail } from "@/hooks/store/use-issue-detail";
++import { useIssues } from "@/hooks/store/use-issues";
++import { useProject } from "@/hooks/store/use-project";
++import { useProjectState } from "@/hooks/store/use-project-state";
++import { EIssuesStoreType } from "@plane/types";
++
++const CLOSED_STATE_GROUPS = ["completed", "cancelled"];
++const UNESTIMATED_THRESHOLD = 0.5;
++
++type TUnestimatedIssuesBannerProps = {
++  projectId: string;
++};
++
++// Grouped layouts nest ids by group/sub-group, so collect them all and de-duplicate.
++const collectIssueIds = (value: unknown, acc: Set<string>): void => {
++  if (Array.isArray(value)) {
++    value.forEach((id) => typeof id === "string" && acc.add(id));
++    return;
++  }
++  if (value && typeof value === "object") Object.values(value).forEach((v) => collectIssueIds(v, acc));
++};
++
++export const UnestimatedIssuesBanner = observer(function UnestimatedIssuesBanner(
++  props: TUnestimatedIssuesBannerProps
++): React.ReactNode {
++  const { projectId } = props;
++  const { t } = useTranslation();
++  const { issues } = useIssues(EIssuesStoreType.PROJECT);
++  const { issue } = useIssueDetail();
++  const { getStateById } = useProjectState();
++  const { getProjectById } = useProject();
++
++  // Nothing to warn about when the project doesn't use estimates.
++  if (!getProjectById(projectId)?.estimate) return null;
++
++  const ids = new Set<string>();
++  collectIssueIds(issues?.groupedIssueIds, ids);
++
++  let open = 0;
++  let unestimated = 0;
++  ids.forEach((id) => {
++    const item = issue.getIssueById(id);
++    if (!item || item.deleted_at) return;
++    const group = getStateById(item.state_id)?.group;
++    if (group && CLOSED_STATE_GROUPS.includes(group)) return;
++    open += 1;
++    if (!item.estimate_point) unestimated += 1;
++  });
++
++  if (open === 0 || unestimated / open <= UNESTIMATED_THRESHOLD) return null;
++
++  return (
++    <div role="alert" className="border-b border-subtle bg-yellow-500/10 px-page-x py-2 text-13 text-yellow-600">
++      {t("unestimated_banner.message")}
++    </div>
++  );
++});
+diff --git a/packages/i18n/src/locales/en/work-item.json b/packages/i18n/src/locales/en/work-item.json
+index 6acb243984..94807373e1 100644
+--- a/packages/i18n/src/locales/en/work-item.json
++++ b/packages/i18n/src/locales/en/work-item.json
+@@ -272,0 +273,3 @@
++  "unestimated_banner": {
++    "message": "More than half of the open work items in this project have no estimate."
++  },

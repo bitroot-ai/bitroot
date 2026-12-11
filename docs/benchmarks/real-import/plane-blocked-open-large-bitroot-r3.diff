@@ -1,0 +1,72 @@
+ apps/api/plane/app/urls/issue.py           |  6 +++++
+ apps/api/plane/app/views/__init__.py       |  2 +-
+ apps/api/plane/app/views/issue/relation.py | 42 ++++++++++++++++++++++++++++--
+ 3 files changed, 47 insertions(+), 3 deletions(-)
+diff --git a/apps/api/plane/app/urls/issue.py b/apps/api/plane/app/urls/issue.py
+index 436d227705..e08d28ec06 100644
+--- a/apps/api/plane/app/urls/issue.py
++++ b/apps/api/plane/app/urls/issue.py
+@@ -19,0 +20 @@ from plane.app.views import (
++    ProjectBlockedIssuesViewSet,
+@@ -234,0 +236,5 @@ urlpatterns = [
++    path(
++        "workspaces/<str:slug>/projects/<uuid:project_id>/blocked-issues/",
++        ProjectBlockedIssuesViewSet.as_view({"get": "list"}),
++        name="project-blocked-issues",
++    ),
+diff --git a/apps/api/plane/app/views/__init__.py b/apps/api/plane/app/views/__init__.py
+index 84f7872ec8..002a18e35e 100644
+--- a/apps/api/plane/app/views/__init__.py
++++ b/apps/api/plane/app/views/__init__.py
+@@ -147 +147 @@ from .issue.link import IssueLinkViewSet
+-from .issue.relation import IssueRelationViewSet
++from .issue.relation import IssueRelationViewSet, ProjectBlockedIssuesViewSet
+diff --git a/apps/api/plane/app/views/issue/relation.py b/apps/api/plane/app/views/issue/relation.py
+index 5fe44e55f2..831ececd9e 100644
+--- a/apps/api/plane/app/views/issue/relation.py
++++ b/apps/api/plane/app/views/issue/relation.py
+@@ -10 +10 @@ from django.utils import timezone
+-from django.db.models import Q, OuterRef, F, Func, UUIDField, Value, CharField, Subquery
++from django.db.models import Exists, Q, OuterRef, F, Func, UUIDField, Value, CharField, Subquery
+@@ -23 +23 @@ from plane.app.serializers import IssueRelationSerializer, RelatedIssueSerialize
+-from plane.app.permissions import ProjectEntityPermission
++from plane.app.permissions import ProjectEntityPermission, allow_permission, ROLE
+@@ -36,0 +37,38 @@ from plane.utils.host import base_host
++class ProjectBlockedIssuesViewSet(BaseViewSet):
++    """Open issues of a project that are blocked by at least one other open issue."""
++
++    model = IssueRelation
++
++    @allow_permission([ROLE.ADMIN, ROLE.MEMBER, ROLE.GUEST])
++    def list(self, request, slug, project_id):
++        closed_groups = ["completed", "cancelled"]
++
++        # Blocker issues (related_issue) that are still open; both sides exclude deleted rows
++        open_blockers = IssueRelation.objects.filter(
++            workspace__slug=slug,
++            project_id=project_id,
++            relation_type="blocked_by",
++            related_issue__in=Issue.issue_objects.filter(project_id=project_id).exclude(state__group__in=closed_groups),
++            issue_id=OuterRef("pk"),
++        )
++
++        issues = (
++            Issue.issue_objects.filter(workspace__slug=slug, project_id=project_id)
++            .exclude(state__group__in=closed_groups)
++            .filter(Exists(open_blockers))
++            .order_by("-created_at")
++            .values(
++                "id",
++                "name",
++                "state_id",
++                "sort_order",
++                "priority",
++                "sequence_id",
++                "project_id",
++                "created_at",
++                "updated_at",
++            )
++        )
++        return Response(issues, status=status.HTTP_200_OK)
++
++

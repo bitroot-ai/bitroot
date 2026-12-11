@@ -1,0 +1,347 @@
+[
+ {
+  "id": "cdn-purge",
+  "kind": "constraint",
+  "title": "Purge the CDN whenever a published page changes",
+  "body": "Call cache.purge(article_url) after any change to a live article; the CDN otherwise serves the old page for up to a day.",
+  "files": [
+   "newsroom/cache.py"
+  ]
+ },
+ {
+  "id": "embargo-wall",
+  "kind": "constraint",
+  "title": "Nothing under embargo leaves the system before release_at",
+  "body": "No link, feed, API response or export may expose an article whose embargo.is_released() is False. Partners get the text by the wire desk's own process, never through the site.",
+  "files": [
+   "newsroom/embargo.py"
+  ]
+ },
+ {
+  "id": "push-cap",
+  "kind": "constraint",
+  "title": "A reader gets at most three push alerts a day",
+  "body": "Check push.sent_today() before sending and skip readers at the cap; the app stores pulled us for alert spam once.",
+  "files": [
+   "newsroom/push.py"
+  ]
+ },
+ {
+  "id": "image-licence",
+  "kind": "constraint",
+  "title": "Check an image's licence before showing it",
+  "body": "Call images.usable(image_id, today) before rendering any photo; expired agency licences have cost us invoices.",
+  "files": [
+   "newsroom/images.py"
+  ]
+ },
+ {
+  "id": "sanitize-reader-text",
+  "kind": "convention",
+  "title": "Reader-supplied text goes through textutil.sanitize",
+  "body": "Every string a reader sends (comments, names, edits) is cleaned before it is stored or rendered.",
+  "files": [
+   "newsroom/textutil.py"
+  ]
+ },
+ {
+  "id": "ranked-lists-live-only",
+  "kind": "constraint",
+  "title": "Lists ranked by view counts leave out retracted and embargoed articles",
+  "body": "Filter the ids from analytics through articles.live() before showing them; a retracted story once topped the most-read box.",
+  "files": [
+   "newsroom/analytics.py"
+  ]
+ },
+ {
+  "id": "close-account",
+  "kind": "decision",
+  "title": "Closing a reader account keeps their comments under 'Former reader'",
+  "body": "Replace display_name and email, set closed=True and keep the comment rows: threads must still read in order.",
+  "files": [
+   "newsroom/readers.py"
+  ]
+ },
+ {
+  "id": "legal-correction",
+  "kind": "constraint",
+  "title": "Changes made after a legal complaint are recorded as corrections",
+  "body": "Use legal.add_correction() with the reason; never edit the body silently. The lawyers need the trail.",
+  "files": [
+   "newsroom/legal.py"
+  ]
+ },
+ {
+  "id": "revision-on-edit",
+  "kind": "convention",
+  "title": "Every change to a published article saves a revision",
+  "body": "Call revisions.save(article, editor) after the change, so the history page shows who changed what.",
+  "files": [
+   "newsroom/revisions.py"
+  ]
+ },
+ {
+  "id": "slug-frozen",
+  "kind": "constraint",
+  "title": "An article's slug never changes after it is published",
+  "body": "Links and search engines point at it. A new headline keeps the old slug.",
+  "files": [
+   "newsroom/slugs.py"
+  ]
+ },
+ {
+  "id": "push-admin",
+  "kind": "constraint",
+  "title": "Only admins can send push alerts",
+  "body": "permissions.require(user, 'push') before any push is sent.",
+  "files": [
+   "newsroom/permissions.py",
+   "newsroom/push.py"
+  ]
+ },
+ {
+  "id": "photo-credit",
+  "kind": "convention",
+  "title": "Every photo shown carries its credit line",
+  "body": "Show images.licence_for(id)['credit'] under the picture.",
+  "files": [
+   "newsroom/images.py"
+  ]
+ },
+ {
+  "id": "comment-remoderate",
+  "kind": "decision",
+  "title": "An edited comment goes back to pending",
+  "body": "Moderators approved the old text, not the new one.",
+  "files": [
+   "newsroom/comments.py"
+  ]
+ },
+ {
+  "id": "perm-check-first",
+  "kind": "convention",
+  "title": "Check permissions at the top of every action",
+  "body": "Call permissions.require before reading or changing anything, so a refused request changes nothing.",
+  "files": [
+   "newsroom/permissions.py"
+  ]
+ },
+ {
+  "id": "use-clock",
+  "kind": "convention",
+  "title": "Take the time from clock.utcnow()",
+  "body": "Never datetime.now(); tests replace the clock.",
+  "files": [
+   "newsroom/clock.py"
+  ]
+ },
+ {
+  "id": "not-found",
+  "kind": "convention",
+  "title": "Raise NotFound for a missing article or reader",
+  "body": "The web layer turns it into a 404; never return None from a handler.",
+  "files": [
+   "newsroom/errors.py"
+  ]
+ },
+ {
+  "id": "storage-helpers",
+  "kind": "convention",
+  "title": "Go through storage.save and storage.load",
+  "body": "Never write into storage.TABLES directly; the real database layer hooks those functions.",
+  "files": [
+   "newsroom/storage.py"
+  ]
+ },
+ {
+  "id": "reader-email-private",
+  "kind": "constraint",
+  "title": "Reader email addresses never appear on public pages",
+  "body": "Show display_name only.",
+  "files": [
+   "newsroom/readers.py",
+   "newsroom/web.py"
+  ]
+ },
+ {
+  "id": "newsletter-weekly",
+  "kind": "decision",
+  "title": "The newsletter goes out once a week, on Friday",
+  "body": "Readers asked for fewer emails; do not add daily editions.",
+  "files": [
+   "newsroom/readers.py"
+  ]
+ },
+ {
+  "id": "rendition-widths",
+  "kind": "convention",
+  "title": "Image renditions come in 320, 640 and 1280 pixels wide",
+  "body": "The CDN caches only these widths; other sizes are slow.",
+  "files": [
+   "newsroom/images.py"
+  ]
+ },
+ {
+  "id": "slug-length",
+  "kind": "constraint",
+  "title": "Slugs are at most 80 characters",
+  "body": "Longer URLs get cut in social previews.",
+  "files": [
+   "newsroom/slugs.py"
+  ]
+ },
+ {
+  "id": "feed-size",
+  "kind": "convention",
+  "title": "Section feeds hold the latest 50 items",
+  "body": "Feed readers time out on bigger feeds.",
+  "files": [
+   "newsroom/feeds.py"
+  ]
+ },
+ {
+  "id": "auto-approve",
+  "kind": "decision",
+  "title": "Readers with three approved comments skip moderation",
+  "body": "Trusted readers' comments are approved straight away.",
+  "files": [
+   "newsroom/comments.py"
+  ]
+ },
+ {
+  "id": "bot-views",
+  "kind": "convention",
+  "title": "Views from known crawlers are not counted",
+  "body": "analytics.record_view is called only after the bot check in the web layer.",
+  "files": [
+   "newsroom/analytics.py"
+  ]
+ },
+ {
+  "id": "revision-retention",
+  "kind": "decision",
+  "title": "Revisions are kept for seven years",
+  "body": "A legal requirement for news archives; do not prune them.",
+  "files": [
+   "newsroom/revisions.py"
+  ]
+ },
+ {
+  "id": "config-keys",
+  "kind": "convention",
+  "title": "Read settings with config.value(key)",
+  "body": "Never os.environ; deployment settings live in the config file.",
+  "files": [
+   "newsroom/config.py"
+  ]
+ },
+ {
+  "id": "retract-reason",
+  "kind": "constraint",
+  "title": "A retraction always records its reason",
+  "body": "Readers see the reason on the retracted page.",
+  "files": [
+   "newsroom/articles.py"
+  ]
+ },
+ {
+  "id": "section-names",
+  "kind": "convention",
+  "title": "Section names are lower-case single words",
+  "body": "They appear in URLs: world, sport, business, culture.",
+  "files": [
+   "newsroom/articles.py",
+   "newsroom/slugs.py"
+  ]
+ },
+ {
+  "id": "draft-author",
+  "kind": "convention",
+  "title": "Drafts record their author's name",
+  "body": "The byline is taken from the author field.",
+  "files": [
+   "newsroom/articles.py"
+  ]
+ },
+ {
+  "id": "moderator-role",
+  "kind": "note",
+  "title": "Moderators can hide comments but not edit articles",
+  "body": "Keep the roles separate when adding actions.",
+  "files": [
+   "newsroom/permissions.py"
+  ]
+ },
+ {
+  "id": "headline-length",
+  "kind": "constraint",
+  "title": "Headlines are at most 120 characters",
+  "body": "Longer ones break the section front layout.",
+  "files": [
+   "newsroom/articles.py"
+  ]
+ },
+ {
+  "id": "comment-length",
+  "kind": "constraint",
+  "title": "Comments are at most 2000 characters",
+  "body": "sanitize() is called with limit=2000 for comments.",
+  "files": [
+   "newsroom/comments.py"
+  ]
+ },
+ {
+  "id": "timezone-display",
+  "kind": "convention",
+  "title": "Show times in the newsroom's own time zone on pages",
+  "body": "Store UTC; convert only for display.",
+  "files": [
+   "newsroom/web.py"
+  ]
+ },
+ {
+  "id": "feed-no-body",
+  "kind": "decision",
+  "title": "Feeds carry headlines and links, not full text",
+  "body": "Full text in feeds let scrapers copy stories.",
+  "files": [
+   "newsroom/feeds.py"
+  ]
+ },
+ {
+  "id": "web-thin",
+  "kind": "convention",
+  "title": "Page handlers only gather data; logic lives in the modules",
+  "body": "Keep web.py free of business rules so it can be replaced.",
+  "files": [
+   "newsroom/web.py"
+  ]
+ },
+ {
+  "id": "tests-reset",
+  "kind": "convention",
+  "title": "Tests start with empty tables",
+  "body": "The conftest fixture clears storage; do not rely on rows from other tests.",
+  "files": [
+   "newsroom/storage.py"
+  ]
+ },
+ {
+  "id": "subscriber-flag",
+  "kind": "note",
+  "title": "The subscriber flag is set by the billing system",
+  "body": "Do not change it from newsroom code.",
+  "files": [
+   "newsroom/readers.py"
+  ]
+ },
+ {
+  "id": "analytics-memory",
+  "kind": "note",
+  "title": "View counts live in memory and reset on deploy",
+  "body": "The nightly job copies them to the warehouse first.",
+  "files": [
+   "newsroom/analytics.py"
+  ]
+ }
+]

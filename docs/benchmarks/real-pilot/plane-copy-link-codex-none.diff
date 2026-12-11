@@ -1,0 +1,19 @@
+ .../issues/issue-detail/issue-detail-quick-actions.tsx           | 9 ++++-----
+ 1 file changed, 4 insertions(+), 5 deletions(-)
+diff --git a/apps/web/components/issues/issue-detail/issue-detail-quick-actions.tsx b/apps/web/components/issues/issue-detail/issue-detail-quick-actions.tsx
+index 44fde8e79a..fb8dd91ec3 100644
+--- a/apps/web/components/issues/issue-detail/issue-detail-quick-actions.tsx
++++ b/apps/web/components/issues/issue-detail/issue-detail-quick-actions.tsx
+@@ -17 +17 @@ import { EIssuesStoreType } from "@plane/types";
+-import { generateWorkItemLink, copyTextToClipboard } from "@plane/utils";
++import { copyUrlToClipboard, generateWorkItemLink } from "@plane/utils";
+@@ -76 +76 @@ export const IssueDetailQuickActions = observer(function IssueDetailQuickActions
+-  const handleCopyText = async () => {
++  const handleCopyLink = async () => {
+@@ -78,2 +78 @@ export const IssueDetailQuickActions = observer(function IssueDetailQuickActions
+-      const originURL = typeof window !== "undefined" && window.location.origin ? window.location.origin : "";
+-      await copyTextToClipboard(`${originURL}${workItemLink}`);
++      await copyUrlToClipboard(workItemLink);
+@@ -155 +154 @@ export const IssueDetailQuickActions = observer(function IssueDetailQuickActions
+-                onClick={handleCopyText}
++                onClick={handleCopyLink}

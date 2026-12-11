@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#ffffff">
+<title>Set up BitRoot with your coding agent</title>
+<meta name="description" content="Install BitRoot and connect it to Claude Code, Codex, Gemini CLI, Copilot, Cursor, Windsurf, OpenCode or any MCP client.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Set up BitRoot with your coding agent">
+<meta property="og:description" content="Install BitRoot and connect it to Claude Code, Codex, Gemini CLI, Copilot, Cursor, Windsurf, OpenCode or any MCP client.">
+<link rel="canonical" href="https://bitroot-delta.vercel.app/setup">
+<meta property="og:url" content="https://bitroot-delta.vercel.app/setup">
+<meta property="og:image" content="https://bitroot-delta.vercel.app/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="preload" href="/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/site.css?v=6">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<nav aria-label="Main">
+  <div class="wrap">
+    <a class="logo" href="/" aria-label="BitRoot home">
+      <svg width="28" height="28" viewBox="0.5 0 10 10" shape-rendering="crispEdges" aria-hidden="true"><g fill="var(--ink)"><rect x="2" y="0" width="1" height="1"/><rect x="7" y="0" width="1" height="1"/><rect x="3" y="1" width="1" height="1"/><rect x="6" y="1" width="1" height="1"/><rect x="4" y="2" width="2" height="1"/></g><g fill="var(--red)"><rect x="3" y="3" width="4" height="1"/><rect x="2" y="4" width="6" height="3"/><rect x="3" y="7" width="4" height="1"/><rect x="4" y="8" width="2" height="1"/><rect x="5" y="9" width="1" height="1"/></g><rect x="3" y="4" width="1" height="1" fill="#fff"/></svg>
+      BitRoot
+    </a>
+    <div class="links">
+      <a href="/setup" aria-current="page">Setup</a><a href="/docs">Docs</a><a href="/benchmarks">Benchmarks</a><a href="/about">About</a><a href="/testers">Testers</a>
+    </div>
+    <details class="menu">
+      <summary>Menu</summary>
+      <div>
+        <a href="/setup" aria-current="page">Setup</a><a href="/docs">Docs</a><a href="/benchmarks">Benchmarks</a><a href="/about">About</a><a href="/testers">Testers</a>
+      </div>
+    </details>
+    <a class="btn" href="/setup#install">Install</a>
+  </div>
+</nav>
+
+<main id="main">
+<header class="band phead">
+  <div class="wrap">
+    <p class="eyebrow">Setup</p>
+    <h1>Set up BitRoot with your coding agent.</h1>
+    <p class="lede">Install once, then connect it in each project. BitRoot asks before it changes an agent's settings, keeps a backup of any file it edits, and never writes into your repository.</p>
+  </div>
+</header>
+<section class="band tight">
+  <div class="wrap narrow">
+    <ol class="flowsteps">
+      <li id="install"><h2><span>1</span> Install</h2>
+        <div class="line light"><code><b>$</b><span id="setup-install">curl -LsSf https://bitroot-delta.vercel.app/install.sh | sh</span></code><button type="button" data-copy="setup-install">Copy</button></div>
+        <p><b>That is usually all.</b> When it has installed, it asks you to drag your project folder into the terminal and pick your agent, then runs step 2 for you. It still asks before changing your agent's settings. Install only: add <code>-s -- --no-setup</code> after <code>sh</code>.</p>
+        <p>macOS and Linux (on Windows, use WSL). No sudo. It installs <a href="https://docs.astral.sh/uv/">uv</a> if you agree, downloads BitRoot from this site, checks its SHA-256 and installs the <code>bitroot</code> command. <a href="/install.sh">Read the script</a>.</p>
+        <p>BitRoot parses Python, TypeScript, JavaScript and Go into symbols, imports and routes. In other languages (Java, Rust, C#, …) files are indexed and found by path only, and rules still work.</p>
+      </li>
+      <li><h2><span>2</span> Connect your agent</h2>
+        <p>If you skipped it during install, or want another agent: in a terminal, in your project's folder, run the command for your agent:</p>
+        <div class="chiprow"><a href="#claude">Claude Code</a><a href="#codex">Codex</a><a href="#gemini">Gemini CLI</a><a href="#copilot">GitHub Copilot</a><a href="#cursor">Cursor</a><a href="#windsurf">Windsurf</a><a href="#opencode">OpenCode</a><a href="#other">Any other MCP client</a></div>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="band tight tint">
+  <div class="wrap narrow agents-list">
+    <article class="agent" id="claude">
+      <div class="agent-top">
+        <h2>Claude Code</h2>
+        <span class="pill ok">Tested</span>
+      </div>
+      <p class="lvl">Briefing on every prompt</p>
+      <div class="line light"><code><b>$</b><span id="setup-claude">bitroot claude</span></code><button type="button" data-copy="setup-claude">Copy</button></div>
+      <p>Registers and indexes the project, imports the rules in your CLAUDE.md, AGENTS.md and ADRs, adds BitRoot to Claude Code for this folder (<code>claude mcp add</code>, local scope) and adds the briefing hook to Claude Code's user settings. Then starts Claude Code. To set up without starting it: <code>bitroot setup</code>.</p>
+      <p class="rm"><b>Remove:</b> <code>claude mcp remove bitroot</code> in the project, and <code>bitroot hook uninstall</code>.</p>
+    </article>
+    <article class="agent" id="codex">
+      <div class="agent-top">
+        <h2>Codex</h2>
+        <span class="pill ok">Checked with Codex CLI 0.174.0</span>
+      </div>
+      <p class="lvl">Briefing on every prompt</p>
+      <div class="line light"><code><b>$</b><span id="setup-codex">bitroot setup --agent codex</span></code><button type="button" data-copy="setup-codex">Copy</button></div>
+      <p>Adds one BitRoot entry for all your projects with <code>codex mcp add</code>, and the briefing hook to <code>~/.codex/hooks.json</code>. Codex asks you to review a new hook once: open <code>/hooks</code> in Codex.</p>
+      <p class="rm"><b>Remove:</b> <code>codex mcp remove bitroot</code> and <code>bitroot hook uninstall --agent codex</code>.</p>
+    </article>
+    <article class="agent" id="gemini">
+      <div class="agent-top">
+        <h2>Gemini CLI</h2>
+        <span class="pill ok">Checked with Gemini CLI 0.72</span>
+      </div>
+      <p class="lvl">Briefing on every prompt</p>
+      <div class="line light"><code><b>$</b><span id="setup-gemini">bitroot setup --agent gemini</span></code><button type="button" data-copy="setup-gemini">Copy</button></div>
+      <p>Adds BitRoot and the briefing hook to <code>~/.gemini/settings.json</code>. Gemini starts no MCP servers in a folder you have not trusted: start Gemini in your project and choose to trust it when asked.</p>
+      <p class="rm"><b>Remove:</b> Delete the <code>bitroot</code> entries from <code>~/.gemini/settings.json</code>.</p>
+    </article>
+    <article class="agent" id="copilot">
+      <div class="agent-top">
+        <h2>GitHub Copilot</h2>
+        <span class="pill ok">Checked with Copilot CLI 1.0</span>
+      </div>
+      <p class="lvl">Briefing on every prompt</p>
+      <div class="line light"><code><b>$</b><span id="setup-copilot">bitroot setup --agent copilot</span></code><button type="button" data-copy="setup-copilot">Copy</button></div>
+      <p>Adds BitRoot to <code>~/.copilot/mcp-config.json</code> and a hook that briefs Copilot on every prompt in <code>~/.copilot/hooks/bitroot.json</code>. This is the Copilot CLI; Copilot in VS Code reads its own settings and is not set up by this command.</p>
+      <p class="rm"><b>Remove:</b> Delete the <code>bitroot</code> entry from <code>~/.copilot/mcp-config.json</code> and <code>bitroot hook uninstall --agent copilot</code>.</p>
+    </article>
+    <article class="agent" id="cursor">
+      <div class="agent-top">
+        <h2>Cursor</h2>
+        <span class="pill ok">Checked with Cursor 3.33</span>
+      </div>
+      <p class="lvl">Briefing on every prompt</p>
+      <div class="line light"><code><b>$</b><span id="setup-cursor">bitroot setup --agent cursor</span></code><button type="button" data-copy="setup-cursor">Copy</button></div>
+      <p>Adds BitRoot to <code>~/.cursor/mcp.json</code> and a hook that briefs Cursor on every prompt in <code>~/.cursor/hooks.json</code>. Newer Cursor builds install as <i>Grok Build</i>; setup finds either.</p>
+      <p class="rm"><b>Remove:</b> Delete the <code>bitroot</code> entry from <code>~/.cursor/mcp.json</code>, and <code>bitroot hook uninstall --agent cursor</code>.</p>
+    </article>
+    <article class="agent" id="windsurf">
+      <div class="agent-top">
+        <h2>Windsurf</h2>
+        <span class="pill ok">Checked with Windsurf 3.14</span>
+      </div>
+      <p class="lvl">MCP tools only</p>
+      <div class="line light"><code><b>$</b><span id="setup-windsurf">bitroot setup --agent windsurf</span></code><button type="button" data-copy="setup-windsurf">Copy</button></div>
+      <p>Adds BitRoot to <code>~/.codeium/windsurf/mcp_config.json</code> (newer Windsurf builds install as <i>Devin</i> and still read this file). The agent fetches the team rules through MCP when it chooses to.</p>
+      <p class="rm"><b>Remove:</b> Delete the <code>bitroot</code> entry from <code>~/.codeium/windsurf/mcp_config.json</code>.</p>
+    </article>
+    <article class="agent" id="opencode">
+      <div class="agent-top">
+        <h2>OpenCode</h2>
+        <span class="pill ok">Checked with OpenCode 1.19</span>
+      </div>
+      <p class="lvl">MCP tools only</p>
+      <div class="line light"><code><b>$</b><span id="setup-opencode">bitroot setup --agent opencode</span></code><button type="button" data-copy="setup-opencode">Copy</button></div>
+      <p>Adds BitRoot to <code>~/.config/opencode/opencode.json</code> (as <code>mcp.bitroot</code>). OpenCode puts BitRoot's server instructions into the model's prompt, which ask it to fetch the team rules before a task.</p>
+      <p class="rm"><b>Remove:</b> Delete the <code>bitroot</code> entry from <code>~/.config/opencode/opencode.json</code>.</p>
+    </article>
+    <article class="agent" id="other">
+      <div class="agent-top">
+        <h2>Any other MCP client</h2>
+        <span class="pill ok">Standard MCP over stdio</span>
+      </div>
+      <p class="lvl">MCP tools only</p>
+      <div class="line light"><code><b>$</b><span id="setup-other">bitroot setup --agent print</span></code><button type="button" data-copy="setup-other">Copy</button></div>
+      <p>Prints the settings for every supported agent, and a generic <code>mcpServers</code> entry to paste into any client that runs MCP servers over stdio.</p>
+      <p class="rm"><b>Remove:</b> Delete the entry you added.</p>
+    </article>
+  </div>
+</section>
+
+<section class="band tight">
+  <div class="wrap narrow">
+    <h2 class="h2s">What the levels mean</h2>
+    <dl class="defs">
+      <dt>Briefing on every prompt</dt><dd>A hook gives the agent the team rules and code that apply to each new task before it starts. In our runs this kept Claude Code to the team's rules as well as a CLAUDE.md did (<a href="/benchmarks">benchmarks</a>).</dd>
+      <dt>Briefing at the start of a session</dt><dd>The first task of a session is briefed; later ones rely on the agent calling BitRoot's tools.</dd>
+      <dt>MCP tools only</dt><dd>The agent gets BitRoot's tools and is asked to call <code>retrieve_context</code> before a task. When an agent had to ask for itself, it broke more rules (6 of 16 against 0 of 16 with the briefing).</dd>
+    </dl>
+    <h2 class="h2s" id="check">Check it worked</h2>
+    <div class="line light"><code><b>$</b><span id="setup-status">bitroot status</span></code><button type="button" data-copy="setup-status">Copy</button></div>
+    <p class="muted">Shows the project, its index and the rules imported. <code>bitroot serve --open</code> shows the same in your browser.</p>
+    <h2 class="h2s" id="trouble">If something goes wrong</h2>
+    <dl class="defs">
+      <dt><code>bitroot: command not found</code></dt><dd>Run <code>uv tool update-shell</code> and open a new terminal.</dd>
+      <dt>An agent's settings file isn't plain JSON</dt><dd>BitRoot won't rewrite a file with comments; it prints the entry for you to add by hand.</dd>
+      <dt>The briefing is too much</dt><dd><code>BITROOT_HOOK=off</code> turns the hook off without uninstalling it.</dd>
+      <dt>Upgrade</dt><dd>Run the install command again. Your data in <code>~/.bitroot</code> is kept.</dd>
+      <dt>Found a bug, or still stuck?</dt><dd><a href="https://github.com/bitroot-ai/bitroot-feedback/issues/new/choose">Open an issue</a> with what you ran, the output of <code>bitroot --version</code> and <code>bitroot doctor</code>. Issues are public: describe private code or rules rather than pasting them.</dd>
+      <dt>Uninstall</dt><dd><code>curl -LsSf https://bitroot-delta.vercel.app/install.sh | sh -s -- --remove</code>, then remove BitRoot from each agent as above. Your data stays in <code>~/.bitroot</code> until you delete it.</dd>
+    </dl>
+  </div>
+</section>
+</main>
+
+<footer class="band foot">
+  <div class="wrap">
+    <span><b>BitRoot</b>: local engineering memory for humans and AI agents.</span>
+    <span class="flinks"><a href="/setup">Setup</a><a href="/docs">Docs</a><a href="/benchmarks">Benchmarks</a><a href="/about">About</a><a href="/testers">Testers</a><a href="https://github.com/bitroot-ai/bitroot">GitHub</a><a href="https://github.com/bitroot-ai/bitroot-feedback/issues/new/choose">Feedback</a><a href="/install.sh">install.sh</a></span>
+    <span>Local-first. Early development.</span>
+  </div>
+</footer>
+
+<script src="/site.js?v=5" defer></script>
+</body>
+</html>

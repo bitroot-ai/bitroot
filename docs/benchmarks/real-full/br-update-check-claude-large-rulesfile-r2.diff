@@ -1,0 +1,110 @@
+ docs/adr/0037-update-notice-in-status.md | 23 +++++++++++++++++++++++
+ src/bitroot/interfaces/cli/app.py        |  8 ++++++++
+ src/bitroot/services/update_check.py     | 30 ++++++++++++++++++++++++++++++
+ tests/test_update_check.py               | 20 ++++++++++++++++++++
+ 4 files changed, 81 insertions(+)
+diff --git a/docs/adr/0037-update-notice-in-status.md b/docs/adr/0037-update-notice-in-status.md
+new file mode 100644
+index 0000000..31edd38
+--- /dev/null
++++ b/docs/adr/0037-update-notice-in-status.md
+@@ -0,0 +1,23 @@
++# ADR 0037: Tell users about a newer release in `bitroot status`
++
++- **Status:** Accepted
++- **Date:** 2026-12-05
++
++## Context
++
++Upgrading is re-running the install line (ADR 0029), but users have no way to learn a
++release exists. The core must not make network calls, so `status` cannot ask the website.
++
++## Decision
++
++- `bitroot status` reads `latest-release` in Bitroot's home folder. If the version in it
++  is newer than the installed one, it prints an `Update:` line. A missing or unreadable
++  file prints nothing.
++- Writing that file is the job of something outside the core (the installer or a
++  scheduled job fetching the version from the website). Not part of this change.
++- The notice is human output only; `--json` is unchanged.
++
++## Consequences
++
++- Deterministic and offline; no new dependency.
++- Until something writes the file, users see no notice.
+diff --git a/src/bitroot/interfaces/cli/app.py b/src/bitroot/interfaces/cli/app.py
+index eff6bfe..c16bf29 100644
+--- a/src/bitroot/interfaces/cli/app.py
++++ b/src/bitroot/interfaces/cli/app.py
+@@ -34,0 +35 @@ from bitroot.services.search import render_markdown
++from bitroot.services.update_check import newer_release
+@@ -188,0 +190,7 @@ def status(path: PathArgument = Path("."), as_json: JsonOption = False) -> None:
++            latest = newer_release(core.settings.home, __version__)
++            if latest:
++                typer.secho(
++                    f"Update:     Bitroot {latest} is available (you have {__version__}). "
++                    "Re-run the install command to upgrade.",
++                    fg=typer.colors.YELLOW,
++                )
+diff --git a/src/bitroot/services/update_check.py b/src/bitroot/services/update_check.py
+new file mode 100644
+index 0000000..80f4167
+--- /dev/null
++++ b/src/bitroot/services/update_check.py
+@@ -0,0 +1,30 @@
++"""Offline check for a newer Bitroot release.
++
++The core makes no network calls, so this only reads a version string that
++something outside the core (the installer, a cron job, the user) left in
++Bitroot's data folder.
++"""
++
++from __future__ import annotations
++
++import re
++from pathlib import Path
++
++LATEST_RELEASE_FILENAME = "latest-release"
++_NUMBER = re.compile(r"\d+")
++
++
++def _parse(version: str) -> tuple[int, ...]:
++    # Only the numeric release part matters; suffixes like "rc1" are ignored.
++    return tuple(int(n) for n in _NUMBER.findall(version.split("+")[0]))
++
++
++def newer_release(home: Path, current: str) -> str | None:
++    """Return the recorded latest version if it is newer than CURRENT, else None."""
++    try:
++        latest = (home / LATEST_RELEASE_FILENAME).read_text(encoding="utf-8").strip()
++    except OSError:
++        return None
++    if not latest or not _parse(latest):
++        return None
++    return latest if _parse(latest) > _parse(current) else None
+diff --git a/tests/test_update_check.py b/tests/test_update_check.py
+new file mode 100644
+index 0000000..4d9cbe3
+--- /dev/null
++++ b/tests/test_update_check.py
+@@ -0,0 +1,20 @@
++from pathlib import Path
++
++from bitroot.services.update_check import LATEST_RELEASE_FILENAME, newer_release
++
++
++def test_newer_release_reported(tmp_path: Path) -> None:
++    (tmp_path / LATEST_RELEASE_FILENAME).write_text("0.10.0\n")
++    assert newer_release(tmp_path, "0.9.1") == "0.10.0"
++
++
++def test_same_or_older_is_silent(tmp_path: Path) -> None:
++    (tmp_path / LATEST_RELEASE_FILENAME).write_text("0.9.1")
++    assert newer_release(tmp_path, "0.9.1") is None
++    assert newer_release(tmp_path, "1.0.0") is None
++
++
++def test_missing_or_garbage_file_is_silent(tmp_path: Path) -> None:
++    assert newer_release(tmp_path, "0.1.0") is None
++    (tmp_path / LATEST_RELEASE_FILENAME).write_text("not a version")
++    assert newer_release(tmp_path, "0.1.0") is None

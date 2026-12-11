@@ -1,0 +1,242 @@
+ docs/adr/0037-memory-expiry.md                     | 28 ++++++++++
+ src/bitroot/domain/memory.py                       |  5 ++
+ src/bitroot/interfaces/cli/memory.py               | 25 +++++++++
+ src/bitroot/services/memory.py                     | 10 +++-
+ src/bitroot/services/memory_transfer.py            | 12 +++--
+ src/bitroot/services/search.py                     |  5 +-
+ src/bitroot/storage/memory.py                      | 14 +++--
+ .../storage/migrations/0014_memory_expiry.sql      |  4 ++
+ tests/test_memory.py                               | 63 ++++++++++++++++++++++
+ 9 files changed, 158 insertions(+), 8 deletions(-)
+diff --git a/docs/adr/0037-memory-expiry.md b/docs/adr/0037-memory-expiry.md
+new file mode 100644
+index 0000000..7ed63f5
+--- /dev/null
++++ b/docs/adr/0037-memory-expiry.md
+@@ -0,0 +1,28 @@
++# 0037. Memories can expire
++
++## Context
++
++Some knowledge is true only for a while: a freeze, a workaround waiting for an upstream
++fix. Retracting it needs someone to remember to do so, and until then it keeps showing
++up in briefings and search results.
++
++## Decision
++
++A memory may carry an `expires_at` time (migration 0014, `memories.expires_at`, NULL =
++never). Once it has passed, the memory is left out of search results and briefings
++(including memories found through anchors). Expiry is checked against the clock when
++reading, not by a background job, so nothing has to run for it to take effect.
++
++Expiry is not a status. An expired memory stays `active`, readable with `memory show`,
++listed by `memory list`, exported, and keeps its history; it simply is not surfaced.
++Setting one is done at creation: `bitroot memory add --expires DATE|DATETIME` (UTC
++unless a timezone is given; a date means the start of that day). It must be timezone-
++aware and in the future. Exports carry `expires_at`, and loading restores it.
++
++## Consequences
++
++- Extending or removing an expiry means superseding the memory with a new one.
++- Expired memories still occupy search-index rows; they are filtered when results are
++  built, so candidate pools can contain a few hidden entries.
++- Expired memories still count in `overlaps` and status counts; they are not removed
++  from the record.
+diff --git a/src/bitroot/domain/memory.py b/src/bitroot/domain/memory.py
+index bcb37b3..c3b85fa 100644
+--- a/src/bitroot/domain/memory.py
++++ b/src/bitroot/domain/memory.py
+@@ -135,0 +136,5 @@ class Memory:
++    expires_at: datetime | None = None  # after this the memory is left out of search/briefings
++
++    def is_expired(self, now: datetime) -> bool:
++        """Whether the expiry time has passed at ``now``."""
++        return self.expires_at is not None and self.expires_at <= now
+diff --git a/src/bitroot/interfaces/cli/memory.py b/src/bitroot/interfaces/cli/memory.py
+index b2a9be5..2673ce5 100644
+--- a/src/bitroot/interfaces/cli/memory.py
++++ b/src/bitroot/interfaces/cli/memory.py
+@@ -8,0 +9 @@ import sys
++from datetime import UTC, datetime
+@@ -61,0 +63,13 @@ def _anchor_specs(files: list[Path], symbols: list[str]) -> list[AnchorSpec]:
++def _parse_expiry(value: str | None) -> datetime | None:
++    """Read --expires: a date or ISO datetime; without a timezone it is taken as UTC."""
++    if value is None:
++        return None
++    try:
++        parsed = datetime.fromisoformat(value)
++    except ValueError as exc:
++        raise InvalidInputError(
++            f"--expires must be a date or datetime like 2027-01-31 or 2027-01-31T12:00, got '{value}'"
++        ) from exc
++    return parsed if parsed.tzinfo else parsed.replace(tzinfo=UTC)
++
++
+@@ -90,0 +105,2 @@ def _print_full(memory: Memory) -> None:
++    if memory.expires_at:
++        typer.echo(f"  expires:     {when(memory.expires_at)}")
+@@ -133,0 +150,7 @@ def add(
++    expires: Annotated[
++        str | None,
++        typer.Option(
++            help="When the memory stops appearing in briefings and search: a date "
++            "(2027-01-31) or datetime; UTC unless it has a timezone."
++        ),
++    ] = None,
+@@ -138,0 +162 @@ def add(
++        expires_at = _parse_expiry(expires)
+@@ -149,0 +174 @@ def add(
++                expires_at=expires_at,
+diff --git a/src/bitroot/services/memory.py b/src/bitroot/services/memory.py
+index 9a9464f..8c98982 100644
+--- a/src/bitroot/services/memory.py
++++ b/src/bitroot/services/memory.py
+@@ -74,0 +75 @@ class NewMemory:
++    expires_at: datetime | None = None  # timezone-aware; None → never expires
+@@ -117,0 +119,5 @@ class MemoryService:
++        if new.expires_at is not None:
++            if new.expires_at.tzinfo is None:
++                raise InvalidInputError("The expiry time must include a timezone")
++            if new.expires_at <= now:
++                raise InvalidInputError("The expiry time must be in the future")
+@@ -132,0 +139 @@ class MemoryService:
++            expires_at=new.expires_at,
+@@ -255 +262,2 @@ class MemoryService:
+-        for memory in self._memories.query(project.id, MemoryFilter()):
++        live = MemoryFilter(unexpired_at=self._clock())
++        for memory in self._memories.query(project.id, live):
+diff --git a/src/bitroot/services/memory_transfer.py b/src/bitroot/services/memory_transfer.py
+index 6bb9e54..94c38a8 100644
+--- a/src/bitroot/services/memory_transfer.py
++++ b/src/bitroot/services/memory_transfer.py
+@@ -18,0 +19 @@ from dataclasses import dataclass, field
++from datetime import datetime
+@@ -70,0 +72 @@ def _memory_json(memory: Memory) -> dict[str, Any]:
++        "expires_at": memory.expires_at.isoformat() if memory.expires_at else None,
+@@ -135,2 +137,3 @@ class MemoryTransferService:
+-                new.kind, new.title, new.body, new.provenance, new.confidence, new.tags, kept
+-            )
++                new.kind, new.title, new.body, new.provenance, new.confidence, new.tags, kept,
++                new.expires_at,
++            )  # fmt: skip
+@@ -174,0 +178,3 @@ class MemoryTransferService:
++            expires_at=datetime.fromisoformat(entry["expires_at"])
++            if entry.get("expires_at")
++            else None,
+@@ -176 +182 @@ class MemoryTransferService:
+-        return new, self._parse_anchors(entry, root)
++        return new,self._parse_anchors(entry, root)
+diff --git a/src/bitroot/services/search.py b/src/bitroot/services/search.py
+index 9d6d91e..ccd09d4 100644
+--- a/src/bitroot/services/search.py
++++ b/src/bitroot/services/search.py
+@@ -301 +301,2 @@ class SearchService:
+-            for memory in self._memories.query(project.id, MemoryFilter(path=path)):
++            live = MemoryFilter(path=path, unexpired_at=self._clock())
++            for memory in self._memories.query(project.id, live):
+@@ -541,0 +543,2 @@ class SearchService:
++            if memory.is_expired(self._clock()):
++                return None  # expiry passes with no write, so the index cannot know
+diff --git a/src/bitroot/storage/memory.py b/src/bitroot/storage/memory.py
+index c3d081a..11416ec 100644
+--- a/src/bitroot/storage/memory.py
++++ b/src/bitroot/storage/memory.py
+@@ -24 +24 @@ _COLUMNS = (
+-    "source_ref, created_at, updated_at, last_verified_at, superseded_by"
++    "source_ref, created_at, updated_at, last_verified_at, superseded_by, expires_at"
+@@ -33,0 +34 @@ class MemoryFilter:
++    unexpired_at: datetime | None = None  # if set, leave out memories expired at this time
+@@ -49 +50 @@ class MemoryRepository:
+-            f"INSERT INTO memories ({_COLUMNS}) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
++            f"INSERT INTO memories ({_COLUMNS}) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+@@ -55,0 +57 @@ class MemoryRepository:
++                memory.expires_at.isoformat() if memory.expires_at else None,
+@@ -140 +142,6 @@ class MemoryRepository:
+-        return self._hydrate(self._conn.execute(sql, params).fetchall())
++        found = self._hydrate(self._conn.execute(sql, params).fetchall())
++        if filters.unexpired_at is not None:
++            # Compared as datetimes, not SQL text: ISO strings with and without
++            # fractional seconds do not sort the same as the instants they name.
++            found = [m for m in found if not m.is_expired(filters.unexpired_at)]
++        return found
+@@ -210,0 +218 @@ class MemoryRepository:
++                expires_at=_dt(r["expires_at"]),
+diff --git a/src/bitroot/storage/migrations/0014_memory_expiry.sql b/src/bitroot/storage/migrations/0014_memory_expiry.sql
+new file mode 100644
+index 0000000..d3900dc
+--- /dev/null
++++ b/src/bitroot/storage/migrations/0014_memory_expiry.sql
+@@ -0,0 +1,4 @@
++-- A memory may carry an expiry time (ADR 0037). Once it has passed, the memory is left
++-- out of briefings and search results; it stays readable, with its history. NULL means
++-- it never expires. Stored as an ISO-8601 UTC timestamp, like the other time columns.
++ALTER TABLE memories ADD COLUMN expires_at TEXT;
+diff --git a/tests/test_memory.py b/tests/test_memory.py
+index 74a1014..d8cdd82 100644
+--- a/tests/test_memory.py
++++ b/tests/test_memory.py
+@@ -25,0 +26,2 @@ from bitroot.domain.memory import (
++from bitroot.domain.models import utc_now
++from bitroot.domain.search import ResultKind
+@@ -216,0 +219,61 @@ def test_memories_age_without_verification(bitroot_home: Path, project: Path) ->
++def test_expired_memory_leaves_search_and_briefings(bitroot_home: Path, project: Path) -> None:
++    clock = [datetime(2026, 1, 1, tzinfo=UTC)]
++    with Core.open(Settings(home=bitroot_home)) as core:
++        core.memory._clock = lambda: clock[0]
++        core.search._clock = lambda: clock[0]
++        service = project / "billing" / "service.py"
++        memory = core.memory.add(
++            project,
++            new(
++                "Charge amounts are cents",
++                expires_at=clock[0] + timedelta(days=30),
++                anchors=[AnchorSpec(service)],
++            ),
++        )
++        assert core.memory.get(project, memory.id).memory.expires_at == clock[0] + timedelta(
++            days=30
++        )
++
++        def found() -> tuple[bool, bool]:
++            hits = core.search.search(project, "charge cents", kinds=[ResultKind.MEMORY]).hits
++            package = core.search.context(project, "change how billing service charge works")
++            return (
++                any(h.ref == memory.id for h in hits),
++                any(m.memory.id == memory.id for m in package.memories),
++            )
++
++        assert found() == (True, True)
++        clock[0] += timedelta(days=31)
++        assert found() == (False, False)
++        # Expiry hides a memory; it stays readable and listed, with its history.
++        assert core.memory.get(project, memory.id).memory.status is MemoryStatus.ACTIVE
++        assert [m.id for m in core.memory.list_memories(project)] == [memory.id]
++        assert core.memory.anchored_to_paths(project, ["billing/service.py"]) == []
++
++
++def test_expiry_must_be_aware_and_in_the_future(core: Core, project: Path) -> None:
++    now = utc_now()
++    with pytest.raises(InvalidInputError):
++        core.memory.add(project, new(expires_at=now - timedelta(days=1)))
++    with pytest.raises(InvalidInputError):
++        core.memory.add(project, new(expires_at=datetime(2999, 1, 1)))
++
++
++def test_expiry_via_cli_and_export_round_trip(bitroot_home: Path, project: Path) -> None:
++    runner = CliRunner()
++    added = runner.invoke(
++        app,
++        ["memory", "add", "note", "Temporary freeze", "--expires", "2999-01-01", "-p", str(project),
++         "--json"],
++    )  # fmt: skip
++    assert added.exit_code == 0, added.output
++    assert json.loads(added.output)["expires_at"].startswith("2999-01-01T00:00:00")
++    bad = runner.invoke(
++        app, ["memory", "add", "note", "x", "--expires", "soon", "-p", str(project)]
++    )
++    assert bad.exit_code == 1
++    with Core.open(Settings(home=bitroot_home)) as core:
++        document = core.memory_transfer.export(project)
++    assert document["memories"][0]["expires_at"].startswith("2999-01-01")
++
++

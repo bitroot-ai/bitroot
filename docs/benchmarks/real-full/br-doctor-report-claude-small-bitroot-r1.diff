@@ -1,0 +1,38 @@
+ src/bitroot/interfaces/cli/app.py | 29 +++++++++++++++++++++++++++++
+ 1 file changed, 29 insertions(+)
+diff --git a/src/bitroot/interfaces/cli/app.py b/src/bitroot/interfaces/cli/app.py
+index eff6bfe..e88139c 100644
+--- a/src/bitroot/interfaces/cli/app.py
++++ b/src/bitroot/interfaces/cli/app.py
+@@ -571,0 +572,6 @@ def doctor(
++    output: Annotated[
++        Path | None,
++        typer.Option(
++            "--output", "-o", help="Also save the report as JSON to this file, to attach to a bug report."
++        ),
++    ] = None,
+@@ -579,0 +586,6 @@ def doctor(
++    import json
++    import platform
++
++    from bitroot.domain.errors import InvalidPathError
++    from bitroot.domain.models import utc_now
++    from bitroot.domain.serialization import to_jsonable
+@@ -583,0 +596,17 @@ def doctor(
++        if output is not None:
++            document = {
++                "bitroot_version": __version__,
++                "python": platform.python_version(),
++                "platform": platform.platform(),
++                "created_at": utc_now(),
++                "project": report.project,
++                "health": report.health,
++                "findings": report.findings,
++                "repaired": report.repaired,
++            }
++            try:
++                output.write_text(json.dumps(to_jsonable(document), indent=2) + "\n")
++            except OSError as exc:
++                raise InvalidPathError(f"Cannot write report to {output}: {exc}") from exc
++            if not as_json:
++                typer.echo(f"Report saved to {output}")

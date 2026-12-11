@@ -1,0 +1,101 @@
+ apps/api/plane/app/serializers/issue.py            |  1 +
+ apps/api/plane/app/urls/issue.py                   |  5 ++++
+ apps/api/plane/app/views/issue/comment.py          | 23 +++++++++++++++++-
+ .../db/migrations/0123_issuecomment_is_pinned.py   | 28 ++++++++++++++++++++++
+ apps/api/plane/db/models/issue.py                  |  9 +++++++
+ 5 files changed, 65 insertions(+), 1 deletion(-)
+diff --git a/apps/api/plane/app/serializers/issue.py b/apps/api/plane/app/serializers/issue.py
+index 2e116cd661..79b3690f97 100644
+--- a/apps/api/plane/app/serializers/issue.py
++++ b/apps/api/plane/app/serializers/issue.py
+@@ -715,0 +716 @@ class IssueCommentSerializer(BaseSerializer):
++            "is_pinned",
+diff --git a/apps/api/plane/app/urls/issue.py b/apps/api/plane/app/urls/issue.py
+index 436d227705..c23b2bf035 100644
+--- a/apps/api/plane/app/urls/issue.py
++++ b/apps/api/plane/app/urls/issue.py
+@@ -172,0 +173,5 @@ urlpatterns = [
++    path(
++        "workspaces/<str:slug>/projects/<uuid:project_id>/issues/<uuid:issue_id>/comments/<uuid:pk>/pin/",
++        IssueCommentViewSet.as_view({"post": "pin", "delete": "unpin"}),
++        name="project-issue-comment-pin",
++    ),
+diff --git a/apps/api/plane/app/views/issue/comment.py b/apps/api/plane/app/views/issue/comment.py
+index 34fe0f9e4b..e6a2224052 100644
+--- a/apps/api/plane/app/views/issue/comment.py
++++ b/apps/api/plane/app/views/issue/comment.py
+@@ -12 +12 @@ from django.core.serializers.json import DjangoJSONEncoder
+-from django.db import IntegrityError
++from django.db import IntegrityError, transaction
+@@ -59,0 +60 @@ class IssueCommentViewSet(BaseViewSet):
++            .order_by("-is_pinned", "-created_at")
+@@ -62,0 +64,20 @@ class IssueCommentViewSet(BaseViewSet):
++    @allow_permission([ROLE.ADMIN, ROLE.MEMBER])
++    def pin(self, request, slug, project_id, issue_id, pk):
++        """Pin the comment, unpinning any other pinned comment of the issue."""
++        with transaction.atomic():
++            comment = IssueComment.objects.select_for_update().get(
++                workspace__slug=slug, project_id=project_id, issue_id=issue_id, pk=pk
++            )
++            IssueComment.objects.filter(issue_id=issue_id, is_pinned=True).exclude(pk=pk).update(is_pinned=False)
++            comment.is_pinned = True
++            comment.save(update_fields=["is_pinned", "updated_at"])
++        return Response(IssueCommentSerializer(comment).data, status=status.HTTP_200_OK)
++
++    @allow_permission([ROLE.ADMIN, ROLE.MEMBER])
++    def unpin(self, request, slug, project_id, issue_id, pk):
++        """Unpin the comment."""
++        comment = IssueComment.objects.get(workspace__slug=slug, project_id=project_id, issue_id=issue_id, pk=pk)
++        comment.is_pinned = False
++        comment.save(update_fields=["is_pinned", "updated_at"])
++        return Response(IssueCommentSerializer(comment).data, status=status.HTTP_200_OK)
++
+diff --git a/apps/api/plane/db/migrations/0123_issuecomment_is_pinned.py b/apps/api/plane/db/migrations/0123_issuecomment_is_pinned.py
+new file mode 100644
+index 0000000000..19ca72a3a7
+--- /dev/null
++++ b/apps/api/plane/db/migrations/0123_issuecomment_is_pinned.py
+@@ -0,0 +1,28 @@
++# Copyright (c) 2023-present Plane Software, Inc. and contributors
++# SPDX-License-Identifier: AGPL-3.0-only
++# See the LICENSE file for details.
++
++from django.db import migrations, models
++
++
++class Migration(migrations.Migration):
++
++    dependencies = [
++        ('db', '0122_alter_draftissue_assignees_alter_issue_assignees_and_more'),
++    ]
++
++    operations = [
++        migrations.AddField(
++            model_name='issuecomment',
++            name='is_pinned',
++            field=models.BooleanField(default=False),
++        ),
++        migrations.AddConstraint(
++            model_name='issuecomment',
++            constraint=models.UniqueConstraint(
++                condition=models.Q(('is_pinned', True), ('deleted_at__isnull', True)),
++                fields=('issue',),
++                name='issue_comment_unique_pinned_per_issue',
++            ),
++        ),
++    ]
+diff --git a/apps/api/plane/db/models/issue.py b/apps/api/plane/db/models/issue.py
+index fe23ee681d..e0637a0df1 100644
+--- a/apps/api/plane/db/models/issue.py
++++ b/apps/api/plane/db/models/issue.py
+@@ -478,0 +479,2 @@ class IssueComment(ChangeTrackerMixin, ProjectBaseModel):
++    is_pinned = models.BooleanField(default=False)
++
+@@ -536,0 +539,7 @@ class IssueComment(ChangeTrackerMixin, ProjectBaseModel):
++        constraints = [
++            models.UniqueConstraint(
++                fields=["issue"],
++                condition=models.Q(is_pinned=True, deleted_at__isnull=True),
++                name="issue_comment_unique_pinned_per_issue",
++            )
++        ]

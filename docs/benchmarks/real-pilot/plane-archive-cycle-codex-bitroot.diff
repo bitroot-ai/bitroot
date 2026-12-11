@@ -1,0 +1,140 @@
+ apps/api/plane/app/urls/cycle.py                   |  5 ++
+ apps/api/plane/app/views/cycle/issue.py            | 48 +++++++++++++++-
+ .../tests/contract/app/test_cycle_issue_app.py     | 65 ++++++++++++++++++++++
+ 3 files changed, 117 insertions(+), 1 deletion(-)
+diff --git a/apps/api/plane/app/urls/cycle.py b/apps/api/plane/app/urls/cycle.py
+index 2560a3edb5..692a6f4150 100644
+--- a/apps/api/plane/app/urls/cycle.py
++++ b/apps/api/plane/app/urls/cycle.py
+@@ -43,0 +44,5 @@ urlpatterns = [
++    path(
++        "workspaces/<str:slug>/projects/<uuid:project_id>/cycles/<uuid:cycle_id>/archive-completed-issues/",
++        CycleIssueViewSet.as_view({"post": "archive_completed_issues"}),
++        name="cycle-archive-completed-issues",
++    ),
+diff --git a/apps/api/plane/app/views/cycle/issue.py b/apps/api/plane/app/views/cycle/issue.py
+index e4fb00ca2a..ad23961292 100644
+--- a/apps/api/plane/app/views/cycle/issue.py
++++ b/apps/api/plane/app/views/cycle/issue.py
+@@ -10,0 +11 @@ from django.core import serializers
++from django.core.serializers.json import DjangoJSONEncoder
+@@ -23 +24 @@ from .. import BaseViewSet
+-from plane.app.serializers import CycleIssueSerializer
++from plane.app.serializers import CycleIssueSerializer, IssueSerializer
+@@ -318,0 +320,45 @@ class CycleIssueViewSet(BaseViewSet):
++    @allow_permission([ROLE.ADMIN, ROLE.MEMBER])
++    def archive_completed_issues(self, request, slug, project_id, cycle_id):
++        cycle_exists = Cycle.objects.filter(
++            pk=cycle_id,
++            project_id=project_id,
++            workspace__slug=slug,
++        ).exists()
++        if not cycle_exists:
++            return Response({"error": "Cycle not found"}, status=status.HTTP_404_NOT_FOUND)
++
++        archived_at = timezone.now().date()
++        issues = list(
++            Issue.issue_objects.filter(
++                workspace__slug=slug,
++                project_id=project_id,
++                issue_cycle__cycle_id=cycle_id,
++                issue_cycle__deleted_at__isnull=True,
++                state__group="completed",
++                archived_at__isnull=True,
++            )
++            .select_related("state")
++            .distinct()
++        )
++
++        for issue in issues:
++            issue_activity.delay(
++                type="issue.activity.updated",
++                requested_data=json.dumps({"archived_at": str(archived_at), "automation": False}),
++                actor_id=str(request.user.id),
++                issue_id=str(issue.id),
++                project_id=str(project_id),
++                current_instance=json.dumps(IssueSerializer(issue).data, cls=DjangoJSONEncoder),
++                epoch=int(timezone.now().timestamp()),
++                notification=True,
++                origin=base_host(request=request, is_app=True),
++            )
++            issue.archived_at = archived_at
++
++        Issue.objects.bulk_update(issues, ["archived_at"])
++
++        return Response(
++            {"archived_at": str(archived_at), "archived_issues": len(issues)},
++            status=status.HTTP_200_OK,
++        )
++
+diff --git a/apps/api/plane/tests/contract/app/test_cycle_issue_app.py b/apps/api/plane/tests/contract/app/test_cycle_issue_app.py
+index 462852bc1b..083433dae9 100644
+--- a/apps/api/plane/tests/contract/app/test_cycle_issue_app.py
++++ b/apps/api/plane/tests/contract/app/test_cycle_issue_app.py
+@@ -17,0 +18 @@ from rest_framework import status
++from django.utils import timezone
+@@ -176,0 +178,64 @@ class TestCycleIssueCrossTenantBOLA:
++
++
++@pytest.mark.contract
++class TestArchiveCompletedCycleIssues:
++    def get_url(self, workspace_slug, project_id, cycle_id):
++        return (
++            f"/api/workspaces/{workspace_slug}/projects/{project_id}/cycles/"
++            f"{cycle_id}/archive-completed-issues/"
++        )
++
++    @pytest.mark.django_db
++    def test_archives_only_completed_unarchived_cycle_issues(
++        self, session_client, workspace, attacker_project, attacker_cycle, create_user, monkeypatch
++    ):
++        completed_state = State.objects.create(
++            name="Done", project=attacker_project, workspace=workspace, group="completed"
++        )
++        cancelled_state = State.objects.create(
++            name="Cancelled", project=attacker_project, workspace=workspace, group="cancelled"
++        )
++        completed_issue = Issue.objects.create(
++            name="Completed issue",
++            workspace=workspace,
++            project=attacker_project,
++            state=completed_state,
++            created_by=create_user,
++        )
++        cancelled_issue = Issue.objects.create(
++            name="Cancelled issue",
++            workspace=workspace,
++            project=attacker_project,
++            state=cancelled_state,
++            created_by=create_user,
++        )
++        CycleIssue.objects.bulk_create(
++            [
++                CycleIssue(
++                    issue=completed_issue,
++                    cycle=attacker_cycle,
++                    project=attacker_project,
++                    workspace=workspace,
++                    created_by=create_user,
++                ),
++                CycleIssue(
++                    issue=cancelled_issue,
++                    cycle=attacker_cycle,
++                    project=attacker_project,
++                    workspace=workspace,
++                    created_by=create_user,
++                ),
++            ]
++        )
++        monkeypatch.setattr("plane.app.views.cycle.issue.issue_activity.delay", lambda **_kwargs: None)
++
++        response = session_client.post(self.get_url(workspace.slug, attacker_project.id, attacker_cycle.id))
++
++        assert response.status_code == status.HTTP_200_OK
++        assert response.data["archived_issues"] == 1
++        assert response.data["archived_at"] == str(timezone.now().date())
++
++        completed_issue.refresh_from_db()
++        cancelled_issue.refresh_from_db()
++        assert completed_issue.archived_at == timezone.now().date()
++        assert cancelled_issue.archived_at is None

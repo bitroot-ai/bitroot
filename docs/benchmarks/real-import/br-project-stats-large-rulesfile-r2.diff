@@ -1,0 +1,155 @@
+ docs/adr/0037-memory-stats-command.md | 15 ++++++++++
+ src/bitroot/interfaces/cli/memory.py  | 19 ++++++++++++
+ src/bitroot/services/memory.py        | 16 ++++++++++
+ src/bitroot/storage/memory.py         | 17 +++++++++++
+ tests/test_memory_stats.py            | 55 +++++++++++++++++++++++++++++++++++
+ 5 files changed, 122 insertions(+)
+diff --git a/docs/adr/0037-memory-stats-command.md b/docs/adr/0037-memory-stats-command.md
+new file mode 100644
+index 0000000..6b0ea5a
+--- /dev/null
++++ b/docs/adr/0037-memory-stats-command.md
+@@ -0,0 +1,15 @@
++# ADR 0037: `bitroot memory stats`
++
++## Context
++Teams had no quick way to see how much engineering memory a project holds, of which
++kinds and statuses, or whether anyone has recorded anything recently.
++
++## Decision
++Add a read-only `bitroot memory stats [--project PATH] [--json]` command. It reports the
++total, counts per kind broken down by status, counts per status, and the creation time of
++the newest memory. The SQL lives in `storage/memory.py` (two aggregate queries) and is
++exposed through `MemoryService.stats`.
++
++## Consequences
++No schema change and nothing is written. The result is purely a count, so it is cheap
++even for large projects. "Newest" means newest by `created_at`, regardless of status.
+diff --git a/src/bitroot/interfaces/cli/memory.py b/src/bitroot/interfaces/cli/memory.py
+index b2a9be5..8eb3a2b 100644
+--- a/src/bitroot/interfaces/cli/memory.py
++++ b/src/bitroot/interfaces/cli/memory.py
+@@ -226,0 +227,19 @@ def list_command(
++@memory_app.command("stats")
++def stats_command(project: ProjectOption = Path("."), as_json: JsonOption = False) -> None:
++    """Count the project's memories by kind and status, and show when the newest was recorded."""
++    with open_core(as_json) as core:
++        stats = core.memory.stats(project)
++
++        def render() -> None:
++            by_kind: dict[str, dict[str, int]] = stats["by_kind"]  # type: ignore[assignment]
++            newest = stats["newest_recorded_at"]
++            typer.echo(f"{stats['total']} memories")
++            for kind, statuses in by_kind.items():
++                detail = ", ".join(f"{n} {s}" for s, n in statuses.items())
++                typer.echo(f"  {kind:<11} {sum(statuses.values()):>3}  ({detail})")
++            when_text = when(newest) if newest else "never"  # type: ignore[arg-type]
++            typer.echo(f"Newest recorded: {when_text}")
++
++        emit(as_json, stats, render)
++
++
+diff --git a/src/bitroot/services/memory.py b/src/bitroot/services/memory.py
+index 9a9464f..2f5faa7 100644
+--- a/src/bitroot/services/memory.py
++++ b/src/bitroot/services/memory.py
+@@ -274,0 +275,16 @@ class MemoryService:
++    def stats(self, project_path: Path) -> dict[str, object]:
++        """Memory counts by kind and status, and when the newest one was recorded."""
++        project = self._projects.find_project(project_path)
++        rows = self._memories.kind_status_counts(project.id)
++        by_kind: dict[str, dict[str, int]] = {}
++        by_status: dict[str, int] = {}
++        for kind, status, n in rows:
++            by_kind.setdefault(kind, {})[status] = n
++            by_status[status] = by_status.get(status, 0) + n
++        return {
++            "total": sum(by_status.values()),
++            "by_kind": by_kind,
++            "by_status": by_status,
++            "newest_recorded_at": self._memories.newest_created_at(project.id),
++        }
++
+diff --git a/src/bitroot/storage/memory.py b/src/bitroot/storage/memory.py
+index c3d081a..9d22fb2 100644
+--- a/src/bitroot/storage/memory.py
++++ b/src/bitroot/storage/memory.py
+@@ -165,0 +166,17 @@ class MemoryRepository:
++    def kind_status_counts(self, project_id: str) -> list[tuple[str, str, int]]:
++        """(kind, status, count) for every combination present in the project."""
++        rows = self._conn.execute(
++            "SELECT kind, status, COUNT(*) FROM memories WHERE project_id = ? "
++            "GROUP BY kind, status ORDER BY kind, status",
++            (project_id,),
++        )
++        return [(r[0], r[1], int(r[2])) for r in rows]
++
++    def newest_created_at(self, project_id: str) -> datetime | None:
++        """When the most recently recorded memory was created, or None if there are none."""
++        # ISO-8601 UTC strings sort chronologically, so MAX works on the text column.
++        row = self._conn.execute(
++            "SELECT MAX(created_at) FROM memories WHERE project_id = ?", (project_id,)
++        ).fetchone()
++        return _dt(row[0])
++
+diff --git a/tests/test_memory_stats.py b/tests/test_memory_stats.py
+new file mode 100644
+index 0000000..4bc2687
+--- /dev/null
++++ b/tests/test_memory_stats.py
+@@ -0,0 +1,55 @@
++"""`bitroot memory stats`: counts by kind and status, and the newest memory."""
++
++from __future__ import annotations
++
++import json
++from pathlib import Path
++
++from typer.testing import CliRunner
++
++from bitroot.core import Core
++from bitroot.domain.memory import MemoryKind, Provenance, SourceType
++from bitroot.interfaces.cli.app import app
++from bitroot.scanner import ScanOptions
++from bitroot.services.memory import NewMemory
++
++HUMAN = Provenance(SourceType.HUMAN, "ada")
++
++
++def make_project(core: Core, root: Path) -> Path:
++    root.mkdir(parents=True)
++    (root / "app.py").write_text("def run():\n    return 1\n")
++    core.projects.init_project(root)
++    core.index.index_project(root, ScanOptions(use_git=False))
++    return root
++
++
++def test_stats_empty_project(core: Core, tmp_path: Path) -> None:
++    root = make_project(core, tmp_path / "p")
++    stats = core.memory.stats(root)
++    assert stats["total"] == 0 and stats["newest_recorded_at"] is None
++
++
++def test_stats_counts_by_kind_and_status(core: Core, tmp_path: Path) -> None:
++    root = make_project(core, tmp_path / "p")
++    core.memory.add(root, NewMemory(MemoryKind.NOTE, "One", "", HUMAN))
++    old = core.memory.add(root, NewMemory(MemoryKind.NOTE, "Two", "", HUMAN))
++    newest = core.memory.add(root, NewMemory(MemoryKind.DECISION, "Three", "", HUMAN))
++    core.memory.retract(root, old.id, "ada", "wrong")
++
++    stats = core.memory.stats(root)
++    assert stats["total"] == 3
++    assert stats["by_kind"] == {"decision": {"active": 1}, "note": {"active": 1, "retracted": 1}}
++    assert stats["by_status"] == {"active": 2, "retracted": 1}
++    assert stats["newest_recorded_at"] == newest.created_at
++
++
++def test_cli_stats(core: Core, tmp_path: Path) -> None:
++    root = make_project(core, tmp_path / "p")
++    core.memory.add(root, NewMemory(MemoryKind.NOTE, "One", "", HUMAN))
++    runner = CliRunner()
++    text = runner.invoke(app, ["memory", "stats", "-p", str(root)])
++    assert text.exit_code == 0, text.output
++    assert "1 memories" in text.output and "Newest recorded" in text.output
++    as_json = runner.invoke(app, ["memory", "stats", "-p", str(root), "--json"])
++    assert json.loads(as_json.output)["by_kind"] == {"note": {"active": 1}}

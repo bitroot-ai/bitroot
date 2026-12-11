@@ -1,0 +1,40 @@
+........................................................................ [ 19%]
+........................................................................ [ 39%]
+...............................................F........................ [ 59%]
+........................................................................ [ 79%]
+........................................................................ [ 99%]
+...                                                                      [100%]
+=================================== FAILURES ===================================
+_____________________________ test_cli_export_csv ______________________________
+
+core = <bitroot.core.Core object at 0x10b2098b0>
+tmp_path = PosixPath('/private/var/folders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-599/test_cli_export_csv0')
+
+    def test_cli_export_csv(core: Core, tmp_path: Path) -> None:
+        root = make_project(core, tmp_path / "a")
+        core.memory.add(
+            root,
+            NewMemory(
+                MemoryKind.NOTE, "Cents, always", "line one\nline \"two\"", HUMAN,
+                tags=["money", "api"], anchors=[AnchorSpec(root / "src" / "billing.py", "charge")],
+            ),
+        )  # fmt: skip
+        core.memory.add(root, NewMemory(MemoryKind.NOTE, "=HYPERLINK(\"http://x\")", "", HUMAN))
+        runner = CliRunner()
+        out = tmp_path / "memories.csv"
+        result = runner.invoke(app, ["memory", "export", "-p", str(root), "-f", "csv", "-o", str(out)])
+        assert result.exit_code == 0, result.output
+        with out.open(newline="", encoding="utf-8") as handle:
+            rows = list(csv.DictReader(handle))
+        assert [r["title"] for r in rows] == ["Cents, always", "'=HYPERLINK(\"http://x\")"]
+        assert rows[0]["body"] == "line one\nline \"two\""
+>       assert rows[0]["tags"] == "money; api" and rows[0]["anchors"] == "src/billing.py::charge"
+E       AssertionError: assert ('api; money' == 'money; api'
+E         
+E         - money; api
+E         + api; money)
+
+tests/test_memory_transfer.py:123: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_memory_transfer.py::test_cli_export_csv - AssertionError: a...
+1 failed, 362 passed in 19.83s

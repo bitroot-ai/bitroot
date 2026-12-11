@@ -1,0 +1,57 @@
+ src/bitroot/interfaces/cli/app.py | 49 +++++++++++++++++++++++++++++++--------
+ 1 file changed, 39 insertions(+), 10 deletions(-)
+diff --git a/src/bitroot/interfaces/cli/app.py b/src/bitroot/interfaces/cli/app.py
+index eff6bfe..80d4660 100644
+--- a/src/bitroot/interfaces/cli/app.py
++++ b/src/bitroot/interfaces/cli/app.py
+@@ -572,0 +573,8 @@ def doctor(
++    output: Annotated[
++        Path | None,
++        typer.Option(
++            "--output",
++            "-o",
++            help="Also save the findings as a JSON report file to attach to a bug report.",
++        ),
++    ] = None,
+@@ -600,10 +608,31 @@ def doctor(
+-        emit(
+-            as_json,
+-            {
+-                "project": report.project,
+-                "health": report.health,
+-                "findings": report.findings,
+-                "repaired": report.repaired,
+-            },
+-            render,
+-        )
++        payload = {
++            "project": report.project,
++            "health": report.health,
++            "findings": report.findings,
++            "repaired": report.repaired,
++        }
++        emit(as_json, payload, render)
++        if output is not None:
++            import json as _json
++            import platform
++
++            from bitroot.domain.models import utc_now
++            from bitroot.domain.serialization import to_jsonable
++
++            document = {
++                "bitroot_version": __version__,
++                "python": platform.python_version(),
++                "platform": platform.platform(),
++                "generated_at": utc_now(),
++                **payload,
++            }
++            try:
++                output.parent.mkdir(parents=True, exist_ok=True)
++                output.write_text(
++                    _json.dumps(to_jsonable(document), indent=2) + "\n", encoding="utf-8"
++                )
++            except OSError as exc:
++                typer.echo(f"Could not write report to {output}: {exc}", err=True)
++                raise typer.Exit(code=2) from exc
++            if not as_json:
++                typer.echo(f"Report saved to {output}")

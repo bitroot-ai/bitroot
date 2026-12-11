@@ -1,0 +1,90 @@
+ src/bitroot/interfaces/cli/memory.py    | 31 +++++++++++++++++++++++
+ src/bitroot/services/memory_transfer.py | 45 +++++++++++++++++++++++++++++++++
+ 2 files changed, 76 insertions(+)
+diff --git a/src/bitroot/interfaces/cli/memory.py b/src/bitroot/interfaces/cli/memory.py
+index b2a9be5..4f3c306 100644
+--- a/src/bitroot/interfaces/cli/memory.py
++++ b/src/bitroot/interfaces/cli/memory.py
+@@ -27,0 +28 @@ from bitroot.services.memory import AnchorSpec, NewMemory
++from bitroot.services.memory_transfer import render_markdown
+@@ -348,0 +350,30 @@ def export_command(
++@memory_app.command("export-md")
++def export_markdown_command(
++    output: Annotated[
++        Path | None,
++        typer.Option("--output", "-o", help="Write to this file (default: standard output)."),
++    ] = None,
++    include_inactive: Annotated[
++        bool, typer.Option("--all", help="Also include superseded and retracted memories.")
++    ] = False,
++    force: Annotated[
++        bool, typer.Option("--force", help="Overwrite --output if it exists.")
++    ] = False,
++    project: ProjectOption = Path("."),
++) -> None:
++    """Export the project's memories as a Markdown page to share with the team.
++
++    Grouped by kind, with source, confidence, tags and anchors. It is for reading;
++    use `bitroot memory export` for a file `bitroot memory load` can read back."""
++    with open_core(False) as core:
++        if output is not None and output.exists() and not force:
++            raise InvalidInputError(f"{output} exists; use --force to overwrite it")
++        document = core.memory_transfer.export(project, include_inactive)
++    text = render_markdown(document)
++    if output is None:
++        sys.stdout.write(text)
++        return
++    output.write_text(text, encoding="utf-8")
++    typer.echo(f"Exported {len(document['memories'])} memories to {output}", err=True)
++
++
+diff --git a/src/bitroot/services/memory_transfer.py b/src/bitroot/services/memory_transfer.py
+index 6bb9e54..cdee3e4 100644
+--- a/src/bitroot/services/memory_transfer.py
++++ b/src/bitroot/services/memory_transfer.py
+@@ -73,0 +74,45 @@ def _memory_json(memory: Memory) -> dict[str, Any]:
++def render_markdown(document: dict[str, Any]) -> str:
++    """A readable Markdown page for a team, from an ``export`` document: memories grouped
++    by kind, each with its provenance, confidence, tags and anchors."""
++    memories = document["memories"]
++    lines = [
++        f"# Engineering memory: {document['project']}",
++        "",
++        f"Exported {document['exported_at'][:10]} by Bitroot. "
++        f"{len(memories)} memor{'y' if len(memories) == 1 else 'ies'}.",
++    ]
++    by_kind: dict[str, list[dict[str, Any]]] = {}
++    for m in memories:
++        by_kind.setdefault(m["kind"], []).append(m)
++    for kind in sorted(by_kind):
++        lines += ["", f"## {kind.replace('_', ' ').capitalize()}"]
++        for m in by_kind[kind]:
++            title = " ".join(m["title"].split())
++            status = "" if m["status"] == "active" else f" ({m['status']})"
++            p = m["provenance"]
++            source = f"{p['source_type']}: {p['author']}"
++            if p["source_ref"]:
++                source += f" ({p['source_ref']})"
++            lines += [
++                "",
++                f"### {title}{status}",
++                "",
++                f"- Confidence: {m['confidence']}",
++                f"- Source: {source}",
++                f"- Recorded: {m['created_at'][:10]}",
++            ]
++            if m["last_verified_at"]:
++                lines.append(f"- Verified: {m['last_verified_at'][:10]}")
++            if m["tags"]:
++                lines.append("- Tags: " + ", ".join(f"`{t}`" for t in m["tags"]))
++            if m["anchors"]:
++                anchors = [
++                    f"`{a['path']}::{a['symbol']}`" if a["symbol"] else f"`{a['path']}`"
++                    for a in m["anchors"]
++                ]
++                lines.append("- Anchors: " + ", ".join(anchors))
++            if m["body"].strip():
++                lines += ["", m["body"].strip()]
++    return "\n".join(lines) + "\n"
++
++

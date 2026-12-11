@@ -1,0 +1,15 @@
+Rule bodies as agents are given them, before and after ADR 0051 (2026-12-08).
+Before: cut at 239 characters plus an ellipsis. After: rule_body() in domain/memory.py.
+excalidraw: imported sections from a scratch clone indexed with 0.1.0b4. Evaluation rules: scripts/real_eval/rules_import.json and rules_extra.json, as imported CLAUDE.md sections.
+
+excalidraw, imported sections: 13 rules, 7 over 240 characters
+  before: all 7 cut at 239 characters, 3 mid-word; median 240 characters
+  after: 7 end on a whole sentence or list item, 0 at a word; median 247, longest 347 (pointer included)
+    e.g. cycles - Prefer immutable data (const, readonly) (more in .github/copilot-instructions.md)
+    e.g. unless asked for, your chat partner is an expert (more in .github/copilot-instructions.md)
+    e.g. ild scripts); `publishConfig.exports` holds the published dist exports (more in CLAUDE.md)
+evaluation rules, both repositories: 600 rules, 2 over 240 characters
+  before: all 2 cut at 239 characters, 2 mid-word; median 240 characters
+  after: 2 end on a whole sentence or list item, 0 at a word; median 231, longest 241 (pointer included)
+    e.g. icense-Identifier: AGPL-3.0-only', 'See the LICENSE file for details.' (more in CLAUDE.md)
+    e.g. _update, destroy or archive, with @allow_permission([ROLE.ADMIN, ...]) (more in CLAUDE.md)

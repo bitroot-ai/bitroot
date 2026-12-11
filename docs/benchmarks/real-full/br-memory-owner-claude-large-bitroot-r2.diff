@@ -1,0 +1,98 @@
+ src/bitroot/domain/memory.py                         |  1 +
+ src/bitroot/interfaces/api/app.py                    |  2 ++
+ src/bitroot/interfaces/briefing.py                   |  5 ++++-
+ src/bitroot/interfaces/cli/memory.py                 |  8 +++++++-
+ src/bitroot/services/memory.py                       |  2 ++
+ src/bitroot/services/memory_transfer.py              | 11 ++++++++++-
+ src/bitroot/storage/memory.py                        |  7 ++++---
+ src/bitroot/storage/migrations/0014_memory_owner.sql |  2 ++
+ 8 files changed, 32 insertions(+), 6 deletions(-)
+diff --git a/src/bitroot/domain/memory.py b/src/bitroot/domain/memory.py
+index bcb37b3..83d0c80 100644
+--- a/src/bitroot/domain/memory.py
++++ b/src/bitroot/domain/memory.py
+@@ -135,0 +136 @@ class Memory:
++    owner: str | None = None  # the team that owns this knowledge, e.g. "payments"
+diff --git a/src/bitroot/interfaces/api/app.py b/src/bitroot/interfaces/api/app.py
+index 4d80f18..3fb0acd 100644
+--- a/src/bitroot/interfaces/api/app.py
++++ b/src/bitroot/interfaces/api/app.py
+@@ -124,0 +125 @@ class MemoryIn(BaseModel):
++    owner: str | None = Field(default=None, max_length=100, description="Owning team.")
+@@ -577,0 +579 @@ def build_app(
++                owner=body.owner,
+diff --git a/src/bitroot/interfaces/briefing.py b/src/bitroot/interfaces/briefing.py
+index 2086e7e..c73ac73 100644
+--- a/src/bitroot/interfaces/briefing.py
++++ b/src/bitroot/interfaces/briefing.py
+@@ -116 +116,4 @@ def _rule_line(memory: Memory, with_body: bool = True) -> str:
+-    return f"- {memory.kind.value}: {memory.title}{review}" + (f" — {body}" if body else "")
++    owner = f" (owner: {memory.owner})" if memory.owner else ""
++    return f"- {memory.kind.value}: {memory.title}{owner}{review}" + (
++        f" — {body}" if body else ""
++    )
+diff --git a/src/bitroot/interfaces/cli/memory.py b/src/bitroot/interfaces/cli/memory.py
+index b2a9be5..1a352eb 100644
+--- a/src/bitroot/interfaces/cli/memory.py
++++ b/src/bitroot/interfaces/cli/memory.py
+@@ -90,0 +91,2 @@ def _print_full(memory: Memory) -> None:
++    if memory.owner:
++        typer.echo(f"  owner:       {memory.owner}")
+@@ -92 +94 @@ def _print_full(memory: Memory) -> None:
+-        typer.echo(f"  tags:        {', '.join(memory.tags)}")
++        typer.echo(f"  tags:       {', '.join(memory.tags)}")
+@@ -133,0 +136,3 @@ def add(
++    owner: Annotated[
++        str | None, typer.Option(help="Team that owns this memory; shown in briefings.")
++    ] = None,
+@@ -149,0 +155 @@ def add(
++                owner=owner,
+diff --git a/src/bitroot/services/memory.py b/src/bitroot/services/memory.py
+index 9a9464f..fb463c0 100644
+--- a/src/bitroot/services/memory.py
++++ b/src/bitroot/services/memory.py
+@@ -74,0 +75 @@ class NewMemory:
++    owner: str | None = None  # team that owns the memory
+@@ -132,0 +134 @@ class MemoryService:
++            owner=" ".join((new.owner or "").split()) or None,
+diff --git a/src/bitroot/services/memory_transfer.py b/src/bitroot/services/memory_transfer.py
+index 6bb9e54..c0dbf20 100644
+--- a/src/bitroot/services/memory_transfer.py
++++ b/src/bitroot/services/memory_transfer.py
+@@ -70,0 +71 @@ def _memory_json(memory: Memory) -> dict[str, Any]:
++        "owner": memory.owner,
+@@ -135 +136,8 @@ class MemoryTransferService:
+-                new.kind, new.title, new.body, new.provenance, new.confidence, new.tags, kept
++                new.kind,
++                new.title,
++                new.body,
++                new.provenance,
++                new.confidence,
++                new.tags,
++                kept,
++                new.owner,
+@@ -174,0 +183 @@ class MemoryTransferService:
++            owner=str(entry["owner"]) if entry.get("owner") else None,
+diff --git a/src/bitroot/storage/memory.py b/src/bitroot/storage/memory.py
+index c3d081a..fa1bc13 100644
+--- a/src/bitroot/storage/memory.py
++++ b/src/bitroot/storage/memory.py
+@@ -24 +24 @@ _COLUMNS = (
+-    "source_ref, created_at, updated_at, last_verified_at, superseded_by"
++    "source_ref, created_at, updated_at, last_verified_at, superseded_by, owner"
+@@ -49 +49 @@ class MemoryRepository:
+-            f"INSERT INTO memories ({_COLUMNS}) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
++            f"INSERT INTO memories ({_COLUMNS}) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+@@ -55 +55 @@ class MemoryRepository:
+-                memory.superseded_by,
++                memory.superseded_by, memory.owner,
+@@ -210,0 +211 @@ class MemoryRepository:
++                owner=r["owner"],
+diff --git a/src/bitroot/storage/migrations/0014_memory_owner.sql b/src/bitroot/storage/migrations/0014_memory_owner.sql
+new file mode 100644
+index 0000000..55dc33a
+--- /dev/null
++++ b/src/bitroot/storage/migrations/0014_memory_owner.sql
+@@ -0,0 +1,2 @@
++-- A memory may name the team that owns it; shown in briefings.
++ALTER TABLE memories ADD COLUMN owner TEXT;

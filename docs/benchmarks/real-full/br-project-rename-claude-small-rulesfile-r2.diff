@@ -1,0 +1,150 @@
+ docs/adr/0037-rename-project.md   | 23 +++++++++++++++++++++++
+ src/bitroot/interfaces/cli/app.py | 18 ++++++++++++++++++
+ src/bitroot/services/projects.py  | 23 ++++++++++++++++++++++-
+ src/bitroot/storage/projects.py   | 13 +++++++++++++
+ tests/test_project_service.py     | 39 ++++++++++++++++++++++++++++++++++++++-
+ 5 files changed, 114 insertions(+), 2 deletions(-)
+diff --git a/docs/adr/0037-rename-project.md b/docs/adr/0037-rename-project.md
+new file mode 100644
+index 0000000..fb0b074
+--- /dev/null
++++ b/docs/adr/0037-rename-project.md
+@@ -0,0 +1,23 @@
++# ADR 0037: Renaming a project
++
++- **Status:** Accepted
++- **Date:** 2026-12-05
++
++## Context
++
++A project's name is set at `bitroot init` and could not be changed. Names are shown in
++listings and briefings, so two projects sharing one would be ambiguous.
++
++## Decision
++
++`bitroot rename NEW_NAME [-p PATH] [--json]` renames the project containing PATH.
++`ProjectService.rename_project` trims the name, rejects an empty one
++(`InvalidInputError`), and rejects a name another project already has, ignoring case
++(`ProjectConflictError`, code `project_conflict`). The lookup and update are SQL in
++`storage/projects.py`. No migration: uniqueness is checked in the service, because
++databases that already hold duplicate names would make a UNIQUE index fail to apply.
++
++## Consequences
++
++- Renaming to the project's own name is a no-op; changing only its case is allowed.
++- `bitroot init --name` does not yet apply the same check.
+diff --git a/src/bitroot/interfaces/cli/app.py b/src/bitroot/interfaces/cli/app.py
+index eff6bfe..7bffaed 100644
+--- a/src/bitroot/interfaces/cli/app.py
++++ b/src/bitroot/interfaces/cli/app.py
+@@ -564,0 +565,18 @@ def list_projects(as_json: JsonOption = False) -> None:
++@app.command("rename")
++def rename_project(
++    new_name: Annotated[str, typer.Argument(help="The new project name.")],
++    project: ProjectOption = Path("."),
++    as_json: JsonOption = False,
++) -> None:
++    """Rename the project containing --project (default: the current directory)."""
++    with open_core(as_json) as core:
++        found = core.projects.find_project(project)
++        old_name = found.name
++        renamed = core.projects.rename_project(found.id, new_name)
++
++        def render() -> None:
++            typer.echo(f"Renamed project '{old_name}' to '{renamed.name}'")
++
++        emit(as_json, {"project": renamed}, render)
++
++
+diff --git a/src/bitroot/services/projects.py b/src/bitroot/services/projects.py
+index d30d6d7..fb06eb8 100644
+--- a/src/bitroot/services/projects.py
++++ b/src/bitroot/services/projects.py
+@@ -9 +9,6 @@ from pathlib import Path
+-from bitroot.domain.errors import InvalidPathError, ProjectConflictError, ProjectNotFoundError
++from bitroot.domain.errors import (
++    InvalidInputError,
++    InvalidPathError,
++    ProjectConflictError,
++    ProjectNotFoundError,
++)
+@@ -84,0 +90,16 @@ class ProjectService:
++    def rename_project(self, project_id: str, new_name: str) -> Project:
++        """Give a project a new name; names are unique (ignoring case) across projects."""
++        project = self.get_project(project_id)
++        clean_name = new_name.strip()
++        if not clean_name:
++            raise InvalidInputError("Project name must not be empty")
++        other = self._projects.get_by_name(clean_name)
++        if other is not None and other.id != project.id:
++            raise ProjectConflictError(
++                f"A project named '{other.name}' already exists ({other.root_path})"
++            )
++        if clean_name == project.name:
++            return project
++        self._projects.rename(project.id, clean_name, self._clock())
++        return self.get_project(project.id)
++
+diff --git a/src/bitroot/storage/projects.py b/src/bitroot/storage/projects.py
+index b418212..5bf8d2e 100644
+--- a/src/bitroot/storage/projects.py
++++ b/src/bitroot/storage/projects.py
+@@ -57,0 +58,13 @@ class ProjectRepository:
++    def get_by_name(self, name: str) -> Project | None:
++        """Return a project with this name, ignoring case, or ``None``."""
++        row = self._conn.execute(
++            f"SELECT {_COLUMNS} FROM projects WHERE name = ? COLLATE NOCASE LIMIT 1", (name,)
++        ).fetchone()
++        return _row_to_project(row) if row else None
++
++    def rename(self, project_id: str, name: str, updated_at: datetime) -> None:
++        self._conn.execute(
++            "UPDATE projects SET name = ?, updated_at = ? WHERE id = ?",
++            (name, updated_at.isoformat(), project_id),
++        )
++
+diff --git a/tests/test_project_service.py b/tests/test_project_service.py
+index fba6cfb..628e709 100644
+--- a/tests/test_project_service.py
++++ b/tests/test_project_service.py
+@@ -9 +9,6 @@ from bitroot.core import Core
+-from bitroot.domain.errors import InvalidPathError, ProjectConflictError, ProjectNotFoundError
++from bitroot.domain.errors import (
++    InvalidInputError,
++    InvalidPathError,
++    ProjectConflictError,
++    ProjectNotFoundError,
++)
+@@ -100,0 +106,32 @@ def test_projects_persist_across_sessions(bitroot_home: Path, repo: Path) -> Non
++def test_rename_project(core: Core, repo: Path) -> None:
++    project = core.projects.init_project(repo).project
++    renamed = core.projects.rename_project(project.id, "  Payments ")
++    assert renamed.name == "Payments"
++    assert renamed.updated_at >= project.updated_at
++    assert core.projects.get_project(project.id).name == "Payments"
++
++
++def test_rename_rejects_name_used_by_other_project(core: Core, tmp_path: Path) -> None:
++    (tmp_path / "a").mkdir()
++    (tmp_path / "b").mkdir()
++    core.projects.init_project(tmp_path / "a", name="Alpha")
++    other = core.projects.init_project(tmp_path / "b", name="Beta").project
++    with pytest.raises(ProjectConflictError):
++        core.projects.rename_project(other.id, "alpha")
++    assert core.projects.get_project(other.id).name == "Beta"
++
++
++def test_rename_allows_own_name_and_case_change(core: Core, repo: Path) -> None:
++    project = core.projects.init_project(repo, name="Alpha").project
++    assert core.projects.rename_project(project.id, "Alpha").name == "Alpha"
++    assert core.projects.rename_project(project.id, "ALPHA").name == "ALPHA"
++
++
++def test_rename_rejects_blank_and_unknown(core: Core, repo: Path) -> None:
++    project = core.projects.init_project(repo).project
++    with pytest.raises(InvalidInputError):
++        core.projects.rename_project(project.id, "  ")
++    with pytest.raises(ProjectNotFoundError):
++        core.projects.rename_project("missing", "x")
++
++

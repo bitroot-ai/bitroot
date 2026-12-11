@@ -1,0 +1,35 @@
+........................................................................ [ 19%]
+........................................................................ [ 39%]
+...................................F.................................... [ 59%]
+........................................................................ [ 79%]
+........................................................................ [ 98%]
+....                                                                     [100%]
+=================================== FAILURES ===================================
+_____________________________ test_cli_import_url ______________________________
+
+repo = PosixPath('/private/var/folders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-641/test_cli_import_url0/shop')
+tmp_path = PosixPath('/private/var/folders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-641/test_cli_import_url0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10c8ccd00>
+
+    def test_cli_import_url(
+        repo: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        from bitroot.interfaces.cli import memory as cli_memory
+    
+        monkeypatch.setenv("BITROOT_HOME", str(tmp_path / "cli-home"))
+        monkeypatch.chdir(repo)
+        monkeypatch.setattr(cli_memory, "_fetch_rules", lambda url: "## Naming\n\nUse snake_case.\n")
+        runner = CliRunner()
+        assert runner.invoke(app, ["init"]).exit_code == 0
+        out = runner.invoke(app, ["memory", "import", "https://example.com/r.md", "--json"])
+        assert out.exit_code == 0, out.output
+        assert json.loads(out.output)["files"] == ["https://example.com/r.md"]
+        bad = runner.invoke(app, ["memory", "import", "file:///etc/passwd"])
+>       assert bad.exit_code != 0
+E       assert 0 != 0
+E        +  where 0 = <Result okay>.exit_code
+
+~/.cache/bitroot-eval/import/trees/br-import-url-large-rulesfile-r3/tests/test_memory_import.py:168: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_memory_import.py::test_cli_import_url - assert 0 != 0
+1 failed, 363 passed in 20.99s

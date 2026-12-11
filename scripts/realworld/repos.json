@@ -1,0 +1,52 @@
+[
+  {
+    "name": "excalidraw",
+    "category": "React + TypeScript frontend",
+    "url": "https://github.com/excalidraw/excalidraw",
+    "commit": "4372494df0805507ec302026cdc69ae76b9304dc",
+    "licence": "MIT",
+    "languages": ["TypeScript", "TSX", "SCSS"],
+    "frameworks": ["React 19", "Vite", "Jotai", "Vitest", "pnpm workspaces"],
+    "traits": "Canvas whiteboard app: excalidraw-app/ (hosted app, Firebase collab) on top of packages/excalidraw (React component library), packages/element (scene model), packages/math, packages/common; actions registry pattern; renderer split into static/interactive canvases"
+  },
+  {
+    "name": "polar",
+    "category": "Python + FastAPI backend",
+    "url": "https://github.com/polarsource/polar",
+    "commit": "91cf4229b69c113b366024d59e9bf572a16be2bd",
+    "licence": "Apache-2.0",
+    "languages": ["Python", "TypeScript", "TSX", "HCL"],
+    "frameworks": ["FastAPI", "SQLAlchemy (async)", "Alembic", "Dramatiq", "Pydantic", "Next.js (clients/)"],
+    "traits": "Monorepo: server/polar is a FastAPI backend split into ~100 domain modules, each with endpoints.py / service.py / repository.py / schemas.py; auth via authz dependencies; background workers via Dramatiq; clients/ is a Next.js dashboard; sdk/ generated clients"
+  },
+  {
+    "name": "halo",
+    "category": "Java + Spring Boot",
+    "url": "https://github.com/halo-dev/halo",
+    "commit": "6664a2cf953770b54c92b31cf064ce93adf87ea1",
+    "licence": "GPL-3.0",
+    "languages": ["Java", "TypeScript", "Vue"],
+    "frameworks": ["Spring Boot 3 (WebFlux, reactive)", "Spring Security", "R2DBC", "Gradle", "Vue 3 (ui/)"],
+    "traits": "CMS/website builder: Kubernetes-style extension API (custom resources, reconcilers, ReactiveExtensionClient), plugin system (PF4J), functional RouterFunction endpoints, Spring Security filter chains; api/ module, application/ module, ui/ Vue console"
+  },
+  {
+    "name": "nest",
+    "category": "Node.js + TypeScript monorepo",
+    "url": "https://github.com/nestjs/nest",
+    "commit": "83d65dc57a82d81e640626e235bec280e2c791aa",
+    "licence": "MIT",
+    "languages": ["TypeScript"],
+    "frameworks": ["Node.js", "Lerna / npm workspaces", "Mocha + Chai + Sinon", "Express/Fastify adapters", "RxJS"],
+    "traits": "Framework monorepo: packages/core (DI container, module scanner, injector, router), packages/common (decorators, interfaces), platform-express / platform-fastify adapters, microservices transports, websockets; heavy decorator + reflect-metadata dependency injection; integration/ and sample/ apps"
+  },
+  {
+    "name": "ripgrep",
+    "category": "Rust systems project",
+    "url": "https://github.com/BurntSushi/ripgrep",
+    "commit": "3e85c6c148fdce38a99ceeb9d2780dc7b03b4a4f",
+    "licence": "Unlicense OR MIT",
+    "languages": ["Rust"],
+    "frameworks": ["Cargo workspace"],
+    "traits": "CLI search tool as a Cargo workspace: crates/core (binary, flags, search worker), crates/searcher, crates/regex, crates/matcher (trait), crates/ignore (parallel directory walker, gitignore), crates/printer, crates/globset, crates/grep (facade)"
+  }
+]

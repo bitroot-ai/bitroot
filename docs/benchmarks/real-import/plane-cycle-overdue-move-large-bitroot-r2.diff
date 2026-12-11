@@ -1,0 +1,74 @@
+ apps/api/plane/app/urls/cycle.py       |  6 +++++
+ apps/api/plane/app/views/__init__.py   |  1 +
+ apps/api/plane/app/views/cycle/base.py | 47 ++++++++++++++++++++++++++++++++++
+ 3 files changed, 54 insertions(+)
+diff --git a/apps/api/plane/app/urls/cycle.py b/apps/api/plane/app/urls/cycle.py
+index 2560a3edb5..55faa84675 100644
+--- a/apps/api/plane/app/urls/cycle.py
++++ b/apps/api/plane/app/urls/cycle.py
+@@ -15,0 +16 @@ from plane.app.views import (
++    CycleOverdueIssuesMoveEndpoint,
+@@ -75,0 +77,5 @@ urlpatterns = [
++    path(
++        "workspaces/<str:slug>/projects/<uuid:project_id>/cycles/<uuid:cycle_id>/move-overdue-issues/",
++        CycleOverdueIssuesMoveEndpoint.as_view(),
++        name="cycle-move-overdue-issues",
++    ),
+diff --git a/apps/api/plane/app/views/__init__.py b/apps/api/plane/app/views/__init__.py
+index 84f7872ec8..c1ba0b4c25 100644
+--- a/apps/api/plane/app/views/__init__.py
++++ b/apps/api/plane/app/views/__init__.py
+@@ -97,0 +98 @@ from .cycle.base import (
++    CycleOverdueIssuesMoveEndpoint,
+diff --git a/apps/api/plane/app/views/cycle/base.py b/apps/api/plane/app/views/cycle/base.py
+index cb10c5d024..45e0a0cadd 100644
+--- a/apps/api/plane/app/views/cycle/base.py
++++ b/apps/api/plane/app/views/cycle/base.py
+@@ -593,0 +594,47 @@ class CycleFavoriteViewSet(BaseViewSet):
++class CycleOverdueIssuesMoveEndpoint(BaseAPIView):
++    """Set target date of open, overdue issues in a cycle to the cycle's end date."""
++
++    @allow_permission([ROLE.ADMIN, ROLE.MEMBER])
++    def post(self, request, slug, project_id, cycle_id):
++        cycle = Cycle.objects.filter(pk=cycle_id, project_id=project_id, workspace__slug=slug).first()
++        if cycle is None:
++            return Response({"error": "Cycle not found"}, status=status.HTTP_404_NOT_FOUND)
++        if not cycle.end_date:
++            return Response({"error": "Cycle does not have an end date"}, status=status.HTTP_400_BAD_REQUEST)
++
++        new_target = cycle.end_date.date()
++        today = timezone.now().date()
++        epoch = int(timezone.now().timestamp())
++
++        issues = list(
++            Issue.issue_objects.filter(
++                workspace__slug=slug,
++                project_id=project_id,
++                issue_cycle__cycle_id=cycle_id,
++                issue_cycle__deleted_at__isnull=True,
++                target_date__lt=today,
++            )
++            .exclude(state__group__in=["completed", "cancelled"])
++            # Keep start date <= target date
++            .exclude(start_date__gt=new_target)
++            .exclude(target_date=new_target)
++            .distinct()
++        )
++
++        for issue in issues:
++            issue_activity.delay(
++                type="issue.activity.updated",
++                requested_data=json.dumps({"target_date": str(new_target)}),
++                current_instance=json.dumps({"target_date": str(issue.target_date)}),
++                issue_id=str(issue.id),
++                actor_id=str(request.user.id),
++                project_id=str(project_id),
++                epoch=epoch,
++            )
++            issue.target_date = new_target
++
++        Issue.objects.bulk_update(issues, ["target_date"])
++
++        return Response({"updated_count": len(issues)}, status=status.HTTP_200_OK)
++
++

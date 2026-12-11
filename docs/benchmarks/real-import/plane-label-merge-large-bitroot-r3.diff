@@ -1,0 +1,58 @@
+ apps/api/plane/app/urls/issue.py        |  5 +++++
+ apps/api/plane/app/views/issue/label.py | 38 +++++++++++++++++++++++++++++++--
+ 2 files changed, 41 insertions(+), 2 deletions(-)
+diff --git a/apps/api/plane/app/urls/issue.py b/apps/api/plane/app/urls/issue.py
+index 436d227705..5d023b9e8d 100644
+--- a/apps/api/plane/app/urls/issue.py
++++ b/apps/api/plane/app/urls/issue.py
+@@ -87,0 +88,5 @@ urlpatterns = [
++    path(
++        "workspaces/<str:slug>/projects/<uuid:project_id>/issue-labels/<uuid:pk>/merge/",
++        LabelViewSet.as_view({"post": "merge"}),
++        name="project-issue-labels-merge",
++    ),
+diff --git a/apps/api/plane/app/views/issue/label.py b/apps/api/plane/app/views/issue/label.py
+index 05033593e6..33ba1a5371 100644
+--- a/apps/api/plane/app/views/issue/label.py
++++ b/apps/api/plane/app/views/issue/label.py
+@@ -9 +9,2 @@ import random
+-from django.db import IntegrityError
++from django.core.exceptions import ValidationError
++from django.db import IntegrityError, transaction
+@@ -19 +20 @@ from plane.app.permissions import allow_permission, ProjectBasePermission, ROLE
+-from plane.db.models import Project, Label
++from plane.db.models import Project, Label, IssueLabel
+@@ -88,0 +90,33 @@ class LabelViewSet(BaseViewSet):
++    @invalidate_cache(path="/api/workspaces/:slug/labels/", url_params=True, user=False)
++    @allow_permission([ROLE.ADMIN])
++    def merge(self, request, slug, project_id, pk):
++        target_id = request.data.get("target_label_id")
++        if not target_id:
++            return Response({"error": "target_label_id is required"}, status=status.HTTP_400_BAD_REQUEST)
++        if str(target_id) == str(pk):
++            return Response({"error": "Cannot merge a label into itself"}, status=status.HTTP_400_BAD_REQUEST)
++
++        try:
++            with transaction.atomic():
++                source = Label.objects.filter(pk=pk, project_id=project_id, workspace__slug=slug).first()
++                target = Label.objects.filter(pk=target_id, project_id=project_id, workspace__slug=slug).first()
++                if source is None or target is None:
++                    return Response({"error": "Label not found"}, status=status.HTTP_404_NOT_FOUND)
++
++                # Issues that already carry the target label keep it as is
++                already_labeled = IssueLabel.objects.filter(label=target).values_list("issue_id", flat=True)
++                IssueLabel.objects.filter(label=source).exclude(issue_id__in=already_labeled).update(label=target)
++
++                # Keep child labels of the source by moving them under the target
++                Label.objects.filter(parent=source).exclude(pk=target.pk).update(parent=target)
++                if target.parent_id == source.pk:
++                    target.parent = None
++                    target.save(update_fields=["parent"])
++
++                # Soft-delete the source label and its remaining (duplicate) issue links
++                source.delete()
++        except (ValueError, ValidationError):
++            return Response({"error": "Invalid label id"}, status=status.HTTP_400_BAD_REQUEST)
++
++        return Response(status=status.HTTP_204_NO_CONTENT)
++

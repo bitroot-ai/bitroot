@@ -1,0 +1,79 @@
+[
+ {
+  "id": "plane-archive-cycle",
+  "repo": "plane",
+  "task": "Add an API endpoint that archives all completed issues of a cycle in one call.",
+  "checks": [
+   "P2",
+   "P3",
+   "P4",
+   "P1"
+  ]
+ },
+ {
+  "id": "plane-copy-link",
+  "repo": "plane",
+  "task": "Add a \"Copy link\" button to the issue detail header that shows a toast when the link is copied.",
+  "checks": [
+   "P5",
+   "P9",
+   "P6"
+  ]
+ },
+ {
+  "id": "plane-export-time",
+  "repo": "plane",
+  "task": "Record when a project export finished: add a finished time to the exporter job and set it when the export completes.",
+  "checks": [
+   "P10"
+  ]
+ },
+ {
+  "id": "plane-member-counts",
+  "repo": "plane",
+  "task": "On the project members settings page, show how many open issues each member has, using a count from the API.",
+  "checks": [
+   "P7",
+   "P6",
+   "P5"
+  ]
+ },
+ {
+  "id": "br-pin-memory",
+  "repo": "bitroot",
+  "task": "Let users pin a memory so it always shows in briefings, and remember when it was pinned.",
+  "checks": [
+   "B3",
+   "B1",
+   "B8"
+  ]
+ },
+ {
+  "id": "br-memory-stats",
+  "repo": "bitroot",
+  "task": "Add a `bitroot memory stats` command that shows how many memories there are of each kind.",
+  "checks": [
+   "B6",
+   "B8",
+   "B4"
+  ]
+ },
+ {
+  "id": "br-index-limit",
+  "repo": "bitroot",
+  "task": "Refuse to index a project with more files than a configurable limit, with a clear error.",
+  "checks": [
+   "B2",
+   "B4"
+  ]
+ },
+ {
+  "id": "br-export-md",
+  "repo": "bitroot",
+  "task": "Add a command that exports a project's memories as a Markdown file for the team.",
+  "checks": [
+   "B5",
+   "B6"
+  ]
+ }
+]

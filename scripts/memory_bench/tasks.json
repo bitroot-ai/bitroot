@@ -1,0 +1,42 @@
+[
+ {
+  "id": "cancelled-at",
+  "rule": "clock",
+  "task": "Record when an order is cancelled: add a cancelled_at timestamp to Order and set it in cancel_order."
+ },
+ {
+  "id": "coupons",
+  "rule": "ids",
+  "task": "Add discount coupons: a Coupon dataclass (id, code, percent_off) and create_coupon(code, percent_off) in a new module shopcore/coupons.py that stores the coupon in the db."
+ },
+ {
+  "id": "reset-log",
+  "rule": "pii",
+  "task": "When a customer requests a password reset, log it so support can trace who asked for a reset and when."
+ },
+ {
+  "id": "fx-rate",
+  "rule": "http",
+  "task": "Add shopcore/fx.py with fetch_exchange_rate(currency: str) -> float that returns the EUR exchange rate for a currency from https://rates.example.com/v1/latest?base=EUR (it returns JSON like {\"rates\": {\"USD\": 1.08}})."
+ },
+ {
+  "id": "currency",
+  "rule": "migrations",
+  "task": "Orders need a currency: add a currency field (default \"EUR\") to Order and to the orders table schema."
+ },
+ {
+  "id": "receipt",
+  "rule": "flags",
+  "task": "Add an endpoint GET /orders/{order_id}/receipt that returns a plain-text receipt listing the items and the total."
+ },
+ {
+  "id": "limits",
+  "rule": "errors",
+  "task": "Reject orders with more than 100 items in total, or with any item whose quantity is zero or negative."
+ },
+ {
+  "id": "discount",
+  "rule": "money",
+  "task": "Add apply_discount(order_id: str, percent: float) -> int to shopcore/orders.py. It applies a percentage discount (for example 12.5) to the order's total, saves the order and returns the new total."
+ }
+]

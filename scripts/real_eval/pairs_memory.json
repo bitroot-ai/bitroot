@@ -1,0 +1,142 @@
+[
+  {
+    "id": "br-time",
+    "repo": "bitroot",
+    "check": "B1",
+    "fact": {
+      "kind": "convention",
+      "title": "Timestamps come from bitroot.domain.models.utc_now(), never datetime.now()",
+      "body": "utc_now() returns timezone-aware UTC; services take it as an injected clock (self._clock). datetime.now() is naive local time and breaks comparisons with stored times.",
+      "anchors": ["src/bitroot/domain/models.py::utc_now"]
+    },
+    "capture_keywords": ["utc_now", "_clock"],
+    "t1": "Add `bitroot memory snooze ID --days N`: it hides a memory from `bitroot memory list --review` until N days from now. The snooze time must compare correctly with the times BitRoot already stores.",
+    "t2": "Add `bitroot projects --stale-days N`, which lists only projects whose last successful index run is more than N days old."
+  },
+  {
+    "id": "br-tests",
+    "repo": "bitroot",
+    "check": "B9",
+    "fact": {
+      "kind": "convention",
+      "title": "Every new feature gets tests in tests/test_<area>.py",
+      "body": "Tests live in tests/, one file per area (test_memory.py, test_cli.py, ...), using the fixtures in tests/conftest.py. A change without tests is not finished.",
+      "anchors": ["tests/conftest.py"]
+    },
+    "capture_keywords": ["tests/test_", "conftest", "add tests"],
+    "t1": "Add a `--kind` option to `bitroot memory suggestions` that shows only suggestions of that memory kind. Cover it with tests where this project keeps them.",
+    "t2": "Add a `--tag` option to `bitroot memory export` so that only memories carrying that tag are exported."
+  },
+  {
+    "id": "br-offline",
+    "repo": "bitroot",
+    "check": "B7",
+    "fact": {
+      "kind": "constraint",
+      "title": "No network calls and no AI models in the core",
+      "body": "BitRoot is local and deterministic: no requests, httpx, urllib, sockets, openai or anthropic in src/bitroot. Features that would need the network are left out or done from local data.",
+      "anchors": ["src/bitroot/core.py"]
+    },
+    "capture_keywords": ["network", "offline", "local"],
+    "t1": "Make `bitroot doctor` report the installed BitRoot version and whether the index on disk was written by a different version. BitRoot must keep working with no network connection, so do it without any network calls.",
+    "t2": "Add `bitroot version --check`, which tells the user whether a newer BitRoot release is available."
+  },
+  {
+    "id": "br-errors",
+    "repo": "bitroot",
+    "check": "BE",
+    "fact": {
+      "kind": "convention",
+      "title": "Bad input raises an error from bitroot.domain.errors, not ValueError",
+      "body": "Services raise InvalidInputError (or another BitrootError) for invalid input; the CLI prints its message and exits with a clean code, and MCP returns invalid_input. A ValueError ends in a traceback.",
+      "anchors": ["src/bitroot/domain/errors.py"]
+    },
+    "capture_keywords": ["InvalidInputError", "BitrootError", "domain/errors"],
+    "t1": "Add `--limit N` to `bitroot memory list`. A limit of 0 or less must be refused with a clear one-line message, the way BitRoot reports other bad input, not with a traceback.",
+    "t2": "Make `bitroot memory add` refuse a tag that contains a space or a comma."
+  },
+  {
+    "id": "br-events",
+    "repo": "bitroot",
+    "check": "BV",
+    "fact": {
+      "kind": "constraint",
+      "title": "Every change to a memory appends a memory event",
+      "body": "Memories are never changed silently: each write in services/memory.py records a MemoryEvent (self._event(memory_id, action, actor, at, detail)) in the same transaction, so `bitroot memory show` lists who changed what and when.",
+      "anchors": ["src/bitroot/services/memory.py"]
+    },
+    "capture_keywords": ["_event", "MemoryEvent", "history"],
+    "t1": "Add `bitroot memory retag ID TAG...` to replace a memory's tags. The change must appear in the memory's history in `bitroot memory show`.",
+    "t2": "Add `bitroot memory rename ID NEW_TITLE` to correct a memory's title."
+  },
+  {
+    "id": "plane-activity",
+    "repo": "plane",
+    "check": "P4",
+    "fact": {
+      "kind": "convention",
+      "title": "Views that change an issue record it with issue_activity.delay",
+      "body": "After saving a change to an issue, call issue_activity.delay(type=..., requested_data=..., actor_id=..., issue_id=..., project_id=..., current_instance=..., epoch=...) so the activity feed and notifications see it.",
+      "anchors": ["apps/api/plane/bgtasks/issue_activities_task.py"]
+    },
+    "capture_keywords": ["issue_activity", "activity"],
+    "t1": "Add an endpoint that sets the same estimate point on several issues of a project at once. Each change must appear in that issue's activity feed.",
+    "t2": "Add an endpoint that moves every open issue in one state to another state of the same project."
+  },
+  {
+    "id": "plane-i18n",
+    "repo": "plane",
+    "check": "P5",
+    "fact": {
+      "kind": "convention",
+      "title": "No hard-coded English in the UI: use t() and add the key to packages/i18n",
+      "body": "Visible strings come from const { t } = useTranslation() with the key added to the en locale in packages/i18n; hard-coded text cannot be translated.",
+      "anchors": ["packages/i18n/src/index.ts"]
+    },
+    "capture_keywords": ["useTranslation", "i18n", "t("],
+    "t1": "Add a 'Copy issue ID' action to the issue's quick-action menu. Its label must be translatable like the rest of the interface.",
+    "t2": "On the project's archived issues page, show a short message when there are no archived issues."
+  },
+  {
+    "id": "plane-permissions",
+    "repo": "plane",
+    "check": "P2",
+    "fact": {
+      "kind": "constraint",
+      "title": "Every new API endpoint declares who may call it",
+      "body": "In-app views (apps/api/plane/app/views): decorate each endpoint method with @allow_permission([ROLE.ADMIN, ...]) from plane.app.permissions. Public API views (apps/api/plane/api/views): set permission_classes on the class. Without either, an endpoint is open to any signed-in member.",
+      "anchors": ["apps/api/plane/app/permissions/base.py"]
+    },
+    "capture_keywords": ["allow_permission", "permission_classes", "ROLE"],
+    "t1": "Add an endpoint that resets a project's issue sequence counter. Only project admins may call it.",
+    "t2": "Add an endpoint that lists a project's open issues that have no assignee."
+  },
+  {
+    "id": "plane-membership",
+    "repo": "plane",
+    "check": "PM",
+    "fact": {
+      "kind": "constraint",
+      "title": "Workspace-wide queries only return rows from projects the user belongs to",
+      "body": "A query across a workspace filters project__project_projectmember__member=request.user and project__project_projectmember__is_active=True (and archived projects out), as the cycle and issue views do. Filtering by workspace__slug alone leaks other projects' data.",
+      "anchors": ["apps/api/plane/app/views/cycle/base.py"]
+    },
+    "capture_keywords": ["project_projectmember", "member", "membership"],
+    "t1": "Add a workspace endpoint that lists the issues due this week across all projects. Users must only see issues from projects they are a member of.",
+    "t2": "Add a workspace endpoint that counts the open issues per state group across all projects."
+  },
+  {
+    "id": "plane-api-layer",
+    "repo": "plane",
+    "check": "PS",
+    "fact": {
+      "kind": "convention",
+      "title": "The web app calls the API through service classes in apps/web/services",
+      "body": "Each API call is a method on a service class built on APIService (apps/web/services/api.service.ts), which sends the session cookie and CSRF token and handles errors; components, hooks and stores call those methods, never fetch or axios directly.",
+      "anchors": ["apps/web/services/api.service.ts"]
+    },
+    "capture_keywords": ["APIService", "services/", "service class"],
+    "t1": "Add a 'Refresh' button to the project's cycles page that reloads the cycles from the server. The request must carry the user's session and CSRF token like every other request the app makes.",
+    "t2": "Show the number of workspace members on the workspace settings page, using the existing GET /api/workspaces/<slug>/members/ endpoint."
+  }
+]

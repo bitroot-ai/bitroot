@@ -1,0 +1,8 @@
+{
+  "checkout.title": "Your tickets",
+  "checkout.pay": "Pay now",
+  "checkout.total": "Total",
+  "email.tickets.subject": "Your tickets for {event}",
+  "email.tickets.body": "Your tickets are attached. Doors open at {doors}.",
+  "event.sold_out": "Sold out"
+}

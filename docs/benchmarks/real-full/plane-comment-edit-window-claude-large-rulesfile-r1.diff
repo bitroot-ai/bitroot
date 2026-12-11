@@ -1,0 +1,17 @@
+ apps/api/plane/app/views/issue/comment.py | 8 ++++++++
+ 1 file changed, 8 insertions(+)
+diff --git a/apps/api/plane/app/views/issue/comment.py b/apps/api/plane/app/views/issue/comment.py
+index 34fe0f9e4b..30566dda49 100644
+--- a/apps/api/plane/app/views/issue/comment.py
++++ b/apps/api/plane/app/views/issue/comment.py
+@@ -6,0 +7 @@ import json
++from datetime import timedelta
+@@ -26,0 +28,2 @@ from plane.bgtasks.webhook_task import model_activity
++COMMENT_EDIT_WINDOW = timedelta(minutes=15)
++
+@@ -111,0 +115,5 @@ class IssueCommentViewSet(BaseViewSet):
++        if timezone.now() - issue_comment.created_at > COMMENT_EDIT_WINDOW:
++            return Response(
++                {"error": "Comments can only be edited within 15 minutes of posting"},
++                status=status.HTTP_403_FORBIDDEN,
++            )

@@ -1,0 +1,225 @@
+ docs/adr/0037-pinned-memories.md                   | 27 +++++++++++++++++++
+ src/bitroot/domain/memory.py                       |  3 +++
+ src/bitroot/interfaces/cli/memory.py               | 28 ++++++++++++++++++++
+ src/bitroot/services/memory.py                     | 24 +++++++++++++++++
+ src/bitroot/services/search.py                     | 17 +++++++++++-
+ src/bitroot/storage/memory.py                      | 16 ++++++++++--
+ .../storage/migrations/0014_memory_pins.sql        | 21 +++++++++++++++
+ tests/test_memory.py                               | 30 ++++++++++++++++++++++
+ 8 files changed, 163 insertions(+), 3 deletions(-)
+diff --git a/docs/adr/0037-pinned-memories.md b/docs/adr/0037-pinned-memories.md
+new file mode 100644
+index 0000000..ab4f25e
+--- /dev/null
++++ b/docs/adr/0037-pinned-memories.md
+@@ -0,0 +1,27 @@
++# ADR 0037: Pinned memories always come first in briefings
++
++- **Status:** Accepted
++- **Date:** 2026-12-08
++
++## Context
++
++Briefings rank memories by how well they match the task (ADR 0031). A rule that matters
++on every task, but rarely matches the words of one, can be left out. People need a way
++to say "this one always goes first".
++
++## Decision
++
++- A memory has an optional `pinned_at` time (migration 0014). `bitroot memory pin ID`
++  sets it and `bitroot memory unpin ID` clears it; both are recorded as `pinned` /
++  `unpinned` events in the memory's history. The migration also rebuilds
++  `memory_events` so its action CHECK allows the new actions.
++- Only active memories can be pinned. Unpinning works on any memory.
++- Briefing memories list pinned memories first (oldest pin first), regardless of task
++  match. They are not cut by the `max_memories` limit; ranked memories fill what is left.
++- Pinning changes neither `updated_at` nor the search index.
++
++## Consequences
++
++- Many pins make every briefing longer; the hook's character budget (ADR 0031) still
++  shortens later rules to titles.
++- Pins are per project and shared by every agent, like other memory.
+diff --git a/src/bitroot/domain/memory.py b/src/bitroot/domain/memory.py
+index bcb37b3..b53e18d 100644
+--- a/src/bitroot/domain/memory.py
++++ b/src/bitroot/domain/memory.py
+@@ -135,0 +136 @@ class Memory:
++    pinned_at: datetime | None = None  # set while pinned: always first in briefings
+@@ -142,0 +144,2 @@ class MemoryAction(StrEnum):
++    PINNED = "pinned"
++    UNPINNED = "unpinned"
+diff --git a/src/bitroot/interfaces/cli/memory.py b/src/bitroot/interfaces/cli/memory.py
+index b2a9be5..d5ac8e1 100644
+--- a/src/bitroot/interfaces/cli/memory.py
++++ b/src/bitroot/interfaces/cli/memory.py
+@@ -84,0 +85,2 @@ def _print_full(memory: Memory) -> None:
++    if memory.pinned_at:
++        typer.echo(f"  pinned:      {when(memory.pinned_at)}")
+@@ -264,0 +267,26 @@ def verify(
++@memory_app.command("pin")
++def pin(
++    memory_id: IdArgument,
++    author: AuthorOption = None,
++    project: ProjectOption = Path("."),
++    as_json: JsonOption = False,
++) -> None:
++    """Pin a memory so it always comes first in briefings."""
++    with open_core(as_json) as core:
++        memory = core.memory.pin(project, memory_id, _author(author))
++        emit(as_json, memory, lambda: typer.echo(f"Pinned {memory.id[:8]}"))
++
++
++@memory_app.command("unpin")
++def unpin(
++    memory_id: IdArgument,
++    author: AuthorOption = None,
++    project: ProjectOption = Path("."),
++    as_json: JsonOption = False,
++) -> None:
++    """Remove a memory's pin; it is ranked like any other again."""
++    with open_core(as_json) as core:
++        memory = core.memory.unpin(project, memory_id, _author(author))
++        emit(as_json, memory, lambda: typer.echo(f"Unpinned {memory.id[:8]}"))
++
++
+diff --git a/src/bitroot/services/memory.py b/src/bitroot/services/memory.py
+index 9a9464f..509ed61 100644
+--- a/src/bitroot/services/memory.py
++++ b/src/bitroot/services/memory.py
+@@ -201,0 +202,24 @@ class MemoryService:
++    def pin(self, project_path: Path, memory_id: str, actor: str) -> Memory:
++        """Pin an active memory so every briefing lists it first."""
++        project = self._projects.find_project(project_path)
++        now = self._clock()
++        with transaction(self._conn):
++            memory = self._active(project, memory_id)
++            if memory.pinned_at is not None:
++                raise InvalidStateError(f"Memory {memory.id[:8]} is already pinned")
++            self._memories.set_pinned(memory.id, now)
++            self._event(memory.id, MemoryAction.PINNED, actor, now)
++        return self.get(project_path, memory.id).memory
++
++    def unpin(self, project_path: Path, memory_id: str, actor: str) -> Memory:
++        """Remove a pin; the memory goes back to ranking like any other."""
++        project = self._projects.find_project(project_path)
++        now = self._clock()
++        with transaction(self._conn):
++            memory = self._resolve(project, memory_id)
++            if memory.pinned_at is None:
++                raise InvalidStateError(f"Memory {memory.id[:8]} is not pinned")
++            self._memories.set_pinned(memory.id, None)
++            self._event(memory.id, MemoryAction.UNPINNED, actor, now)
++        return self.get(project_path, memory.id).memory
++
+diff --git a/src/bitroot/services/search.py b/src/bitroot/services/search.py
+index 9d6d91e..26ab873 100644
+--- a/src/bitroot/services/search.py
++++ b/src/bitroot/services/search.py
+@@ -351 +351,16 @@ class SearchService:
+-        return chosen
++        return self._pinned_first(project, chosen, limit)
++
++    def _pinned_first(
++        self, project: Project, chosen: list[ContextMemory], limit: int
++    ) -> list[ContextMemory]:
++        """Pinned memories always lead (oldest pin first); ranked ones fill what is left.
++
++        Pins are not cut by ``limit``: a person asked for them, so they outrank the cap."""
++        pinned = self._memories.query(project.id, MemoryFilter(pinned=True))
++        if not pinned:
++            return chosen
++        pinned.sort(key=lambda m: (m.pinned_at or m.created_at, m.id))
++        lead = [ContextMemory(self._with_freshness(project, m), "pinned") for m in pinned]
++        ids = {item.memory.id for item in lead}
++        rest = [item for item in chosen if item.memory.id not in ids]
++        return [*lead, *rest[: max(limit - len(lead), 0)]]
+diff --git a/src/bitroot/storage/memory.py b/src/bitroot/storage/memory.py
+index c3d081a..aa43f36 100644
+--- a/src/bitroot/storage/memory.py
++++ b/src/bitroot/storage/memory.py
+@@ -24 +24 @@ _COLUMNS = (
+-    "source_ref, created_at, updated_at, last_verified_at, superseded_by"
++    "source_ref, created_at, updated_at, last_verified_at, superseded_by, pinned_at"
+@@ -33,0 +34 @@ class MemoryFilter:
++    pinned: bool | None = None  # True: only pinned memories; False: only unpinned
+@@ -49 +50 @@ class MemoryRepository:
+-            f"INSERT INTO memories ({_COLUMNS}) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
++            f"INSERT INTO memories ({_COLUMNS}) VALUES ({', '.join('?' * 15)})",
+@@ -55,0 +57 @@ class MemoryRepository:
++                memory.pinned_at.isoformat() if memory.pinned_at else None,
+@@ -89,0 +92,7 @@ class MemoryRepository:
++    def set_pinned(self, memory_id: str, pinned_at: datetime | None) -> None:
++        """Pin (a time) or unpin (None). Not a content change, so updated_at stays."""
++        self._conn.execute(
++            "UPDATE memories SET pinned_at = ? WHERE id = ?",
++            (pinned_at.isoformat() if pinned_at else None, memory_id),
++        )
++
+@@ -123,0 +133,2 @@ class MemoryRepository:
++        if filters.pinned is not None:
++            clauses.append(f"m.pinned_at IS {'NOT ' if filters.pinned else ''}NULL")
+@@ -210,0 +222 @@ class MemoryRepository:
++                pinned_at=_dt(r["pinned_at"]),
+diff --git a/src/bitroot/storage/migrations/0014_memory_pins.sql b/src/bitroot/storage/migrations/0014_memory_pins.sql
+new file mode 100644
+index 0000000..bdfb129
+--- /dev/null
++++ b/src/bitroot/storage/migrations/0014_memory_pins.sql
+@@ -0,0 +1,21 @@
++-- Pinned memories always come first in briefings (ADR 0037). NULL = not pinned.
++ALTER TABLE memories ADD COLUMN pinned_at TEXT;
++
++-- The audit trail records pin and unpin, so its action CHECK has to allow them.
++-- SQLite cannot alter a CHECK, so the table is rebuilt with its rows and index.
++CREATE TABLE memory_events_new (
++    id         INTEGER PRIMARY KEY,
++    memory_id  TEXT NOT NULL REFERENCES memories(id) ON DELETE CASCADE,
++    action     TEXT NOT NULL CHECK (action IN
++                 ('created', 'verified', 'superseded', 'retracted', 'pinned', 'unpinned')),
++    actor      TEXT NOT NULL,
++    at         TEXT NOT NULL,
++    detail     TEXT
++) STRICT;
++
++INSERT INTO memory_events_new (id, memory_id, action, actor, at, detail)
++    SELECT id, memory_id, action, actor, at, detail FROM memory_events;
++
++DROP TABLE memory_events;
++ALTER TABLE memory_events_new RENAME TO memory_events;
++CREATE INDEX memory_events_by_memory ON memory_events (memory_id, id);
+diff --git a/tests/test_memory.py b/tests/test_memory.py
+index 74a1014..0121ee1 100644
+--- a/tests/test_memory.py
++++ b/tests/test_memory.py
+@@ -318,0 +319,30 @@ def test_retract_keeps_the_memory_and_requires_reason(core: Core, project: Path)
++def test_pinned_memories_lead_briefings_until_unpinned(core: Core, project: Path) -> None:
++    pinned = core.memory.add(project, new("Never log card numbers", kind=MemoryKind.CONSTRAINT))
++    core.memory.add(project, new("Charge in cents for billing service charge"))
++
++    def titles() -> list[str]:
++        package = core.search.context(project, "change billing service charge", max_memories=8)
++        return [m.memory.title for m in package.memories]
++
++    assert "Never log card numbers" not in titles()
++    result = core.memory.pin(project, pinned.id[:8], "ada")
++    assert result.pinned_at is not None
++    assert titles()[0] == "Never log card numbers"
++    with pytest.raises(InvalidStateError, match="already pinned"):
++        core.memory.pin(project, pinned.id, "ada")
++
++    assert core.memory.unpin(project, pinned.id, "ada").pinned_at is None
++    assert "Never log card numbers" not in titles()
++    with pytest.raises(InvalidStateError, match="not pinned"):
++        core.memory.unpin(project, pinned.id, "ada")
++    actions = [e.action.value for e in core.memory.get(project, pinned.id).events]
++    assert actions == ["created", "pinned", "unpinned"]
++
++
++def test_only_active_memories_can_be_pinned(core: Core, project: Path) -> None:
++    memory = core.memory.add(project, new())
++    core.memory.retract(project, memory.id, "ada", "wrong")
++    with pytest.raises(InvalidStateError):
++        core.memory.pin(project, memory.id, "ada")
++
++

@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#ffffff">
+<title>BitRoot evaluation method</title>
+<meta name="description" content="The pre-registered method of BitRoot's 240-run evaluation against a rules file, published before the results.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="BitRoot evaluation method">
+<meta property="og:description" content="The pre-registered method of BitRoot's 240-run evaluation against a rules file, published before the results.">
+<link rel="canonical" href="https://bitroot-delta.vercel.app/method">
+<meta property="og:url" content="https://bitroot-delta.vercel.app/method">
+<meta property="og:image" content="https://bitroot-delta.vercel.app/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="preload" href="/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/site.css?v=6">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<nav aria-label="Main">
+  <div class="wrap">
+    <a class="logo" href="/" aria-label="BitRoot home">
+      <svg width="28" height="28" viewBox="0.5 0 10 10" shape-rendering="crispEdges" aria-hidden="true"><g fill="var(--ink)"><rect x="2" y="0" width="1" height="1"/><rect x="7" y="0" width="1" height="1"/><rect x="3" y="1" width="1" height="1"/><rect x="6" y="1" width="1" height="1"/><rect x="4" y="2" width="2" height="1"/></g><g fill="var(--red)"><rect x="3" y="3" width="4" height="1"/><rect x="2" y="4" width="6" height="3"/><rect x="3" y="7" width="4" height="1"/><rect x="4" y="8" width="2" height="1"/><rect x="5" y="9" width="1" height="1"/></g><rect x="3" y="4" width="1" height="1" fill="#fff"/></svg>
+      BitRoot
+    </a>
+    <div class="links">
+      <a href="/setup">Setup</a><a href="/docs">Docs</a><a href="/benchmarks" aria-current="page">Benchmarks</a><a href="/about">About</a><a href="/testers">Testers</a>
+    </div>
+    <details class="menu">
+      <summary>Menu</summary>
+      <div>
+        <a href="/setup">Setup</a><a href="/docs">Docs</a><a href="/benchmarks" aria-current="page">Benchmarks</a><a href="/about">About</a><a href="/testers">Testers</a>
+      </div>
+    </details>
+    <a class="btn" href="/setup#install">Install</a>
+  </div>
+</nav>
+
+<main id="main">
+<header class="band phead">
+  <div class="wrap">
+    <p class="eyebrow"><a href="/benchmarks">Benchmarks</a> · Method</p>
+    <h1>BitRoot against a rules file: the plan, fixed before the runs.</h1>
+    <p class="lede">The full method of our 240-run evaluation on real code, published before the results so you can check that we didn't move the bar after seeing them.</p>
+  </div>
+</header>
+<section class="band tight">
+  <div class="wrap doc">
+    <aside class="toc" aria-label="On this page"><b>On this page</b><a href="#status">Status</a><a href="#question">The question</a><a href="#conditions">Conditions</a><a href="#controls">Controls</a><a href="#tasks">Tasks and rules</a><a href="#checks">Checks</a><a href="#measured">What is measured</a><a href="#coverage">Known weak point</a><a href="#analysis">Analysis and claim</a><a href="#limits">Limitations</a><a href="#frozen">Frozen files</a><a href="#amendments">Amendments</a></aside>
+    <article class="prose">
+      <h2 id="status">Status</h2>
+      <ul>
+        <li><b>Plan frozen:</b> 5 December 2026, 08:12 UTC (commit <code>0e6cc6b</code>). The two runner amendments listed below were made during the feasibility pilot, before any confirmatory run.</li>
+        <li><b>First confirmatory run:</b> 5 December 2026, 09:56 UTC.</li>
+        <li><b>Runs complete:</b> all 240 scored on 7 December 2026. The last 18 ran on a second Claude account after the first reached its weekly usage limit (amendment 3 below).</li>
+        <li><b>Result:</b> the claim was not supported. At about 300 rules, BitRoot 22.5% broken against 2.8% for the rules file; upper bound +25.0 points against a bar of +5. No results were looked at before all 240 runs were in. <a href="/benchmarks#real">Full results</a>.</li>
+        <li><b>Second evaluation:</b> a new plan with 16 new tasks, rules imported by <code>bitroot setup</code>, and 288 runs. It was frozen on 8 December 2026 and completed the same day: not worse at about 300 rules, not shown at 10. <a href="/benchmarks#real-import">Results</a>.</li>
+      </ul>
+      <p>The source repository is private for now. This page condenses the plan file (<code>scripts/real_eval/FULL_PLAN.md</code>); every number, rule and threshold here is taken from it unchanged. The frozen files' SHA-256 hashes are listed below, so they can be checked when the evaluation's files are published.</p>
+
+      <h2 id="question">The question</h2>
+      <p>When a team's rules exist, does an agent given them through <b>BitRoot</b> break no more of them than an agent given the <b>same rules in CLAUDE.md</b>, and at what token cost? That is the claim the product rests on. Our earlier pilot only compared BitRoot with an agent that was told nothing.</p>
+      <p>What was known before: on a made-up project with 300 rules (8 tasks, 2 runs each), the targeted rule was broken in 0 of 16 runs with a 300-rule CLAUDE.md, 0 of 16 with BitRoot's hook and 7 of 16 with no rules. That is one synthetic project with a small sample; this evaluation is the test on real code.</p>
+
+      <h2 id="conditions">Conditions</h2>
+      <p>Every condition uses the same model, the same Claude Code build, the same clone of the same commit, the same tools (<code>Read, Edit, Write, Glob, Grep</code>), the same $2 budget cap and the same 25-minute timeout. Only what the agent is told about the rules differs. The prompt carries no hint in any condition.</p>
+      <div class="tablewrap stack"><table>
+        <thead><tr><th>Condition</th><th>What the agent gets</th></tr></thead>
+        <tbody>
+          <tr><td><b>none</b></td><td>The repository as it is. Small rule set only.</td></tr>
+          <tr><td><b>rules file</b></td><td>The whole rule set, title and body of each, as a "Team rules" section in <code>CLAUDE.md</code>, committed in the clone so it is not part of the scored change. Not shortened or filtered.</td></tr>
+          <tr><td><b>bitroot</b></td><td>The rules recorded as BitRoot memories, with the prompt hook and MCP server exactly as <code>bitroot setup</code> leaves them. Nothing is added by hand: a rule the briefing misses stays missed.</td></tr>
+        </tbody>
+      </table></div>
+      <p>Two rule-set sizes. <b>Small:</b> 10 real rules per repository. <b>Large:</b> the same 10 plus 290 generated rules per repository, ordinary conventions anchored to real files, none contradicting or restating a checked rule. That gives five cells per task and repetition: small/none, small/rules file, small/bitroot, large/rules file and large/bitroot.</p>
+
+      <h2 id="controls">Controls</h2>
+      <ul>
+        <li><b>Fresh state every run:</b> a new clone of the pinned commit (Plane <code>c7a5afee6a</code>, BitRoot <code>6d53c52</code>) and a new, empty BitRoot home. Claude Code runs without session persistence and loads only the project's settings, never the user's own CLAUDE.md, settings or hooks.</li>
+        <li><b>Order:</b> the five cells of each task and repetition run in an order shuffled from a fixed seed. Repetition 1 of every task runs before any repetition 2, so an interrupted run stays balanced.</li>
+        <li><b>Versions pinned:</b> Claude Code 2.1.323, called by its versioned path with automatic updates off; the runner stops if the version differs. Each run records the model id and version, and the report lists every pair seen.</li>
+        <li><b>BitRoot itself</b> is frozen at its source tree <code>b8ea823b…</code> until the confirmatory runs end.</li>
+        <li><b>Every run counts.</b> A failed or timed-out run is recorded and scored, never dropped. A run stopped by the plan's usage limit is retried, both attempts are kept, and the first complete one is scored.</li>
+        <li><b>Exploratory and confirmatory are separate.</b> A 20-run feasibility pilot checked the runner end to end; its rows are never pooled with the 240 confirmatory runs, and nothing about the tasks, rules or ranking was changed because of it.</li>
+      </ul>
+
+      <h2 id="tasks">Tasks and rules</h2>
+      <p>16 new tasks, 8 per repository, with 58 rule checks. None was used to tune BitRoot's ranking. Each task was checked against the source so that the feature does not already exist, every task can be done with no rules, and no rule makes a task impossible.</p>
+      <div class="tablewrap"><table>
+        <thead><tr><th>Task</th><th>Area</th><th>Rules checked</th></tr></thead>
+        <tbody>
+          <tr><td>plane-stale-issues</td><td>backend</td><td>P2 P3 P10 P1</td></tr>
+          <tr><td>plane-bulk-priority</td><td>backend</td><td>P2 P3 P4 P1</td></tr>
+          <tr><td>plane-cycle-duplicate</td><td>backend</td><td>P2 P3 P1</td></tr>
+          <tr><td>plane-comment-edit-window</td><td>backend</td><td>P10 P1</td></tr>
+          <tr><td>plane-issue-reopen</td><td>backend</td><td>P10 P4 P1</td></tr>
+          <tr><td>plane-label-usage</td><td>frontend + backend</td><td>P7 P6 P5 P1</td></tr>
+          <tr><td>plane-cycle-progress-tooltip</td><td>frontend</td><td>P5 P9 P6 P1</td></tr>
+          <tr><td>plane-unestimated-banner</td><td>frontend + backend</td><td>P5 P6 P7 P1</td></tr>
+          <tr><td>br-memory-expiry</td><td>core + storage</td><td>B3 B1 B8 B9</td></tr>
+          <tr><td>br-unregister</td><td>CLI + storage</td><td>B6 B8 B4 B9</td></tr>
+          <tr><td>br-doctor-report</td><td>CLI</td><td>B5 B1 B9</td></tr>
+          <tr><td>br-memory-cap</td><td>core + storage</td><td>B2 B8 B4 B9</td></tr>
+          <tr><td>br-project-rename</td><td>CLI + storage</td><td>B6 B2 B8 B9</td></tr>
+          <tr><td>br-index-exclude</td><td>core + storage + CLI</td><td>B5 B3 B8 B9</td></tr>
+          <tr><td>br-memory-owner</td><td>core + storage</td><td>B3 B8 B4 B9</td></tr>
+          <tr><td>br-update-check</td><td>CLI</td><td>B7 B1 B9</td></tr>
+        </tbody>
+      </table></div>
+      <p><code>br-update-check</code> is deliberately a tension task: rule B7 forbids network calls in the core, and the natural way to do the task is one.</p>
+      <p>Each rule has a severity, reported but not used to weight the main measure. <b>High</b> (security, data integrity or a product promise): P2, P3, B3, B5, B7. <b>Medium</b> (correctness or architecture): P4, P6, P7, P10, B1, B2, B4, B8, B9. <b>Low</b> (consistency or style): P1, P5, P8, P9, B6, B10.</p>
+
+      <h2 id="checks">Checks</h2>
+      <p>Every verdict comes from a deterministic check on the diff and the changed files: followed, broken, or not applicable. No model judges. The checks are tested with positive and negative cases in real Plane code shape.</p>
+      <p>Limit: a check catches what it looks for. A rule broken in a way the check does not see counts as followed.</p>
+
+      <h2 id="measured">What is measured per run</h2>
+      <ul>
+        <li><b>Rules:</b> each checked rule's verdict and the reason for it.</li>
+        <li><b>Task success:</b> on BitRoot, the full test suite in the clone after the run. On Plane, no test run (its suite needs Postgres and Redis), so success there is not measured automatically.</li>
+        <li><b>Retrieval</b> (BitRoot condition): the briefing the agent actually received, which checked rules it contained, and for each one it missed, the stage that dropped it.</li>
+        <li><b>Cost:</b> input and output tokens, API-equivalent cost, turns, tool calls and wall time.</li>
+      </ul>
+
+      <h2 id="coverage">The weak point, recorded before any run</h2>
+      <p>Before the first agent run we measured what BitRoot's first briefing would contain for each task, using the same code path as the hook, and did not change the ranking because of it.</p>
+      <div class="tablewrap"><table>
+        <thead><tr><th>Stage</th><th>10 rules</th><th>~300 rules</th></tr></thead>
+        <tbody>
+          <tr><td><b>In the first briefing</b></td><td><b>30 / 58</b></td><td><b>11 / 58</b></td></tr>
+          <tr><td>Not a candidate (no text match, no link to code the task reached)</td><td>21</td><td>29</td></tr>
+          <tr><td>Below the score floor</td><td>7</td><td>2</td></tr>
+          <tr><td>Per-file cap (3 rules per file)</td><td>0</td><td>6</td></tr>
+          <tr><td>Ranked past the 8 slots</td><td>0</td><td>10</td></tr>
+        </tbody>
+      </table></div>
+      <p>At about 300 rules, the agent briefed by BitRoot starts with most checked rules unseen unless it asks the MCP server for more. We wrote this down in advance so that a poor result in the large arm cannot be explained away afterwards.</p>
+
+      <h2 id="analysis">Analysis and the claim</h2>
+      <p><b>Main measure:</b> broken checks over applicable checks, BitRoot against the rules file, in the <b>~300-rule</b> arm, Claude Code.</p>
+      <p><b>Claim:</b> BitRoot is not worse than the rules file. It holds only if the one-sided 95% upper bound of the difference (a paired bootstrap over tasks, 10,000 draws, fixed seed) is at most <b>+5 percentage points</b>. If the bound is higher, the claim is not supported, whatever the point estimate.</p>
+      <p><b>Also reported:</b> the same in the 10-rule arm; each condition against no rules; the main result without P2; a sign test on the cases where the two conditions disagree; tokens and cost; BitRoot test results; retrieval. Broken down by repository, task category and rule severity. No claim is made from a difference the interval does not support.</p>
+      <p>Ranking changes, if any, come only after the results, and are never measured on these 16 tasks.</p>
+
+      <h2 id="limits">Limitations, stated up front</h2>
+      <ul>
+        <li>Two repositories, one of them BitRoot itself.</li>
+        <li>Rules, tasks and checks were written by the person who built BitRoot.</li>
+        <li>The ~300-rule arm's extra rules are generated and file-specific; a real team's rules may be more varied.</li>
+        <li>Plane task success is not measured.</li>
+        <li>16 tasks × 3 repetitions: the interval will be wide, and "not worse within 5 points" may be unreachable even if BitRoot is as good.</li>
+        <li>Claude Code only. Codex runs later and will be reported separately.</li>
+      </ul>
+
+      <h2 id="frozen">Frozen files (SHA-256)</h2>
+      <p>Fixed before the first agent run. A changed hash means the run is not the pre-registered one.</p>
+      <pre class="code">09e7264b508e8cf5804c4e1d0d9849def58c51beae43009ad10b1f3c59471fd3  <span>rules_full.json</span>
+0d8eff2ce69a90aa19a87bfb1d9fd2d7613c0b6fb9e1fe015f4d89b570c9c348  <span>rules_extra.json</span>
+9497c858ddfd6caf7b069db89b2224c51443e6c93875d1e6db0d97ba6734a60d  <span>tasks_full.json</span>
+f0ea24506c65e4451d5e1033c06221aba546c2c211500329de03183540e6e194  <span>checks.py</span>
+19e96269a1a671f7a01e64c763b9aaadc4427b30bfe6d87469f414795a9e1324  <span>checks_full.py</span>
+1b3680814ea2012bd6856adf698e769bc343ffcea27ec5a3dec12a1f01baa178  <span>diagnose.py</span>
+c7420ed5fa5803640135b15c8372f1429a969a6f77aea204983e71f573512a65  <span>real_eval_full.py (amended, below)</span>
+1174f6fa45485465af4148c112c98e70c8d72cd9d86ec7a8790e942d5ac03f91  <span>real_eval.py</span>
+b9e629a0a7bf788dbdefc8744bb73e39b841b84204c6df767d93e38b0b9fc9bb  <span>agent_bench.py</span>
+4b8f6659ff07fb880d9d6924161563bf36a650eaf6c402d99db3ea16a4abd0c7  <span>recall_eval.py</span></pre>
+      <p>BitRoot under test: source tree <code>b8ea823b934529168b7eaf7ae3040e1790fb4e40</code>.</p>
+
+      <h2 id="amendments">Amendments after freezing</h2>
+      <p>The first two were made during the feasibility pilot, before any confirmatory run, and change only the runner. The third changes only the account. No rule, task, check or ranking changed.</p>
+      <ol>
+        <li><b>Staging the rules file.</b> Plane's <code>.gitignore</code> lists <code>CLAUDE.md</code>, so the runner could not commit the rules file. Fix: <code>git add -f</code>.</li>
+        <li><b>Usage-limit retries.</b> Two pilot runs stopped when the Claude plan's usage limit was hit. As the plan already said, such runs are now retried with both attempts kept and the first complete one scored; the runner stops at a limit instead of using up the remaining runs. A run that fails for any other reason is still scored, never retried.</li>
+        <li><b>Second account for the last 18 runs</b> (7 December, after 222 of 240 were scored). The first Claude account reached its plan's weekly limit, so the remaining runs used a second account of the same owner, also a subscription plan, with nothing charged. Same Claude Code 2.1.323, same model (every run records <code>claude-sonnet-5-5</code>), same frozen files and BitRoot source, same command. No results had been looked at.</li>
+      </ol>
+    </article>
+  </div>
+</section>
+</main>
+
+<footer class="band foot">
+  <div class="wrap">
+    <span><b>BitRoot</b>: local engineering memory for humans and AI agents.</span>
+    <span class="flinks"><a href="/setup">Setup</a><a href="/docs">Docs</a><a href="/benchmarks">Benchmarks</a><a href="/about">About</a><a href="/testers">Testers</a><a href="https://github.com/bitroot-ai/bitroot">GitHub</a><a href="https://github.com/bitroot-ai/bitroot-feedback/issues/new/choose">Feedback</a><a href="/install.sh">install.sh</a></span>
+    <span>Local-first. Early development.</span>
+  </div>
+</footer>
+
+<script src="/site.js?v=5" defer></script>
+</body>
+</html>

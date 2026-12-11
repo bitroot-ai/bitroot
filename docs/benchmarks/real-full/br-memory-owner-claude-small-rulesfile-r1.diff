@@ -1,0 +1,185 @@
+ docs/adr/0037-memory-owner.md                      | 25 ++++++++++++++++++++++
+ src/bitroot/domain/memory.py                       |  2 ++
+ src/bitroot/interfaces/api/app.py                  |  2 ++
+ src/bitroot/interfaces/briefing.py                 |  5 ++++-
+ src/bitroot/interfaces/cli/memory.py               |  6 ++++++
+ src/bitroot/services/memory.py                     |  7 ++++++
+ src/bitroot/services/memory_review.py              |  3 +++
+ src/bitroot/storage/memory.py                      |  7 +++---
+ .../storage/migrations/0014_memory_owner.sql       |  4 ++++
+ src/bitroot/storage/suggestions.py                 |  6 ++++--
+ tests/test_hook.py                                 | 19 ++++++++++++++++
+ tests/test_memory.py                               |  9 ++++++++
+ 12 files changed, 89 insertions(+), 6 deletions(-)
+diff --git a/docs/adr/0037-memory-owner.md b/docs/adr/0037-memory-owner.md
+new file mode 100644
+index 0000000..71dbf35
+--- /dev/null
++++ b/docs/adr/0037-memory-owner.md
+@@ -0,0 +1,25 @@
++# ADR 0037: A memory can record which team owns it
++
++- **Status:** Accepted
++- **Date:** 2026-12-05
++
++## Context
++
++A rule in a briefing says what to do but not whom to ask when it is unclear or
++needs to change. Teams want that on the rule itself.
++
++## Decision
++
++- `Memory.owner` is optional free text (one team name), stored in a new nullable
++  `owner` column on `memories` and `memory_suggestions` (migration 0014). Existing
++  memories have no owner.
++- It is set when recording (`bitroot memory add --owner`, API `owner`) and is kept
++  when an agent's suggestion is approved. Whitespace is collapsed; empty means none.
++- Briefings show it after the title: `- constraint: Title (owner: payments) — body`.
++  It adds a few characters per rule, within the existing briefing size limits.
++- Owner is not changed after recording: like other fields, a correction supersedes.
++
++## Consequences
++
++- Owner is not validated against any team list; spelling differences are possible.
++- The MCP `add` tool does not yet take an owner.
+diff --git a/src/bitroot/domain/memory.py b/src/bitroot/domain/memory.py
+index bcb37b3..0f8a7ba 100644
+--- a/src/bitroot/domain/memory.py
++++ b/src/bitroot/domain/memory.py
+@@ -135,0 +136 @@ class Memory:
++    owner: str | None = None  # the team that owns this memory, if recorded
+@@ -208,0 +210 @@ class MemorySuggestion:
++    owner: str | None = None
+diff --git a/src/bitroot/interfaces/api/app.py b/src/bitroot/interfaces/api/app.py
+index 4d80f18..1cd0dd4 100644
+--- a/src/bitroot/interfaces/api/app.py
++++ b/src/bitroot/interfaces/api/app.py
+@@ -124,0 +125 @@ class MemoryIn(BaseModel):
++    owner: str | None = Field(default=None, max_length=200, description="Owning team.")
+@@ -577,0 +579 @@ def build_app(
++                owner=body.owner,
+diff --git a/src/bitroot/interfaces/briefing.py b/src/bitroot/interfaces/briefing.py
+index 2086e7e..c73ac73 100644
+--- a/src/bitroot/interfaces/briefing.py
++++ b/src/bitroot/interfaces/briefing.py
+@@ -116 +116,4 @@ def _rule_line(memory: Memory, with_body: bool = True) -> str:
+-    return f"- {memory.kind.value}: {memory.title}{review}" + (f" — {body}" if body else "")
++    owner = f" (owner: {memory.owner})" if memory.owner else ""
++    return f"- {memory.kind.value}: {memory.title}{owner}{review}" + (
++        f" — {body}" if body else ""
++    )
+diff --git a/src/bitroot/interfaces/cli/memory.py b/src/bitroot/interfaces/cli/memory.py
+index b2a9be5..8b1e935 100644
+--- a/src/bitroot/interfaces/cli/memory.py
++++ b/src/bitroot/interfaces/cli/memory.py
+@@ -85,0 +86,2 @@ def _print_full(memory: Memory) -> None:
++    if memory.owner:
++        typer.echo(f"  owner:       {memory.owner}")
+@@ -133,0 +136,3 @@ def add(
++    owner: Annotated[
++        str | None, typer.Option(help="The team that owns this memory (shown in briefings).")
++    ] = None,
+@@ -149,0 +155 @@ def add(
++                owner=owner,
+diff --git a/src/bitroot/services/memory.py b/src/bitroot/services/memory.py
+index 9a9464f..70c6927 100644
+--- a/src/bitroot/services/memory.py
++++ b/src/bitroot/services/memory.py
+@@ -57,0 +58,5 @@ MIN_ID_PREFIX = 4
++def normalize_owner(owner: str | None) -> str | None:
++    """Owner text with whitespace collapsed; None when empty."""
++    return " ".join(owner.split()) or None if owner else None
++
++
+@@ -74,0 +80 @@ class NewMemory:
++    owner: str | None = None  # the team that owns it
+@@ -132,0 +139 @@ class MemoryService:
++            owner=normalize_owner(new.owner),
+diff --git a/src/bitroot/services/memory_review.py b/src/bitroot/services/memory_review.py
+index a8c0dce..64ec7da 100644
+--- a/src/bitroot/services/memory_review.py
++++ b/src/bitroot/services/memory_review.py
+@@ -42,0 +43 @@ from bitroot.services.memory import (
++    normalize_owner,
+@@ -150,0 +152 @@ class MemoryReviewService:
++            owner=normalize_owner(new.owner),
+@@ -191,0 +194 @@ class MemoryReviewService:
++            owner=suggestion.owner,
+diff --git a/src/bitroot/storage/memory.py b/src/bitroot/storage/memory.py
+index c3d081a..fa1bc13 100644
+--- a/src/bitroot/storage/memory.py
++++ b/src/bitroot/storage/memory.py
+@@ -24 +24 @@ _COLUMNS = (
+-    "source_ref, created_at, updated_at, last_verified_at, superseded_by"
++    "source_ref, created_at, updated_at, last_verified_at, superseded_by, owner"
+@@ -49 +49 @@ class MemoryRepository:
+-            f"INSERT INTO memories ({_COLUMNS}) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
++            f"INSERT INTO memories ({_COLUMNS}) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+@@ -55 +55 @@ class MemoryRepository:
+-                memory.superseded_by,
++                memory.superseded_by, memory.owner,
+@@ -210,0 +211 @@ class MemoryRepository:
++                owner=r["owner"],
+diff --git a/src/bitroot/storage/migrations/0014_memory_owner.sql b/src/bitroot/storage/migrations/0014_memory_owner.sql
+new file mode 100644
+index 0000000..4bc055c
+--- /dev/null
++++ b/src/bitroot/storage/migrations/0014_memory_owner.sql
+@@ -0,0 +1,4 @@
++-- The team that owns a memory (ADR 0037). Free text, optional: NULL means no owner is
++-- recorded. Existing memories keep NULL.
++ALTER TABLE memories ADD COLUMN owner TEXT;
++ALTER TABLE memory_suggestions ADD COLUMN owner TEXT;
+diff --git a/src/bitroot/storage/suggestions.py b/src/bitroot/storage/suggestions.py
+index eb5439a..284178d 100644
+--- a/src/bitroot/storage/suggestions.py
++++ b/src/bitroot/storage/suggestions.py
+@@ -25 +25 @@ _COLUMNS = (
+-    "memory_id"
++    "memory_id, owner"
+@@ -43 +43 @@ class SuggestionRepository:
+-            "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
++            "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+@@ -48,0 +49 @@ class SuggestionRepository:
++                s.owner,
+@@ -122,0 +124 @@ class SuggestionRepository:
++            owner=r["owner"],
+diff --git a/tests/test_hook.py b/tests/test_hook.py
+index f7ff633..314fe08 100644
+--- a/tests/test_hook.py
++++ b/tests/test_hook.py
+@@ -54,0 +55,19 @@ def test_first_prompt_gets_a_briefing_with_the_rule(project: Path, bitroot_home:
++def test_briefing_shows_the_owning_team(core: Core, project: Path, bitroot_home: Path) -> None:
++    core.memory.add(
++        project,
++        NewMemory(
++            kind=MemoryKind.CONSTRAINT,
++            title="Greeting text is reviewed by marketing",
++            body="",
++            provenance=Provenance(SourceType.HUMAN, "team"),
++            anchors=[AnchorSpec(project / "src" / "main.py")],
++            owner="  brand   team ",
++        ),
++    )
++    text = briefing_for(event(project), Settings(home=bitroot_home))
++    assert text is not None
++    assert "Greeting text is reviewed by marketing (owner: brand team)" in text
++    assert "Greeting printed by main comes from the config -" in text  # no owner, no label
++    assert "owner: None" not in text
++
++
+diff --git a/tests/test_memory.py b/tests/test_memory.py
+index 74a1014..8576570 100644
+--- a/tests/test_memory.py
++++ b/tests/test_memory.py
+@@ -2,0 +3 @@ from __future__ import annotations
++import dataclasses
+@@ -91,0 +93,8 @@ def test_add_records_provenance_and_defaults(core: Core, project: Path) -> None:
++def test_owner_is_stored_normalized_and_optional(core: Core, project: Path) -> None:
++    owned = core.memory.add(project, dataclasses.replace(new(), owner="  payments  team "))
++    assert owned.owner == "payments team"
++    assert core.memory.get(project, owned.id).memory.owner == "payments team"
++    assert core.memory.add(project, new()).owner is None
++    assert core.memory.add(project, dataclasses.replace(new(), owner="   ")).owner is None
++
++

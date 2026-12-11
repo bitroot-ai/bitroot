@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#ffffff">
+<title>BitRoot: local engineering memory for AI coding agents</title>
+<meta name="description" content="Your team's rules, briefed to every coding agent: only the ones that apply. Rule-following like a full CLAUDE.md with 46% fewer input tokens in our tests. Local, no account.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="BitRoot: see the roots of your code before you change it">
+<meta property="og:description" content="Your team's rules, briefed to every coding agent: only the ones that apply. 46% fewer input tokens than a full CLAUDE.md in our tests. Local, no account.">
+<link rel="canonical" href="https://bitroot-delta.vercel.app/">
+<meta property="og:url" content="https://bitroot-delta.vercel.app/">
+<meta property="og:image" content="https://bitroot-delta.vercel.app/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="preload" href="/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/site.css?v=17">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<nav aria-label="Main">
+  <div class="wrap">
+    <a class="logo" href="/" aria-label="BitRoot home">
+      <svg width="28" height="28" viewBox="0.5 0 10 10" shape-rendering="crispEdges" aria-hidden="true"><g fill="var(--ink)"><rect x="2" y="0" width="1" height="1"/><rect x="7" y="0" width="1" height="1"/><rect x="3" y="1" width="1" height="1"/><rect x="6" y="1" width="1" height="1"/><rect x="4" y="2" width="2" height="1"/></g><g fill="var(--red)"><rect x="3" y="3" width="4" height="1"/><rect x="2" y="4" width="6" height="3"/><rect x="3" y="7" width="4" height="1"/><rect x="4" y="8" width="2" height="1"/><rect x="5" y="9" width="1" height="1"/></g><rect x="3" y="4" width="1" height="1" fill="#fff"/></svg>
+      BitRoot
+    </a>
+    <div class="links">
+      <a href="/setup">Setup</a><a href="/docs">Docs</a><a href="/benchmarks">Benchmarks</a><a href="/about">About</a><a href="/testers">Testers</a>
+    </div>
+    <details class="menu">
+      <summary>Menu</summary>
+      <div>
+        <a href="/setup">Setup</a><a href="/docs">Docs</a><a href="/benchmarks">Benchmarks</a><a href="/about">About</a><a href="/testers">Testers</a>
+      </div>
+    </details>
+    <a class="btn" href="/setup#install">Install</a>
+  </div>
+</nav>
+
+<header id="top">
+  <div class="band hero">
+    <div class="wrap top">
+      <a class="badge" href="#testers"><i>Early testers wanted</i> Put your name on the tester wall <b aria-hidden="true">→</b></a>
+      <h1>Give your coding agents the context they keep missing.</h1>
+      <p class="lede">BitRoot maps what each file calls, which tests cover it, the routes it serves, the decisions behind it and the commits that shaped it, and keeps that map on your machine. You and your agents never start from zero.</p>
+      <p class="pickcap">Pick your agent <span>· each checked live</span></p>
+      <div class="agentpick" role="tablist" aria-label="Your agent">
+        <button type="button" role="tab" aria-selected="true" data-agent="claude">Claude Code<small>every prompt</small></button><button type="button" role="tab" aria-selected="false" data-agent="codex">Codex<small>every prompt</small></button><button type="button" role="tab" aria-selected="false" data-agent="cursor">Cursor<small>every prompt</small></button><button type="button" role="tab" aria-selected="false" data-agent="gemini">Gemini CLI<small>every prompt</small></button><button type="button" role="tab" aria-selected="false" data-agent="copilot">Copilot CLI<small>every prompt</small></button><button type="button" role="tab" aria-selected="false" data-agent="windsurf">Windsurf<small>MCP tools</small></button><button type="button" role="tab" aria-selected="false" data-agent="opencode">OpenCode<small>MCP tools</small></button>
+      </div>
+      <div class="install"><code><b>$</b><span id="oneline">curl -LsSf https://bitroot-delta.vercel.app/install.sh | sh</span></code><button type="button" data-copy="oneline" data-hint="hint-hero">Copy</button></div>
+      <div class="hint" id="hint-hero" hidden aria-live="polite"></div>
+      <p class="under">Installs and sets up your project in about a minute. <a href="/setup">Other ways</a></p>
+      <div class="then" id="then-claude"><span class="step">Then, in any project</span><div class="install sm"><code><b>$</b><span id="start">bitroot claude</span></code><button type="button" data-copy="start">Copy</button></div></div>
+      <p class="under" id="then-text">Starts Claude Code with BitRoot connected. Plain <code>claude</code> works too, once set up.</p>
+      <ul class="facts" aria-label="In short">
+        <li><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Local, no account</li>
+        <li><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>macOS and Linux</li>
+        <li><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>No AI in the core</li>
+        <li><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Python, TypeScript, JavaScript, Go, HTML</li>
+      </ul>
+      <div class="demo">
+        <ol aria-label="What BitRoot does, in three steps">
+          <li><span class="k">1 · You ask your agent</span><p class="q">Add a shipping fee to the checkout total.</p></li>
+          <li><span class="k">2 · BitRoot briefs it, from your repo</span>
+            <p class="ln"><b>rule</b>Charge in integer cents</p>
+            <p class="ln"><b>rule</b>Prices already include VAT</p>
+            <p class="ln"><b>read</b>app/checkout.py:3</p></li>
+          <li><span class="k">3 · The agent starts with your rules</span>
+            <pre class="ln">fee = 499  # cents
+total = subtotal + fee</pre>
+            <p class="ok ln">✓ integer cents, no extra tax</p></li>
+        </ol>
+        <p class="dcap">The briefing is what BitRoot adds on its own, on your machine. The code is an example; agents do not always follow the rules they are given (<a href="#benchmarks">see the benchmarks</a>).</p>
+      </div>
+    </div>
+  </div>
+  <div class="stage">
+    <div class="wrap">
+      <aside>
+        <b>Before you merge, know what you touched.</b>
+        <p>One command, <code>bitroot changes</code>, compares your edit with the code graph and the team's notes. Watch it work on a small example, or click a step.</p>
+      </aside>
+      <div class="walk" id="walk">
+        <ol class="wsteps" aria-label="How bitroot changes works">
+          <li><button type="button" data-step="0"><i>1</i><span><b>You edit</b><small>a function's body</small></span></button></li>
+          <li><button type="button" data-step="1"><i>2</i><span><b>Callers</b><small>one resolved link away</small></span></button></li>
+          <li><button type="button" data-step="2"><i>3</i><span><b>Further out</b><small>callers of callers</small></span></button></li>
+          <li><button type="button" data-step="3"><i>4</i><span><b>Tests</b><small>that cover them</small></span></button></li>
+          <li><button type="button" data-step="4"><i>5</i><span><b>Decisions</b><small>anchored to that code</small></span></button></li>
+        </ol>
+        <div class="wctl"><p class="wcap" aria-live="polite"></p><button type="button" class="wplay">Pause</button></div>
+        <div class="wgrid">
+          <figure class="graph" aria-label="Code graph of the example shop: checkout and Cart.total call price, pay calls checkout, test_price covers price, test_pay covers pay, and the decision Prices include VAT is anchored to price.">
+            <svg viewBox="14 40 508 274" aria-hidden="true">
+              <g class="edges">
+                <path class="e s1" d="M150 178 C 210 178, 230 112, 292 112"/>
+                <path class="e s1" d="M150 196 C 210 196, 230 232, 292 232"/>
+                <path class="e s2" d="M410 230 L 432 230"/>
+                <path class="e s3" d="M95 214 L 95 262"/>
+                <path class="e s3" d="M470 248 L 470 262"/>
+                <path class="e s4 pin" d="M95 108 L 95 160"/>
+              </g>
+              <g class="n s0 changed" transform="translate(40 160)"><rect width="110" height="54" rx="10"/><text x="14" y="23" class="t">price()</text><text x="14" y="41" class="p">app/pricing.py</text></g>
+              <g class="n s1" transform="translate(292 86)"><rect width="140" height="54" rx="10"/><text x="14" y="23" class="t">Cart.total()</text><text x="14" y="41" class="p">app/pricing.py</text></g>
+              <g class="n s1" transform="translate(292 206)"><rect width="118" height="54" rx="10"/><text x="14" y="23" class="t">checkout()</text><text x="14" y="41" class="p">app/checkout.py</text></g>
+              <g class="n s2" transform="translate(432 206)"><rect width="76" height="42" rx="10"/><text x="14" y="26" class="t">pay()</text></g>
+              <g class="n s3 test" transform="translate(30 262)"><rect width="140" height="42" rx="10"/><text x="14" y="26" class="t">test_price ✓</text></g>
+              <g class="n s3 test" transform="translate(408 262)"><rect width="110" height="42" rx="10"/><text x="14" y="26" class="t">test_pay ✓</text></g>
+              <g class="n s4 memo" transform="translate(24 50)"><rect width="206" height="58" rx="10"/><text x="14" y="24" class="t">“Prices include VAT”</text><text x="14" y="43" class="p">decision · recorded by ada</text></g>
+              <g class="hops"><text class="s1" x="226" y="152">1 hop</text><text class="s2" x="400" y="198">2 hops</text></g>
+            </svg>
+          </figure>
+          <div class="term wterm">
+            <div class="bar"><i></i><i></i><i></i><span class="wtab" data-tab="edit">app/pricing.py</span><span class="wtab" data-tab="report">terminal</span></div>
+            <div class="wpanes">
+            <div class="body wedit" data-pane="edit">
+              <div class="code"><span class="ln">1</span><span>def price(item, qty):</span></div>
+              <div class="code del"><span class="ln">2</span><span>-    return item.unit_price * qty</span></div>
+              <div class="code add"><span class="ln">2</span><span>+    total = item.unit_price * qty</span></div>
+              <div class="code add"><span class="ln">3</span><span>+    return total - item.discount(qty)</span></div>
+              <div class="cmd"><b>$</b> git add app/pricing.py</div>
+            </div>
+            <div class="body wreport" data-pane="report">
+              <div class="cmd"><b>$</b> bitroot changes --staged</div>
+              <div class="sec s0"><h4>Changed <em>1 function</em></h4>
+                <div class="row"><span class="m">~</span><span>app/pricing.py::price</span><small>body changed, signature unchanged</small></div></div>
+              <div class="sec s1"><h4>Known dependents <em>2</em>, one resolved link away</h4>
+                <div class="row"><span class="m">→</span><span>app/checkout.py::checkout<span class="tag">resolved</span></span><small>calls price through its import</small></div>
+                <div class="row"><span class="m">→</span><span>app/pricing.py::Cart.total<span class="tag">resolved</span></span><small>calls price in the same file</small></div></div>
+              <div class="sec s2"><h4>Potentially affected <em>1</em>, further away</h4>
+                <div class="row"><span class="m">⇢</span><span>app/checkout.py::pay<span class="tag">2 hops</span></span><small>calls checkout, which calls price</small></div></div>
+              <div class="sec s3"><h4>Related tests <em>2</em></h4>
+                <div class="row"><span class="m">✓</span><span>tests/test_pricing.py::test_price</span></div>
+                <div class="row"><span class="m">✓</span><span>tests/test_checkout.py::test_pay</span></div></div>
+              <div class="sec s4"><h4>Memories to review <em>1</em></h4>
+                <div class="row"><span class="m">!</span><span>"Prices include VAT"<span class="tag inf">decision</span></span><small>anchored to price, which was modified</small></div></div>
+              <div class="foot s4">These are places to check, not predicted failures. Example project; no model involved.</div>
+            </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+<section class="band tint" id="learns">
+  <div class="wrap">
+    <div class="roots-head">
+      <h2>Say it once. BitRoot remembers.</h2>
+      <p>You state a rule while asking for something else. BitRoot's prompt hook notices it, with no model call, and keeps it as a suggestion. Once you approve it, every later session is briefed with it.</p>
+    </div>
+    <ol class="learn">
+      <li><span class="k">Monday · you, to your agent</span>
+        <p class="q">Add a question-of-the-day card… In this project, day keys must always come from <code>todayStr()</code> in src/lib/streak.ts, never from <code>toISOString()</code>.</p>
+        <p class="ln"><b>heard</b>suggested rule, anchored to src/lib/streak.ts</p></li>
+      <li><span class="k">You, once</span>
+        <pre class="ln">$ bitroot suggestions
+$ bitroot approve 1</pre>
+        <p class="ln"><b>kept</b>a team rule, with who said it and when</p></li>
+      <li><span class="k">Tuesday · a new session, nobody mentions it</span>
+        <p class="q">Count how many flashcards a student reviews each day.</p>
+        <p class="ln"><b>rule</b>Day keys come from todayStr(), never toISOString()</p>
+        <p class="ok ln">✓ the agent uses todayStr()</p></li>
+    </ol>
+    <div class="nums learnnums">
+      <div><b>0 of 12</b><span>later sessions broke the rule with the saved memory</span><small>11 of 12 broke it without; 4 rules on a real Next.js app, 3 runs each, pre-registered</small></div>
+    </div>
+    <p class="legend-roots">The example is one of the four rules we tested. Limits: rules were stated plainly, which is the easy case; the rules were chosen because agents broke them without memory; a script that approves every suggestion stood in for a person. A rules file containing the rule does as well; the gain is that nobody had to write it. <a href="/benchmarks#learning">How we measured</a></p>
+  </div>
+</section>
+
+<section class="band" id="roots">
+  <div class="wrap">
+    <div class="roots-head">
+      <h2>What your agent hears before it writes a line.</h2>
+      <p>Each time you give Claude Code a task, BitRoot's prompt hook adds a short briefing from the local index: the team rules that apply and the code to read first. Found by lookup, not by a model, so it is the same every time.</p>
+    </div>
+    <div class="brief">
+      <div class="ask">
+        <div class="who">You, to Claude Code</div>
+        <p class="said">Add a shipping fee to the checkout total.</p>
+        <ol class="flow">
+          <li><b>Hook runs</b><span>on every new prompt, before the agent starts</span></li>
+          <li><b>Rules looked up</b><span>memories your team anchored to this code</span></li>
+          <li><b>Code ranked</b><span>from the index of this repository</span></li>
+        </ol>
+      </div>
+      <div class="term" role="img" aria-label="The briefing BitRoot adds for that request: two team rules (charge in integer cents, never floats; prices include VAT, never add tax at checkout) and two places to look first (tests/test_checkout.py line 3 and app/checkout.py line 3).">
+        <div class="bar"><i></i><i></i><i></i><span>added to the agent's context</span></div>
+        <div class="body">
+          <div class="cmd">BitRoot briefing for this request <span class="dim">(from the local index of this repository)</span></div>
+          <div class="sec"><h4>Team rules that apply. <em>Follow them</em></h4>
+            <div class="row"><span class="m">●</span><span>decision: Charge in integer cents, never floats</span><small>recorded by ada · anchored to app/checkout.py</small></div>
+            <div class="row"><span class="m">●</span><span>constraint: Prices include VAT <span class="dim">— never add tax at checkout.</span></span><small>recorded by ada · anchored to price()</small></div>
+          </div>
+          <div class="sec"><h4>Code to look at first <em>(path:line symbol)</em></h4>
+            <div class="row"><span>→</span><span>tests/test_checkout.py:3 test_checkout_charges_total</span></div>
+            <div class="row"><span>→</span><span>app/checkout.py:3 checkout</span></div>
+          </div>
+          <div class="foot">BitRoot's real output on a three-file example project; the grey notes under each rule are added here to show where it came from. Agents' suggestions only appear once a person approves them.</div>
+        </div>
+      </div>
+    </div>
+    <p class="legend-roots">On a made-up test project, Claude Code with the briefing broke 0 of 16 rules, the same as with the rules in CLAUDE.md. On real code a first test failed (22% of rules broken with BitRoot's briefing, 3% with CLAUDE.md). After changes to the briefing, a second test with about 300 rules imported from CLAUDE.md found 7% against 8%, with 46% fewer input tokens; with 10 rules, it was not shown to keep up. <a href="#benchmarks">How we measured</a></p>
+  </div>
+</section>
+
+<section class="band" id="problem">
+  <div class="wrap">
+    <h2>AI writes code faster than anyone can understand it.</h2>
+    <div class="split">
+      <div>
+        <h3><small>Today</small>Every session starts from zero.</h3>
+        <ul>
+          <li><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" stroke="var(--soft)" stroke-width="2" stroke-linecap="round"/></svg><span>Agents re-read the repository to rediscover structure they explored yesterday.</span></li>
+          <li><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" stroke="var(--soft)" stroke-width="2" stroke-linecap="round"/></svg><span>Why the code is the way it is lives in chat threads and people's heads.</span></li>
+          <li><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" stroke="var(--soft)" stroke-width="2" stroke-linecap="round"/></svg><span>"What does this change break?" is answered with grep and hope.</span></li>
+          <li><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" stroke="var(--soft)" stroke-width="2" stroke-linecap="round"/></svg><span>Tools show a guessed connection exactly like a certain one.</span></li>
+        </ul>
+      </div>
+      <div>
+        <h3><small>With BitRoot</small>Every session starts informed.</h3>
+        <ul>
+          <li><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" stroke="var(--red)" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span>The repository is indexed once and kept current; agents get a briefing, not a scavenger hunt.</span></li>
+          <li><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" stroke="var(--red)" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Decisions and constraints are stored next to the code they describe, with who said them.</span></li>
+          <li><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" stroke="var(--red)" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span>A change report lists dependents, related tests and notes to recheck.</span></li>
+          <li><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" stroke="var(--red)" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Every link is labelled resolved or inferred, so you know what to trust.</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band tint" id="how">
+  <div class="wrap">
+    <h2>One brain between your code and every agent.</h2>
+    <p class="soft intro">BitRoot runs on your machine. It reads your repositories, builds a lasting model of them, and answers questions from that model instead of re-reading files.</p>
+    <div class="arch">
+      <div class="col">
+        <span>Your code</span>
+        <div class="chip"><b>Repositories</b><small>Python, TypeScript, JavaScript, Go, HTML</small></div>
+        <div class="chip"><b>Git history</b><small>commits read, never written</small></div>
+        <div class="chip"><b>Team knowledge</b><small>decisions, constraints, known bugs</small></div>
+      </div>
+      <div class="arrow" aria-hidden="true"><svg width="30" height="16" viewBox="0 0 30 16"><path d="M1 8h26m-7-6 7 6-7 6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="core">
+        <b>BitRoot Core</b>
+        <p>One local database. No cloud, no models, no paid APIs.</p>
+        <div class="eng">
+          <div><b>Index</b>files, symbols, imports</div>
+          <div><b>Graph</b>calls, imports, inheritance, tests</div>
+          <div><b>Memory</b>notes anchored to code</div>
+          <div><b>Search</b>code and memory, explained</div>
+          <div><b>History</b>why files changed, what changes together</div>
+          <div><b>Routes</b>HTTP endpoints and their handlers</div>
+          <div class="wide"><b>Change impact</b>what an edit touches and which tests to run</div>
+        </div>
+      </div>
+      <div class="arrow" aria-hidden="true"><svg width="30" height="16" viewBox="0 0 30 16"><path d="M1 8h26m-7-6 7 6-7 6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="col">
+        <span>Who asks</span>
+        <div class="chip"><b>You</b><small>command line with JSON output</small></div>
+        <div class="chip"><b>AI agents</b><small>through a local MCP server</small></div>
+        <div class="chip"><b>Your browser</b><small>local UI and HTTP API</small></div>
+        <div class="chip next"><b>Desktop app</b><small>the same, as a native app</small></div>
+      </div>
+    </div>
+    <div class="steps">
+      <div class="step"><span class="k">Index</span><h3>Read the repo</h3><p>Tree-sitter parses every file into symbols and imports. Later runs only re-parse what changed. <code>bitroot index</code></p></div>
+      <div class="step"><span class="k">Connect</span><h3>Map dependencies</h3><p>Calls, imports, base classes, component renders and tests become a graph, each link saying how it was found. <code>bitroot graph</code></p></div>
+      <div class="step"><span class="k">Remember</span><h3>Keep the why</h3><p>Record decisions next to the code. When that code changes, the note is flagged for review. <code>bitroot memory add</code></p></div>
+      <div class="step"><span class="k">Brief</span><h3>Answer before acting</h3><p>Context packages brief an agent on a task; change reports show what an edit touches. <code>bitroot context</code> <code>bitroot changes</code></p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="agents">
+  <div class="wrap agents">
+    <div>
+      <h2>Plug it into your coding agent.</h2>
+      <p class="lead">BitRoot speaks MCP, the open protocol coding agents use for tools. Your agent asks BitRoot for a briefing, the dependents of a function or the impact of its edit, and reads only what matters.</p>
+      <div class="tools" aria-label="Main MCP tools">
+        <code>retrieve_context</code><code>analyze_change_impact</code><code>get_relationships</code><code>retrieve_memory</code><code>search_code</code><code class="w">record_engineering_memory</code>
+      </div>
+      <p class="legend">Plus file outlines, history, routes and architecture: ten read tools, and <code>rate_context</code> to say whether a briefing helped. Read-only by default; dashed tools need <code>--allow-writes</code>, and memories an agent records are labelled as the agent's, never as verified. Tool definitions are kept small, because agents resend them on every turn.</p>
+    </div>
+    <div class="cfg">
+      <div class="term">
+        <div class="bar"><i></i><i></i><i></i><span>setup</span></div>
+<pre><span># in your project: set it up the first time
+# (index, import CLAUDE.md rules, asks first),
+# then start Claude Code with BitRoot connected</span>
+bitroot claude
+
+<span># Codex, Cursor, others: print settings</span>
+bitroot setup --agent print
+
+<span>// or .mcp.json, for any MCP client</span>
+{
+  "mcpServers": {
+    <b>"bitroot"</b>: {
+      "command": "/path/to/bitroot",
+      "args": ["mcp", "-p", "/path/to/your-project"]
+    }
+  }
+}</pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<section class="band tight" id="testers">
+  <div class="wrap tband">
+    <div class="tpitch">
+      <p class="eyebrow">Early testers wanted</p>
+      <h2>Test it on your code. Put your name on the wall.</h2>
+      <p class="lead">BitRoot is being shaped right now by the developers who try it. Try it on your code and tell us what broke. Your name, your team and your one-liner go on the tester wall.</p>
+      <ol class="tsteps">
+        <li><b>1</b><span>Install with one paste</span></li>
+        <li><b>2</b><span>Use it on your own code</span></li>
+        <li><b>3</b><span>Tell us what got in the way, in a one-minute form</span></li>
+      </ol>
+      <div class="cta left"><a class="btn" href="/testers#join">Become an early tester</a><a class="btn line" href="/testers#wall">See the wall</a></div>
+      <p class="small">One minute. No sign-up form, no tracking.</p>
+    </div>
+    <div class="twall" aria-label="Tester wall preview">
+      <!-- testers:home -->
+    <h3>Tester wall <small>Opening with the first report</small></h3>
+      <p class="first">The first developer to send a report goes to the top of the wall, with their team and a one-line quote.</p>
+      <a class="all" href="/testers#join">Be the first →</a>
+    <!-- /testers:home -->
+    </div>
+  </div>
+</section>
+
+<section class="band flush" id="benchmarks">
+  <div class="wrap">
+    <h2>What we've measured, including what didn't work.</h2>
+    <div class="nums">
+      <div><b>0 vs 11</b><span>of 12 later sessions broke a rule stated once: with BitRoot's saved memory vs without</span><small>4 rules on a real Next.js app, 3 runs each, pre-registered</small></div>
+      <div><b>46% fewer</b><span>input tokens than the same ~300 rules in CLAUDE.md, with rules broken about the same (7% vs 8%)</span><small>288 Claude Code runs on two real repositories; with 10 rules, no saving</small></div>
+      <div><b>76%</b><span>of 127 past commits had a changed file in BitRoot's top five results; plain grep: 69%</span><small>BlueBottleCap; the commit message as the query</small></div>
+    </div>
+    <div class="vs">
+      <h3>Against GrapeRoot</h3>
+      <table>
+        <thead><tr><th></th><th>Input tokens (median)</th><th>Runs that broke a rule</th><th>Runs with failing tests</th><th>Cost, 48 runs</th></tr></thead>
+        <tbody>
+          <tr class="us"><td>BitRoot</td><td>158k</td><td>13</td><td>4</td><td>$8.14</td></tr>
+          <tr><td>GrapeRoot 3.10</td><td>434k</td><td>12</td><td>6</td><td>$14.05</td></tr>
+          <tr><td>Rules in CLAUDE.md</td><td>316k</td><td>14</td><td>7</td><td>$12.62</td></tr>
+        </tbody>
+      </table>
+      <small>Same 16 tasks on two real repositories, 3 runs each, Claude Code 2.1 with Sonnet, about 300 rules, plan written before the runs. Accuracy was about the same; GrapeRoot used 2.6× BitRoot's input tokens on matched tasks.</small>
+    </div>
+    <p class="note">Our own runs, small samples. A first test on real code failed (22% of rules broken with BitRoot vs 3% with CLAUDE.md), which led to importing rules from CLAUDE.md. Everyday use still costs more input tokens than no rules at all. <a href="/benchmarks">All benchmarks, including what didn't work →</a></p>
+  </div>
+</section>
+
+
+
+<section class="band closing" id="try">
+  <div class="wrap">
+    <div class="intro">
+      <h2>Install in a minute.</h2>
+      <p>One command. It installs BitRoot, then asks you to drag in your project folder and pick your agent, and sets both up. macOS and Linux; on Windows, use WSL.</p>
+      <ul class="assure">
+        <li>No sudo, no account, nothing sent anywhere</li>
+        <li>Checks the download's checksum</li>
+        <li>Asks before installing uv or changing an agent's settings, and keeps a backup</li>
+        <li>Never writes into your repository</li>
+      </ul>
+      <p class="small"><a href="/install.sh">Read the install script</a> before you run it.</p>
+      <p class="small">Used it for a week? <code>bitroot report --open</code> and <a href="/testers">join the tester wall</a>.</p>
+    </div>
+    <ol class="steps-install">
+      <li>
+        <h3><span>1</span> Install</h3>
+        <div class="line"><code><b>$</b><span id="cmd-install">curl -LsSf https://bitroot-delta.vercel.app/install.sh | sh</span></code><button type="button" data-copy="cmd-install" data-hint="hint-install">Copy</button></div>
+        <div class="hint dark" id="hint-install" hidden aria-live="polite"></div>
+      </li>
+      <li>
+        <h3><span>2</span> Or connect an agent yourself</h3><p class="where">Skipped that step, or adding another agent? In your project's folder:</p>
+        <div class="tabs" role="tablist" aria-label="Your coding agent"><button type="button" role="tab" id="tab-claude" aria-controls="pane-claude" aria-selected="true">Claude Code</button><button type="button" role="tab" id="tab-codex" aria-controls="pane-codex" aria-selected="false">Codex</button><button type="button" role="tab" id="tab-cursor" aria-controls="pane-cursor" aria-selected="false">Cursor</button><button type="button" role="tab" id="tab-gemini" aria-controls="pane-gemini" aria-selected="false">Gemini CLI</button><button type="button" role="tab" id="tab-copilot" aria-controls="pane-copilot" aria-selected="false">Copilot</button><button type="button" role="tab" id="tab-windsurf" aria-controls="pane-windsurf" aria-selected="false">Windsurf</button><button type="button" role="tab" id="tab-opencode" aria-controls="pane-opencode" aria-selected="false">OpenCode</button><button type="button" role="tab" id="tab-other" aria-controls="pane-other" aria-selected="false">Other MCP client</button></div>
+        <div class="pane" role="tabpanel" id="pane-claude" aria-labelledby="tab-claude"><h3 class="nojs">Claude Code</h3>
+          <div class="line"><code><b>$</b><span id="cmd-claude">bitroot claude</span></code><button type="button" data-copy="cmd-claude">Copy</button></div>
+          <p>Sets up the project, adds the briefing hook and starts Claude Code. Tested. Asks before it changes Claude Code's settings.</p>
+        </div>
+        <div class="pane" role="tabpanel" id="pane-codex" aria-labelledby="tab-codex"><h3 class="nojs">Codex</h3>
+          <div class="line"><code><b>$</b><span id="cmd-codex">bitroot setup --agent codex</span></code><button type="button" data-copy="cmd-codex">Copy</button></div>
+          <p>Adds BitRoot with <code>codex mcp add</code> and the briefing hook. Checked with Codex CLI 0.174. Review the new hook once in Codex with <code>/hooks</code>.</p>
+        </div>
+        <div class="pane" role="tabpanel" id="pane-cursor" aria-labelledby="tab-cursor"><h3 class="nojs">Cursor</h3>
+          <div class="line"><code><b>$</b><span id="cmd-cursor">bitroot setup --agent cursor</span></code><button type="button" data-copy="cmd-cursor">Copy</button></div>
+          <p>Adds BitRoot to <code>~/.cursor/mcp.json</code>. and a hook that briefs Cursor on every prompt in <code>~/.cursor/hooks.json</code>. Checked with the real agent (2026-12).</p>
+        </div>
+        <div class="pane" role="tabpanel" id="pane-gemini" aria-labelledby="tab-gemini"><h3 class="nojs">Gemini CLI</h3>
+          <div class="line"><code><b>$</b><span id="cmd-gemini">bitroot setup --agent gemini</span></code><button type="button" data-copy="cmd-gemini">Copy</button></div>
+          <p>Adds BitRoot and the briefing hook to <code>~/.gemini/settings.json</code>. Checked with the real agent (2026-12).</p>
+        </div>
+        <div class="pane" role="tabpanel" id="pane-copilot" aria-labelledby="tab-copilot"><h3 class="nojs">Copilot</h3>
+          <div class="line"><code><b>$</b><span id="cmd-copilot">bitroot setup --agent copilot</span></code><button type="button" data-copy="cmd-copilot">Copy</button></div>
+          <p>Adds BitRoot to <code>~/.copilot/mcp-config.json</code>, with a briefing on every prompt. Checked with the real agent (2026-12).</p>
+        </div>
+        <div class="pane" role="tabpanel" id="pane-windsurf" aria-labelledby="tab-windsurf"><h3 class="nojs">Windsurf</h3>
+          <div class="line"><code><b>$</b><span id="cmd-windsurf">bitroot setup --agent windsurf</span></code><button type="button" data-copy="cmd-windsurf">Copy</button></div>
+          <p>Adds BitRoot to Windsurf's MCP settings. No briefing hook; the agent fetches the rules through MCP. Checked with the real agent (2026-12).</p>
+        </div>
+        <div class="pane" role="tabpanel" id="pane-opencode" aria-labelledby="tab-opencode"><h3 class="nojs">OpenCode</h3>
+          <div class="line"><code><b>$</b><span id="cmd-opencode">bitroot setup --agent opencode</span></code><button type="button" data-copy="cmd-opencode">Copy</button></div>
+          <p>Adds BitRoot to <code>~/.config/opencode/opencode.json</code>. No briefing hook; OpenCode passes BitRoot's instructions to the model. Checked with the real agent (2026-12).</p>
+        </div>
+        <div class="pane" role="tabpanel" id="pane-other" aria-labelledby="tab-other"><h3 class="nojs">Other MCP client</h3>
+          <div class="line"><code><b>$</b><span id="cmd-other">bitroot setup --agent print</span></code><button type="button" data-copy="cmd-other">Copy</button></div>
+          <p>Prints the settings to paste into any MCP client (stdio).</p>
+        </div>
+      </li>
+      <li>
+        <h3><span>3</span> Check it</h3>
+        <div class="line"><code><b>$</b><span id="cmd-status">bitroot status</span></code><button type="button" data-copy="cmd-status">Copy</button></div>
+        <p>Shows the project, how much of it is indexed and the rules imported from your CLAUDE.md, AGENTS.md and ADRs. <code>bitroot serve --open</code> opens the same in your browser.</p>
+      </li>
+    </ol>
+    <details class="trouble">
+      <summary>Something not working?</summary>
+      <dl>
+        <dt><code>bitroot: command not found</code></dt><dd>Run <code>uv tool update-shell</code>, then open a new terminal.</dd>
+        <dt>Upgrade</dt><dd>Run the install command again. Your data in <code>~/.bitroot</code> is kept.</dd>
+        <dt>Uninstall</dt><dd><code>curl -LsSf https://bitroot-delta.vercel.app/install.sh | sh -s -- --remove</code>. Your data is kept; delete <code>~/.bitroot</code> yourself if you want it gone.</dd>
+      </dl>
+    </details>
+  </div>
+</section>
+
+</main>
+
+<footer class="band foot">
+  <div class="wrap">
+    <span><b>BitRoot</b>: local engineering memory for humans and AI agents.</span>
+    <span class="flinks"><a href="/setup">Setup</a><a href="/docs">Docs</a><a href="/benchmarks">Benchmarks</a><a href="/about">About</a><a href="/testers">Testers</a><a href="https://github.com/bitroot-ai/bitroot">GitHub</a><a href="https://github.com/bitroot-ai/bitroot-feedback/issues/new/choose">Feedback</a><a href="/install.sh">install.sh</a></span>
+    <span>Local-first. Early development.</span>
+  </div>
+</footer>
+
+<script src="/site.js?v=3" defer></script>
+</body>
+</html>

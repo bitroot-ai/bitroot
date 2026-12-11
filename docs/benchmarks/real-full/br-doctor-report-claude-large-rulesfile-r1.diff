@@ -1,0 +1,125 @@
+ docs/adr/0037-doctor-report-file.md  | 23 +++++++++++++++++++++++
+ src/bitroot/interfaces/cli/app.py    | 26 ++++++++++++++++++++++++--
+ src/bitroot/interfaces/cli/common.py |  9 +++++++++
+ tests/test_doctor_report.py          | 35 +++++++++++++++++++++++++++++++++++
+ 4 files changed, 91 insertions(+), 2 deletions(-)
+diff --git a/docs/adr/0037-doctor-report-file.md b/docs/adr/0037-doctor-report-file.md
+new file mode 100644
+index 0000000..4affbee
+--- /dev/null
++++ b/docs/adr/0037-doctor-report-file.md
+@@ -0,0 +1,23 @@
++# ADR 0037: `bitroot doctor --report` saves findings for bug reports
++
++- **Status:** Accepted
++- **Date:** 2026-12-05
++
++## Context
++
++People filing bug reports had to copy `bitroot doctor` output from a terminal. The
++findings are small and contain what support needs: version, project, health, findings
++and repairs.
++
++## Decision
++
++`bitroot doctor --report FILE` also writes the findings as one JSON document to FILE.
++There is no default path: Bitroot never writes into the user's repository, so the user
++names the file. The document adds `bitroot_version` and a UTC `generated_at`. Normal
++output (text or `--json`) is unchanged, and the file is written even when the exit
++code is 1, which is when a report is most useful.
++
++## Consequences
++
++The report includes the project's root path, which users may want to redact before
++sharing. A write failure exits 1 with a clean error.
+diff --git a/src/bitroot/interfaces/cli/app.py b/src/bitroot/interfaces/cli/app.py
+index eff6bfe..fdeb0cf 100644
+--- a/src/bitroot/interfaces/cli/app.py
++++ b/src/bitroot/interfaces/cli/app.py
+@@ -11 +11 @@ from pathlib import Path
+-from typing import Annotated
++from typing import Annotated, Any
+@@ -18 +18 @@ from bitroot.domain.history import Interface
+-from bitroot.domain.models import FileChanges, IndexRunStatus, ParseStats
++from bitroot.domain.models import FileChanges, IndexRunStatus, ParseStats, utc_now
+@@ -27,0 +28 @@ from bitroot.interfaces.cli.common import (
++    write_json_file,
+@@ -564,0 +566,12 @@ def list_projects(as_json: JsonOption = False) -> None:
++def report_payload(report: Any) -> dict[str, Any]:
++    """Build the doctor report document shared by --json and --report."""
++    return {
++        "bitroot_version": __version__,
++        "generated_at": utc_now(),
++        "project": report.project,
++        "health": report.health,
++        "findings": report.findings,
++        "repaired": report.repaired,
++    }
++
++
+@@ -571,0 +585,7 @@ def doctor(
++    report_file: Annotated[
++        Path | None,
++        typer.Option(
++            "--report",
++            help="Also save the findings as JSON to this file, to attach to a bug report.",
++        ),
++    ] = None,
+@@ -583,0 +604,2 @@ def doctor(
++        if report_file is not None:
++            write_json_file(report_file, report_payload(report))
+diff --git a/src/bitroot/interfaces/cli/common.py b/src/bitroot/interfaces/cli/common.py
+index db05663..1a93a33 100644
+--- a/src/bitroot/interfaces/cli/common.py
++++ b/src/bitroot/interfaces/cli/common.py
+@@ -44,0 +45,9 @@ def emit(as_json: bool, payload: Any, render: Callable[[], None]) -> None:
++def write_json_file(path: Path, payload: Any) -> None:
++    """Write payload as one JSON document to a path the user passed explicitly."""
++    try:
++        path.write_text(json.dumps(to_jsonable(payload), indent=2) + "\n", encoding="utf-8")
++    except OSError as exc:
++        typer.secho(f"Error: cannot write {path}: {exc.strerror or exc}", fg=typer.colors.RED, err=True)
++        raise typer.Exit(code=1) from exc
++
++
+diff --git a/tests/test_doctor_report.py b/tests/test_doctor_report.py
+new file mode 100644
+index 0000000..89d8701
+--- /dev/null
++++ b/tests/test_doctor_report.py
+@@ -0,0 +1,35 @@
++"""`bitroot doctor --report` saves findings to a file."""
++
++from __future__ import annotations
++
++import json
++from datetime import datetime, timedelta
++from pathlib import Path
++
++from typer.testing import CliRunner
++
++from bitroot.domain.models import utc_now
++from bitroot.interfaces.cli.app import app
++
++
++def test_doctor_report_file(bitroot_home: Path, repo: Path, tmp_path: Path) -> None:
++    runner = CliRunner()
++    assert runner.invoke(app, ["init", str(repo)]).exit_code == 0
++    assert runner.invoke(app, ["index", str(repo)]).exit_code == 0
++    target = tmp_path / "out" / "report.json"
++    target.parent.mkdir()
++    result = runner.invoke(app, ["doctor", str(repo), "--report", str(target)])
++    assert result.exit_code == 0, result.output
++    data = json.loads(target.read_text())
++    assert data["health"] == "ok"
++    assert {f["check"] for f in data["findings"]} >= {"database", "repository"}
++    assert "bitroot_version" in data
++    assert utc_now() - timedelta(minutes=5) < datetime.fromisoformat(data["generated_at"])
++
++
++def test_doctor_report_unwritable_path(bitroot_home: Path, repo: Path, tmp_path: Path) -> None:
++    runner = CliRunner()
++    assert runner.invoke(app, ["init", str(repo)]).exit_code == 0
++    result = runner.invoke(app, ["doctor", str(repo), "--report", str(tmp_path / "no" / "r.json")])
++    assert result.exit_code == 1
++    assert "cannot write" in result.output

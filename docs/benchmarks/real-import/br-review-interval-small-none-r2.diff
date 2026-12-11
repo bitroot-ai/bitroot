@@ -1,0 +1,88 @@
+ src/bitroot/interfaces/cli/memory.py               | 24 +++++++++++++++
+ src/bitroot/services/memory.py                     | 34 +++++++++++++++++++++-
+ .../storage/migrations/0014_review_interval.sql    |  8 +++++
+ 3 files changed, 65 insertions(+), 1 deletion(-)
+diff --git a/src/bitroot/interfaces/cli/memory.py b/src/bitroot/interfaces/cli/memory.py
+index b2a9be5..2c1b7b9 100644
+--- a/src/bitroot/interfaces/cli/memory.py
++++ b/src/bitroot/interfaces/cli/memory.py
+@@ -480,0 +481,24 @@ def reject_command(
++@memory_app.command("review-interval")
++def review_interval_command(
++    days: Annotated[
++        int | None,
++        typer.Argument(help="Days without verification before a memory needs review."),
++    ] = None,
++    reset: Annotated[bool, typer.Option("--reset", help="Go back to the default.")] = False,
++    author: AuthorOption = None,
++    project: ProjectOption = Path("."),
++    as_json: JsonOption = False,
++) -> None:
++    """Show or set after how many days a memory needs review again in this project."""
++    with open_core(as_json) as core:
++        if days is None and not reset:
++            interval = core.memory.review_interval(project)
++        else:
++            interval = core.memory.set_review_interval(project, days, _author(author))
++        emit(
++            as_json,
++            {"days": interval.days},
++            lambda: typer.echo(f"Memories need review after {interval.days} days."),
++        )
++
++
+diff --git a/src/bitroot/services/memory.py b/src/bitroot/services/memory.py
+index 9a9464f..965c9a6 100644
+--- a/src/bitroot/services/memory.py
++++ b/src/bitroot/services/memory.py
+@@ -292 +292 @@ class MemoryService:
+-        if now - reference > self._review_after:
++        if now - reference > self._review_interval(project):
+@@ -296,0 +297,26 @@ class MemoryService:
++    def review_interval(self, project_path: Path) -> timedelta:
++        """After how long without verification a memory needs review in this project."""
++        return self._review_interval(self._projects.find_project(project_path))
++
++    def set_review_interval(self, project_path: Path, days: int | None, actor: str) -> timedelta:
++        """Set the project's review interval in days; ``None`` restores the default."""
++        project = self._projects.find_project(project_path)
++        if days is None:
++            with transaction(self._conn):
++                self._conn.execute(
++                    "DELETE FROM memory_review_intervals WHERE project_id = ?", (project.id,)
++                )
++            return self._review_interval(project)
++        if days < 1:
++            raise InvalidInputError("The review interval must be at least 1 day")
++        if not actor.strip():
++            raise InvalidInputError("Changing the review interval needs an actor")
++        with transaction(self._conn):
++            self._conn.execute(
++                "INSERT INTO memory_review_intervals (project_id, days, set_by, set_at) "
++                "VALUES (?, ?, ?, ?) ON CONFLICT (project_id) DO UPDATE SET "
++                "days = excluded.days, set_by = excluded.set_by, set_at = excluded.set_at",
++                (project.id, days, actor.strip(), self._clock().isoformat()),
++            )
++        return timedelta(days=days)
++
+@@ -298,0 +325,6 @@ class MemoryService:
++    def _review_interval(self, project: Project) -> timedelta:
++        row = self._conn.execute(
++            "SELECT days FROM memory_review_intervals WHERE project_id = ?", (project.id,)
++        ).fetchone()
++        return timedelta(days=row["days"]) if row else self._review_after
++
+diff --git a/src/bitroot/storage/migrations/0014_review_interval.sql b/src/bitroot/storage/migrations/0014_review_interval.sql
+new file mode 100644
+index 0000000..f37931d
+--- /dev/null
++++ b/src/bitroot/storage/migrations/0014_review_interval.sql
+@@ -0,0 +1,8 @@
++-- How many days a memory may go unverified before it needs review, per project.
++-- No row means the built-in default.
++CREATE TABLE memory_review_intervals (
++    project_id  TEXT PRIMARY KEY REFERENCES projects(id) ON DELETE CASCADE,
++    days        INTEGER NOT NULL CHECK (days > 0),
++    set_by      TEXT NOT NULL,
++    set_at      TEXT NOT NULL
++) STRICT, WITHOUT ROWID;

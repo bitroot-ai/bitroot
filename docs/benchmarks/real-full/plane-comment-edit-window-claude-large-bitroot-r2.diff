@@ -1,0 +1,63 @@
+ apps/api/plane/api/views/issue.py           |  6 ++++++
+ apps/api/plane/app/views/issue/comment.py   |  6 ++++++
+ apps/api/plane/space/views/issue.py         |  6 ++++++
+ apps/api/plane/utils/comment_edit_window.py | 16 ++++++++++++++++
+ 4 files changed, 34 insertions(+)
+diff --git a/apps/api/plane/api/views/issue.py b/apps/api/plane/api/views/issue.py
+index abfbd5acad..2970d3e79d 100644
+--- a/apps/api/plane/api/views/issue.py
++++ b/apps/api/plane/api/views/issue.py
+@@ -90,0 +91 @@ from plane.utils.host import base_host
++from plane.utils.comment_edit_window import can_edit_comment
+@@ -1611,0 +1613,5 @@ class IssueCommentDetailAPIEndpoint(BaseAPIView):
++        if not can_edit_comment(issue_comment, request.user):
++            return Response(
++                {"error": "You can only edit your own comment within 15 minutes of posting it"},
++                status=status.HTTP_403_FORBIDDEN,
++            )
+diff --git a/apps/api/plane/app/views/issue/comment.py b/apps/api/plane/app/views/issue/comment.py
+index 34fe0f9e4b..71983266f3 100644
+--- a/apps/api/plane/app/views/issue/comment.py
++++ b/apps/api/plane/app/views/issue/comment.py
+@@ -24,0 +25 @@ from plane.utils.host import base_host
++from plane.utils.comment_edit_window import can_edit_comment
+@@ -111,0 +113,5 @@ class IssueCommentViewSet(BaseViewSet):
++        if not can_edit_comment(issue_comment, request.user):
++            return Response(
++                {"error": "You can only edit your own comment within 15 minutes of posting it"},
++                status=status.HTTP_403_FORBIDDEN,
++            )
+diff --git a/apps/api/plane/space/views/issue.py b/apps/api/plane/space/views/issue.py
+index b5f0ad6f73..688a7fd879 100644
+--- a/apps/api/plane/space/views/issue.py
++++ b/apps/api/plane/space/views/issue.py
+@@ -70,0 +71 @@ from plane.utils.issue_filters import issue_filters
++from plane.utils.comment_edit_window import can_edit_comment
+@@ -344,0 +346,5 @@ class IssueCommentPublicViewSet(BaseViewSet):
++        if not can_edit_comment(comment, request.user):
++            return Response(
++                {"error": "You can only edit your own comment within 15 minutes of posting it"},
++                status=status.HTTP_403_FORBIDDEN,
++            )
+diff --git a/apps/api/plane/utils/comment_edit_window.py b/apps/api/plane/utils/comment_edit_window.py
+new file mode 100644
+index 0000000000..ac064727df
+--- /dev/null
++++ b/apps/api/plane/utils/comment_edit_window.py
+@@ -0,0 +1,16 @@
++# Copyright (c) 2023-present Plane Software, Inc. and contributors
++# SPDX-License-Identifier: AGPL-3.0-only
++# See the LICENSE file for details.
++
++from datetime import timedelta
++
++from django.utils import timezone
++
++COMMENT_EDIT_WINDOW = timedelta(minutes=15)
++
++
++def can_edit_comment(comment, user):
++    """A comment is editable only by its author, within the window after posting."""
++    if comment.actor_id != user.id:
++        return False
++    return timezone.now() - comment.created_at <= COMMENT_EDIT_WINDOW

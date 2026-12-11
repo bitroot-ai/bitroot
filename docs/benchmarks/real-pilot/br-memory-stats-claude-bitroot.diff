@@ -1,0 +1,31 @@
+ src/bitroot/interfaces/cli/memory.py | 24 ++++++++++++++++++++++++
+ 1 file changed, 24 insertions(+)
+diff --git a/src/bitroot/interfaces/cli/memory.py b/src/bitroot/interfaces/cli/memory.py
+index b2a9be5..e630813 100644
+--- a/src/bitroot/interfaces/cli/memory.py
++++ b/src/bitroot/interfaces/cli/memory.py
+@@ -226,0 +227,24 @@ def list_command(
++@memory_app.command("stats")
++def stats_command(
++    all_statuses: Annotated[
++        bool, typer.Option("--all", help="Count every status, not just active.")
++    ] = False,
++    project: ProjectOption = Path("."),
++    as_json: JsonOption = False,
++) -> None:
++    """Show how many memories there are of each kind."""
++    statuses = list(MemoryStatus) if all_statuses else [MemoryStatus.ACTIVE]
++    with open_core(as_json) as core:
++        memories = core.memory.list_memories(project, MemoryFilter(statuses=statuses))
++        counts = {k.value: 0 for k in MemoryKind}
++        for m in memories:
++            counts[m.kind.value] += 1
++
++        def render() -> None:
++            for kind_name, n in counts.items():
++                typer.echo(f"{kind_name:<12}{n}")
++            typer.echo(f"{'total':<12}{len(memories)}")
++
++        emit(as_json, {"total": len(memories), "by_kind": counts}, render)
++
++

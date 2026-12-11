@@ -1,0 +1,206 @@
+ src/bitroot/domain/memory.py                       |  4 ++
+ src/bitroot/interfaces/api/app.py                  |  9 +++
+ src/bitroot/interfaces/cli/memory.py               | 17 +++++-
+ src/bitroot/services/memory.py                     | 13 +++-
+ src/bitroot/services/search.py                     |  5 +-
+ src/bitroot/storage/memory.py                      | 15 ++++-
+ .../storage/migrations/0014_memory_expiry.sql      |  3 +
+ tests/test_memory_expiry.py                        | 70 ++++++++++++++++++++++
+ 8 files changed, 130 insertions(+), 6 deletions(-)
+diff --git a/src/bitroot/domain/memory.py b/src/bitroot/domain/memory.py
+index bcb37b3..1d26ebe 100644
+--- a/src/bitroot/domain/memory.py
++++ b/src/bitroot/domain/memory.py
+@@ -135,0 +136,4 @@ class Memory:
++    expires_at: datetime | None = None  # after this instant the memory is no longer surfaced
++
++    def is_expired(self, now: datetime) -> bool:
++        return self.expires_at is not None and self.expires_at <= now
+diff --git a/src/bitroot/interfaces/api/app.py b/src/bitroot/interfaces/api/app.py
+index 4d80f18..3562a60 100644
+--- a/src/bitroot/interfaces/api/app.py
++++ b/src/bitroot/interfaces/api/app.py
+@@ -18,0 +19 @@ from contextlib import asynccontextmanager
++from datetime import datetime
+@@ -124,0 +126,5 @@ class MemoryIn(BaseModel):
++    expires_at: datetime | None = Field(
++        default=None,
++        description="After this time the memory is left out of briefings and search. "
++        "Only for human-recorded memories.",
++    )
+@@ -577,0 +584 @@ def build_app(
++                expires_at=body.expires_at,
+@@ -579,0 +587,2 @@ def build_app(
++            if body.expires_at is not None and body.source_type is not SourceType.HUMAN:
++                raise InvalidInputError("Only a person can set an expiry date on a memory")
+diff --git a/src/bitroot/interfaces/cli/memory.py b/src/bitroot/interfaces/cli/memory.py
+index b2a9be5..72b72b1 100644
+--- a/src/bitroot/interfaces/cli/memory.py
++++ b/src/bitroot/interfaces/cli/memory.py
+@@ -8,0 +9 @@ import sys
++from datetime import datetime
+@@ -90,0 +92,2 @@ def _print_full(memory: Memory) -> None:
++    if memory.expires_at:
++        typer.echo(f"  expires:     {when(memory.expires_at)}")
+@@ -133,0 +137,6 @@ def add(
++    expires: Annotated[
++        datetime | None,
++        typer.Option(
++            help="After this date (UTC) the memory is left out of briefings and search."
++        ),
++    ] = None,
+@@ -149,0 +159 @@ def add(
++                expires_at=expires,
+@@ -212 +222,6 @@ def list_command(
+-    filters = MemoryFilter(statuses=statuses, kinds=kind or [], tags=[t.lower() for t in tag or []])
++    filters = MemoryFilter(
++        statuses=statuses,
++        kinds=kind or [],
++        tags=[t.lower() for t in tag or []],
++        include_expired=all_statuses,
++    )
+diff --git a/src/bitroot/services/memory.py b/src/bitroot/services/memory.py
+index 9a9464f..0b2580f 100644
+--- a/src/bitroot/services/memory.py
++++ b/src/bitroot/services/memory.py
+@@ -9 +9 @@ from dataclasses import dataclass
+-from datetime import datetime, timedelta
++from datetime import UTC, datetime, timedelta
+@@ -74,0 +75 @@ class NewMemory:
++    expires_at: datetime | None = None  # timezone-aware; naive values are taken as UTC
+@@ -117,0 +119,7 @@ class MemoryService:
++        expires_at = new.expires_at
++        if expires_at is not None:
++            if expires_at.tzinfo is None:
++                expires_at = expires_at.replace(tzinfo=UTC)
++            expires_at = expires_at.astimezone(UTC)
++            if expires_at <= now:
++                raise InvalidInputError("The expiry date must be in the future")
+@@ -132,0 +141 @@ class MemoryService:
++            expires_at=expires_at,
+@@ -232,0 +242,2 @@ class MemoryService:
++        if filters.as_of is None:
++            filters = dataclasses.replace(filters, as_of=self._clock())
+diff --git a/src/bitroot/services/search.py b/src/bitroot/services/search.py
+index 9d6d91e..27b9253 100644
+--- a/src/bitroot/services/search.py
++++ b/src/bitroot/services/search.py
+@@ -301 +301,2 @@ class SearchService:
+-            for memory in self._memories.query(project.id, MemoryFilter(path=path)):
++            anchored_here = MemoryFilter(path=path, as_of=self._clock())
++            for memory in self._memories.query(project.id, anchored_here):
+@@ -541,0 +543,2 @@ class SearchService:
++            if memory.is_expired(self._clock()):
++                return None  # expiry passes with time, not with an index update
+diff --git a/src/bitroot/storage/memory.py b/src/bitroot/storage/memory.py
+index c3d081a..705fcea 100644
+--- a/src/bitroot/storage/memory.py
++++ b/src/bitroot/storage/memory.py
+@@ -8 +8 @@ from dataclasses import dataclass
+-from datetime import datetime
++from datetime import UTC, datetime
+@@ -20,0 +21 @@ from bitroot.domain.memory import (
++from bitroot.domain.models import utc_now
+@@ -24 +25 @@ _COLUMNS = (
+-    "source_ref, created_at, updated_at, last_verified_at, superseded_by"
++    "source_ref, created_at, updated_at, last_verified_at, superseded_by, expires_at"
+@@ -33,0 +35,2 @@ class MemoryFilter:
++    include_expired: bool = False  # expired memories are left out unless asked for
++    as_of: datetime | None = None  # "now" for expiry; default: the current time
+@@ -49 +52 @@ class MemoryRepository:
+-            f"INSERT INTO memories ({_COLUMNS}) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
++            f"INSERT INTO memories ({_COLUMNS}) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+@@ -55,0 +59 @@ class MemoryRepository:
++                memory.expires_at.isoformat() if memory.expires_at else None,
+@@ -123,0 +128,4 @@ class MemoryRepository:
++        if not filters.include_expired:
++            # Stored as UTC ISO strings, which compare in time order.
++            clauses.append("(m.expires_at IS NULL OR m.expires_at > ?)")
++            params.append((filters.as_of or utc_now()).astimezone(UTC).isoformat())
+@@ -210,0 +219 @@ class MemoryRepository:
++                expires_at=_dt(r["expires_at"]),
+diff --git a/src/bitroot/storage/migrations/0014_memory_expiry.sql b/src/bitroot/storage/migrations/0014_memory_expiry.sql
+new file mode 100644
+index 0000000..f5ebad6
+--- /dev/null
++++ b/src/bitroot/storage/migrations/0014_memory_expiry.sql
+@@ -0,0 +1,3 @@
++-- A memory may carry an expiry date (UTC, ISO 8601). Once it has passed, the memory is
++-- left out of briefings and search results; it stays readable and keeps its status.
++ALTER TABLE memories ADD COLUMN expires_at TEXT;
+diff --git a/tests/test_memory_expiry.py b/tests/test_memory_expiry.py
+new file mode 100644
+index 0000000..477088b
+--- /dev/null
++++ b/tests/test_memory_expiry.py
+@@ -0,0 +1,70 @@
++from __future__ import annotations
++
++from datetime import UTC, datetime, timedelta
++from pathlib import Path
++
++import pytest
++
++from bitroot.config import Settings
++from bitroot.core import Core
++from bitroot.domain.errors import InvalidInputError
++from bitroot.domain.memory import MemoryKind, Provenance, SourceType
++from bitroot.scanner import ScanOptions
++from bitroot.services.memory import NewMemory
++from bitroot.storage.memory import MemoryFilter
++
++START = datetime(2026, 6, 1, tzinfo=UTC)
++
++
++@pytest.fixture
++def root(bitroot_home: Path, tmp_path: Path) -> Path:
++    root = tmp_path / "shop"
++    root.mkdir()
++    (root / "service.py").write_text("def charge(amount):\n    return amount\n")
++    return root
++
++
++def make(title: str, expires_at: datetime | None) -> NewMemory:
++    return NewMemory(
++        kind=MemoryKind.CONSTRAINT,
++        title=title,
++        body="Zebrafish invoices are always rounded.",
++        provenance=Provenance(SourceType.HUMAN, "ada"),
++        expires_at=expires_at,
++    )
++
++
++def test_expired_memory_leaves_search_briefings_and_lists(bitroot_home: Path, root: Path) -> None:
++    clock = [START]
++    with Core.open(Settings(home=bitroot_home)) as core:
++        core.memory._clock = lambda: clock[0]
++        core.search._clock = lambda: clock[0]
++        core.projects.init_project(root)
++        core.index.index_project(root, ScanOptions(use_git=False))
++        core.memory.add(root, make("Zebrafish rounding rule", START + timedelta(days=10)))
++        core.memory.add(root, make("Zebrafish permanent rule", None))
++
++        def titles() -> set[str]:
++            found = core.search.search(root, "zebrafish rounding", limit=10)
++            return {h.title for h in found.hits if h.memory}
++
++        def briefed() -> set[str]:
++            package = core.search.context(root, "zebrafish invoices rounding")
++            return {m.memory.title for m in package.memories}
++
++        assert len(titles()) == 2
++        assert len(briefed()) == 2
++
++        clock[0] = START + timedelta(days=11)
++        assert titles() == {"Zebrafish permanent rule"}
++        assert briefed() == {"Zebrafish permanent rule"}
++        assert [m.title for m in core.memory.list_memories(root)] == ["Zebrafish permanent rule"]
++        everything = core.memory.list_memories(root, MemoryFilter(include_expired=True))
++        assert len(everything) == 2
++
++
++def test_expiry_must_be_in_the_future(bitroot_home: Path, root: Path) -> None:
++    with Core.open(Settings(home=bitroot_home)) as core:
++        core.projects.init_project(root)
++        with pytest.raises(InvalidInputError):
++            core.memory.add(root, make("Already gone", datetime(2020, 1, 1, tzinfo=UTC)))

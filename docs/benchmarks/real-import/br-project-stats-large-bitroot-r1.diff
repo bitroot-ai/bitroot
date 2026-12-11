@@ -1,0 +1,68 @@
+ src/bitroot/interfaces/cli/memory.py | 18 ++++++++++++++++++
+ src/bitroot/services/memory.py       | 17 +++++++++++++++++
+ tests/test_memory.py                 | 14 ++++++++++++++
+ 3 files changed, 49 insertions(+)
+diff --git a/src/bitroot/interfaces/cli/memory.py b/src/bitroot/interfaces/cli/memory.py
+index b2a9be5..487179b 100644
+--- a/src/bitroot/interfaces/cli/memory.py
++++ b/src/bitroot/interfaces/cli/memory.py
+@@ -226,0 +227,18 @@ def list_command(
++@memory_app.command("stats")
++def stats_command(project: ProjectOption = Path("."), as_json: JsonOption = False) -> None:
++    """Show memory counts by kind and status, and when the newest was recorded."""
++    with open_core(as_json) as core:
++        stats = core.memory.stats(project)
++
++        def render() -> None:
++            typer.echo(f"Memories: {stats['total']}")
++            for title, key in (("By kind", "by_kind"), ("By status", "by_status")):
++                typer.echo(f"{title}:")
++                for name, n in stats[key].items():  # type: ignore[attr-defined]
++                    typer.echo(f"  {name.replace('_', ' ')}: {n}")
++            newest = stats["newest_recorded_at"]
++            typer.echo(f"Newest recorded: {when(newest) if newest else 'never'}")  # type: ignore[arg-type]
++
++        emit(as_json, stats, render)
++
++
+diff --git a/src/bitroot/services/memory.py b/src/bitroot/services/memory.py
+index 9a9464f..d6aea67 100644
+--- a/src/bitroot/services/memory.py
++++ b/src/bitroot/services/memory.py
+@@ -274,0 +275,17 @@ class MemoryService:
++    def stats(self, project_path: Path) -> dict[str, object]:
++        """Memory counts by kind and by status, total, and when the newest was recorded."""
++        project = self._projects.find_project(project_path)
++        memories = self._memories.query(project.id, MemoryFilter(statuses=list(MemoryStatus)))
++        by_kind: dict[str, int] = {}
++        by_status: dict[str, int] = {}
++        for m in memories:
++            by_kind[m.kind.value] = by_kind.get(m.kind.value, 0) + 1
++            by_status[m.status.value] = by_status.get(m.status.value, 0) + 1
++        newest = max((m.created_at for m in memories), default=None)
++        return {
++            "total": len(memories),
++            "by_kind": dict(sorted(by_kind.items())),
++            "by_status": dict(sorted(by_status.items())),
++            "newest_recorded_at": newest,
++        }
++
+diff --git a/tests/test_memory.py b/tests/test_memory.py
+index 74a1014..1f0e6f3 100644
+--- a/tests/test_memory.py
++++ b/tests/test_memory.py
+@@ -305,0 +306,14 @@ def test_supersede_failure_writes_nothing(core: Core, project: Path) -> None:
++def test_stats_count_kinds_statuses_and_newest(core: Core, project: Path) -> None:
++    empty = core.memory.stats(project)
++    assert empty["total"] == 0
++    assert empty["newest_recorded_at"] is None
++    first = core.memory.add(project, new("One"))
++    second = core.memory.add(project, new("Two"))
++    core.memory.retract(project, first.id, "ada", "wrong")
++    stats = core.memory.stats(project)
++    assert stats["total"] == 2
++    assert stats["by_status"] == {"active": 1, "retracted": 1}
++    assert sum(stats["by_kind"].values()) == 2  # type: ignore[attr-defined]
++    assert stats["newest_recorded_at"] == max(first.created_at, second.created_at)
++
++

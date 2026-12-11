@@ -1,0 +1,66 @@
+ apps/api/plane/api/urls/work_item.py |  6 ++++++
+ apps/api/plane/api/views/__init__.py |  1 +
+ apps/api/plane/api/views/issue.py    | 38 ++++++++++++++++++++++++++++++++++++
+ 3 files changed, 45 insertions(+)
+diff --git a/apps/api/plane/api/urls/work_item.py b/apps/api/plane/api/urls/work_item.py
+index 1a1704f277..e987751a76 100644
+--- a/apps/api/plane/api/urls/work_item.py
++++ b/apps/api/plane/api/urls/work_item.py
+@@ -14,0 +15 @@ from plane.api.views import (
++    StaleIssueListAPIEndpoint,
+@@ -103,0 +105,5 @@ new_url_patterns = [
++    path(
++        "workspaces/<str:slug>/projects/<uuid:project_id>/work-items/stale/",
++        StaleIssueListAPIEndpoint.as_view(http_method_names=["get"]),
++        name="work-item-stale-list",
++    ),
+diff --git a/apps/api/plane/api/views/__init__.py b/apps/api/plane/api/views/__init__.py
+index 5e4660a7b2..175f5631b4 100644
+--- a/apps/api/plane/api/views/__init__.py
++++ b/apps/api/plane/api/views/__init__.py
+@@ -28,0 +29 @@ from .issue import (
++    StaleIssueListAPIEndpoint,
+diff --git a/apps/api/plane/api/views/issue.py b/apps/api/plane/api/views/issue.py
+index abfbd5acad..c61473212d 100644
+--- a/apps/api/plane/api/views/issue.py
++++ b/apps/api/plane/api/views/issue.py
+@@ -8,0 +9 @@ import re
++from datetime import timedelta
+@@ -1748,0 +1750,37 @@ class IssueActivityListAPIEndpoint(BaseAPIView):
++STALE_ISSUE_DAYS = 30
++OPEN_STATE_GROUPS = ["backlog", "unstarted", "started"]
++
++
++class StaleIssueListAPIEndpoint(BaseAPIView):
++    """List open work items in a project not updated in the last 30 days."""
++
++    permission_classes = [ProjectEntityPermission]
++    serializer_class = IssueSerializer
++    use_read_replica = True
++
++    def get(self, request, slug, project_id):
++        """List stale work items
++
++        Retrieve a paginated list of open (backlog, unstarted, started) work items
++        whose last update is older than 30 days, least recently updated first.
++        """
++        cutoff = timezone.now() - timedelta(days=STALE_ISSUE_DAYS)
++        issues = (
++            Issue.issue_objects.filter(
++                workspace__slug=slug,
++                project_id=project_id,
++                deleted_at__isnull=True,
++                state__group__in=OPEN_STATE_GROUPS,
++                updated_at__lt=cutoff,
++            )
++            .select_related("project", "workspace", "state", "parent")
++            .prefetch_related("assignees", "labels")
++            .order_by("updated_at")
++        )
++        return self.paginate(
++            request=request,
++            queryset=issues,
++            on_results=lambda results: IssueSerializer(results, many=True, fields=self.fields, expand=self.expand).data,
++        )
++
++

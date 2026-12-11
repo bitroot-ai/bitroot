@@ -1,0 +1,93 @@
+ .../issue-layouts/roots/project-layout-root.tsx    |  2 +
+ .../issue-layouts/unestimated-issues-banner.tsx    | 76 ++++++++++++++++++++++
+ 2 files changed, 78 insertions(+)
+diff --git a/apps/web/components/issues/issue-layouts/roots/project-layout-root.tsx b/apps/web/components/issues/issue-layouts/roots/project-layout-root.tsx
+index 8e56cfdc00..6fc1613296 100644
+--- a/apps/web/components/issues/issue-layouts/roots/project-layout-root.tsx
++++ b/apps/web/components/issues/issue-layouts/roots/project-layout-root.tsx
+@@ -24,0 +25 @@ import { KanBanLayout } from "../kanban/roots/project-root";
++import { UnestimatedIssuesBanner } from "../unestimated-issues-banner";
+@@ -81,0 +83 @@ export const ProjectLayoutRoot = observer(function ProjectLayoutRoot() {
++            <UnestimatedIssuesBanner projectId={projectId} groupedIssueIds={issues?.groupedIssueIds} />
+diff --git a/apps/web/components/issues/issue-layouts/unestimated-issues-banner.tsx b/apps/web/components/issues/issue-layouts/unestimated-issues-banner.tsx
+new file mode 100644
+index 0000000000..873789a4e2
+--- /dev/null
++++ b/apps/web/components/issues/issue-layouts/unestimated-issues-banner.tsx
+@@ -0,0 +1,76 @@
++/**
++ * Copyright (c) 2023-present Plane Software, Inc. and contributors
++ * SPDX-License-Identifier: AGPL-3.0-only
++ * See the LICENSE file for details.
++ */
++
++import { useMemo } from "react";
++import { observer } from "mobx-react";
++import { AlertTriangle } from "lucide-react";
++// hooks
++import { useIssueDetail } from "@/hooks/store/use-issue-detail";
++import { useProject } from "@/hooks/store/use-project";
++import { useProjectState } from "@/hooks/store/use-project-state";
++
++type Props = {
++  projectId: string;
++  groupedIssueIds: unknown;
++};
++
++const CLOSED_STATE_GROUPS = ["completed", "cancelled"];
++
++const collectIds = (value: unknown, acc: Set<string>): void => {
++  if (Array.isArray(value)) {
++    value.forEach((id) => {
++      if (typeof id === "string") acc.add(id);
++    });
++  } else if (value && typeof value === "object") {
++    Object.values(value).forEach((v) => collectIds(v, acc));
++  }
++};
++
++export const UnestimatedIssuesBanner = observer(function UnestimatedIssuesBanner(props: Props): React.ReactElement | null {
++  const { projectId, groupedIssueIds } = props;
++  // hooks
++  const { getProjectById } = useProject();
++  const { getStateById } = useProjectState();
++  const {
++    issue: { getIssueById },
++  } = useIssueDetail();
++  // derived values
++  const estimateEnabled = !!getProjectById(projectId)?.estimate;
++
++  const { openCount, unestimatedCount } = (() => {
++    const ids = new Set<string>();
++    collectIds(groupedIssueIds, ids);
++    let open = 0;
++    let unestimated = 0;
++    ids.forEach((id) => {
++      const issue = getIssueById(id);
++      if (!issue) return;
++      const stateGroup = getStateById(issue.state_id)?.group;
++      if (stateGroup && CLOSED_STATE_GROUPS.includes(stateGroup)) return;
++      open++;
++      if (!issue.estimate_point) unestimated++;
++    });
++    return { openCount: open, unestimatedCount: unestimated };
++  })();
++
++  const show = useMemo(
++    () => estimateEnabled && openCount > 0 && unestimatedCount > openCount / 2,
++    [estimateEnabled, openCount, unestimatedCount]
++  );
++
++  if (!show) return null;
++  return (
++    <div
++      role="alert"
++      className="flex items-center gap-2 border-b border-subtle bg-layer-1 px-4 py-2 text-13 text-secondary"
++    >
++      <AlertTriangle className="h-4 w-4 flex-shrink-0 text-warning-primary" />
++      <span>
++        {unestimatedCount} of {openCount} open work items have no estimate.
++      </span>
++    </div>
++  );
++});

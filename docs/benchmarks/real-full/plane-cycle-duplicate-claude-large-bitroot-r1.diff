@@ -1,0 +1,77 @@
+ apps/api/plane/app/urls/cycle.py       |  6 +++++
+ apps/api/plane/app/views/__init__.py   |  1 +
+ apps/api/plane/app/views/cycle/base.py | 49 +++++++++++++++++++++++++++++++++-
+ 3 files changed, 55 insertions(+), 1 deletion(-)
+diff --git a/apps/api/plane/app/urls/cycle.py b/apps/api/plane/app/urls/cycle.py
+index 2560a3edb5..4380e3656a 100644
+--- a/apps/api/plane/app/urls/cycle.py
++++ b/apps/api/plane/app/urls/cycle.py
+@@ -15,0 +16 @@ from plane.app.views import (
++    CycleDuplicateEndpoint,
+@@ -75,0 +77,5 @@ urlpatterns = [
++    path(
++        "workspaces/<str:slug>/projects/<uuid:project_id>/cycles/<uuid:cycle_id>/duplicate/",
++        CycleDuplicateEndpoint.as_view(),
++        name="cycle-duplicate",
++    ),
+diff --git a/apps/api/plane/app/views/__init__.py b/apps/api/plane/app/views/__init__.py
+index 84f7872ec8..a49da9f6ad 100644
+--- a/apps/api/plane/app/views/__init__.py
++++ b/apps/api/plane/app/views/__init__.py
+@@ -97,0 +98 @@ from .cycle.base import (
++    CycleDuplicateEndpoint,
+diff --git a/apps/api/plane/app/views/cycle/base.py b/apps/api/plane/app/views/cycle/base.py
+index cb10c5d024..fa5d07fb9b 100644
+--- a/apps/api/plane/app/views/cycle/base.py
++++ b/apps/api/plane/app/views/cycle/base.py
+@@ -29 +29 @@ from django.db.models import (
+-from django.db import models
++from django.db import models, transaction
+@@ -624,0 +625,47 @@ class TransferCycleIssueEndpoint(BaseAPIView):
++class CycleDuplicateEndpoint(BaseAPIView):
++    @allow_permission([ROLE.ADMIN, ROLE.MEMBER])
++    def post(self, request, slug, project_id, cycle_id):
++        cycle = Cycle.objects.filter(
++            pk=cycle_id, project_id=project_id, workspace__slug=slug
++        ).first()
++        if cycle is None:
++            return Response({"error": "Cycle not found"}, status=status.HTTP_404_NOT_FOUND)
++
++        suffix = " (copy)"
++        with transaction.atomic():
++            # Draft cycle: no start/end dates
++            new_cycle = Cycle.objects.create(
++                name=cycle.name[: 255 - len(suffix)] + suffix,
++                description=cycle.description,
++                project_id=project_id,
++                workspace_id=cycle.workspace_id,
++                owned_by=request.user,
++                logo_props=cycle.logo_props,
++                timezone=cycle.timezone,
++                start_date=None,
++                end_date=None,
++            )
++            issue_ids = CycleIssue.objects.filter(
++                cycle_id=cycle_id, project_id=project_id, issue__deleted_at__isnull=True
++            ).values_list("issue_id", flat=True)
++            CycleIssue.objects.bulk_create(
++                [
++                    CycleIssue(
++                        cycle=new_cycle,
++                        issue_id=issue_id,
++                        project_id=project_id,
++                        workspace_id=cycle.workspace_id,
++                        created_by=request.user,
++                        updated_by=request.user,
++                    )
++                    for issue_id in issue_ids
++                ],
++                batch_size=500,
++            )
++
++        return Response(
++            {"id": str(new_cycle.id), "name": new_cycle.name},
++            status=status.HTTP_201_CREATED,
++        )
++
++

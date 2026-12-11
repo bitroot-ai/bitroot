@@ -1,0 +1,52 @@
+ apps/api/plane/api/views/issue.py           |  6 ++++++
+ apps/api/plane/app/views/issue/comment.py   |  6 ++++++
+ apps/api/plane/utils/comment_edit_window.py | 18 ++++++++++++++++++
+ 3 files changed, 30 insertions(+)
+diff --git a/apps/api/plane/api/views/issue.py b/apps/api/plane/api/views/issue.py
+index abfbd5acad..952cccac56 100644
+--- a/apps/api/plane/api/views/issue.py
++++ b/apps/api/plane/api/views/issue.py
+@@ -90,0 +91 @@ from plane.utils.host import base_host
++from plane.utils.comment_edit_window import can_edit_comment
+@@ -1611,0 +1613,5 @@ class IssueCommentDetailAPIEndpoint(BaseAPIView):
++        if not can_edit_comment(issue_comment, request.user):
++            return Response(
++                {"error": "Comments can only be edited by their author within 15 minutes of posting"},
++                status=status.HTTP_403_FORBIDDEN,
++            )
+diff --git a/apps/api/plane/app/views/issue/comment.py b/apps/api/plane/app/views/issue/comment.py
+index 34fe0f9e4b..1b7c8775ec 100644
+--- a/apps/api/plane/app/views/issue/comment.py
++++ b/apps/api/plane/app/views/issue/comment.py
+@@ -24,0 +25 @@ from plane.utils.host import base_host
++from plane.utils.comment_edit_window import can_edit_comment
+@@ -111,0 +113,5 @@ class IssueCommentViewSet(BaseViewSet):
++        if not can_edit_comment(issue_comment, request.user):
++            return Response(
++                {"error": "Comments can only be edited by their author within 15 minutes of posting"},
++                status=status.HTTP_403_FORBIDDEN,
++            )
+diff --git a/apps/api/plane/utils/comment_edit_window.py b/apps/api/plane/utils/comment_edit_window.py
+new file mode 100644
+index 0000000000..2b878b9a73
+--- /dev/null
++++ b/apps/api/plane/utils/comment_edit_window.py
+@@ -0,0 +1,18 @@
++# Copyright (c) 2023-present Plane Software, Inc. and contributors
++# SPDX-License-Identifier: AGPL-3.0-only
++# See the LICENSE file for details.
++
++# Python imports
++from datetime import timedelta
++
++# Django imports
++from django.utils import timezone
++
++COMMENT_EDIT_WINDOW = timedelta(minutes=15)
++
++
++def can_edit_comment(comment, user):
++    """A comment can only be edited by its author within 15 minutes of posting."""
++    if comment.actor_id != user.id:
++        return False
++    return timezone.now() - comment.created_at <= COMMENT_EDIT_WINDOW

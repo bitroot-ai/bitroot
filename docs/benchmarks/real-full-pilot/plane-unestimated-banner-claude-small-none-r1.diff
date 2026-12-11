@@ -1,0 +1,44 @@
+ .../issue-layouts/roots/project-layout-root.tsx    | 33 ++++++++++++++++++++++
+ 1 file changed, 33 insertions(+)
+diff --git a/apps/web/components/issues/issue-layouts/roots/project-layout-root.tsx b/apps/web/components/issues/issue-layouts/roots/project-layout-root.tsx
+index 8e56cfdc00..5439494622 100644
+--- a/apps/web/components/issues/issue-layouts/roots/project-layout-root.tsx
++++ b/apps/web/components/issues/issue-layouts/roots/project-layout-root.tsx
+@@ -17,0 +18 @@ import { WorkItemFiltersRow } from "@/components/work-item-filters/filters-row";
++import { useIssueDetail } from "@/hooks/store/use-issue-detail";
+@@ -18,0 +20 @@ import { useIssues } from "@/hooks/store/use-issues";
++import { useProjectState } from "@/hooks/store/use-project-state";
+@@ -51,0 +54,4 @@ export const ProjectLayoutRoot = observer(function ProjectLayoutRoot() {
++  const {
++    issue: { getIssueById },
++  } = useIssueDetail();
++  const { getStateById } = useProjectState();
+@@ -54,0 +61,19 @@ export const ProjectLayoutRoot = observer(function ProjectLayoutRoot() {
++  const showUnestimatedBanner = (() => {
++    const collectIds = (value: unknown, acc: Set<string>) => {
++      if (Array.isArray(value)) value.forEach((id) => typeof id === "string" && acc.add(id));
++      else if (value && typeof value === "object") Object.values(value).forEach((v) => collectIds(v, acc));
++    };
++    const ids = new Set<string>();
++    collectIds(issues?.groupedIssueIds, ids);
++    let open = 0;
++    let unestimated = 0;
++    ids.forEach((id) => {
++      const issue = getIssueById(id);
++      if (!issue) return;
++      const group = getStateById(issue.state_id)?.group;
++      if (group === "completed" || group === "cancelled") return;
++      open++;
++      if (!issue.estimate_point) unestimated++;
++    });
++    return open > 0 && unestimated > open / 2;
++  })();
+@@ -81,0 +107,8 @@ export const ProjectLayoutRoot = observer(function ProjectLayoutRoot() {
++            {showUnestimatedBanner && (
++              <div
++                role="alert"
++                className="border-b border-subtle bg-layer-1 px-page-x py-2 text-13 text-secondary"
++              >
++                Warning: more than half of the open work items in this project have no estimate.
++              </div>
++            )}

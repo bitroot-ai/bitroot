@@ -1,0 +1,54 @@
+ src/bitroot/domain/errors.py      |  6 ++++++
+ src/bitroot/interfaces/api/app.py |  1 +
+ src/bitroot/scanner/scanner.py    | 24 +++++++++++++++++++++++-
+ 3 files changed, 30 insertions(+), 1 deletion(-)
+diff --git a/src/bitroot/domain/errors.py b/src/bitroot/domain/errors.py
+index 08bd859..6f74d3e 100644
+--- a/src/bitroot/domain/errors.py
++++ b/src/bitroot/domain/errors.py
+@@ -24,0 +25,6 @@ class InvalidPathError(BitrootError):
++class TooManyFilesError(BitrootError):
++    """The project has more indexable files than the configured limit."""
++
++    code = "too_many_files"
++
++
+diff --git a/src/bitroot/interfaces/api/app.py b/src/bitroot/interfaces/api/app.py
+index 4d80f18..7eb7f76 100644
+--- a/src/bitroot/interfaces/api/app.py
++++ b/src/bitroot/interfaces/api/app.py
+@@ -72,0 +73 @@ STATUS_FOR_CODE = {
++    "too_many_files": 422,
+diff --git a/src/bitroot/scanner/scanner.py b/src/bitroot/scanner/scanner.py
+index 7fd5480..703193b 100644
+--- a/src/bitroot/scanner/scanner.py
++++ b/src/bitroot/scanner/scanner.py
+@@ -27 +27 @@ import pathspec
+-from bitroot.domain.errors import InvalidPathError
++from bitroot.domain.errors import InvalidPathError, TooManyFilesError
+@@ -51,0 +52,14 @@ _GIT_TIMEOUT_SECONDS = 120
++MAX_FILES_ENV_VAR = "BITROOT_MAX_FILES"
++DEFAULT_MAX_FILES = 100_000
++
++
++def default_max_files() -> int:
++    """The file-count limit: ``$BITROOT_MAX_FILES`` if a positive integer, else the default."""
++    raw = os.environ.get(MAX_FILES_ENV_VAR, "").strip()
++    try:
++        value = int(raw)
++    except ValueError:
++        return DEFAULT_MAX_FILES
++    return value if value > 0 else DEFAULT_MAX_FILES
++
++
+@@ -60,0 +75 @@ class ScanOptions:
++    max_files: int | None = None  # None: $BITROOT_MAX_FILES or the default
+@@ -95,0 +111 @@ def scan_repository(
++    max_files = options.max_files if options.max_files is not None else default_max_files()
+@@ -101,0 +118,6 @@ def scan_repository(
++            if len(files) > max_files:
++                raise TooManyFilesError(
++                    f"Project {root} has more than {max_files} indexable files, which is "
++                    f"over the limit. Index a smaller directory, add ignore rules, or raise "
++                    f"the limit with {MAX_FILES_ENV_VAR}."
++                )

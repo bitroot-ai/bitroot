@@ -1,0 +1,70 @@
+ apps/api/plane/app/urls/issue.py        |  6 +++++
+ apps/api/plane/app/views/__init__.py    |  2 +-
+ apps/api/plane/app/views/issue/label.py | 40 +++++++++++++++++++++++++++++++--
+ 3 files changed, 45 insertions(+), 3 deletions(-)
+diff --git a/apps/api/plane/app/urls/issue.py b/apps/api/plane/app/urls/issue.py
+index 436d227705..fa7005f719 100644
+--- a/apps/api/plane/app/urls/issue.py
++++ b/apps/api/plane/app/urls/issue.py
+@@ -23,0 +24 @@ from plane.app.views import (
++    LabelMergeEndpoint,
+@@ -87,0 +89,5 @@ urlpatterns = [
++    path(
++        "workspaces/<str:slug>/projects/<uuid:project_id>/issue-labels/<uuid:pk>/merge/",
++        LabelMergeEndpoint.as_view(),
++        name="project-issue-labels-merge",
++    ),
+diff --git a/apps/api/plane/app/views/__init__.py b/apps/api/plane/app/views/__init__.py
+index 84f7872ec8..8dbcc76b41 100644
+--- a/apps/api/plane/app/views/__init__.py
++++ b/apps/api/plane/app/views/__init__.py
+@@ -143 +143 @@ from .issue.comment import IssueCommentViewSet, CommentReactionViewSet
+-from .issue.label import LabelViewSet, BulkCreateIssueLabelsEndpoint
++from .issue.label import LabelViewSet, BulkCreateIssueLabelsEndpoint, LabelMergeEndpoint
+diff --git a/apps/api/plane/app/views/issue/label.py b/apps/api/plane/app/views/issue/label.py
+index 05033593e6..b670a6bd95 100644
+--- a/apps/api/plane/app/views/issue/label.py
++++ b/apps/api/plane/app/views/issue/label.py
+@@ -9 +9,2 @@ import random
+-from django.db import IntegrityError
++from django.core.exceptions import ValidationError
++from django.db import IntegrityError, transaction
+@@ -19 +20 @@ from plane.app.permissions import allow_permission, ProjectBasePermission, ROLE
+-from plane.db.models import Project, Label
++from plane.db.models import Project, Label, IssueLabel
+@@ -89,0 +91,35 @@ class LabelViewSet(BaseViewSet):
++class LabelMergeEndpoint(BaseAPIView):
++    @invalidate_cache(path="/api/workspaces/:slug/labels/", url_params=True, user=False)
++    @allow_permission([ROLE.ADMIN])
++    def post(self, request, slug, project_id, pk):
++        """Merge label `pk` into the label given as `target_label_id`, then delete `pk`."""
++        target_id = request.data.get("target_label_id")
++        if not target_id:
++            return Response({"error": "target_label_id is required"}, status=status.HTTP_400_BAD_REQUEST)
++        if str(target_id) == str(pk):
++            return Response(
++                {"error": "Cannot merge a label into itself"},
++                status=status.HTTP_400_BAD_REQUEST,
++            )
++
++        labels = Label.objects.filter(workspace__slug=slug, project_id=project_id)
++        source = labels.filter(pk=pk).first()
++        try:
++            target = labels.filter(pk=target_id).first()
++        except (ValueError, ValidationError):
++            target = None
++        if source is None or target is None:
++            return Response({"error": "Label not found"}, status=status.HTTP_404_NOT_FOUND)
++
++        with transaction.atomic():
++            already_tagged = IssueLabel.objects.filter(label=target).values_list("issue_id", flat=True)
++            # Issues that already carry the target only lose the source label (via delete below)
++            IssueLabel.objects.filter(label=source, project_id=project_id).exclude(
++                issue_id__in=already_tagged
++            ).update(label=target)
++            IssueLabel.objects.filter(label=source).delete()
++            source.delete()
++
++        return Response(LabelSerializer(target).data, status=status.HTTP_200_OK)
++
++

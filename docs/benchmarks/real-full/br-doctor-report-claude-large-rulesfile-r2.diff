@@ -1,0 +1,160 @@
+ docs/adr/0037-doctor-report-file.md | 24 +++++++++++
+ src/bitroot/interfaces/cli/app.py   | 81 +++++++++++++++++++++++--------------
+ tests/test_doctor.py                | 26 ++++++++++++
+ 3 files changed, 101 insertions(+), 30 deletions(-)
+diff --git a/docs/adr/0037-doctor-report-file.md b/docs/adr/0037-doctor-report-file.md
+new file mode 100644
+index 0000000..fc107bf
+--- /dev/null
++++ b/docs/adr/0037-doctor-report-file.md
+@@ -0,0 +1,24 @@
++# ADR 0037: `bitroot doctor --output` saves a report for bug reports
++
++- **Status:** Accepted
++- **Date:** 2026-12-05
++
++## Context
++
++People reporting an index problem had to copy `bitroot doctor` output out of a terminal.
++The findings are what maintainers need, and they are already structured.
++
++## Decision
++
++`bitroot doctor --output FILE` (`-o`) writes the report as one JSON document to FILE, in
++addition to the normal output. It holds the findings, health, repaired actions and
++project, plus `bitroot_version` and `generated_at` (UTC). There is no default path: the
++file is written only where the user says, so Bitroot never writes into the repository
++unasked. A path that cannot be written fails with the `invalid_path` error.
++
++## Consequences
++
++- The file can be attached as is; it includes the project's name and root path, so people
++  should look before sharing it.
++- The exit code is unchanged: 1 only when a problem remains.
++- An existing file at the path is overwritten.
+diff --git a/src/bitroot/interfaces/cli/app.py b/src/bitroot/interfaces/cli/app.py
+index eff6bfe..d5d6402 100644
+--- a/src/bitroot/interfaces/cli/app.py
++++ b/src/bitroot/interfaces/cli/app.py
+@@ -8,0 +9 @@ from __future__ import annotations
++import json
+@@ -16 +17 @@ from bitroot import __version__
+-from bitroot.domain.errors import BitrootError
++from bitroot.domain.errors import BitrootError, InvalidPathError
+@@ -18 +19 @@ from bitroot.domain.history import Interface
+-from bitroot.domain.models import FileChanges, IndexRunStatus, ParseStats
++from bitroot.domain.models import FileChanges, IndexRunStatus, ParseStats, utc_now
+@@ -19,0 +21 @@ from bitroot.domain.search import ResultKind
++from bitroot.domain.serialization import to_jsonable
+@@ -33,0 +36 @@ from bitroot.interfaces.cli.setup import claude, setup
++from bitroot.services.doctor import DoctorReport, Health
+@@ -571,0 +575,6 @@ def doctor(
++    output: Annotated[
++        Path | None,
++        typer.Option(
++            "--output", "-o", help="Also save the report as JSON to this file, to attach to a bug."
++        ),
++    ] = None,
+@@ -580,2 +588,0 @@ def doctor(
+-    from bitroot.services.doctor import Health
+-
+@@ -584,26 +591,4 @@ def doctor(
+-        colour = {
+-            Health.OK: typer.colors.GREEN,
+-            Health.WARNING: typer.colors.YELLOW,
+-            Health.PROBLEM: typer.colors.RED,
+-        }
+-
+-        def render() -> None:
+-            typer.echo(f"{report.project.name}  {report.project.root_path}")
+-            for action in report.repaired:
+-                typer.echo(f"  repaired  {action}")
+-            for f in report.findings:
+-                typer.secho(f"  {f.health.value:<8}  {f.check}: {f.detail}", fg=colour[f.health])
+-            hints = sorted({f.repair for f in report.findings if f.repair})
+-            if hints and not repair:
+-                typer.echo(f"Run `bitroot doctor --repair` to {', '.join(hints)}.")
+-
+-        emit(
+-            as_json,
+-            {
+-                "project": report.project,
+-                "health": report.health,
+-                "findings": report.findings,
+-                "repaired": report.repaired,
+-            },
+-            render,
+-        )
++        payload = _doctor_payload(report)
++        if output is not None:
++            _write_doctor_report(output, payload)
++        emit(as_json, payload, lambda: _render_doctor(report, repair, output))
+@@ -613,0 +599,36 @@ def doctor(
++def _doctor_payload(report: DoctorReport) -> dict[str, object]:
++    return {
++        "project": report.project,
++        "health": report.health,
++        "findings": report.findings,
++        "repaired": report.repaired,
++    }
++
++
++def _write_doctor_report(output: Path, payload: dict[str, object]) -> None:
++    # The path is always one the user passed; Bitroot picks no default inside a repository.
++    document = {"bitroot_version": __version__, "generated_at": utc_now(), **payload}
++    try:
++        output.write_text(json.dumps(to_jsonable(document), indent=2) + "\n", encoding="utf-8")
++    except OSError as exc:
++        raise InvalidPathError(f"Cannot write the report to {output}: {exc.strerror}") from exc
++
++
++def _render_doctor(report: DoctorReport, repair: bool, output: Path | None) -> None:
++    colour = {
++        Health.OK: typer.colors.GREEN,
++        Health.WARNING: typer.colors.YELLOW,
++        Health.PROBLEM: typer.colors.RED,
++    }
++    typer.echo(f"{report.project.name}  {report.project.root_path}")
++    for action in report.repaired:
++        typer.echo(f"  repaired  {action}")
++    for f in report.findings:
++        typer.secho(f"  {f.health.value:<8}  {f.check}: {f.detail}", fg=colour[f.health])
++    hints = sorted({f.repair for f in report.findings if f.repair})
++    if hints and not repair:
++        typer.echo(f"Run `bitroot doctor --repair` to {', '.join(hints)}.")
++    if output is not None:
++        typer.echo(f"Report saved to {output}")
++
++
+diff --git a/tests/test_doctor.py b/tests/test_doctor.py
+index 8be2062..98333f6 100644
+--- a/tests/test_doctor.py
++++ b/tests/test_doctor.py
+@@ -5,0 +6 @@ from __future__ import annotations
++import json
+@@ -174,0 +176,25 @@ def test_doctor_cli(bitroot_home: Path, repo: Path) -> None:
++
++
++def test_doctor_saves_a_report_file(bitroot_home: Path, repo: Path, tmp_path: Path) -> None:
++    runner = CliRunner()
++    assert runner.invoke(app, ["init", str(repo)]).exit_code == 0
++    assert runner.invoke(app, ["index", str(repo)]).exit_code == 0
++    target = tmp_path / "report.json"
++    result = runner.invoke(app, ["doctor", str(repo), "--output", str(target)])
++    assert result.exit_code == 0, result.output
++    assert "Report saved" in result.output
++    saved = json.loads(target.read_text(encoding="utf-8"))
++    assert saved["health"] == "ok"
++    assert {"bitroot_version", "generated_at", "project", "findings", "repaired"} <= set(saved)
++    assert not (repo / "report.json").exists()
++
++
++def test_doctor_report_to_an_unwritable_path_fails_cleanly(
++    bitroot_home: Path, repo: Path, tmp_path: Path
++) -> None:
++    runner = CliRunner()
++    assert runner.invoke(app, ["init", str(repo)]).exit_code == 0
++    assert runner.invoke(app, ["index", str(repo)]).exit_code == 0
++    bad = runner.invoke(app, ["doctor", str(repo), "-o", str(tmp_path), "--json"])
++    assert bad.exit_code == 1
++    assert json.loads(bad.output)["error"]["code"] == "invalid_path"

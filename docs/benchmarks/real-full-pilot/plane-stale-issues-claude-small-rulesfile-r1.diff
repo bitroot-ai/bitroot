@@ -1,0 +1,71 @@
+ apps/api/plane/api/urls/work_item.py |  6 +++++
+ apps/api/plane/api/views/__init__.py |  1 +
+ apps/api/plane/api/views/issue.py    | 43 ++++++++++++++++++++++++++++++++++++
+ 3 files changed, 50 insertions(+)
+diff --git a/apps/api/plane/api/urls/work_item.py b/apps/api/plane/api/urls/work_item.py
+index 1a1704f277..2bdab026ac 100644
+--- a/apps/api/plane/api/urls/work_item.py
++++ b/apps/api/plane/api/urls/work_item.py
+@@ -18,0 +19 @@ from plane.api.views import (
++    StaleIssueListAPIEndpoint,
+@@ -98,0 +100,5 @@ new_url_patterns = [
++    path(
++        "workspaces/<str:slug>/projects/<uuid:project_id>/work-items/stale/",
++        StaleIssueListAPIEndpoint.as_view(http_method_names=["get"]),
++        name="work-item-stale-list",
++    ),
+diff --git a/apps/api/plane/api/views/__init__.py b/apps/api/plane/api/views/__init__.py
+index 5e4660a7b2..755d215b2c 100644
+--- a/apps/api/plane/api/views/__init__.py
++++ b/apps/api/plane/api/views/__init__.py
+@@ -19,0 +20 @@ from .issue import (
++    StaleIssueListAPIEndpoint,
+diff --git a/apps/api/plane/api/views/issue.py b/apps/api/plane/api/views/issue.py
+index abfbd5acad..ac7fb1992c 100644
+--- a/apps/api/plane/api/views/issue.py
++++ b/apps/api/plane/api/views/issue.py
+@@ -8,0 +9 @@ import re
++from datetime import timedelta
+@@ -259,0 +261,42 @@ class WorkspaceIssueAPIEndpoint(BaseAPIView):
++class StaleIssueListAPIEndpoint(BaseAPIView):
++    """
++    Lists a project's open work items not updated in the last 30 days
++    """
++
++    model = Issue
++    permission_classes = [ProjectEntityPermission]
++    serializer_class = IssueSerializer
++    use_read_replica = True
++
++    STALE_DAYS = 30
++
++    @extend_schema(
++        operation_id="list_stale_work_items",
++        summary="List stale work items",
++        description="List open work items in a project that have not been updated in the last 30 days.",
++        tags=["Work Items"],
++        parameters=[WORKSPACE_SLUG_PARAMETER, PROJECT_ID_PARAMETER, CURSOR_PARAMETER, PER_PAGE_PARAMETER],
++        responses={200: OpenApiResponse(description="Stale work items", response=IssueSerializer)},
++    )
++    def get(self, request, slug, project_id):
++        cutoff = timezone.now() - timedelta(days=self.STALE_DAYS)
++        issue_queryset = (
++            Issue.issue_objects.filter(
++                workspace__slug=slug,
++                project_id=project_id,
++                deleted_at__isnull=True,
++                updated_at__lt=cutoff,
++            )
++            .exclude(state__group__in=["completed", "cancelled"])
++            .select_related("project", "workspace", "state", "parent")
++            .prefetch_related("assignees", "labels")
++            .order_by("updated_at")
++            .distinct()
++        )
++        return self.paginate(
++            request=request,
++            queryset=issue_queryset,
++            on_results=lambda issues: IssueSerializer(issues, many=True, fields=self.fields, expand=self.expand).data,
++        )
++
++

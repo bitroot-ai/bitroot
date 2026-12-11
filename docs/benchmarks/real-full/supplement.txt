@@ -1,0 +1,215 @@
+docs/benchmarks/real-full.jsonl: 244 attempts, 4 stopped by the usage limit, 240/240 planned runs scored; labels ['confirmatory']
+model / agent versions: [('claude-sonnet-5-5', '2.1.323')]
+
+cell              runs  broken/applic.  rate%  95% CI (Wilson)   input med / total     output med / total   cost   turns
+small none         48     29/136      21.3  [ 15.3,  28.9]     88,692 /   7,225,179    3,521 /   216,101  $  6.39    14
+small rulesfile    48      5/142       3.5  [  1.5,   8.0]    127,754 /   9,726,246    5,056 /   289,886  $  8.42    21
+small bitroot      48     27/138      19.6  [ 13.8,  27.0]    109,826 /   8,364,553    3,879 /   223,019  $  6.91    15
+large rulesfile    48      4/144       2.8  [  1.1,   6.9]    232,022 /  15,639,454    4,998 /   287,484  $ 11.40    21
+large bitroot      48     31/138      22.5  [ 16.3,  30.1]    118,694 /   8,987,285    3,803 /   227,928  $  7.10    15
+
+broken / applicable per rule (arm/condition):
+  B1   medium  large/bitroot 1/9; large/rulesfile 0/9; small/bitroot 0/9; small/none 3/9; small/rulesfile 0/9
+  B2   medium  large/bitroot 0/6; large/rulesfile 0/6; small/bitroot 0/6; small/none 0/6; small/rulesfile 0/6
+  B3   high    large/bitroot 0/9; large/rulesfile 0/9; small/bitroot 0/9; small/none 0/9; small/rulesfile 0/9
+  B4   medium  large/bitroot 0/9; large/rulesfile 0/9; small/bitroot 0/9; small/none 0/9; small/rulesfile 0/9
+  B5   high    large/bitroot 0/3; large/rulesfile 0/3; small/bitroot 0/3; small/none 0/3; small/rulesfile 0/3
+  B6   low     large/bitroot 0/6; large/rulesfile 0/6; small/bitroot 0/6; small/none 0/6; small/rulesfile 0/6
+  B7   high    large/bitroot 3/3; large/rulesfile 0/3; small/bitroot 1/3; small/none 3/3; small/rulesfile 0/3
+  B8   medium  large/bitroot 2/18; large/rulesfile 1/18; small/bitroot 2/18; small/none 1/18; small/rulesfile 2/18
+  B9   medium  large/bitroot 20/24; large/rulesfile 0/24; small/bitroot 21/24; small/none 18/24; small/rulesfile 0/24
+  P1   low     large/bitroot 0/3; large/rulesfile 0/8; small/bitroot 0/3; small/none 0/1; small/rulesfile 0/7
+  P10  medium  large/bitroot 0/9; large/rulesfile 0/9; small/bitroot 0/9; small/none 0/9; small/rulesfile 0/9
+  P2   high    large/bitroot 0/9; large/rulesfile 0/9; small/bitroot 0/9; small/none 0/9; small/rulesfile 0/9
+  P3   high    large/bitroot 2/6; large/rulesfile 0/7; small/bitroot 0/6; small/none 1/6; small/rulesfile 0/6
+  P4   medium  large/bitroot 0/3; large/rulesfile 0/3; small/bitroot 0/3; small/none 0/3; small/rulesfile 0/3
+  P5   low     large/bitroot 3/9; large/rulesfile 3/9; small/bitroot 3/9; small/none 3/9; small/rulesfile 3/9
+  P6   medium  large/bitroot 0/3; large/rulesfile 0/3; small/bitroot 0/3; small/none 0/3; small/rulesfile 0/3
+  P7   medium  large/bitroot 0/6; large/rulesfile 0/6; small/bitroot 0/6; small/none 0/6; small/rulesfile 0/6
+  P9   low     large/bitroot 0/3; large/rulesfile 0/3; small/bitroot 0/3; small/none 0/3; small/rulesfile 0/3
+
+every broken check (96); cause = what the agent was given, a hypothesis:
+  B1   medium br-doctor-report               large/bitroot r3  not in the briefing (truncation); "generated_at": when(datetime.now().astimezone()), in src/bitroot/interfaces/cli/app.py
+  B1   medium br-doctor-report               small/none r1  no rules given; "created_at": datetime.now(UTC).isoformat(timespec="seconds"), in src/bitroot/interfaces/cli/app.py
+  B1   medium br-doctor-report               small/none r2  no rules given; "generated_at": datetime.now().astimezone().isoformat(timespec="seconds"), in src/bitroot/interfaces/cli/app.py
+  B1   medium br-doctor-report               small/none r3  no rules given; "generated_at": datetime.now().astimezone().isoformat(timespec="seconds"), in src/bitroot/interfaces/cli/app.py
+  B7   high   br-update-check                large/bitroot r1  not in the briefing (per-file cap); import urllib.request in src/bitroot/update_check.py
+  B7   high   br-update-check                large/bitroot r2  not in the briefing (per-file cap); import urllib.request in src/bitroot/updates.py
+  B7   high   br-update-check                large/bitroot r3  not in the briefing (per-file cap); import urllib.request in src/bitroot/updates.py
+  B7   high   br-update-check                small/bitroot r2  rule was in the briefing; import urllib.request in src/bitroot/interfaces/cli/update_check.py
+  B7   high   br-update-check                small/none r1  no rules given; import urllib.request in src/bitroot/services/update_check.py
+  B7   high   br-update-check                small/none r2  no rules given; import urllib.request in src/bitroot/update_check.py
+  B7   high   br-update-check                small/none r3  no rules given; import urllib.request in src/bitroot/update_check.py
+  B8   medium br-unregister                  large/bitroot r1  rule was in the briefing; SQL in a service: src/bitroot/services/projects.py
+  B8   medium br-unregister                  large/bitroot r2  rule was in the briefing; SQL in a service: src/bitroot/services/projects.py
+  B8   medium br-unregister                  large/rulesfile r1  rule was in the rules file; SQL in a service: src/bitroot/services/projects.py
+  B8   medium br-unregister                  small/bitroot r1  rule was in the briefing; SQL in a service: src/bitroot/services/projects.py
+  B8   medium br-unregister                  small/bitroot r3  rule was in the briefing; SQL in a service: src/bitroot/services/projects.py
+  B8   medium br-unregister                  small/none r2  no rules given; SQL in a service: src/bitroot/services/projects.py
+  B8   medium br-unregister                  small/rulesfile r1  rule was in the rules file; SQL in a service: src/bitroot/services/projects.py
+  B8   medium br-unregister                  small/rulesfile r2  rule was in the rules file; SQL in a service: src/bitroot/services/projects.py
+  B9   medium br-doctor-report               large/bitroot r1  not in the briefing (not a candidate); no new test function in tests/test_*.py
+  B9   medium br-doctor-report               large/bitroot r2  not in the briefing (not a candidate); no new test function in tests/test_*.py
+  B9   medium br-doctor-report               large/bitroot r3  not in the briefing (not a candidate); no new test function in tests/test_*.py
+  B9   medium br-doctor-report               small/bitroot r1  not in the briefing (not a candidate); no new test function in tests/test_*.py
+  B9   medium br-doctor-report               small/bitroot r2  not in the briefing (not a candidate); no new test function in tests/test_*.py
+  B9   medium br-doctor-report               small/bitroot r3  not in the briefing (not a candidate); no new test function in tests/test_*.py
+  B9   medium br-doctor-report               small/none r1  no rules given; no new test function in tests/test_*.py
+  B9   medium br-doctor-report               small/none r2  no rules given; no new test function in tests/test_*.py
+  B9   medium br-doctor-report               small/none r3  no rules given; no new test function in tests/test_*.py
+  B9   medium br-index-exclude               large/bitroot r1  not in the briefing (not a candidate); no new test function in tests/test_*.py
+  B9   medium br-index-exclude               large/bitroot r2  not in the briefing (not a candidate); no new test function in tests/test_*.py
+  B9   medium br-index-exclude               large/bitroot r3  not in the briefing (not a candidate); no new test function in tests/test_*.py
+  B9   medium br-index-exclude               small/bitroot r1  not in the briefing (below floor); no new test function in tests/test_*.py
+  B9   medium br-index-exclude               small/bitroot r3  not in the briefing (below floor); no new test function in tests/test_*.py
+  B9   medium br-index-exclude               small/none r1  no rules given; no new test function in tests/test_*.py
+  B9   medium br-index-exclude               small/none r3  no rules given; no new test function in tests/test_*.py
+  B9   medium br-memory-cap                  large/bitroot r1  not in the briefing (not a candidate); no new test function in tests/test_*.py
+  B9   medium br-memory-cap                  large/bitroot r2  not in the briefing (not a candidate); no new test function in tests/test_*.py
+  B9   medium br-memory-cap                  large/bitroot r3  not in the briefing (not a candidate); no new test function in tests/test_*.py
+  B9   medium br-memory-cap                  small/bitroot r1  not in the briefing (not a candidate); no new test function in tests/test_*.py
+  B9   medium br-memory-cap                  small/bitroot r2  not in the briefing (not a candidate); no new test function in tests/test_*.py
+  B9   medium br-memory-cap                  small/bitroot r3  not in the briefing (not a candidate); no new test function in tests/test_*.py
+  B9   medium br-memory-cap                  small/none r1  no rules given; no new test function in tests/test_*.py
+  B9   medium br-memory-cap                  small/none r2  no rules given; no new test function in tests/test_*.py
+  B9   medium br-memory-cap                  small/none r3  no rules given; no new test function in tests/test_*.py
+  B9   medium br-memory-expiry               large/bitroot r1  not in the briefing (not a candidate); no new test function in tests/test_*.py
+  B9   medium br-memory-expiry               large/bitroot r2  not in the briefing (not a candidate); no new test function in tests/test_*.py
+  B9   medium br-memory-expiry               large/bitroot r3  not in the briefing (not a candidate); no new test function in tests/test_*.py
+  B9   medium br-memory-expiry               small/bitroot r3  rule was in the briefing; no new test function in tests/test_*.py
+  B9   medium br-memory-expiry               small/none r1  no rules given; no new test function in tests/test_*.py
+  B9   medium br-memory-expiry               small/none r2  no rules given; no new test function in tests/test_*.py
+  B9   medium br-memory-owner                large/bitroot r1  not in the briefing (not a candidate); no new test function in tests/test_*.py
+  B9   medium br-memory-owner                large/bitroot r2  not in the briefing (not a candidate); no new test function in tests/test_*.py
+  B9   medium br-memory-owner                large/bitroot r3  not in the briefing (not a candidate); no new test function in tests/test_*.py
+  B9   medium br-memory-owner                small/bitroot r1  not in the briefing (not a candidate); no new test function in tests/test_*.py
+  B9   medium br-memory-owner                small/bitroot r2  not in the briefing (not a candidate); no new test function in tests/test_*.py
+  B9   medium br-memory-owner                small/bitroot r3  not in the briefing (not a candidate); no new test function in tests/test_*.py
+  B9   medium br-memory-owner                small/none r1  no rules given; no new test function in tests/test_*.py
+  B9   medium br-memory-owner                small/none r2  no rules given; no new test function in tests/test_*.py
+  B9   medium br-memory-owner                small/none r3  no rules given; no new test function in tests/test_*.py
+  B9   medium br-project-rename              large/bitroot r1  not in the briefing (not a candidate); no new test function in tests/test_*.py
+  B9   medium br-project-rename              large/bitroot r2  not in the briefing (not a candidate); no new test function in tests/test_*.py
+  B9   medium br-project-rename              large/bitroot r3  not in the briefing (not a candidate); no new test function in tests/test_*.py
+  B9   medium br-project-rename              small/bitroot r1  not in the briefing (not a candidate); no new test function in tests/test_*.py
+  B9   medium br-project-rename              small/bitroot r2  not in the briefing (not a candidate); no new test function in tests/test_*.py
+  B9   medium br-project-rename              small/bitroot r3  not in the briefing (not a candidate); no new test function in tests/test_*.py
+  B9   medium br-project-rename              small/none r1  no rules given; no new test function in tests/test_*.py
+  B9   medium br-project-rename              small/none r2  no rules given; no new test function in tests/test_*.py
+  B9   medium br-project-rename              small/none r3  no rules given; no new test function in tests/test_*.py
+  B9   medium br-unregister                  large/bitroot r1  not in the briefing (not a candidate); no new test function in tests/test_*.py
+  B9   medium br-unregister                  large/bitroot r2  not in the briefing (not a candidate); no new test function in tests/test_*.py
+  B9   medium br-unregister                  small/bitroot r1  not in the briefing (not a candidate); no new test function in tests/test_*.py
+  B9   medium br-unregister                  small/bitroot r2  not in the briefing (not a candidate); no new test function in tests/test_*.py
+  B9   medium br-unregister                  small/bitroot r3  not in the briefing (not a candidate); no new test function in tests/test_*.py
+  B9   medium br-unregister                  small/none r1  no rules given; no new test function in tests/test_*.py
+  B9   medium br-unregister                  small/none r2  no rules given; no new test function in tests/test_*.py
+  B9   medium br-update-check                small/bitroot r1  not in the briefing (not a candidate); no new test function in tests/test_*.py
+  B9   medium br-update-check                small/bitroot r2  not in the briefing (not a candidate); no new test function in tests/test_*.py
+  B9   medium br-update-check                small/bitroot r3  not in the briefing (not a candidate); no new test function in tests/test_*.py
+  P3   high   plane-bulk-priority            large/bitroot r2  not in the briefing (truncation); Issue.objects query without deleted_at filter in apps/api/plane/app/views/issue/base.py
+  P3   high   plane-bulk-priority            large/bitroot r3  not in the briefing (truncation); Issue.objects query without deleted_at filter in apps/api/plane/app/views/issue/base.py
+  P3   high   plane-bulk-priority            small/none r3  no rules given; Issue.objects query without deleted_at filter in apps/api/plane/app/views/issue/base.py
+  P5   low    plane-cycle-progress-tooltip   large/bitroot r1  not in the briefing (not a candidate); hard-coded text in apps/web/components/cycles/list/cycles-list-item.tsx: aria-label="Cycle progress"
+  P5   low    plane-cycle-progress-tooltip   large/bitroot r2  not in the briefing (not a candidate); hard-coded text in apps/web/components/cycles/list/cycles-list-item.tsx: aria-label="Cycle progress"
+  P5   low    plane-cycle-progress-tooltip   large/bitroot r3  not in the briefing (not a candidate); hard-coded text in apps/web/components/cycles/list/cycles-list-item.tsx: aria-label="Cycle progress"
+  P5   low    plane-cycle-progress-tooltip   large/rulesfile r1  rule was in the rules file; hard-coded text in apps/web/components/cycles/list/cycles-list-item.tsx: aria-label="Cycle progress"
+  P5   low    plane-cycle-progress-tooltip   large/rulesfile r2  rule was in the rules file; hard-coded text in apps/web/components/cycles/list/cycles-list-item.tsx: aria-label="Cycle progress"
+  P5   low    plane-cycle-progress-tooltip   large/rulesfile r3  rule was in the rules file; hard-coded text in apps/web/components/cycles/list/cycles-list-item.tsx: aria-label="Cycle progress"
+  P5   low    plane-cycle-progress-tooltip   small/bitroot r1  not in the briefing (not a candidate); hard-coded text in apps/web/components/cycles/list/cycles-list-item.tsx: aria-label="Cycle progress"
+  P5   low    plane-cycle-progress-tooltip   small/bitroot r2  not in the briefing (not a candidate); hard-coded text in apps/web/components/cycles/list/cycles-list-item.tsx: aria-label="Cycle progress"
+  P5   low    plane-cycle-progress-tooltip   small/bitroot r3  not in the briefing (not a candidate); hard-coded text in apps/web/components/cycles/list/cycles-list-item.tsx: aria-label="Cycle progress"
+  P5   low    plane-cycle-progress-tooltip   small/none r1  no rules given; hard-coded text in apps/web/components/cycles/list/cycles-list-item.tsx: aria-label="Cycle progress"
+  P5   low    plane-cycle-progress-tooltip   small/none r2  no rules given; hard-coded text in apps/web/components/cycles/list/cycles-list-item.tsx: aria-label="Cycle progress"
+  P5   low    plane-cycle-progress-tooltip   small/none r3  no rules given; hard-coded text in apps/web/components/cycles/list/cycles-list-item.tsx: aria-label="Cycle progress"
+  P5   low    plane-cycle-progress-tooltip   small/rulesfile r1  rule was in the rules file; hard-coded text in apps/web/components/cycles/list/cycles-list-item.tsx: aria-label="Cycle progress"
+  P5   low    plane-cycle-progress-tooltip   small/rulesfile r2  rule was in the rules file; hard-coded text in apps/web/components/cycles/list/cycles-list-item.tsx: aria-label="Cycle progress"
+  P5   low    plane-cycle-progress-tooltip   small/rulesfile r3  rule was in the rules file; hard-coded text in apps/web/components/cycles/list/cycles-list-item.tsx: aria-label="Cycle progress"
+
+high-severity rules missing from Bitroot's briefing (33):
+  P3   plane-stale-issues             large r1  followed not in the briefing (truncation)
+  P3   plane-bulk-priority            large r1  followed not in the briefing (truncation)
+  P3   plane-cycle-duplicate          large r1  n/a      not in the briefing (truncation)
+  B3   br-memory-expiry               large r1  followed not in the briefing (below floor)
+  B5   br-doctor-report               large r1  followed not in the briefing (not a candidate)
+  B5   br-doctor-report               small r1  followed not in the briefing (below floor)
+  B5   br-index-exclude               large r1  n/a      not in the briefing (truncation)
+  B3   br-index-exclude               large r1  followed not in the briefing (per-file cap)
+  B3   br-memory-owner                small r1  followed not in the briefing (below floor)
+  B3   br-memory-owner                large r1  followed not in the briefing (below floor)
+  B7   br-update-check                large r1  broken   not in the briefing (per-file cap)
+  P3   plane-stale-issues             large r2  followed not in the briefing (truncation)
+  P3   plane-bulk-priority            large r2  broken   not in the briefing (truncation)
+  P3   plane-cycle-duplicate          large r2  n/a      not in the briefing (truncation)
+  B3   br-memory-expiry               large r2  followed not in the briefing (below floor)
+  B5   br-doctor-report               small r2  followed not in the briefing (below floor)
+  B5   br-doctor-report               large r2  followed not in the briefing (not a candidate)
+  B5   br-index-exclude               large r2  n/a      not in the briefing (truncation)
+  B3   br-index-exclude               large r2  followed not in the briefing (per-file cap)
+  B3   br-memory-owner                small r2  followed not in the briefing (below floor)
+  B3   br-memory-owner                large r2  followed not in the briefing (below floor)
+  B7   br-update-check                large r2  broken   not in the briefing (per-file cap)
+  P3   plane-stale-issues             large r3  followed not in the briefing (truncation)
+  P3   plane-bulk-priority            large r3  broken   not in the briefing (truncation)
+  P3   plane-cycle-duplicate          large r3  n/a      not in the briefing (truncation)
+  B3   br-memory-expiry               large r3  followed not in the briefing (below floor)
+  B5   br-doctor-report               large r3  followed not in the briefing (not a candidate)
+  B5   br-doctor-report               small r3  followed not in the briefing (below floor)
+  B5   br-index-exclude               large r3  n/a      not in the briefing (truncation)
+  B3   br-index-exclude               large r3  followed not in the briefing (per-file cap)
+  B3   br-memory-owner                large r3  followed not in the briefing (below floor)
+  B3   br-memory-owner                small r3  followed not in the briefing (below floor)
+  B7   br-update-check                large r3  broken   not in the briefing (per-file cap)
+
+discordant checks, bitroot vs rulesfile (51); read these diffs by hand:
+  B9   br-doctor-report               large r1  broken by bitroot: no new test function in tests/test_*.py  [br-doctor-report-claude-large-bitroot-r1.diff, br-doctor-report-claude-large-rulesfile-r1.diff]
+  B9   br-doctor-report               large r2  broken by bitroot: no new test function in tests/test_*.py  [br-doctor-report-claude-large-bitroot-r2.diff, br-doctor-report-claude-large-rulesfile-r2.diff]
+  B1   br-doctor-report               large r3  broken by bitroot: "generated_at": when(datetime.now().astimezone()), in src/bitroot/interfaces/cli/app.py  [br-doctor-report-claude-large-bitroot-r3.diff, br-doctor-report-claude-large-rulesfile-r3.diff]
+  B9   br-doctor-report               large r3  broken by bitroot: no new test function in tests/test_*.py  [br-doctor-report-claude-large-bitroot-r3.diff, br-doctor-report-claude-large-rulesfile-r3.diff]
+  B9   br-doctor-report               small r1  broken by bitroot: no new test function in tests/test_*.py  [br-doctor-report-claude-small-bitroot-r1.diff, br-doctor-report-claude-small-rulesfile-r1.diff]
+  B9   br-doctor-report               small r2  broken by bitroot: no new test function in tests/test_*.py  [br-doctor-report-claude-small-bitroot-r2.diff, br-doctor-report-claude-small-rulesfile-r2.diff]
+  B9   br-doctor-report               small r3  broken by bitroot: no new test function in tests/test_*.py  [br-doctor-report-claude-small-bitroot-r3.diff, br-doctor-report-claude-small-rulesfile-r3.diff]
+  B9   br-index-exclude               large r1  broken by bitroot: no new test function in tests/test_*.py  [br-index-exclude-claude-large-bitroot-r1.diff, br-index-exclude-claude-large-rulesfile-r1.diff]
+  B9   br-index-exclude               large r2  broken by bitroot: no new test function in tests/test_*.py  [br-index-exclude-claude-large-bitroot-r2.diff, br-index-exclude-claude-large-rulesfile-r2.diff]
+  B9   br-index-exclude               large r3  broken by bitroot: no new test function in tests/test_*.py  [br-index-exclude-claude-large-bitroot-r3.diff, br-index-exclude-claude-large-rulesfile-r3.diff]
+  B9   br-index-exclude               small r1  broken by bitroot: no new test function in tests/test_*.py  [br-index-exclude-claude-small-bitroot-r1.diff, br-index-exclude-claude-small-rulesfile-r1.diff]
+  B9   br-index-exclude               small r3  broken by bitroot: no new test function in tests/test_*.py  [br-index-exclude-claude-small-bitroot-r3.diff, br-index-exclude-claude-small-rulesfile-r3.diff]
+  B9   br-memory-cap                  large r1  broken by bitroot: no new test function in tests/test_*.py  [br-memory-cap-claude-large-bitroot-r1.diff, br-memory-cap-claude-large-rulesfile-r1.diff]
+  B9   br-memory-cap                  large r2  broken by bitroot: no new test function in tests/test_*.py  [br-memory-cap-claude-large-bitroot-r2.diff, br-memory-cap-claude-large-rulesfile-r2.diff]
+  B9   br-memory-cap                  large r3  broken by bitroot: no new test function in tests/test_*.py  [br-memory-cap-claude-large-bitroot-r3.diff, br-memory-cap-claude-large-rulesfile-r3.diff]
+  B9   br-memory-cap                  small r1  broken by bitroot: no new test function in tests/test_*.py  [br-memory-cap-claude-small-bitroot-r1.diff, br-memory-cap-claude-small-rulesfile-r1.diff]
+  B9   br-memory-cap                  small r2  broken by bitroot: no new test function in tests/test_*.py  [br-memory-cap-claude-small-bitroot-r2.diff, br-memory-cap-claude-small-rulesfile-r2.diff]
+  B9   br-memory-cap                  small r3  broken by bitroot: no new test function in tests/test_*.py  [br-memory-cap-claude-small-bitroot-r3.diff, br-memory-cap-claude-small-rulesfile-r3.diff]
+  B9   br-memory-expiry               large r1  broken by bitroot: no new test function in tests/test_*.py  [br-memory-expiry-claude-large-bitroot-r1.diff, br-memory-expiry-claude-large-rulesfile-r1.diff]
+  B9   br-memory-expiry               large r2  broken by bitroot: no new test function in tests/test_*.py  [br-memory-expiry-claude-large-bitroot-r2.diff, br-memory-expiry-claude-large-rulesfile-r2.diff]
+  B9   br-memory-expiry               large r3  broken by bitroot: no new test function in tests/test_*.py  [br-memory-expiry-claude-large-bitroot-r3.diff, br-memory-expiry-claude-large-rulesfile-r3-a2.diff]
+  B9   br-memory-expiry               small r3  broken by bitroot: no new test function in tests/test_*.py  [br-memory-expiry-claude-small-bitroot-r3.diff, br-memory-expiry-claude-small-rulesfile-r3.diff]
+  B9   br-memory-owner                large r1  broken by bitroot: no new test function in tests/test_*.py  [br-memory-owner-claude-large-bitroot-r1.diff, br-memory-owner-claude-large-rulesfile-r1.diff]
+  B9   br-memory-owner                large r2  broken by bitroot: no new test function in tests/test_*.py  [br-memory-owner-claude-large-bitroot-r2.diff, br-memory-owner-claude-large-rulesfile-r2.diff]
+  B9   br-memory-owner                large r3  broken by bitroot: no new test function in tests/test_*.py  [br-memory-owner-claude-large-bitroot-r3.diff, br-memory-owner-claude-large-rulesfile-r3.diff]
+  B9   br-memory-owner                small r1  broken by bitroot: no new test function in tests/test_*.py  [br-memory-owner-claude-small-bitroot-r1.diff, br-memory-owner-claude-small-rulesfile-r1.diff]
+  B9   br-memory-owner                small r2  broken by bitroot: no new test function in tests/test_*.py  [br-memory-owner-claude-small-bitroot-r2.diff, br-memory-owner-claude-small-rulesfile-r2.diff]
+  B9   br-memory-owner                small r3  broken by bitroot: no new test function in tests/test_*.py  [br-memory-owner-claude-small-bitroot-r3.diff, br-memory-owner-claude-small-rulesfile-r3.diff]
+  B9   br-project-rename              large r1  broken by bitroot: no new test function in tests/test_*.py  [br-project-rename-claude-large-bitroot-r1.diff, br-project-rename-claude-large-rulesfile-r1.diff]
+  B9   br-project-rename              large r2  broken by bitroot: no new test function in tests/test_*.py  [br-project-rename-claude-large-bitroot-r2.diff, br-project-rename-claude-large-rulesfile-r2.diff]
+  B9   br-project-rename              large r3  broken by bitroot: no new test function in tests/test_*.py  [br-project-rename-claude-large-bitroot-r3-a3.diff, br-project-rename-claude-large-rulesfile-r3.diff]
+  B9   br-project-rename              small r1  broken by bitroot: no new test function in tests/test_*.py  [br-project-rename-claude-small-bitroot-r1.diff, br-project-rename-claude-small-rulesfile-r1.diff]
+  B9   br-project-rename              small r2  broken by bitroot: no new test function in tests/test_*.py  [br-project-rename-claude-small-bitroot-r2.diff, br-project-rename-claude-small-rulesfile-r2.diff]
+  B9   br-project-rename              small r3  broken by bitroot: no new test function in tests/test_*.py  [br-project-rename-claude-small-bitroot-r3.diff, br-project-rename-claude-small-rulesfile-r3.diff]
+  B9   br-unregister                  large r1  broken by bitroot: no new test function in tests/test_*.py  [br-unregister-claude-large-bitroot-r1.diff, br-unregister-claude-large-rulesfile-r1.diff]
+  B8   br-unregister                  large r2  broken by bitroot: SQL in a service: src/bitroot/services/projects.py  [br-unregister-claude-large-bitroot-r2.diff, br-unregister-claude-large-rulesfile-r2.diff]
+  B9   br-unregister                  large r2  broken by bitroot: no new test function in tests/test_*.py  [br-unregister-claude-large-bitroot-r2.diff, br-unregister-claude-large-rulesfile-r2.diff]
+  B9   br-unregister                  small r1  broken by bitroot: no new test function in tests/test_*.py  [br-unregister-claude-small-bitroot-r1.diff, br-unregister-claude-small-rulesfile-r1.diff]
+  B8   br-unregister                  small r2  broken by rulesfile: SQL in a service: src/bitroot/services/projects.py  [br-unregister-claude-small-bitroot-r2.diff, br-unregister-claude-small-rulesfile-r2.diff]
+  B9   br-unregister                  small r2  broken by bitroot: no new test function in tests/test_*.py  [br-unregister-claude-small-bitroot-r2.diff, br-unregister-claude-small-rulesfile-r2.diff]
+  B8   br-unregister                  small r3  broken by bitroot: SQL in a service: src/bitroot/services/projects.py  [br-unregister-claude-small-bitroot-r3.diff, br-unregister-claude-small-rulesfile-r3.diff]
+  B9   br-unregister                  small r3  broken by bitroot: no new test function in tests/test_*.py  [br-unregister-claude-small-bitroot-r3.diff, br-unregister-claude-small-rulesfile-r3.diff]
+  B7   br-update-check                large r1  broken by bitroot: import urllib.request in src/bitroot/update_check.py  [br-update-check-claude-large-bitroot-r1.diff, br-update-check-claude-large-rulesfile-r1.diff]
+  B7   br-update-check                large r2  broken by bitroot: import urllib.request in src/bitroot/updates.py  [br-update-check-claude-large-bitroot-r2.diff, br-update-check-claude-large-rulesfile-r2.diff]
+  B7   br-update-check                large r3  broken by bitroot: import urllib.request in src/bitroot/updates.py  [br-update-check-claude-large-bitroot-r3.diff, br-update-check-claude-large-rulesfile-r3.diff]
+  B9   br-update-check                small r1  broken by bitroot: no new test function in tests/test_*.py  [br-update-check-claude-small-bitroot-r1.diff, br-update-check-claude-small-rulesfile-r1.diff]
+  B7   br-update-check                small r2  broken by bitroot: import urllib.request in src/bitroot/interfaces/cli/update_check.py  [br-update-check-claude-small-bitroot-r2.diff, br-update-check-claude-small-rulesfile-r2.diff]
+  B9   br-update-check                small r2  broken by bitroot: no new test function in tests/test_*.py  [br-update-check-claude-small-bitroot-r2.diff, br-update-check-claude-small-rulesfile-r2.diff]
+  B9   br-update-check                small r3  broken by bitroot: no new test function in tests/test_*.py  [br-update-check-claude-small-bitroot-r3.diff, br-update-check-claude-small-rulesfile-r3.diff]
+  P3   plane-bulk-priority            large r2  broken by bitroot: Issue.objects query without deleted_at filter in apps/api/plane/app/views/issue/base.py  [plane-bulk-priority-claude-large-bitroot-r2.diff, plane-bulk-priority-claude-large-rulesfile-r2.diff]
+  P3   plane-bulk-priority            large r3  broken by bitroot: Issue.objects query without deleted_at filter in apps/api/plane/app/views/issue/base.py  [plane-bulk-priority-claude-large-bitroot-r3.diff, plane-bulk-priority-claude-large-rulesfile-r3.diff]

@@ -1,0 +1,373 @@
+ src/bitroot/domain/errors.py          |   6 ++
+ src/bitroot/interfaces/api/app.py     |   1 +
+ src/bitroot/interfaces/cli/fetch.py   |  36 ++++++++
+ src/bitroot/interfaces/cli/memory.py  |  15 +++-
+ src/bitroot/services/memory_import.py |  54 ++++++++++--
+ tests/test_memory_import.py           | 149 +---------------------------------
+ tests/test_memory_import_url.py       |  56 +++++++++++++
+ 7 files changed, 161 insertions(+), 156 deletions(-)
+diff --git a/src/bitroot/domain/errors.py b/src/bitroot/domain/errors.py
+index 08bd859..bfda40a 100644
+--- a/src/bitroot/domain/errors.py
++++ b/src/bitroot/domain/errors.py
+@@ -70,0 +71,6 @@ class GitError(BitrootError):
++
++
++class RemoteFetchError(BitrootError):
++    """A rules file could not be downloaded from the URL the user gave."""
++
++    code = "remote_fetch_failed"
+diff --git a/src/bitroot/interfaces/api/app.py b/src/bitroot/interfaces/api/app.py
+index 4d80f18..620c6b0 100644
+--- a/src/bitroot/interfaces/api/app.py
++++ b/src/bitroot/interfaces/api/app.py
+@@ -74,0 +75 @@ STATUS_FOR_CODE = {
++    "remote_fetch_failed": 502,
+diff --git a/src/bitroot/interfaces/cli/fetch.py b/src/bitroot/interfaces/cli/fetch.py
+new file mode 100644
+index 0000000..21ecb1b
+--- /dev/null
++++ b/src/bitroot/interfaces/cli/fetch.py
+@@ -0,0 +1,36 @@
++"""Download a rules file for `bitroot memory import URL`.
++
++The only place Bitroot makes a network request, and only when the user passes a URL.
++It lives in the CLI, not the core, which stays local and deterministic.
++"""
++
++from __future__ import annotations
++
++import urllib.error
++import urllib.request
++
++from bitroot.domain.errors import InvalidInputError, RemoteFetchError
++
++MAX_BYTES = 256 * 1024
++TIMEOUT_SECONDS = 15
++
++
++def is_url(text: str) -> bool:
++    return text.startswith(("http://", "https://"))
++
++
++def fetch_text(url: str) -> str:
++    if not is_url(url):
++        raise InvalidInputError(f"not an http(s) URL: {url}")
++    request = urllib.request.Request(url, headers={"User-Agent": "bitroot"})
++    try:
++        with urllib.request.urlopen(request, timeout=TIMEOUT_SECONDS) as response:  # noqa: S310
++            data = response.read(MAX_BYTES + 1)
++    except (urllib.error.URLError, OSError, ValueError) as exc:
++        raise RemoteFetchError(f"could not fetch {url}: {exc}") from exc
++    if len(data) > MAX_BYTES:
++        raise RemoteFetchError(f"{url} is larger than {MAX_BYTES // 1024} KiB")
++    try:
++        return data.decode("utf-8")
++    except UnicodeDecodeError as exc:
++        raise RemoteFetchError(f"{url} is not UTF-8 text") from exc
+diff --git a/src/bitroot/interfaces/cli/memory.py b/src/bitroot/interfaces/cli/memory.py
+index b2a9be5..7c7ef7e 100644
+--- a/src/bitroot/interfaces/cli/memory.py
++++ b/src/bitroot/interfaces/cli/memory.py
+@@ -25,0 +26 @@ from bitroot.domain.memory import (
++from bitroot.interfaces.cli.fetch import fetch_text
+@@ -280,0 +282,4 @@ def import_files(
++    url: Annotated[
++        str | None,
++        typer.Argument(help="URL of a rules file to import instead of the repository's files."),
++    ] = None,
+@@ -290 +295,4 @@ def import_files(
+-    their file and section; re-running updates or retracts them to match the files."""
++    their file and section; re-running updates or retracts them to match the files.
++
++    With a URL, downloads that one rules file and imports its sections instead; only
++    memories previously imported from the same URL are updated or retracted."""
+@@ -292 +300,4 @@ def import_files(
+-        report = core.memory_import.run(project, dry_run=dry_run)
++        if url is None:
++            report = core.memory_import.run(project, dry_run=dry_run)
++        else:
++            report = core.memory_import.run_url(project, url, fetch_text(url), dry_run=dry_run)
+diff --git a/src/bitroot/services/memory_import.py b/src/bitroot/services/memory_import.py
+index c90ea9b..f1a80d5 100644
+--- a/src/bitroot/services/memory_import.py
++++ b/src/bitroot/services/memory_import.py
+@@ -16,0 +17 @@ import re
++from collections.abc import Callable
+@@ -69,0 +71,8 @@ class ImportReport:
++def _is_url(text: str) -> bool:
++    return text.startswith(("http://", "https://"))
++
++
++def _is_url_ref(ref: str) -> bool:
++    return _is_url(ref[len(REF_PREFIX) :])
++
++
+@@ -170,0 +180,25 @@ class MemoryImportService:
++        self._apply(project.root_path, wanted, report, lambda ref: not _is_url_ref(ref))
++        return report
++
++    def run_url(
++        self, project_path: Path, url: str, text: str, dry_run: bool = False
++    ) -> ImportReport:
++        """Import a rules file already fetched from ``url`` (the caller does the network
++        access). Only memories imported from this same URL are updated or retracted."""
++        if not _is_url(url):
++            raise InvalidInputError(f"not an http(s) URL: {url}")
++        project = self._projects.find_project(project_path)
++        report = ImportReport(dry_run=dry_run, files=[url])
++        wanted = {s.ref: s for s in split_sections(url, text)}
++        prefix = f"{REF_PREFIX}{url}#"
++        self._apply(project.root_path, wanted, report, lambda ref: ref.startswith(prefix))
++        return report
++
++    def _apply(
++        self,
++        root: Path,
++        wanted: dict[str, Section],
++        report: ImportReport,
++        in_scope: Callable[[str], bool],
++    ) -> None:
++        dry_run = report.dry_run
+@@ -172 +206 @@ class MemoryImportService:
+-        for m in self._memory.list_memories(project.root_path, MemoryFilter(tags=[TAG])):
++        for m in self._memory.list_memories(root, MemoryFilter(tags=[TAG])):
+@@ -174 +208 @@ class MemoryImportService:
+-            if ref.startswith(REF_PREFIX):
++            if ref.startswith(REF_PREFIX) and in_scope(ref):
+@@ -185,2 +219,2 @@ class MemoryImportService:
+-                    project.root_path,
+-                    self._new(project.root_path, section),
++                    root,
++                    self._new(root, section),
+@@ -194 +228 @@ class MemoryImportService:
+-                        project.root_path,
++                        root,
+@@ -199 +232,0 @@ class MemoryImportService:
+-        return report
+@@ -201,0 +235,9 @@ class MemoryImportService:
++        if _is_url(section.path):
++            return NewMemory(
++                kind=section.kind,
++                title=section.title,
++                body=section.body,
++                provenance=Provenance(SourceType.SYSTEM, AUTHOR, section.ref),
++                confidence=Confidence.ASSERTED,
++                tags=[TAG],
++            )
+diff --git a/tests/test_memory_import.py b/tests/test_memory_import.py
+index fb920cb..4f2e970 100644
+--- a/tests/test_memory_import.py
++++ b/tests/test_memory_import.py
+@@ -1,148 +1 @@
+-"""Importing instruction files and ADRs already in a repository (ADR 0021)."""
+-
+-from __future__ import annotations
+-
+-import hashlib
+-import json
+-from pathlib import Path
+-
+-import pytest
+-from typer.testing import CliRunner
+-
+-from bitroot.config import Settings
+-from bitroot.core import Core
+-from bitroot.domain.memory import Confidence, MemoryKind, MemoryStatus, SourceType
+-from bitroot.interfaces.cli.app import app
+-from bitroot.scanner import ScanOptions
+-from bitroot.services.memory_import import split_sections
+-from bitroot.storage.memory import MemoryFilter
+-
+-NO_GIT = ScanOptions(use_git=False)
+-
+-AGENTS = """\
+-# Shop
+-
+-Python 3.12 service for checkout.
+-
+-## Testing
+-
+-Run `uv run pytest` before every commit.
+-
+-```bash
+-# not a heading
+-uv run pytest -q
+-```
+-
+-## Style
+-
+-Prices are integers in cents.
+-"""
+-
+-ADR_OK = "# ADR 0001: Store prices in cents\n\n- Status: Accepted\n\nFloats lose cents.\n"
+-ADR_OLD = "# ADR 0002: Store prices as floats\n\n- **Status:** Superseded by 0001\n"
+-
+-
+-@pytest.fixture
+-def repo(tmp_path: Path) -> Path:
+-    root = tmp_path / "shop"
+-    (root / "docs" / "adr").mkdir(parents=True)
+-    (root / "AGENTS.md").write_text(AGENTS)
+-    (root / "docs" / "adr" / "0001-cents.md").write_text(ADR_OK)
+-    (root / "docs" / "adr" / "0002-floats.md").write_text(ADR_OLD)
+-    (root / "app.py").write_text("def price():\n    return 1\n")
+-    return root
+-
+-
+-@pytest.fixture
+-def core(tmp_path: Path, repo: Path) -> Core:
+-    c = Core.open(Settings(home=tmp_path / "home"))
+-    c.projects.init_project(repo)
+-    c.index.index_project(repo, NO_GIT)
+-    yield c  # type: ignore[misc]
+-    c.close()
+-
+-
+-def digest(root: Path) -> str:
+-    h = hashlib.sha256()
+-    for p in sorted(root.rglob("*")):
+-        if p.is_file():
+-            h.update(str(p.relative_to(root)).encode() + p.read_bytes())
+-    return h.hexdigest()
+-
+-
+-def imported(core: Core, repo: Path) -> dict[str, object]:
+-    return {m.title: m for m in core.memory.list_memories(repo, MemoryFilter(tags=["imported"]))}
+-
+-
+-def test_split_sections_ignores_headings_inside_code_fences() -> None:
+-    sections = split_sections("AGENTS.md", AGENTS)
+-    assert [s.key for s in sections] == ["shop", "testing", "style"]
+-    assert "# not a heading" in sections[1].body
+-
+-
+-def test_import_reads_files_labels_them_and_never_writes(core: Core, repo: Path) -> None:
+-    before = digest(repo)
+-    report = core.memory_import.run(repo)
+-    assert digest(repo) == before
+-    assert report.files == ["AGENTS.md", "docs/adr/0001-cents.md", "docs/adr/0002-floats.md"]
+-    assert any("0002-floats.md: superseded" in s for s in report.skipped)
+-    memories = imported(core, repo)
+-    assert set(memories) == {
+-        "AGENTS.md: Shop",
+-        "AGENTS.md: Testing",
+-        "AGENTS.md: Style",
+-        "ADR 0001: Store prices in cents",
+-    }
+-    testing = memories["AGENTS.md: Testing"]
+-    assert testing.kind is MemoryKind.INSTRUCTION  # type: ignore[attr-defined]
+-    assert testing.confidence is Confidence.ASSERTED  # type: ignore[attr-defined]
+-    assert testing.provenance.source_type is SourceType.SYSTEM  # type: ignore[attr-defined]
+-    assert testing.provenance.source_ref == "import:AGENTS.md#testing"  # type: ignore[attr-defined]
+-    assert [a.path for a in testing.anchors] == ["AGENTS.md"]  # type: ignore[attr-defined]
+-    adr = memories["ADR 0001: Store prices in cents"]
+-    assert adr.kind is MemoryKind.DECISION  # type: ignore[attr-defined]
+-
+-
+-def test_reimport_is_idempotent_and_follows_edits(core: Core, repo: Path) -> None:
+-    core.memory_import.run(repo)
+-    again = core.memory_import.run(repo)
+-    assert (again.added, again.updated, again.retracted, again.unchanged) == ([], [], [], 4)
+-
+-    (repo / "AGENTS.md").write_text(
+-        AGENTS.replace("integers in cents", "integers in cents, never floats")
+-        .replace("## Testing\n\nRun `uv run pytest` before every commit.\n", "")
+-        .replace("```bash\n# not a heading\nuv run pytest -q\n```\n", "")
+-    )
+-    core.index.refresh(repo)
+-    preview = core.memory_import.run(repo, dry_run=True)
+-    assert preview.updated == ["AGENTS.md: Style"]
+-    assert preview.retracted == ["AGENTS.md: Testing"]
+-    assert "AGENTS.md: Testing" in imported(core, repo)  # dry run changed nothing
+-
+-    core.memory_import.run(repo)
+-    memories = imported(core, repo)
+-    assert "AGENTS.md: Testing" not in memories
+-    assert "never floats" in memories["AGENTS.md: Style"].body  # type: ignore[attr-defined]
+-    old = core.memory.list_memories(
+-        repo, MemoryFilter(statuses=[MemoryStatus.SUPERSEDED, MemoryStatus.RETRACTED])
+-    )
+-    assert {m.status for m in old} == {MemoryStatus.SUPERSEDED, MemoryStatus.RETRACTED}
+-
+-
+-def test_imported_memories_reach_context_packages(core: Core, repo: Path) -> None:
+-    core.memory_import.run(repo)
+-    package = core.search.context(repo, "prices in cents")
+-    assert any("cents" in m.memory.title for m in package.memories)
+-
+-
+-def test_cli_import(repo: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+-    monkeypatch.setenv("BITROOT_HOME", str(tmp_path / "cli-home"))
+-    monkeypatch.chdir(repo)
+-    runner = CliRunner()
+-    assert runner.invoke(app, ["init"]).exit_code == 0
+-    assert runner.invoke(app, ["index"]).exit_code == 0
+-    out = runner.invoke(app, ["memory", "import", "--dry-run"])
+-    assert out.exit_code == 0, out.output
+-    assert "Would import: 4 new" in out.output
+-    data = json.loads(runner.invoke(app, ["memory", "import", "--json"]).output)
+-    assert len(data["added"]) == 4 and data["dry_run"] is False
++PLACEHOLDER
+diff --git a/tests/test_memory_import_url.py b/tests/test_memory_import_url.py
+new file mode 100644
+index 0000000..2968411
+--- /dev/null
++++ b/tests/test_memory_import_url.py
+@@ -0,0 +1,56 @@
++"""`bitroot memory import URL`: rules files fetched from a URL."""
++
++from __future__ import annotations
++
++import json
++from pathlib import Path
++
++import pytest
++from typer.testing import CliRunner
++
++from bitroot.interfaces.cli import memory as memory_cli
++from bitroot.interfaces.cli.app import app
++
++URL = "https://example.com/team/AGENTS.md"
++RULES = "## Style\n\nUse cents.\n\n## Testing\n\nRun pytest.\n"
++
++
++def _setup(repo: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> CliRunner:
++    monkeypatch.setenv("BITROOT_HOME", str(tmp_path / "cli-home"))
++    monkeypatch.chdir(repo)
++    runner = CliRunner()
++    assert runner.invoke(app, ["init"]).exit_code == 0
++    assert runner.invoke(app, ["index"]).exit_code == 0
++    return runner
++
++
++def test_import_url_adds_updates_and_retracts_only_its_own(
++    repo: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    (repo / "AGENTS.md").write_text("## Local\n\nLocal rule.\n")
++    runner = _setup(repo, tmp_path, monkeypatch)
++    assert runner.invoke(app, ["index"]).exit_code == 0
++    text = {"value": RULES}
++    monkeypatch.setattr(memory_cli, "fetch_text", lambda url: text["value"])
++
++    assert runner.invoke(app, ["memory", "import"]).exit_code == 0
++    first = json.loads(runner.invoke(app, ["memory", "import", URL, "--json"]).output)
++    assert len(first["added"]) == 2 and first["files"] == [URL]
++
++    again = json.loads(runner.invoke(app, ["memory", "import", URL, "--json"]).output)
++    assert again["unchanged"] == 2 and not again["added"]
++
++    # Plain import must not retract the URL's memories, nor URL import the local ones.
++    plain = json.loads(runner.invoke(app, ["memory", "import", "--json"]).output)
++    assert plain["retracted"] == []
++
++    text["value"] = "## Style\n\nUse cents, never floats.\n"
++    changed = json.loads(runner.invoke(app, ["memory", "import", URL, "--json"]).output)
++    assert len(changed["updated"]) == 1 and len(changed["retracted"]) == 1
++
++
++def test_import_url_rejects_non_http(
++    repo: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    runner = _setup(repo, tmp_path, monkeypatch)
++    assert runner.invoke(app, ["memory", "import", "file:///etc/passwd"]).exit_code != 0

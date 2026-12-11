@@ -1,0 +1,67 @@
+ apps/api/plane/api/urls/work_item.py |  6 ++++++
+ apps/api/plane/api/views/__init__.py |  1 +
+ apps/api/plane/api/views/issue.py    | 40 ++++++++++++++++++++++++++++++++++++
+ 3 files changed, 47 insertions(+)
+diff --git a/apps/api/plane/api/urls/work_item.py b/apps/api/plane/api/urls/work_item.py
+index 1a1704f277..7e249b702c 100644
+--- a/apps/api/plane/api/urls/work_item.py
++++ b/apps/api/plane/api/urls/work_item.py
+@@ -20,0 +21 @@ from plane.api.views import (
++    ProjectBlockedIssueListAPIEndpoint,
+@@ -153,0 +155,5 @@ new_url_patterns = [
++    path(
++        "workspaces/<str:slug>/projects/<uuid:project_id>/work-items/blocked/",
++        ProjectBlockedIssueListAPIEndpoint.as_view(http_method_names=["get"]),
++        name="work-item-blocked-list",
++    ),
+diff --git a/apps/api/plane/api/views/__init__.py b/apps/api/plane/api/views/__init__.py
+index 5e4660a7b2..5318582dda 100644
+--- a/apps/api/plane/api/views/__init__.py
++++ b/apps/api/plane/api/views/__init__.py
+@@ -33,0 +34 @@ from .issue import (
++    ProjectBlockedIssueListAPIEndpoint,
+diff --git a/apps/api/plane/api/views/issue.py b/apps/api/plane/api/views/issue.py
+index abfbd5acad..29493fc47b 100644
+--- a/apps/api/plane/api/views/issue.py
++++ b/apps/api/plane/api/views/issue.py
+@@ -2314,0 +2315,40 @@ class IssueSearchEndpoint(BaseAPIView):
++class ProjectBlockedIssueListAPIEndpoint(BaseAPIView):
++    """List open issues of a project that are blocked by another still-open issue"""
++
++    serializer_class = IssueSerializer
++    model = Issue
++    permission_classes = [ProjectEntityPermission]
++    use_read_replica = True
++
++    def get(self, request, slug, project_id):
++        open_groups = ["backlog", "unstarted", "started"]
++        # issue_id is blocked by related_issue_id
++        open_blockers = IssueRelation.objects.filter(
++            issue_id=OuterRef("pk"),
++            relation_type="blocked_by",
++            deleted_at__isnull=True,
++            related_issue__deleted_at__isnull=True,
++            related_issue__archived_at__isnull=True,
++            related_issue__is_draft=False,
++            related_issue__state__group__in=open_groups,
++        )
++        issues = (
++            Issue.issue_objects.filter(
++                workspace__slug=slug,
++                project_id=project_id,
++                state__group__in=open_groups,
++            )
++            .filter(Exists(open_blockers))
++            .select_related("project", "workspace", "state", "parent")
++            .prefetch_related("assignees", "labels")
++            .order_by(request.GET.get("order_by", "-created_at"))
++        )
++        return self.paginate(
++            request=request,
++            queryset=issues,
++            on_results=lambda issues: IssueSerializer(
++                issues, many=True, fields=self.fields, expand=self.expand
++            ).data,
++        )
++
++

@@ -1,0 +1,44 @@
+........................................................................ [ 19%]
+........................................................................ [ 39%]
+.............................F.......................................... [ 59%]
+........................................................................ [ 79%]
+........................................................................ [ 98%]
+....                                                                     [100%]
+=================================== FAILURES ===================================
+______________ test_pinned_memory_leads_briefings_until_unpinned _______________
+
+core = <bitroot.core.Core object at 0x10b5b6ea0>
+repo = PosixPath('/private/var/folders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-626/test_pinned_memory_leads_brief0/sample-repo')
+
+    def test_pinned_memory_leads_briefings_until_unpinned(core: Core, repo: Path) -> None:
+        core.projects.init_project(repo)
+        core.index.index_project(repo, ScanOptions(use_git=False))
+        main = repo / "src" / "main.py"
+    
+        def add(title: str, anchors: list[AnchorSpec] | None = None) -> str:
+            return core.memory.add(
+                repo,
+                NewMemory(
+                    MemoryKind.NOTE, title, "", Provenance(SourceType.HUMAN, "me"),
+                    anchors=anchors or [],
+                ),
+            ).id  # fmt: skip
+    
+        relevant = add("Print greetings to stdout", [AnchorSpec(main)])
+        unrelated = add("Invoices close on the last business day")
+        task = "print greetings stdout"
+    
+        assert [m.memory.id for m in core.search.context(repo, task).memories] == [relevant]
+    
+        pinned = core.memory.set_pinned(repo, unrelated, True)
+        assert pinned.pinned
+        package = core.search.context(repo, task)
+        assert [m.memory.id for m in package.memories] == [unrelated, relevant]
+>       assert package.memories[0].why_included == "pinned"
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'ContextMemory' object has no attribute 'why_included'
+
+tests/test_memory.py:378: AttributeError
+=========================== short test summary info ============================
+FAILED tests/test_memory.py::test_pinned_memory_leads_briefings_until_unpinned
+1 failed, 363 passed in 20.34s

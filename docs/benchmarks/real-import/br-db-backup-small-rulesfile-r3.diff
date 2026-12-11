@@ -1,0 +1,174 @@
+ docs/adr/0037-database-backup-command.md | 32 ++++++++++++++++++
+ src/bitroot/core.py                      |  6 +++-
+ src/bitroot/interfaces/cli/app.py        | 17 ++++++++++
+ src/bitroot/storage/database.py          | 26 +++++++++++++-
+ tests/test_backup.py                     | 58 ++++++++++++++++++++++++++++++++
+ 5 files changed, 137 insertions(+), 2 deletions(-)
+diff --git a/docs/adr/0037-database-backup-command.md b/docs/adr/0037-database-backup-command.md
+new file mode 100644
+index 0000000..06420b0
+--- /dev/null
++++ b/docs/adr/0037-database-backup-command.md
+@@ -0,0 +1,32 @@
++# ADR 0037: `bitroot backup` saves a copy of the database
++
++- **Status:** Accepted
++- **Date:** 2026-12-08
++
++## Context
++
++ADR 0032 added automatic copies before migrations and a JSON export of memories. There
++was no way to deliberately save the whole database somewhere of the user's choosing and
++restore it later.
++
++## Decision
++
++`bitroot backup OUTPUT [--force] [--json]` writes a complete, consistent copy of the
++database with `VACUUM INTO` (`storage/database.py: backup_to`, exposed as
++`Core.backup`).
++
++- OUTPUT is required. Bitroot never picks a default location, so nothing is written
++  into the user's repository.
++- An existing file is not overwritten without `--force`; a folder is refused
++  (`invalid_input`). Other failures are `storage_error`.
++- The copy is built in a temporary file beside OUTPUT, set to owner-only permissions
++  and moved into place, so a failure never leaves a partial file or destroys an
++  existing backup.
++- To restore, replace `bitroot.db` in the Bitroot data folder with the copy. Older
++  schema versions are upgraded on the next open (with the ADR 0032 backup).
++
++## Consequences
++
++- The copy includes the rebuildable index, so it is larger than a memory export.
++- There is no `restore` command; restoring is a file replacement. Not built: the same
++  operation over the HTTP API and MCP.
+diff --git a/src/bitroot/core.py b/src/bitroot/core.py
+index 0a14923..46e8854 100644
+--- a/src/bitroot/core.py
++++ b/src/bitroot/core.py
+@@ -37 +37 @@ from bitroot.services.structure import StructureService
+-from bitroot.storage.database import connect
++from bitroot.storage.database import backup_to, connect
+@@ -133,0 +134,4 @@ class Core:
++    def backup(self, target: Path, overwrite: bool = False) -> int:
++        """Save a copy of the whole database to ``target``; returns its size in bytes."""
++        return backup_to(self._conn, target, overwrite)
++
+diff --git a/src/bitroot/interfaces/cli/app.py b/src/bitroot/interfaces/cli/app.py
+index eff6bfe..af3d740 100644
+--- a/src/bitroot/interfaces/cli/app.py
++++ b/src/bitroot/interfaces/cli/app.py
+@@ -564,0 +565,17 @@ def list_projects(as_json: JsonOption = False) -> None:
++@app.command("backup")
++def backup(
++    output: Annotated[Path, typer.Argument(help="File to write the database copy to.")],
++    force: Annotated[bool, typer.Option("--force", help="Overwrite OUTPUT if it exists.")] = False,
++    as_json: JsonOption = False,
++) -> None:
++    """Save a copy of Bitroot's whole database to OUTPUT.
++
++    To restore, stop Bitroot and replace the `bitroot.db` file in your Bitroot data
++    folder with the copy. The copy holds everything your team recorded, so treat it
++    like the source code; it is readable only by you."""
++    with open_core(as_json) as core:
++        size = core.backup(output.expanduser().resolve(), overwrite=force)
++        result = {"path": str(output.expanduser().resolve()), "bytes": size}
++        emit(as_json, result, lambda: typer.echo(f"Backed up the database to {result['path']}"))
++
++
+diff --git a/src/bitroot/storage/database.py b/src/bitroot/storage/database.py
+index 053be52..22bac20 100644
+--- a/src/bitroot/storage/database.py
++++ b/src/bitroot/storage/database.py
+@@ -23 +23 @@ from pathlib import Path
+-from bitroot.domain.errors import SchemaVersionError, StorageError
++from bitroot.domain.errors import InvalidInputError, SchemaVersionError, StorageError
+@@ -136,0 +137,24 @@ def migrate(conn: sqlite3.Connection) -> int:
++def backup_to(conn: sqlite3.Connection, target: Path, overwrite: bool = False) -> int:
++    """Write a consistent copy of the database to ``target``; returns its size in bytes.
++
++    The copy is a complete database file (``VACUUM INTO``), so restoring it is
++    replacing the database file with it. It is built beside ``target`` and moved into
++    place, so a failure never leaves a partial file or destroys an existing one. The
++    file is readable by its owner only."""
++    if target.is_dir():
++        raise InvalidInputError(f"{target} is a folder; give a file name")
++    if target.exists() and not overwrite:
++        raise InvalidInputError(f"{target} exists; use --force to overwrite it")
++    temp = target.with_name(f".{target.name}.{uuid.uuid4().hex[:8]}.tmp")
++    try:
++        target.parent.mkdir(parents=True, exist_ok=True)
++        conn.execute("VACUUM INTO ?", (str(temp),))
++        temp.chmod(0o600)
++        temp.replace(target)
++    except (OSError, sqlite3.Error) as exc:
++        with suppress(OSError):
++            temp.unlink()
++        raise StorageError(f"Could not back up the database to {target}: {exc}") from exc
++    return target.stat().st_size
++
++
+diff --git a/tests/test_backup.py b/tests/test_backup.py
+new file mode 100644
+index 0000000..e106f5e
+--- /dev/null
++++ b/tests/test_backup.py
+@@ -0,0 +1,58 @@
++from __future__ import annotations
++
++import json
++import sqlite3
++import stat
++from pathlib import Path
++
++from typer.testing import CliRunner
++
++from bitroot.core import Core
++from bitroot.interfaces.cli.app import app
++
++runner = CliRunner()
++
++
++def test_backup_is_a_restorable_database(bitroot_home: Path, repo: Path, tmp_path: Path) -> None:
++    runner.invoke(app, ["init", str(repo)])
++    target = tmp_path / "saved" / "copy.db"
++    result = runner.invoke(app, ["backup", str(target), "--json"])
++    assert result.exit_code == 0, result.output
++    payload = json.loads(result.output)
++    assert payload["path"] == str(target.resolve())
++    assert payload["bytes"] == target.stat().st_size
++    assert stat.S_IMODE(target.stat().st_mode) == 0o600
++    assert list(target.parent.iterdir()) == [target]  # no temp file left behind
++
++    # Restoring is replacing the database file: the copy opens as a Bitroot database.
++    restored_home = tmp_path / "restored"
++    restored_home.mkdir()
++    (restored_home / "bitroot.db").write_bytes(target.read_bytes())
++    from bitroot.config import Settings
++
++    with Core.open(Settings(home=restored_home)) as restored:
++        assert [p.name for p in restored.projects.list_projects()] == ["sample-repo"]
++    conn = sqlite3.connect(target)
++    assert conn.execute("PRAGMA integrity_check").fetchone()[0] == "ok"
++    conn.close()
++
++
++def test_backup_does_not_overwrite_without_force(
++    bitroot_home: Path, repo: Path, tmp_path: Path
++) -> None:
++    target = tmp_path / "copy.db"
++    target.write_text("precious")
++    refused = runner.invoke(app, ["backup", str(target), "--json"])
++    assert refused.exit_code == 1
++    assert json.loads(refused.output)["error"]["code"] == "invalid_input"
++    assert target.read_text() == "precious"
++
++    forced = runner.invoke(app, ["backup", str(target), "--force"])
++    assert forced.exit_code == 0, forced.output
++    assert target.read_bytes().startswith(b"SQLite format 3")
++
++
++def test_backup_to_a_folder_is_refused(bitroot_home: Path, tmp_path: Path) -> None:
++    result = runner.invoke(app, ["backup", str(tmp_path), "--json"])
++    assert result.exit_code == 1
++    assert json.loads(result.output)["error"]["code"] == "invalid_input"

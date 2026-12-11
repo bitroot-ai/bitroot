@@ -1,0 +1,83 @@
+ apps/api/plane/app/urls/issue.py       |  6 ++++
+ apps/api/plane/app/views/__init__.py   |  1 +
+ apps/api/plane/app/views/issue/base.py | 55 ++++++++++++++++++++++++++++++++++
+ 3 files changed, 62 insertions(+)
+diff --git a/apps/api/plane/app/urls/issue.py b/apps/api/plane/app/urls/issue.py
+index 436d227705..5f5c9fbd81 100644
+--- a/apps/api/plane/app/urls/issue.py
++++ b/apps/api/plane/app/urls/issue.py
+@@ -17,0 +18 @@ from plane.app.views import (
++    StaleIssueListEndpoint,
+@@ -41,0 +43,5 @@ urlpatterns = [
++    path(
++        "workspaces/<str:slug>/projects/<uuid:project_id>/issues/stale/",
++        StaleIssueListEndpoint.as_view(),
++        name="project-issue-stale",
++    ),
+diff --git a/apps/api/plane/app/views/__init__.py b/apps/api/plane/app/views/__init__.py
+index 84f7872ec8..3a6e881aeb 100644
+--- a/apps/api/plane/app/views/__init__.py
++++ b/apps/api/plane/app/views/__init__.py
+@@ -119,0 +120 @@ from .issue.base import (
++    StaleIssueListEndpoint,
+diff --git a/apps/api/plane/app/views/issue/base.py b/apps/api/plane/app/views/issue/base.py
+index 3b8b05a6a2..5aeced7ad0 100644
+--- a/apps/api/plane/app/views/issue/base.py
++++ b/apps/api/plane/app/views/issue/base.py
+@@ -7,0 +8 @@ import json
++from datetime import timedelta
+@@ -204,0 +206,54 @@ class IssueListEndpoint(BaseAPIView):
++        return Response(issues, status=status.HTTP_200_OK)
++
++
++class StaleIssueListEndpoint(BaseAPIView):
++    """Open issues in a project that have not been updated in the last N days (default 30)."""
++
++    STALE_DAYS = 30
++
++    @allow_permission([ROLE.ADMIN, ROLE.MEMBER, ROLE.GUEST])
++    def get(self, request, slug, project_id):
++        try:
++            days = int(request.GET.get("days", self.STALE_DAYS))
++            if days < 0:
++                raise ValueError
++        except (TypeError, ValueError):
++            return Response({"error": "days must be a non-negative integer"}, status=status.HTTP_400_BAD_REQUEST)
++
++        cutoff = timezone.now() - timedelta(days=days)
++
++        # Open = state not in completed/cancelled groups
++        queryset = (
++            Issue.issue_objects.filter(
++                workspace__slug=slug,
++                project_id=project_id,
++                updated_at__lt=cutoff,
++                state__deleted_at__isnull=True,
++            )
++            .exclude(state__group__in=["completed", "cancelled"])
++        )
++
++        # Restrict guests without full feature access to issues they created
++        if ProjectMember.objects.filter(
++            workspace__slug=slug,
++            project_id=project_id,
++            member=request.user,
++            role=ROLE.GUEST.value,
++            is_active=True,
++            project__guest_view_all_features=False,
++        ).exists():
++            queryset = queryset.filter(created_by=request.user)
++
++        queryset = queryset.order_by("updated_at")
++
++        issues = queryset.values(
++            "id",
++            "name",
++            "state_id",
++            "priority",
++            "sequence_id",
++            "project_id",
++            "created_at",
++            "updated_at",
++        )
++        issues = user_timezone_converter(issues, ["created_at", "updated_at"], request.user.user_timezone)

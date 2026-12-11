@@ -1,0 +1,165 @@
+ src/bitroot/interfaces/cli/app.py |  8 ++++
+ src/bitroot/updates.py            | 88 +++++++++++++++++++++++++++++++++++++++
+ tests/conftest.py                 |  6 +++
+ tests/test_updates.py             | 35 ++++++++++++++++
+ 4 files changed, 137 insertions(+)
+diff --git a/src/bitroot/interfaces/cli/app.py b/src/bitroot/interfaces/cli/app.py
+index eff6bfe..cbcb16f 100644
+--- a/src/bitroot/interfaces/cli/app.py
++++ b/src/bitroot/interfaces/cli/app.py
+@@ -34,0 +35 @@ from bitroot.services.search import render_markdown
++from bitroot.updates import available_update
+@@ -188,0 +190,7 @@ def status(path: PathArgument = Path("."), as_json: JsonOption = False) -> None:
++            newer = available_update(__version__, core.settings.home)
++            if newer:
++                typer.secho(
++                    f"Update:     Bitroot {newer} is available (you have {__version__}). "
++                    "Re-run the installer to upgrade.",
++                    fg=typer.colors.YELLOW,
++                )
+diff --git a/src/bitroot/updates.py b/src/bitroot/updates.py
+new file mode 100644
+index 0000000..6f61222
+--- /dev/null
++++ b/src/bitroot/updates.py
+@@ -0,0 +1,88 @@
++"""Check whether a newer Bitroot release exists.
++
++The check is best-effort: it asks a small JSON endpoint (``{"version": "x.y.z"}``)
++for the latest release, caches the answer under the Bitroot home for a day, uses a
++short timeout, and never raises. Set ``BITROOT_UPDATE_CHECK=off`` to disable it.
++"""
++
++from __future__ import annotations
++
++import json
++import os
++import re
++import time
++import urllib.request
++from collections.abc import Mapping
++from pathlib import Path
++
++UPDATE_CHECK_ENV_VAR = "BITROOT_UPDATE_CHECK"
++UPDATE_URL_ENV_VAR = "BITROOT_UPDATE_URL"
++DEFAULT_UPDATE_URL = "https://bitroot-delta.vercel.app/latest.json"
++CACHE_FILENAME = "update-check.json"
++CACHE_TTL_SECONDS = 24 * 60 * 60
++TIMEOUT_SECONDS = 1.5
++
++
++def is_update_check_enabled(env: Mapping[str, str] | None = None) -> bool:
++    env = os.environ if env is None else env
++    return env.get(UPDATE_CHECK_ENV_VAR, "").strip().lower() not in {"off", "0", "false", "no"}
++
++
++def parse_version(text: str) -> tuple[tuple[int, ...], bool] | None:
++    """Return (numbers, is_final) for a version like ``1.2.3`` or ``0.1.0.dev0``."""
++    match = re.match(r"^v?(\d+(?:\.\d+)*)(.*)$", text.strip())
++    if not match:
++        return None
++    numbers = tuple(int(n) for n in match.group(1).split("."))
++    return numbers, not match.group(2)
++
++
++def is_newer(latest: str, current: str) -> bool:
++    a, b = parse_version(latest), parse_version(current)
++    if a is None or b is None:
++        return False
++    (na, final_a), (nb, final_b) = a, b
++    width = max(len(na), len(nb))
++    na += (0,) * (width - len(na))
++    nb += (0,) * (width - len(nb))
++    # A final release is newer than a pre-release of the same number.
++    return (na, final_a) > (nb, final_b)
++
++
++def _fetch_latest(url: str) -> str | None:
++    request = urllib.request.Request(url, headers={"User-Agent": "bitroot-update-check"})  # noqa: S310
++    with urllib.request.urlopen(request, timeout=TIMEOUT_SECONDS) as response:  # noqa: S310
++        data = json.loads(response.read(65536))
++    version = data.get("version") if isinstance(data, dict) else None
++    return version if isinstance(version, str) else None
++
++
++def latest_version(home: Path, env: Mapping[str, str] | None = None) -> str | None:
++    """The latest released version, from the cache or the network; None if unknown."""
++    env = os.environ if env is None else env
++    cache = home / CACHE_FILENAME
++    try:
++        cached = json.loads(cache.read_text())
++        if time.time() - float(cached["checked_at"]) < CACHE_TTL_SECONDS:
++            version = cached.get("version")
++            return version if isinstance(version, str) else None
++    except (OSError, ValueError, KeyError, TypeError):
++        pass
++    try:
++        version = _fetch_latest(env.get(UPDATE_URL_ENV_VAR) or DEFAULT_UPDATE_URL)
++    except Exception:  # offline, bad response, anything: stay quiet
++        version = None
++    try:  # cache failures too, so an offline machine isn't slowed on every run
++        home.mkdir(parents=True, exist_ok=True)
++        cache.write_text(json.dumps({"checked_at": time.time(), "version": version}))
++    except OSError:
++        pass
++    return version
++
++
++def available_update(current: str, home: Path, env: Mapping[str, str] | None = None) -> str | None:
++    """The newer version to announce, or None."""
++    if not is_update_check_enabled(env):
++        return None
++    latest = latest_version(home, env)
++    return latest if latest and is_newer(latest, current) else None
+diff --git a/tests/conftest.py b/tests/conftest.py
+index 7a43886..423969b 100644
+--- a/tests/conftest.py
++++ b/tests/conftest.py
+@@ -20,0 +21,6 @@ def bitroot_home(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
++@pytest.fixture(autouse=True)
++def no_update_check(monkeypatch: pytest.MonkeyPatch) -> None:
++    """Tests never touch the network for the release check."""
++    monkeypatch.setenv("BITROOT_UPDATE_CHECK", "off")
++
++
+diff --git a/tests/test_updates.py b/tests/test_updates.py
+new file mode 100644
+index 0000000..27abd8d
+--- /dev/null
++++ b/tests/test_updates.py
+@@ -0,0 +1,35 @@
++from __future__ import annotations
++
++import json
++import time
++from pathlib import Path
++
++from bitroot.updates import available_update, is_newer
++
++
++def test_is_newer() -> None:
++    assert is_newer("0.2.0", "0.1.0")
++    assert is_newer("0.1.0", "0.1.0.dev0")
++    assert not is_newer("0.1.0", "0.1.0")
++    assert not is_newer("0.1.0.dev0", "0.1.0")
++    assert not is_newer("garbage", "0.1.0")
++
++
++def test_available_update_uses_fresh_cache(tmp_path: Path) -> None:
++    (tmp_path / "update-check.json").write_text(
++        json.dumps({"checked_at": time.time(), "version": "9.0.0"})
++    )
++    assert available_update("0.1.0", tmp_path, {}) == "9.0.0"
++    assert available_update("9.0.0", tmp_path, {}) is None
++
++
++def test_available_update_can_be_disabled(tmp_path: Path) -> None:
++    (tmp_path / "update-check.json").write_text(
++        json.dumps({"checked_at": time.time(), "version": "9.0.0"})
++    )
++    assert available_update("0.1.0", tmp_path, {"BITROOT_UPDATE_CHECK": "off"}) is None
++
++
++def test_unreachable_endpoint_is_silent(tmp_path: Path) -> None:
++    env = {"BITROOT_UPDATE_URL": "http://127.0.0.1:1/latest.json"}
++    assert available_update("0.1.0", tmp_path, env) is None

@@ -1,0 +1,30 @@
+........................................................................ [ 19%]
+........................................................................ [ 39%]
+........................................................................ [ 59%]
+........................................................................ [ 79%]
+................F....................................................... [ 99%]
+...                                                                      [100%]
+=================================== FAILURES ===================================
+______________ test_pinned_memory_leads_briefings_until_unpinned _______________
+
+core = <bitroot.core.Core object at 0x10f4a9160>
+shop = PosixPath('/private/var/folders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-577/test_pinned_memory_leads_brief0/shop')
+
+    def test_pinned_memory_leads_briefings_until_unpinned(core: Core, shop: Path) -> None:
+        add_memory(core, shop, "Refunds are asynchronous")
+        pinned = add_memory(core, shop, "Unrelated release checklist")
+        task = "refunds asynchronous"
+        assert "Unrelated release checklist" not in [
+            m.memory.title for m in core.search.context(shop, task).memories
+        ]
+    
+        assert core.memory.pin(shop, pinned).pinned
+        first = core.search.context(shop, task).memories[0]
+>       assert (first.memory.id, first.why_included) == (pinned, "pinned")
+                                 ^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'ContextMemory' object has no attribute 'why_included'
+
+tests/test_search.py:250: AttributeError
+=========================== short test summary info ============================
+FAILED tests/test_search.py::test_pinned_memory_leads_briefings_until_unpinned
+1 failed, 362 passed in 19.42s

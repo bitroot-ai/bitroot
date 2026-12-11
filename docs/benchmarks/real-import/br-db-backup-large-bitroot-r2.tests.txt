@@ -1,0 +1,20 @@
+........................................................................ [ 19%]
+........................................................................ [ 39%]
+........................................................................ [ 59%]
+........................................................................ [ 79%]
+...............................................................F........ [ 99%]
+...                                                                      [100%]
+=================================== FAILURES ===================================
+_______ test_backup_to_writes_a_restorable_copy_and_refuses_to_overwrite _______
+
+tmp_path = PosixPath('/private/var/folders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-589/test_backup_to_writes_a_restor0')
+
+    def test_backup_to_writes_a_restorable_copy_and_refuses_to_overwrite(tmp_path: Path) -> None:
+        conn = connect(tmp_path / "bitroot.db")
+>       conn.execute("INSERT INTO projects (name, root_path) VALUES ('kept', '/x')")
+E       sqlite3.IntegrityError: NOT NULL constraint failed: projects.id
+
+tests/test_storage.py:206: IntegrityError
+=========================== short test summary info ============================
+FAILED tests/test_storage.py::test_backup_to_writes_a_restorable_copy_and_refuses_to_overwrite
+1 failed, 362 passed in 19.10s

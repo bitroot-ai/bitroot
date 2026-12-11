@@ -1,0 +1,84 @@
+ src/bitroot/interfaces/cli/memory.py | 24 ++++++++++++++++++++++++
+ src/bitroot/services/memory.py       | 20 ++++++++++++++++++++
+ tests/test_memory.py                 | 21 +++++++++++++++++++++
+ 3 files changed, 65 insertions(+)
+diff --git a/src/bitroot/interfaces/cli/memory.py b/src/bitroot/interfaces/cli/memory.py
+index b2a9be5..4290d6b 100644
+--- a/src/bitroot/interfaces/cli/memory.py
++++ b/src/bitroot/interfaces/cli/memory.py
+@@ -278,0 +279,24 @@ def retract(
++@memory_app.command("merge")
++def merge(
++    keep_id: Annotated[str, typer.Argument(help="Memory to keep (id or unique prefix).")],
++    merge_id: Annotated[
++        str, typer.Argument(help="Memory to fold into the first; it is retracted.")
++    ],
++    author: AuthorOption = None,
++    project: ProjectOption = Path("."),
++    as_json: JsonOption = False,
++) -> None:
++    """Merge two memories: the second is retracted and points to the first, and the
++    first gains the second's anchors."""
++    with open_core(as_json) as core:
++        memory = core.memory.merge(project, keep_id, merge_id, _author(author))
++        emit(
++            as_json,
++            memory,
++            lambda: typer.echo(
++                f"Merged {merge_id} into {memory.id[:8]}: {memory.title} "
++                f"({len(memory.anchors)} anchors)"
++            ),
++        )
++
++
+diff --git a/src/bitroot/services/memory.py b/src/bitroot/services/memory.py
+index 9a9464f..64ae680 100644
+--- a/src/bitroot/services/memory.py
++++ b/src/bitroot/services/memory.py
+@@ -201,0 +202,20 @@ class MemoryService:
++    def merge(self, project_path: Path, keep_id: str, merge_id: str, actor: str) -> Memory:
++        """Fold ``merge_id`` into ``keep_id``: the second is retracted and points to the
++        first, and the first gains the second's anchors. Returns the kept memory."""
++        project = self._projects.find_project(project_path)
++        now = self._clock()
++        with transaction(self._conn):
++            keep = self._active(project, keep_id)
++            other = self._active(project, merge_id)
++            if keep.id == other.id:
++                raise InvalidInputError("Cannot merge a memory into itself")
++            combined = self._dedupe([*other.anchors, *keep.anchors])  # keep's win on a tie
++            self._memories.replace_anchors(keep.id, combined)
++            self._memories.set_status(
++                other.id, MemoryStatus.RETRACTED, now, superseded_by=keep.id
++            )
++            self._event(other.id, MemoryAction.RETRACTED, actor, now, f"merged into {keep.id}")
++            self._reindex(project, other.id)
++            self._reindex(project, keep.id)
++        return self.get(project_path, keep.id).memory
++
+diff --git a/tests/test_memory.py b/tests/test_memory.py
+index 74a1014..97d46c5 100644
+--- a/tests/test_memory.py
++++ b/tests/test_memory.py
+@@ -318,0 +319,21 @@ def test_retract_keeps_the_memory_and_requires_reason(core: Core, project: Path)
++def test_merge_retracts_second_and_combines_anchors(core: Core, project: Path) -> None:
++    service = project / "billing" / "service.py"
++    keep = core.memory.add(project, new("Keep", anchors=[AnchorSpec(service, "PaymentService.charge")]))
++    other = core.memory.add(
++        project,
++        new("Other", anchors=[AnchorSpec(project / "README.md"), AnchorSpec(service, "PaymentService.charge")]),
++    )
++    merged = core.memory.merge(project, keep.id, other.id, "ada")
++    assert sorted(a.label for a in merged.anchors) == sorted(
++        ["README.md", "billing/service.py::PaymentService.charge"]
++    )
++    old = core.memory.get(project, other.id)
++    assert old.memory.status is MemoryStatus.RETRACTED
++    assert old.memory.superseded_by == keep.id
++    assert old.events[-1].detail == f"merged into {keep.id}"
++    with pytest.raises(InvalidInputError):
++        core.memory.merge(project, keep.id, keep.id, "ada")
++    with pytest.raises(InvalidStateError):
++        core.memory.merge(project, keep.id, other.id, "ada")
++
++

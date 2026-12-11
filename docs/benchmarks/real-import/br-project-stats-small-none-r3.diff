@@ -1,0 +1,69 @@
+ src/bitroot/interfaces/cli/memory.py | 21 +++++++++++++++++++++
+ src/bitroot/services/memory.py       | 11 +++++++++++
+ src/bitroot/storage/memory.py        | 18 ++++++++++++++++++
+ 3 files changed, 50 insertions(+)
+diff --git a/src/bitroot/interfaces/cli/memory.py b/src/bitroot/interfaces/cli/memory.py
+index b2a9be5..ece95f3 100644
+--- a/src/bitroot/interfaces/cli/memory.py
++++ b/src/bitroot/interfaces/cli/memory.py
+@@ -226,0 +227,21 @@ def list_command(
++@memory_app.command("stats")
++def stats_command(project: ProjectOption = Path("."), as_json: JsonOption = False) -> None:
++    """Show how many memories the project has per kind and status, and the newest one."""
++    with open_core(as_json) as core:
++        result = core.memory.stats(project)
++
++        def render() -> None:
++            by_kind: dict[str, dict[str, int]] = result["by_kind"]  # type: ignore[assignment]
++            if not by_kind:
++                typer.echo("No memories. Record one with `bitroot memory add`.")
++                return
++            typer.echo(f"{result['total']} memories")
++            for kind, statuses in by_kind.items():
++                parts = ", ".join(f"{n} {s}" for s, n in statuses.items())
++                typer.echo(f"  {kind:<11} {sum(statuses.values()):>3}  ({parts})")
++            newest = result["newest_recorded_at"]
++            typer.echo(f"Newest recorded: {when(newest)}")  # type: ignore[arg-type]
++
++        emit(as_json, result, render)
++
++
+diff --git a/src/bitroot/services/memory.py b/src/bitroot/services/memory.py
+index 9a9464f..f3cb30a 100644
+--- a/src/bitroot/services/memory.py
++++ b/src/bitroot/services/memory.py
+@@ -274,0 +275,11 @@ class MemoryService:
++    def stats(self, project_path: Path) -> dict[str, object]:
++        """Memories per kind and status, and when the newest one was recorded."""
++        project = self._projects.find_project(project_path)
++        by_kind = self._memories.kind_status_counts(project.id)
++        newest = self._memories.newest_created_at(project.id)
++        return {
++            "total": sum(n for statuses in by_kind.values() for n in statuses.values()),
++            "by_kind": by_kind,
++            "newest_recorded_at": newest,
++        }
++
+diff --git a/src/bitroot/storage/memory.py b/src/bitroot/storage/memory.py
+index c3d081a..9c22725 100644
+--- a/src/bitroot/storage/memory.py
++++ b/src/bitroot/storage/memory.py
+@@ -165,0 +166,18 @@ class MemoryRepository:
++    def kind_status_counts(self, project_id: str) -> dict[str, dict[str, int]]:
++        """Memory counts as ``{kind: {status: count}}``."""
++        rows = self._conn.execute(
++            "SELECT kind, status, COUNT(*) FROM memories WHERE project_id = ? "
++            "GROUP BY kind, status ORDER BY kind, status",
++            (project_id,),
++        )
++        out: dict[str, dict[str, int]] = {}
++        for kind, status, n in rows:
++            out.setdefault(kind, {})[status] = int(n)
++        return out
++
++    def newest_created_at(self, project_id: str) -> datetime | None:
++        row = self._conn.execute(
++            "SELECT MAX(created_at) FROM memories WHERE project_id = ?", (project_id,)
++        ).fetchone()
++        return _dt(row[0])
++

@@ -1,0 +1,1189 @@
+{
+  "summary": {
+    "polar": {
+      "questions": 6,
+      "bitroot_hit@1": 1,
+      "bitroot_hit@3": 4,
+      "bitroot_hit@5": 4,
+      "bitroot_hit@10": 4,
+      "grep_hit@1": 1,
+      "grep_hit@3": 1,
+      "grep_hit@5": 1,
+      "grep_hit@10": 2,
+      "median_latency_s": 1.425
+    },
+    "excalidraw": {
+      "questions": 6,
+      "bitroot_hit@1": 4,
+      "bitroot_hit@3": 4,
+      "bitroot_hit@5": 4,
+      "bitroot_hit@10": 4,
+      "grep_hit@1": 3,
+      "grep_hit@3": 4,
+      "grep_hit@5": 4,
+      "grep_hit@10": 4,
+      "median_latency_s": 0.694
+    },
+    "nest": {
+      "questions": 6,
+      "bitroot_hit@1": 4,
+      "bitroot_hit@3": 5,
+      "bitroot_hit@5": 5,
+      "bitroot_hit@10": 5,
+      "grep_hit@1": 0,
+      "grep_hit@3": 2,
+      "grep_hit@5": 3,
+      "grep_hit@10": 3,
+      "median_latency_s": 0.99
+    },
+    "halo": {
+      "questions": 6,
+      "bitroot_hit@1": 0,
+      "bitroot_hit@3": 0,
+      "bitroot_hit@5": 0,
+      "bitroot_hit@10": 2,
+      "grep_hit@1": 2,
+      "grep_hit@3": 4,
+      "grep_hit@5": 4,
+      "grep_hit@10": 4,
+      "median_latency_s": 0.755
+    },
+    "ripgrep": {
+      "questions": 6,
+      "bitroot_hit@1": 0,
+      "bitroot_hit@3": 1,
+      "bitroot_hit@5": 1,
+      "bitroot_hit@10": 1,
+      "grep_hit@1": 3,
+      "grep_hit@3": 5,
+      "grep_hit@5": 5,
+      "grep_hit@10": 5,
+      "median_latency_s": 0.722
+    },
+    "all": {
+      "questions": 30,
+      "bitroot_hit@1": 9,
+      "bitroot_hit@3": 14,
+      "bitroot_hit@5": 14,
+      "bitroot_hit@10": 16,
+      "grep_hit@1": 9,
+      "grep_hit@3": 16,
+      "grep_hit@5": 17,
+      "grep_hit@10": 18,
+      "median_latency_s": 0.806
+    }
+  },
+  "questions": {
+    "polar": [
+      {
+        "aspect": "entry points",
+        "q": "Where is the FastAPI application created and its routers mounted?",
+        "expected": [
+          "server/polar/app.py",
+          "server/polar/api.py"
+        ],
+        "bitroot_files": [
+          "server/polar/app.py",
+          "server/polar/kit/versioning.py",
+          "server/polar/kit/routing.py",
+          "server/tests/auth/oauth2/test_router.py",
+          "sdk/python/tests/integrations/fastapi/test_dependency.py",
+          "sdk/generator/python/template/tests/integrations/fastapi/test_dependency.py",
+          "server/polar/member/endpoints.py",
+          "server/polar/customer_portal/endpoints/license_keys.py",
+          "server/polar/oauth2/endpoints/oauth2.py",
+          "server/polar/backoffice/impersonation/endpoints.py"
+        ],
+        "bitroot_rank": 1,
+        "bitroot_files_total": 14,
+        "latency_s": 2.862,
+        "routes": [
+          "GET /{client_secret} server/tests/observability/observability/test_instrumentation_smoke.py",
+          "POST /api/design-partner clients/apps/web/src/app/api/design-partner/route.ts",
+          "GET /api/homepage clients/apps/web/src/app/api/homepage/route.ts",
+          "GET /api/not-found clients/apps/web/src/app/api/not-found/route.ts",
+          "GET /api/og clients/apps/web/src/app/api/og/route.tsx"
+        ],
+        "grep_files": [
+          "sdk/generator/python/template/tests/integrations/fastapi/test_dependency.py",
+          "sdk/python/tests/integrations/fastapi/test_dependency.py",
+          "sdk/generator/python/template/README.md",
+          "sdk/python/README.md",
+          "clients/apps/web/src/components/Discounts/CreateDiscountModalContent.tsx",
+          "server/polar/member/endpoints.py",
+          "sdk/generator/tests/test_ir.py",
+          "clients/adapters/better-auth/README.md",
+          "clients/adapters/better-auth/src/__tests__/organization/hooks.test.ts",
+          "server/polar/customer_portal/endpoints/customer.py"
+        ],
+        "grep_rank": null
+      },
+      {
+        "aspect": "request flow",
+        "q": "What happens when a client creates a checkout session through the API?",
+        "expected": [
+          "server/polar/checkout/endpoints.py",
+          "server/polar/checkout/service.py"
+        ],
+        "bitroot_files": [
+          "server/tests/integrations/polar/test_service.py",
+          "server/polar/checkout/endpoints.py",
+          "server/polar/checkout/service.py",
+          "clients/apps/web/src/test-utils/checkout.tsx",
+          "server/tests/checkout/test_endpoints.py",
+          "sdk/cli-commands/src/checkout_links/create.ts",
+          "adr/0014-agent-auth-subject.md",
+          "docs/guides/laravel.mdx",
+          "clients/apps/web/src/components/Landing/integrate/Api.tsx",
+          "sdk/cli-commands/src/checkout_links/update.ts"
+        ],
+        "bitroot_rank": 2,
+        "bitroot_files_total": 12,
+        "latency_s": 1.381,
+        "routes": [
+          "POST /{id}/customer-session server/polar/organization/endpoints.py",
+          "POST /api/design-partner clients/apps/web/src/app/api/design-partner/route.ts",
+          "GET /api/homepage clients/apps/web/src/app/api/homepage/route.ts",
+          "GET /api/not-found clients/apps/web/src/app/api/not-found/route.ts",
+          "GET /api/og clients/apps/web/src/app/api/og/route.tsx"
+        ],
+        "grep_files": [
+          "clients/apps/web/src/test-utils/checkout.tsx",
+          "docs/features/checkout/session.mdx",
+          "clients/adapters/better-auth/src/__tests__/organization/integration.test.ts",
+          "clients/adapters/better-auth/src/__tests__/plugins/checkout.test.ts",
+          "clients/packages/checkout/README.md",
+          "clients/apps/web/src/components/Checkout/CheckoutConfirmation.tsx",
+          "server/polar/checkout/service.py",
+          "clients/apps/web/src/app/(checkout)/checkout/[clientSecret]/confirmation/page.tsx",
+          "clients/adapters/better-auth/src/plugins/checkout.ts",
+          "server/tests/checkout/test_endpoints.py"
+        ],
+        "grep_rank": 7
+      },
+      {
+        "aspect": "auth",
+        "q": "How does a request get authenticated?",
+        "expected": [
+          "server/polar/auth/middlewares.py",
+          "server/polar/auth/dependencies.py"
+        ],
+        "bitroot_files": [
+          "sdk/python/src/polar/v2026_04/services/customer_portal/customer_session.py",
+          "sdk/python/src/polar/v2026_10/services/customer_portal/customer_session.py",
+          "sdk/python/src/polar/v2027_01/services/customer_portal/customer_session.py",
+          "server/packages/sdk/src/polar_sdk/v2026_04/services/customer_portal/customer_session.py",
+          "server/packages/sdk/src/polar_sdk/v2026_10/services/customer_portal/customer_session.py",
+          "server/polar/customer_portal/auth/authentication_session.py",
+          "server/polar/auth/authentication_session.py",
+          "clients/apps/web/src/app/(main)/[organization]/portal/authenticate/AuthenticatePage.tsx",
+          "clients/apps/web/src/components/Settings/AuthenticationSettings.tsx",
+          "server/tests/auth/test_authentication_session.py"
+        ],
+        "bitroot_rank": null,
+        "bitroot_files_total": 10,
+        "latency_s": 1.444,
+        "routes": [
+          "GET /user server/polar/customer_portal/endpoints/customer_session.py",
+          "GET /me server/polar/user/endpoints.py",
+          "GET /me/organizations/{organization_id}/notification-settings server/polar/user/endpoints.py",
+          "GET /.well-known/apple-developer-merchantid-domain-association clients/apps/web/src/app/.well-known/apple-developer-merchantid-domain-association/route.tsx",
+          "GET /api/homepage clients/apps/web/src/app/api/homepage/route.ts"
+        ],
+        "grep_files": [
+          "clients/packages/cli/src/services/pull-request-comment.test.ts",
+          "clients/packages/cli/src/services/pull-request-comment.ts",
+          "server/polar/oauth2/requests.py",
+          "sdk/python/src/polar/v2026_04/services/customer_portal/customers.py",
+          "sdk/python/src/polar/v2026_10/services/customer_portal/customers.py",
+          "sdk/python/src/polar/v2027_01/services/customer_portal/customers.py",
+          "server/packages/sdk/src/polar_sdk/v2026_04/services/customer_portal/customers.py",
+          "server/packages/sdk/src/polar_sdk/v2026_10/services/customer_portal/customers.py",
+          "server/packages/sdk/src/polar_sdk/v2027_01/services/customer_portal/customers.py",
+          "sdk/python/src/polar/v2026_04/services/customer_portal/subscriptions.py"
+        ],
+        "grep_rank": null
+      },
+      {
+        "aspect": "data access",
+        "q": "How do services read and write the database: sessions and repositories?",
+        "expected": [
+          "server/polar/kit/repository/base.py",
+          "server/polar/postgres.py",
+          "server/polar/kit/db/postgres.py"
+        ],
+        "bitroot_files": [
+          "server/polar/reducer/service.py",
+          "server/polar/merchant_migration/service.py",
+          "server/tests/organization/test_service.py",
+          "clients/packages/cli/src/services/credentials.ts",
+          "clients/packages/cli/src/services/billing-config/generate/write.ts",
+          "server/polar/worker/_sqlalchemy.py",
+          "clients/packages/cli/src/services/agent-setup/skills.ts",
+          "server/polar/reducer/bucket_repository.py",
+          "server/polar/declarative_config/service.py",
+          "server/polar/billing_entry/repository.py"
+        ],
+        "bitroot_rank": null,
+        "bitroot_files_total": 14,
+        "latency_s": 1.499,
+        "routes": [
+          "GET /user/repositories server/polar/integrations/github_repository_benefit/endpoints.py",
+          "POST /notifications/read server/polar/notifications/endpoints.py",
+          "POST /{id}/customer-session server/polar/organization/endpoints.py"
+        ],
+        "grep_files": [
+          "clients/adapters/better-auth/README.md",
+          "clients/packages/cli/src/services/billing-config/generate/write.ts",
+          "clients/packages/cli/src/services/oauth.ts",
+          "clients/packages/cli/src/services/auth.test.ts",
+          "clients/packages/cli/src/utils/test-utils/services.ts",
+          "server/AGENTS.md",
+          "clients/packages/cli/src/services/billing-config/init.test.ts",
+          "clients/packages/cli/src/services/credentials.test.ts",
+          "dev/cli/commands/docker.py",
+          "sdk/python/src/polar/v2027_01/services/checkouts.py"
+        ],
+        "grep_rank": null
+      },
+      {
+        "aspect": "key modules",
+        "q": "How are background jobs enqueued and run by the worker?",
+        "expected": [
+          "server/polar/worker/_enqueue.py",
+          "server/polar/worker/__init__.py",
+          "server/polar/worker/run.py"
+        ],
+        "bitroot_files": [
+          "server/tests/scripts/test_reset_organizations_for_review.py",
+          "server/polar/worker/_enqueue.py",
+          "server/tests/worker/test_enqueue.py",
+          "server/tests/worker/test_enqueue_gate.py",
+          "server/tests/worker/test_debounce.py",
+          "server/tests/worker/test_runner.py",
+          "server/AGENTS.md",
+          "server/polar/worker/_runner.py",
+          ".agents/skills/local-environment/rules/payment-testing.md",
+          ".agents/skills/local-logs/SKILL.md"
+        ],
+        "bitroot_rank": 2,
+        "bitroot_files_total": 10,
+        "latency_s": 1.338,
+        "routes": [
+          "POST /{organization_id}/run-review-agent server/polar/backoffice/organizations_v2/endpoints.py",
+          "GET /enqueue server/polar/backoffice/tasks/endpoints.py",
+          "POST /enqueue server/polar/backoffice/tasks/endpoints.py"
+        ],
+        "grep_files": [
+          "server/polar/worker/_enqueue.py",
+          "server/tests/worker/test_runner.py",
+          "server/polar/worker/_runner.py",
+          "server/tests/worker/test_enqueue_gate.py",
+          "server/tests/worker/test_routing_broker.py",
+          "server/tests/scheduler/test_cron.py",
+          ".agents/skills/ship-safety/SKILL.md",
+          "server/docker/run_lambda_worker.sh",
+          ".agents/skills/local-logs/SKILL.md",
+          "server/tests/worker/test_aws_lambda.py"
+        ],
+        "grep_rank": 1
+      },
+      {
+        "aspect": "major decisions",
+        "q": "How are subscriptions renewed and cycled at the end of a billing period?",
+        "expected": [
+          "server/polar/subscription/service.py",
+          "server/polar/subscription/tasks.py"
+        ],
+        "bitroot_files": [
+          "server/polar/subscription/repository.py",
+          "server/tests/subscription/test_service_billing_intervals.py",
+          "server/polar/subscription/service.py",
+          "server/polar/backoffice/subscriptions/endpoints.py",
+          "server/tests/subscription/test_service_charge_preview.py",
+          "server/polar/observability/invariants/rules/subscriptions_current_period_end.py",
+          "server/polar/subscription/endpoints.py",
+          "server/polar/billing_entry/service.py",
+          "clients/apps/web/src/components/Subscriptions/UpdateSubscriptionBillingPeriodForm.tsx",
+          "server/polar/subscription/schemas.py"
+        ],
+        "bitroot_rank": 3,
+        "bitroot_files_total": 12,
+        "latency_s": 1.405,
+        "routes": [
+          "GET /{id}/update_billing_period_end server/polar/backoffice/subscriptions/endpoints.py",
+          "POST /{id}/update_billing_period_end server/polar/backoffice/subscriptions/endpoints.py",
+          "DELETE /{id}/subscription server/polar/organization/endpoints.py",
+          "GET /{id}/subscriptions/{subscription_id}/grant_benefits server/polar/backoffice/customers/endpoints.py",
+          "POST /{id}/subscriptions/{subscription_id}/grant_benefits server/polar/backoffice/customers/endpoints.py"
+        ],
+        "grep_files": [
+          "server/tests/observability/invariants/rules/test_subscriptions_current_period_end.py",
+          "clients/apps/web/src/components/Subscriptions/UpdateSubscriptionBillingPeriodForm.tsx",
+          "server/polar/backoffice/subscriptions/endpoints.py",
+          "sdk/typescript/src/2026-04/models.ts",
+          "sdk/typescript/src/2026-10/models.ts",
+          "sdk/typescript/src/2027-01/models.ts",
+          "sdk/python/src/polar/v2026_04/outputs.py",
+          "sdk/python/src/polar/v2026_10/outputs.py",
+          "sdk/python/src/polar/v2027_01/outputs.py",
+          "server/packages/sdk/src/polar_sdk/v2026_04/outputs.py"
+        ],
+        "grep_rank": null
+      }
+    ],
+    "excalidraw": [
+      {
+        "aspect": "entry points",
+        "q": "Where does the hosted app mount the React tree?",
+        "expected": [
+          "excalidraw-app/index.tsx",
+          "excalidraw-app/App.tsx"
+        ],
+        "bitroot_files": [
+          "packages/excalidraw/components/App.fonts.ts",
+          "packages/excalidraw/components/App.tsx",
+          "packages/excalidraw/components/App.host.ts",
+          "excalidraw-app/collab/Collab.tsx",
+          "packages/element/src/arrows/helpers.ts",
+          "packages/element/src/linearElementEditor.ts",
+          "packages/excalidraw/index.tsx",
+          "dev-docs/src/components/Homepage/index.tsx",
+          "README.md",
+          "packages/excalidraw/tests/hostAbstraction.test.tsx"
+        ],
+        "bitroot_rank": null,
+        "bitroot_files_total": 11,
+        "latency_s": 0.882,
+        "routes": [],
+        "grep_files": [
+          "packages/excalidraw/components/App.tsx",
+          "packages/excalidraw/CHANGELOG.md",
+          "packages/excalidraw/components/App.fonts.ts",
+          "excalidraw-app/collab/Collab.tsx",
+          "packages/excalidraw/components/App.viewport.ts",
+          "packages/excalidraw/hooks/useAppStateValue.ts",
+          "excalidraw-app/vite.config.mts",
+          "dev-docs/pnpm-lock.yaml",
+          "pnpm-lock.yaml",
+          "packages/excalidraw/types.ts"
+        ],
+        "grep_rank": null
+      },
+      {
+        "aspect": "key modules",
+        "q": "How are user actions registered and executed by the action manager?",
+        "expected": [
+          "packages/excalidraw/actions/manager.tsx",
+          "packages/excalidraw/actions/register.ts"
+        ],
+        "bitroot_files": [
+          "packages/excalidraw/actions/manager.tsx",
+          "packages/excalidraw/components/UserList.tsx",
+          "packages/excalidraw/actions/actionHistory.tsx",
+          "packages/excalidraw/components/Actions.tsx",
+          "packages/excalidraw/components/CommandPalette/CommandPalette.tsx",
+          "packages/excalidraw/components/App.tsx",
+          "packages/excalidraw/components/LayerUI.tsx",
+          "packages/excalidraw/types.ts",
+          "packages/excalidraw/tests/bucketFill.test.tsx",
+          "packages/excalidraw/tests/drawShape.test.tsx"
+        ],
+        "bitroot_rank": 1,
+        "bitroot_files_total": 11,
+        "latency_s": 0.681,
+        "routes": [],
+        "grep_files": [
+          "packages/excalidraw/actions/manager.tsx",
+          "packages/excalidraw/components/Actions.tsx",
+          "packages/excalidraw/components/App.tsx",
+          "packages/excalidraw/actions/actionDuplicateSelection.test.tsx",
+          "packages/excalidraw/components/OverwriteConfirm/OverwriteConfirmActions.tsx",
+          "packages/excalidraw/actions/actionProperties.tsx",
+          "packages/excalidraw/components/UserList.tsx",
+          "packages/excalidraw/components/LayerUI.tsx",
+          "packages/excalidraw/actions/actionAlign.tsx",
+          "packages/excalidraw/components/Actions.scss"
+        ],
+        "grep_rank": 1
+      },
+      {
+        "aspect": "request flow",
+        "q": "How is the scene rendered to the static and interactive canvases?",
+        "expected": [
+          "packages/excalidraw/renderer/staticScene.ts",
+          "packages/excalidraw/renderer/interactiveScene.ts",
+          "packages/excalidraw/scene/Renderer.ts"
+        ],
+        "bitroot_files": [
+          "packages/excalidraw/renderer/interactiveScene.ts",
+          "packages/excalidraw/components/canvases/InteractiveCanvas.tsx",
+          "packages/excalidraw/scene/Renderer.ts",
+          "packages/excalidraw/components/App.tsx",
+          "packages/excalidraw/scene/types.ts"
+        ],
+        "bitroot_rank": 1,
+        "bitroot_files_total": 5,
+        "latency_s": 0.685,
+        "routes": [],
+        "grep_files": [
+          "packages/excalidraw/renderer/interactiveScene.ts",
+          "packages/excalidraw/renderer/staticScene.ts",
+          "packages/excalidraw/types.ts",
+          "packages/excalidraw/components/canvases/InteractiveCanvas.tsx",
+          "packages/excalidraw/components/App.tsx",
+          "packages/excalidraw/scene/Renderer.ts",
+          "packages/excalidraw/components/canvases/StaticCanvas.tsx",
+          "packages/excalidraw/CHANGELOG.md",
+          "packages/excalidraw/tests/selection.test.tsx",
+          "packages/excalidraw/scene/export.ts"
+        ],
+        "grep_rank": 1
+      },
+      {
+        "aspect": "data access",
+        "q": "How is a collaboration room's scene saved to and loaded from Firebase?",
+        "expected": [
+          "excalidraw-app/data/firebase.ts"
+        ],
+        "bitroot_files": [
+          "excalidraw-app/data/firebase.ts",
+          "packages/excalidraw/wysiwyg/textWysiwyg.outside.test.tsx",
+          "excalidraw-app/collab/Collab.tsx",
+          "excalidraw-app/data/index.ts",
+          "excalidraw-app/App.tsx",
+          "packages/excalidraw/CHANGELOG.md"
+        ],
+        "bitroot_rank": 1,
+        "bitroot_files_total": 6,
+        "latency_s": 0.69,
+        "routes": [],
+        "grep_files": [
+          "excalidraw-app/data/firebase.ts",
+          "excalidraw-app/collab/Collab.tsx",
+          "excalidraw-app/App.tsx",
+          "packages/excalidraw/CHANGELOG.md",
+          "packages/excalidraw/locales/en.json",
+          "packages/excalidraw/locales/da-DK.json",
+          "packages/excalidraw/locales/nb-NO.json",
+          "packages/excalidraw/locales/nn-NO.json",
+          "packages/excalidraw/locales/sl-SI.json",
+          "excalidraw-app/tests/collab.test.tsx"
+        ],
+        "grep_rank": 1
+      },
+      {
+        "aspect": "auth",
+        "q": "How are collaboration payloads encrypted before they are sent?",
+        "expected": [
+          "packages/excalidraw/data/encryption.ts",
+          "excalidraw-app/collab/Portal.tsx"
+        ],
+        "bitroot_files": [
+          "excalidraw-app/collab/Collab.tsx",
+          "packages/excalidraw/types.ts",
+          "excalidraw-app/data/firebase.ts",
+          "packages/excalidraw/scene/export.ts",
+          "excalidraw-app/components/EncryptedIcon.tsx",
+          "excalidraw-app/data/index.ts",
+          "packages/excalidraw/CHANGELOG.md",
+          "packages/excalidraw/components/App.tsx",
+          "README.md",
+          "excalidraw-app/tests/collab.test.tsx"
+        ],
+        "bitroot_rank": 13,
+        "bitroot_files_total": 13,
+        "latency_s": 0.698,
+        "routes": [],
+        "grep_files": [
+          "packages/excalidraw/CHANGELOG.md",
+          "packages/excalidraw/components/App.tsx",
+          "packages/excalidraw/locales/en.json",
+          ".github/workflows/sentry-production.yml",
+          "excalidraw-app/sentry.ts",
+          "README.md",
+          "packages/excalidraw/locales/fr-FR.json",
+          "packages/excalidraw/locales/it-IT.json",
+          "dev-docs/docs/@excalidraw/excalidraw/api/utils/restore.mdx",
+          "packages/excalidraw/data/encode.ts"
+        ],
+        "grep_rank": null
+      },
+      {
+        "aspect": "major decisions",
+        "q": "How does undo and redo history record changes?",
+        "expected": [
+          "packages/history/src/history.ts",
+          "packages/history/src/store.ts",
+          "packages/history/src/delta.ts"
+        ],
+        "bitroot_files": [
+          "packages/history/src/history.ts",
+          "packages/excalidraw/components/Actions.tsx",
+          "packages/excalidraw/components/App.selection.ts",
+          "packages/history/src/delta.ts",
+          "packages/history/src/store.ts",
+          "packages/excalidraw/actions/actionHistory.tsx",
+          "packages/excalidraw/components/App.tsx",
+          "packages/excalidraw/CHANGELOG.md",
+          "packages/excalidraw/actions/types.ts",
+          "packages/excalidraw/components/CommandPalette/CommandPalette.tsx"
+        ],
+        "bitroot_rank": 1,
+        "bitroot_files_total": 11,
+        "latency_s": 0.736,
+        "routes": [],
+        "grep_files": [
+          "packages/excalidraw/tests/history.test.tsx",
+          "packages/history/src/history.ts",
+          "packages/excalidraw/tests/__snapshots__/history.test.tsx.snap",
+          "packages/history/src/delta.ts",
+          "packages/excalidraw/CHANGELOG.md",
+          "packages/excalidraw/components/App.tsx",
+          "packages/excalidraw/actions/actionHistory.tsx",
+          "packages/history/src/store.ts",
+          "packages/history/src/captureUpdate.ts",
+          "packages/history/package.json"
+        ],
+        "grep_rank": 2
+      }
+    ],
+    "nest": [
+      {
+        "aspect": "entry points",
+        "q": "What does NestFactory.create do to bootstrap an application?",
+        "expected": [
+          "packages/core/nest-factory.ts"
+        ],
+        "bitroot_files": [
+          "packages/core/nest-application-context.ts",
+          "packages/core/nest-factory.ts",
+          "packages/testing/testing-module.ts",
+          "packages/core/nest-application.ts",
+          "integration/http-adapters/src/adapters.ts",
+          "sample/11-swagger/src/main.ts",
+          "sample/31-graphql-federation-code-first/posts-application/src/main.ts",
+          "sample/31-graphql-federation-code-first/users-application/src/main.ts",
+          "sample/32-graphql-federation-schema-first/posts-application/src/main.ts",
+          "sample/32-graphql-federation-schema-first/users-application/src/main.ts"
+        ],
+        "bitroot_rank": 2,
+        "bitroot_files_total": 14,
+        "latency_s": 1.063,
+        "routes": [],
+        "grep_files": [
+          "integration/hooks/e2e/on-app-bootstrap.spec.ts",
+          "packages/core/nest-application.ts",
+          "packages/core/test/nest-application.spec.ts",
+          "packages/core/test/nest-factory.spec.ts",
+          "packages/core/test/nest-application-context.spec.ts",
+          "packages/core/nest-application-context.ts",
+          "packages/common/interfaces/hooks/on-application-bootstrap.interface.ts",
+          "packages/platform-fastify/test/adapters/fastify-adapter.spec.ts",
+          "packages/common/interfaces/http/http-server.interface.ts",
+          "integration/nest-application/sse/e2e/express.spec.ts"
+        ],
+        "grep_rank": null
+      },
+      {
+        "aspect": "key modules",
+        "q": "How does the injector resolve constructor dependencies of a provider?",
+        "expected": [
+          "packages/core/injector/injector.ts"
+        ],
+        "bitroot_files": [
+          "packages/core/injector/injector.ts",
+          "packages/core/errors/exceptions/invalid-provider.exception.ts",
+          "integration/injector/e2e/scoped-provider-dependencies.spec.ts",
+          "packages/core/injector/abstract-instance-resolver.ts",
+          "packages/core/router/router-explorer.ts",
+          "packages/core/injector/instance-wrapper.ts",
+          "packages/core/injector/module-ref.ts",
+          "packages/core/test/injector/injector.spec.ts"
+        ],
+        "bitroot_rank": 1,
+        "bitroot_files_total": 8,
+        "latency_s": 0.909,
+        "routes": [],
+        "grep_files": [
+          "packages/core/test/injector/injector.spec.ts",
+          "packages/core/injector/injector.ts",
+          "integration/injector/e2e/scoped-provider-dependencies.spec.ts",
+          "packages/core/test/injector/module-ref.spec.ts",
+          "packages/core/test/injector/lazy-module-loader/lazy-module-loader.spec.ts",
+          "integration/injector/e2e/request-scoped-forward-ref.spec.ts",
+          "packages/core/test/injector/instance-wrapper.spec.ts",
+          "packages/core/injector/instance-wrapper.ts",
+          "packages/core/injector/module-ref.ts",
+          "packages/core/test/injector/nested-transient-isolation.spec.ts"
+        ],
+        "grep_rank": 2
+      },
+      {
+        "aspect": "architecture",
+        "q": "How are modules scanned and inserted into the container?",
+        "expected": [
+          "packages/core/scanner.ts",
+          "packages/core/injector/container.ts"
+        ],
+        "bitroot_files": [
+          "packages/core/scanner.ts",
+          "packages/core/middleware/container.ts",
+          "packages/core/injector/container.ts",
+          "packages/core/injector/lazy-module-loader/lazy-module-loader.ts",
+          "packages/core/router/router-explorer.ts",
+          "packages/websockets/web-sockets-controller.ts",
+          "packages/core/test/scanner.spec.ts"
+        ],
+        "bitroot_rank": 1,
+        "bitroot_files_total": 7,
+        "latency_s": 0.986,
+        "routes": [],
+        "grep_files": [
+          "packages/core/test/injector/modules-container.spec.ts",
+          "packages/core/injector/container.ts",
+          "packages/core/scanner.ts",
+          "packages/core/test/middleware/container.spec.ts",
+          "packages/core/injector/modules-container.ts",
+          "packages/core/test/injector/container.spec.ts",
+          "packages/core/test/injector/lazy-module-loader/lazy-module-loader.spec.ts",
+          "packages/core/test/discovery/discoverable-meta-host-collection.spec.ts",
+          "packages/core/injector/lazy-module-loader/lazy-module-loader.ts",
+          "integration/hello-world/e2e/middleware-forward-ref-modules.spec.ts"
+        ],
+        "grep_rank": 2
+      },
+      {
+        "aspect": "request flow",
+        "q": "How are controller routes registered with the HTTP adapter?",
+        "expected": [
+          "packages/core/router/routes-resolver.ts",
+          "packages/core/router/router-explorer.ts"
+        ],
+        "bitroot_files": [
+          "packages/core/router/router-explorer.ts",
+          "packages/core/router/routes-resolver.ts",
+          "packages/core/adapters/http-adapter.ts",
+          "integration/http-adapters/src/request-route/request-route.module.ts",
+          "integration/http-adapters/src/route-params/route-params.module.ts",
+          "packages/platform-fastify/adapters/fastify-adapter.ts",
+          "packages/platform-express/adapters/express-adapter.ts",
+          "integration/http-adapters/e2e/trailing-slash-routes.spec.ts",
+          "integration/http-adapters/src/trailing-slash/trailing-slash.module.ts",
+          "packages/core/test/router/routes-resolver.spec.ts"
+        ],
+        "bitroot_rank": 1,
+        "bitroot_files_total": 10,
+        "latency_s": 1.004,
+        "routes": [
+          "GET /admin/:id packages/platform-node/test/router/node-router.spec.ts",
+          "GET /{*any} packages/platform-node/test/router/node-router.spec.ts",
+          "GET /users packages/platform-node/test/router/node-router.spec.ts",
+          "GET /users/:id/profile packages/platform-node/test/router/node-router.spec.ts",
+          "GET /:id packages/platform-node/test/router/node-router.spec.ts"
+        ],
+        "grep_files": [
+          "integration/http-adapters/e2e/wildcard-routes.spec.ts",
+          "integration/http-adapters/e2e/trailing-slash-routes.spec.ts",
+          "packages/core/adapters/http-adapter.ts",
+          "packages/common/interfaces/http/http-server.interface.ts",
+          "packages/platform-fastify/test/adapters/fastify-adapter.spec.ts",
+          "packages/platform-fastify/adapters/fastify-adapter.ts",
+          "packages/platform-express/test/adapters/express-adapter.spec.ts",
+          "integration/hello-world/e2e/middleware-global-prefix-split-routes.spec.ts",
+          "packages/platform-express/adapters/express-adapter.ts",
+          "integration/hello-world/e2e/middleware-overlapping-routes.spec.ts"
+        ],
+        "grep_rank": null
+      },
+      {
+        "aspect": "auth",
+        "q": "How are guards evaluated before a route handler runs?",
+        "expected": [
+          "packages/core/guards/guards-consumer.ts",
+          "packages/core/guards/guards-context-creator.ts"
+        ],
+        "bitroot_files": [
+          "packages/platform-node/router/node-router.ts",
+          "packages/platform-fastify/adapters/fastify-adapter.ts",
+          "packages/platform-express/adapters/express-adapter.ts",
+          "packages/core/router/routes-resolver.ts",
+          "packages/core/router/router-execution-context.ts",
+          "packages/platform-node/test/adapters/node-request.spec.ts",
+          "packages/common/interfaces/http/http-server.interface.ts",
+          "packages/core/nest-application.ts",
+          "packages/platform-node/test/router/node-router.spec.ts",
+          "packages/platform-node/adapters/node-adapter.ts"
+        ],
+        "bitroot_rank": null,
+        "bitroot_files_total": 10,
+        "latency_s": 0.994,
+        "routes": [
+          "GET / packages/platform-node/test/router/node-router.spec.ts",
+          "GET /admin/:id packages/platform-node/test/router/node-router.spec.ts",
+          "GET /{*any} packages/platform-node/test/router/node-router.spec.ts",
+          "GET /users packages/platform-node/test/router/node-router.spec.ts",
+          "GET /users/:id/profile packages/platform-node/test/router/node-router.spec.ts"
+        ],
+        "grep_files": [
+          "packages/core/test/router/router-execution-context.spec.ts",
+          "packages/core/router/router-execution-context.ts",
+          "packages/platform-node/test/router/node-router.spec.ts",
+          "packages/core/router/router-explorer.ts",
+          "packages/platform-node/router/node-router.ts",
+          "packages/core/router/router-response-controller.ts",
+          "packages/platform-fastify/adapters/fastify-adapter.ts",
+          "packages/platform-node/router/route-table.ts",
+          "packages/common/interfaces/http/http-server.interface.ts",
+          "packages/core/test/router/router-response-controller.spec.ts"
+        ],
+        "grep_rank": null
+      },
+      {
+        "aspect": "data access",
+        "q": "How does the Express adapter listen and reply to requests?",
+        "expected": [
+          "packages/platform-express/adapters/express-adapter.ts"
+        ],
+        "bitroot_files": [
+          "packages/platform-express/adapters/express-adapter.ts",
+          "packages/platform-fastify/adapters/fastify-adapter.ts",
+          "packages/platform-express/test/adapters/express-adapter.spec.ts",
+          "packages/platform-node/adapters/node-adapter.ts",
+          "packages/core/adapters/http-adapter.ts",
+          "integration/http-adapters/src/adapters.ts",
+          "integration/cookies/e2e/cookies.spec.ts",
+          "integration/file-upload/e2e/utils.ts",
+          "integration/file-upload/e2e/fastify.spec.ts",
+          "integration/http-adapters/e2e/request-options.spec.ts"
+        ],
+        "bitroot_rank": 1,
+        "bitroot_files_total": 11,
+        "latency_s": 0.968,
+        "routes": [],
+        "grep_files": [
+          "packages/platform-express/test/adapters/express-adapter.spec.ts",
+          "packages/platform-fastify/adapters/fastify-adapter.ts",
+          "packages/platform-node/test/adapters/node-adapter.spec.ts",
+          "packages/platform-express/adapters/express-adapter.ts",
+          "packages/platform-node/adapters/node-adapter.ts",
+          "packages/platform-fastify/test/adapters/fastify-adapter.spec.ts",
+          "packages/platform-ws/test/ws-adapter.spec.ts",
+          "packages/core/adapters/http-adapter.ts",
+          "packages/platform-node/adapters/node-request.ts",
+          "packages/platform-fastify/test/adapters/fastify-head-requests.spec.ts"
+        ],
+        "grep_rank": 4
+      }
+    ],
+    "halo": [
+      {
+        "aspect": "entry points",
+        "q": "Where is the Spring Boot application started?",
+        "expected": [
+          "application/src/main/java/run/halo/app/Application.java"
+        ],
+        "bitroot_files": [
+          "application/src/main/resources/static/js/main.js",
+          "ui/packages/shared/src/stores/types/actuator.ts",
+          "ui/packages/editor/src/extensions/table/table-controls.ts",
+          "ui/console-src/modules/system/plugins/composables/use-plugin.ts",
+          "ui/packages/components/src/components/tooltip/types.ts",
+          "ui/src/formkit/inputs/datepicker/use-date-picker-input.ts",
+          "ui/packages/editor/src/extensions/range-selection/index.ts",
+          "application/AGENTS.md",
+          ".codex/skills/verify/SKILL.md",
+          ".codex/skills/verify/references/e2e-playbook.md"
+        ],
+        "bitroot_rank": null,
+        "bitroot_files_total": 12,
+        "latency_s": 0.907,
+        "routes": [],
+        "grep_files": [
+          "application/src/main/java/run/halo/app/plugin/event/SpringPluginStartedEvent.java",
+          "application/src/main/java/run/halo/app/plugin/DefaultSpringPlugin.java",
+          "application/src/test/java/run/halo/app/theme/dialect/HaloSpringSecurityDialectTest.java",
+          "application/src/main/java/run/halo/app/plugin/DefaultPluginApplicationContextFactory.java",
+          "application/src/main/java/run/halo/app/infra/actuator/RestartEndpoint.java",
+          "application/src/main/java/run/halo/app/plugin/PluginStartedListener.java",
+          "application/src/main/java/run/halo/app/extension/index/IndexSnapshotManager.java",
+          "application/src/main/java/run/halo/app/plugin/event/HaloPluginStartedEvent.java",
+          "application/src/main/java/run/halo/app/security/preauth/SystemSetupEndpoint.java",
+          "application/src/main/java/run/halo/app/plugin/HaloPluginManager.java"
+        ],
+        "grep_rank": null
+      },
+      {
+        "aspect": "auth",
+        "q": "How is the web security filter chain configured?",
+        "expected": [
+          "application/src/main/java/run/halo/app/infra/config/WebServerSecurityConfig.java"
+        ],
+        "bitroot_files": [
+          "ui/packages/editor/src/editor-metadata/manifest.ts",
+          "ui/packages/components/src/components/filter/trigger.ts",
+          "ui/packages/components/src/components/filter/types.ts",
+          "ui/packages/components/src/components/filter/group.ts",
+          "application/src/main/java/run/halo/app/security/SecurityWebFiltersConfigurer.java",
+          "application/src/main/java/run/halo/app/infra/webfilter/AdditionalWebFilterChainProxy.java",
+          "api/src/main/java/run/halo/app/security/AfterSecurityWebFilter.java",
+          "api/src/main/java/run/halo/app/security/AuthenticationSecurityWebFilter.java",
+          "api/src/main/java/run/halo/app/security/BeforeSecurityWebFilter.java"
+        ],
+        "bitroot_rank": null,
+        "bitroot_files_total": 9,
+        "latency_s": 0.68,
+        "routes": [],
+        "grep_files": [
+          "application/src/main/java/run/halo/app/security/SecurityWebFiltersConfigurer.java",
+          "application/src/test/java/run/halo/app/security/sudo/SudoModeWebFilterTest.java",
+          "application/src/test/java/run/halo/app/security/authentication/oauth2/MapOAuth2AuthenticationFilterChainSimulationTest.java",
+          "application/src/test/java/run/halo/app/security/InitializeRedirectionWebFilterTest.java",
+          "application/src/main/java/run/halo/app/infra/webfilter/AdditionalWebFilterChainProxy.java",
+          "application/src/main/java/run/halo/app/security/sudo/SudoModeWebFilter.java",
+          "application/src/main/java/run/halo/app/security/InitializeRedirectionWebFilter.java",
+          "application/src/test/java/run/halo/app/security/ProfileCompletionFilterTest.java",
+          "application/src/main/java/run/halo/app/security/authentication/oauth2/MapOAuth2AuthenticationFilter.java",
+          "application/src/main/java/run/halo/app/security/ProfileCompletionFilter.java"
+        ],
+        "grep_rank": null
+      },
+      {
+        "aspect": "data access",
+        "q": "How does the reactive extension client store and fetch extensions?",
+        "expected": [
+          "application/src/main/java/run/halo/app/extension/ReactiveExtensionClientImpl.java",
+          "application/src/main/java/run/halo/app/extension/store/ReactiveExtensionStoreClientImpl.java"
+        ],
+        "bitroot_files": [
+          "ui/console-src/modules/system/plugins/composables/use-extension-definition-fetch.ts",
+          "ui/src/composables/use-editor-extension-points.ts",
+          "ui/packages/editor/src/extensions/format-brush/index.ts",
+          "ui/packages/api-client/src/models/counter.ts",
+          "ui/packages/api-client/src/models/post.ts",
+          "ui/packages/api-client/src/models/snapshot.ts",
+          "ui/packages/api-client/src/models/user.ts",
+          "ui/packages/api-client/src/models/single-page.ts",
+          "application/src/main/java/run/halo/app/extension/store/ReactiveExtensionStoreClient.java",
+          "application/src/main/java/run/halo/app/extension/store/ReactiveExtensionStoreClientImpl.java"
+        ],
+        "bitroot_rank": 10,
+        "bitroot_files_total": 13,
+        "latency_s": 0.635,
+        "routes": [],
+        "grep_files": [
+          "application/src/main/java/run/halo/app/extension/store/ReactiveExtensionStoreClientImpl.java",
+          "application/src/test/java/run/halo/app/extension/store/ReactiveExtensionStoreClientImplTest.java",
+          "application/src/main/java/run/halo/app/extension/store/ReactiveExtensionStoreClient.java",
+          "application/src/main/java/run/halo/app/extension/store/ExtensionStoreClientJPAImpl.java",
+          "application/src/test/java/run/halo/app/extension/ReactiveExtensionClientTest.java",
+          "application/src/main/java/run/halo/app/extension/ReactiveExtensionClientImpl.java",
+          "application/src/main/java/run/halo/app/extension/store/ExtensionStoreClient.java",
+          "application/src/test/java/run/halo/app/extension/ReactiveExtensionClientCountIntegrationTest.java",
+          "api/src/main/java/run/halo/app/extension/ReactiveExtensionClient.java",
+          "api/src/main/java/run/halo/app/extension/ExtensionClient.java"
+        ],
+        "grep_rank": 1
+      },
+      {
+        "aspect": "key modules",
+        "q": "How are plugins loaded and started by the plugin manager?",
+        "expected": [
+          "application/src/main/java/run/halo/app/plugin/HaloPluginManager.java"
+        ],
+        "bitroot_files": [
+          "ui/src/setup/setupModules.ts",
+          "ui/console-src/modules/system/plugins/composables/use-plugin.ts",
+          "ui/packages/shared/src/plugin/types/backup.ts",
+          "openspec/changes/archive/2026-08-07-support-esm-ui-plugins/proposal.md",
+          "openspec/changes/archive/2026-08-07-simplify-esm-ui-provider-presets/specs/ui-plugin-esm-runtime/spec.md",
+          "ui/packages/api-client/src/models/plugin-status.ts",
+          "ui/packages/shared/src/plugin/types/ui-plugin-module.ts",
+          "ui/console-src/modules/system/plugins/composables/__tests__/use-plugin.spec.ts"
+        ],
+        "bitroot_rank": null,
+        "bitroot_files_total": 8,
+        "latency_s": 0.717,
+        "routes": [],
+        "grep_files": [
+          "application/src/main/java/run/halo/app/plugin/HaloPluginManager.java",
+          "application/src/main/java/run/halo/app/core/reconciler/PluginReconciler.java",
+          "application/src/main/java/run/halo/app/plugin/PluginServiceImpl.java",
+          "application/src/test/java/run/halo/app/plugin/HaloPluginManagerTest.java",
+          "application/src/test/java/run/halo/app/plugin/PluginServiceImplTest.java",
+          "application/src/test/java/run/halo/app/core/reconciler/PluginReconcilerTest.java",
+          "application/src/main/java/run/halo/app/plugin/PluginStartedListener.java",
+          "openspec/changes/archive/2026-08-07-support-esm-ui-plugins/design.md",
+          "application/src/test/java/run/halo/app/plugin/PluginScheduledTaskHolderTest.java",
+          "api/src/main/java/run/halo/app/plugin/SpringPluginManager.java"
+        ],
+        "grep_rank": 1
+      },
+      {
+        "aspect": "request flow",
+        "q": "How are custom API endpoints declared?",
+        "expected": [
+          "api/src/main/java/run/halo/app/core/extension/endpoint/CustomEndpoint.java"
+        ],
+        "bitroot_files": [
+          "ui/packages/api-client/src/models/custom-templates.ts",
+          "ui/packages/api-client/src/models/user-endpoint-listed-user-list.ts",
+          "ui/packages/api-client/src/models/policy-template.ts",
+          "ui/packages/api-client/src/models/template-descriptor.ts",
+          "ui/packages/api-client/src/models/auth-provider-spec.ts",
+          "ui/src/formkit/inputs/iconify/api.ts",
+          "ui/packages/api-client/src/models/reverse-proxy.ts",
+          "ui/packages/api-client/src/api/attachment-v1alpha1-console-api.ts",
+          "docs/developer-guide/custom-endpoint.md",
+          "openspec/changes/archive/2026-08-07-support-esm-ui-plugins/design.md"
+        ],
+        "bitroot_rank": 13,
+        "bitroot_files_total": 18,
+        "latency_s": 0.793,
+        "routes": [],
+        "grep_files": [
+          "application/src/main/java/run/halo/app/core/endpoint/console/CustomEndpointsBuilder.java",
+          "api/src/main/java/run/halo/app/core/extension/endpoint/CustomEndpoint.java",
+          "api-docs/openapi/v3_0/aggregated.json",
+          "ui/packages/api-client/src/models/custom-templates.ts",
+          "api-docs/openapi/v3_0/apis_console.api_v1alpha1.json",
+          "api-docs/openapi/v3_0/apis_extension.api_v1alpha1.json",
+          "ui/packages/api-client/src/models/theme-spec.ts",
+          "openspec/changes/archive/2026-08-07-support-esm-ui-plugins/design.md",
+          "api-docs/openapi/v3_0/apis_public.api_v1alpha1.json",
+          "api-docs/openapi/v3_0/apis_uc.api_v1alpha1.json"
+        ],
+        "grep_rank": 2
+      },
+      {
+        "aspect": "architecture",
+        "q": "How does the console UI define its routes and route guards?",
+        "expected": [
+          "ui/console-src/router/index.ts",
+          "ui/console-src/router/routes.config.ts"
+        ],
+        "bitroot_files": [
+          "ui/console-src/router/guards/permission.ts",
+          "ui/console-src/router/guards/auth-check.ts",
+          "ui/src/router/process-bar.ts",
+          "ui/uc-src/router/guards/permission.ts",
+          "ui/src/router/guards.spec.ts",
+          "ui/uc-src/router/guards/auth-check.ts",
+          "ui/console-src/router/index.ts",
+          "ui/src/composables/use-route-menu-generator.ts"
+        ],
+        "bitroot_rank": 7,
+        "bitroot_files_total": 8,
+        "latency_s": 0.819,
+        "routes": [],
+        "grep_files": [
+          "ui/src/router/guards.spec.ts",
+          "openspec/changes/archive/2026-09-03-bind-menu-items-to-theme-routes/specs/menu-route-bindings/spec.md",
+          "ui/console-src/router/routes.config.ts",
+          "ui/console-src/router/index.ts",
+          "openspec/changes/archive/2026-09-03-bind-menu-items-to-theme-routes/proposal.md",
+          "ui/docs/routes-generation/README.md",
+          "ui/console-src/modules/interface/themes/layouts/__tests__/ThemeLayout.spec.ts",
+          "ui/console-src/router/guards/permission.ts",
+          "openspec/changes/archive/2026-09-03-bind-menu-items-to-theme-routes/design.md",
+          "ui/console-src/modules/interface/menus/components/__tests__/MenuItemEditingModal.spec.ts"
+        ],
+        "grep_rank": 3
+      }
+    ],
+    "ripgrep": [
+      {
+        "aspect": "entry points",
+        "q": "Where does ripgrep start and decide between single-threaded and parallel search?",
+        "expected": [
+          "crates/core/main.rs"
+        ],
+        "bitroot_files": [
+          "FAQ.md",
+          "CHANGELOG.md",
+          "README.md",
+          "GUIDE.md",
+          "crates/searcher/README.md"
+        ],
+        "bitroot_rank": null,
+        "bitroot_files_total": 5,
+        "latency_s": 0.735,
+        "routes": [],
+        "grep_files": [
+          "crates/core/flags/defs.rs",
+          "crates/ignore/src/walk.rs",
+          "crates/core/main.rs",
+          "FAQ.md",
+          "crates/core/flags/hiargs.rs",
+          "CHANGELOG.md",
+          "crates/searcher/src/searcher/glue.rs",
+          "GUIDE.md",
+          "crates/core/flags/doc/template.rg.1",
+          "README.md"
+        ],
+        "grep_rank": 3
+      },
+      {
+        "aspect": "key modules",
+        "q": "How are command-line flags parsed into high-level arguments?",
+        "expected": [
+          "crates/core/flags/parse.rs",
+          "crates/core/flags/hiargs.rs"
+        ],
+        "bitroot_files": [
+          "GUIDE.md",
+          "CHANGELOG.md",
+          "FAQ.md",
+          "README.md",
+          "crates/ignore/benches/README.md"
+        ],
+        "bitroot_rank": null,
+        "bitroot_files_total": 5,
+        "latency_s": 0.737,
+        "routes": [],
+        "grep_files": [
+          "crates/core/flags/defs.rs",
+          "crates/core/flags/hiargs.rs",
+          "crates/core/flags/parse.rs",
+          "crates/core/flags/mod.rs",
+          "crates/core/flags/lowargs.rs",
+          "crates/core/flags/complete/rg.zsh",
+          "GUIDE.md",
+          "crates/core/flags/doc/template.rg.1",
+          "CHANGELOG.md",
+          "crates/core/flags/config.rs"
+        ],
+        "grep_rank": 2
+      },
+      {
+        "aspect": "architecture",
+        "q": "How does the parallel directory walker respect gitignore rules?",
+        "expected": [
+          "crates/ignore/src/walk.rs",
+          "crates/ignore/src/dir.rs"
+        ],
+        "bitroot_files": [
+          "GUIDE.md",
+          "CHANGELOG.md",
+          "FAQ.md",
+          "README.md",
+          "crates/ignore/benches/README.md"
+        ],
+        "bitroot_rank": null,
+        "bitroot_files_total": 5,
+        "latency_s": 0.72,
+        "routes": [],
+        "grep_files": [
+          "crates/ignore/src/walk.rs",
+          "crates/ignore/src/gitignore.rs",
+          "crates/core/flags/defs.rs",
+          "CHANGELOG.md",
+          "crates/ignore/src/dir.rs",
+          "crates/ignore/src/incremental.rs",
+          "GUIDE.md",
+          "crates/core/flags/doc/template.rg.1",
+          "crates/ignore/src/lib.rs",
+          "crates/core/flags/complete/rg.zsh"
+        ],
+        "grep_rank": 1
+      },
+      {
+        "aspect": "request flow",
+        "q": "How does the search worker search one file and print matches?",
+        "expected": [
+          "crates/core/search.rs"
+        ],
+        "bitroot_files": [
+          "CHANGELOG.md",
+          "GUIDE.md",
+          "FAQ.md",
+          "RELEASE-CHECKLIST.md",
+          "README.md"
+        ],
+        "bitroot_rank": null,
+        "bitroot_files_total": 5,
+        "latency_s": 0.719,
+        "routes": [],
+        "grep_files": [
+          "crates/core/search.rs",
+          "crates/printer/src/standard.rs",
+          "crates/printer/src/summary.rs",
+          "crates/printer/src/json.rs",
+          "crates/core/flags/hiargs.rs",
+          "CHANGELOG.md",
+          "crates/printer/src/util.rs",
+          "crates/core/main.rs",
+          "crates/core/flags/defs.rs",
+          "GUIDE.md"
+        ],
+        "grep_rank": 1
+      },
+      {
+        "aspect": "data access",
+        "q": "How does the searcher read input with a line buffer or memory map?",
+        "expected": [
+          "crates/searcher/src/line_buffer.rs",
+          "crates/searcher/src/searcher/mod.rs",
+          "crates/searcher/src/searcher/mmap.rs"
+        ],
+        "bitroot_files": [
+          "README.md",
+          "FAQ.md",
+          "CHANGELOG.md",
+          "GUIDE.md",
+          "crates/searcher/README.md"
+        ],
+        "bitroot_rank": null,
+        "bitroot_files_total": 5,
+        "latency_s": 0.725,
+        "routes": [],
+        "grep_files": [
+          "crates/searcher/src/searcher/mod.rs",
+          "crates/searcher/src/line_buffer.rs",
+          "crates/core/flags/hiargs.rs",
+          "crates/core/flags/defs.rs",
+          "crates/searcher/src/searcher/mmap.rs",
+          "crates/searcher/src/searcher/glue.rs",
+          "crates/searcher/src/testutil.rs",
+          "FAQ.md",
+          "crates/searcher/src/sink.rs",
+          "crates/core/flags/lowargs.rs"
+        ],
+        "grep_rank": 1
+      },
+      {
+        "aspect": "major decisions",
+        "q": "Why does ripgrep use multiple crates and what does each do?",
+        "expected": [
+          "README.md",
+          "crates/grep/src/lib.rs",
+          "Cargo.toml"
+        ],
+        "bitroot_files": [
+          "GUIDE.md",
+          "CHANGELOG.md",
+          "README.md",
+          "crates/globset/README.md",
+          "FAQ.md"
+        ],
+        "bitroot_rank": 3,
+        "bitroot_files_total": 5,
+        "latency_s": 0.711,
+        "routes": [],
+        "grep_files": [
+          "crates/core/flags/defs.rs",
+          "crates/ignore/src/walk.rs",
+          "crates/globset/README.md",
+          "crates/globset/Cargo.toml",
+          "crates/core/flags/hiargs.rs",
+          "GUIDE.md",
+          "crates/core/main.rs",
+          "crates/core/flags/mod.rs",
+          "crates/ignore/src/dir.rs",
+          "crates/printer/src/standard.rs"
+        ],
+        "grep_rank": null
+      }
+    ]
+  }
+}

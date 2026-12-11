@@ -1,0 +1,171 @@
+{
+  "nest": {
+    "initial": {
+      "wall_s": 6.257,
+      "max_rss_mb": 131.5,
+      "files": 2823,
+      "symbols": 12017,
+      "relationships": 23978,
+      "imports": 13914
+    },
+    "edit_one_file": {
+      "wall_s": 1.555,
+      "changes": {
+        "added": 0,
+        "modified": 1,
+        "deleted": 0,
+        "unchanged": 2822
+      },
+      "probe_found": true
+    },
+    "edit_20_files": {
+      "wall_s": 1.498,
+      "changes": {
+        "added": 0,
+        "modified": 20,
+        "deleted": 0,
+        "unchanged": 2803
+      }
+    },
+    "delete_and_rename": {
+      "wall_s": 1.392,
+      "changes": {
+        "added": 1,
+        "modified": 0,
+        "deleted": 2,
+        "unchanged": 2821
+      },
+      "deleted_gone": true,
+      "old_name_gone": true,
+      "new_name_stored": true,
+      "probe_symbol_left": 0,
+      "relationships_to_missing_files": 0
+    },
+    "doctor_after_edits": {
+      "exit": 0,
+      "health": "ok"
+    },
+    "incremental_equals_clean": {
+      "incremental": {
+        "files": 2822,
+        "symbols": 11928,
+        "relationships": 20718,
+        "imports": 13874
+      },
+      "clean": {
+        "files": 2822,
+        "symbols": 11928,
+        "relationships": 20718,
+        "imports": 13874
+      }
+    },
+    "interrupted_index": {
+      "killed_after_s": 1.5,
+      "killed": true,
+      "status_after_kill": "never_indexed",
+      "last_run_after_kill": "failed",
+      "doctor_after_kill": "warning",
+      "doctor_exit": 0,
+      "reindex_exit": 0,
+      "reindex_stderr": "",
+      "state_after_reindex": "indexed",
+      "counts_after_reindex": {
+        "files": 2822,
+        "symbols": 11928,
+        "relationships": 20718,
+        "imports": 13874
+      },
+      "matches_clean": true
+    }
+  },
+  "polar": {
+    "initial": {
+      "wall_s": 25.378,
+      "max_rss_mb": 379.2,
+      "files": 6925,
+      "symbols": 51371,
+      "relationships": 127186,
+      "imports": 70589
+    },
+    "edit_one_file": {
+      "wall_s": 3.729,
+      "changes": {
+        "added": 0,
+        "modified": 1,
+        "deleted": 0,
+        "unchanged": 6924
+      },
+      "probe_found": true
+    },
+    "edit_20_files": {
+      "wall_s": 3.598,
+      "changes": {
+        "added": 0,
+        "modified": 20,
+        "deleted": 0,
+        "unchanged": 6905
+      }
+    },
+    "delete_and_rename": {
+      "wall_s": 3.435,
+      "changes": {
+        "added": 1,
+        "modified": 0,
+        "deleted": 2,
+        "unchanged": 6923
+      },
+      "deleted_gone": true,
+      "old_name_gone": true,
+      "new_name_stored": true,
+      "probe_symbol_left": 0,
+      "relationships_to_missing_files": 0
+    },
+    "doctor_after_edits": {
+      "exit": 0,
+      "health": "ok"
+    },
+    "incremental_equals_clean": {
+      "incremental": {
+        "files": 6924,
+        "symbols": 51291,
+        "relationships": 126692,
+        "imports": 70439
+      },
+      "clean": {
+        "files": 6924,
+        "symbols": 51291,
+        "relationships": 126692,
+        "imports": 70439
+      }
+    },
+    "interrupted_index": {
+      "killed_after_s": 6.0,
+      "killed": true,
+      "status_after_kill": "never_indexed",
+      "last_run_after_kill": "failed",
+      "doctor_after_kill": "warning",
+      "doctor_exit": 0,
+      "reindex_exit": 0,
+      "reindex_stderr": "",
+      "state_after_reindex": "indexed",
+      "counts_after_reindex": {
+        "files": 6924,
+        "symbols": 51291,
+        "relationships": 126692,
+        "imports": 70439
+      },
+      "matches_clean": true
+    },
+    "interrupted_full_reindex_of_indexed_project": {
+      "how": "manual, recorded 2026-12-05: index, then `bitroot index --full` killed with SIGKILL after 1.0 s, then status, doctor, hook, index",
+      "symbols_before": 51371,
+      "symbols_after_kill": 51371,
+      "index_state": "indexed",
+      "last_run": "failed",
+      "last_successful_run": "succeeded",
+      "doctor": "ok, no findings",
+      "hook_briefing_after_kill": "served",
+      "next_index": "succeeded, 0 changes"
+    }
+  }
+}

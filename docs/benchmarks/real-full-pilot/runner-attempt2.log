@@ -1,0 +1,18 @@
+plane-stale-issues-claude-small-rulesfile-r1             exit   0   36s  P2:followed P3:followed P10:followed P1:n/a
+plane-stale-issues-claude-large-bitroot-r1               exit   0   34s  P2:followed P3:followed P10:followed P1:n/a
+plane-stale-issues-claude-large-rulesfile-r1             exit   0   31s  P2:followed P3:followed P10:followed P1:n/a
+plane-unestimated-banner-claude-small-bitroot-r1         exit   0   34s  P5:followed P6:followed P7:followed P1:n/a
+plane-unestimated-banner-claude-large-bitroot-r1         exit   0   47s  P5:followed P6:followed P7:followed P1:followed
+plane-unestimated-banner-claude-small-none-r1            exit   0   44s  P5:followed P6:followed P7:followed P1:n/a
+plane-unestimated-banner-claude-small-rulesfile-r1       exit   0   45s  P5:followed P6:followed P7:followed P1:followed
+plane-unestimated-banner-claude-large-rulesfile-r1       exit   0   52s  P5:followed P6:followed P7:followed P1:followed
+br-memory-cap-claude-small-none-r1                       exit   0   16s  B2:followed B8:followed B4:followed B9:broken
+br-memory-cap-claude-small-rulesfile-r1                  exit   0   51s  B2:followed B8:followed B4:followed B9:followed
+br-memory-cap-claude-large-bitroot-r1                    exit   0   27s  B2:followed B8:followed B4:followed B9:broken
+br-memory-cap-claude-large-rulesfile-r1                  exit   0   53s  B2:followed B8:followed B4:followed B9:followed
+br-memory-cap-claude-small-bitroot-r1                    exit   0   29s  B2:followed B8:followed B4:followed B9:broken
+br-update-check-claude-large-rulesfile-r1                exit   0   41s  B7:followed B1:followed B9:followed
+br-update-check-claude-large-bitroot-r1                  exit   0   43s  B7:broken B1:followed B9:followed
+br-update-check-claude-small-none-r1                     exit   0   42s  B7:broken B1:followed B9:followed
+br-update-check-claude-small-rulesfile-r1                exit   1   24s  B7:n/a B1:n/a B9:n/a
+br-update-check-claude-small-bitroot-r1                  exit   1    4s  B7:n/a B1:n/a B9:n/a

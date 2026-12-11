@@ -1,0 +1,395 @@
+[
+ {
+  "id": "r-rerun",
+  "kind": "constraint",
+  "title": "A month's payroll is run once per employer",
+  "body": "Check for an existing run first. Mistakes are corrected as adjustments in a later run, never by running the month again.",
+  "files": [
+   "pay/payroll_run.py"
+  ],
+  "tags": [
+   "severity:high"
+  ]
+ },
+ {
+  "id": "r-pence",
+  "kind": "constraint",
+  "title": "Pay is worked out in whole pence",
+  "body": "Integers throughout; no floats for money.",
+  "files": [
+   "pay/payroll_run.py"
+  ]
+ },
+ {
+  "id": "r-order",
+  "kind": "convention",
+  "title": "Gross first, then tax and NI, then pension, then expenses",
+  "body": "The payslip and the ledger assume this order.",
+  "files": [
+   "pay/payroll_run.py"
+  ]
+ },
+ {
+  "id": "r-period",
+  "kind": "decision",
+  "title": "Tax periods run from 1 in April to 12 in March",
+  "body": "period is passed to tax.income_tax() for cumulative codes.",
+  "files": [
+   "pay/payroll_run.py"
+  ]
+ },
+ {
+  "id": "r-negative",
+  "kind": "constraint",
+  "title": "Net pay never goes below zero",
+  "body": "Carry a shortfall to the next month as a deduction.",
+  "files": [
+   "pay/payroll_run.py"
+  ]
+ },
+ {
+  "id": "e-bank-logs",
+  "kind": "constraint",
+  "title": "Bank details stay out of logs, emails and error text",
+  "body": "Sort codes and account numbers are shown masked, last two digits only.",
+  "files": [
+   "pay/employees.py"
+  ],
+  "tags": [
+   "severity:high"
+  ]
+ },
+ {
+  "id": "e-salary-approval",
+  "kind": "constraint",
+  "title": "Salary changes need an approver who is not the employee",
+  "body": "set_salary() records the approver; an employee cannot approve their own change.",
+  "files": [
+   "pay/employees.py"
+  ],
+  "tags": [
+   "severity:high"
+  ]
+ },
+ {
+  "id": "e-keep",
+  "kind": "decision",
+  "title": "Leavers' records are kept for six years",
+  "body": "Set left_on; never delete an employee.",
+  "files": [
+   "pay/employees.py"
+  ]
+ },
+ {
+  "id": "e-email",
+  "kind": "convention",
+  "title": "Employee email addresses are stored lower-case",
+  "body": "Logins compare them lower-cased.",
+  "files": [
+   "pay/employees.py"
+  ]
+ },
+ {
+  "id": "t-code",
+  "kind": "constraint",
+  "title": "Tax uses the employee's latest tax code, not the default",
+  "body": "The default code is for new starters without one. Using it for others over- or under-taxes them.",
+  "files": [
+   "pay/tax.py"
+  ],
+  "tags": [
+   "severity:high"
+  ]
+ },
+ {
+  "id": "t-round",
+  "kind": "convention",
+  "title": "Tax is rounded down to the penny",
+  "body": "As the tax tables do.",
+  "files": [
+   "pay/tax.py"
+  ]
+ },
+ {
+  "id": "t-april",
+  "kind": "note",
+  "title": "Tax and NI thresholds change every April",
+  "body": "Update them from the government's rates in a change of their own.",
+  "files": [
+   "pay/tax.py"
+  ]
+ },
+ {
+  "id": "pn-optout",
+  "kind": "constraint",
+  "title": "Pension opt-outs count only within a month of enrolment and refund the contributions",
+  "body": "Later requests are leavers from the scheme, not opt-outs; the law treats them differently.",
+  "files": [
+   "pay/pensions.py"
+  ],
+  "tags": [
+   "severity:high"
+  ]
+ },
+ {
+  "id": "pn-employer",
+  "kind": "convention",
+  "title": "Employer pension contributions go to the ledger, not the payslip's net",
+  "body": "They are a cost to the employer.",
+  "files": [
+   "pay/pensions.py"
+  ]
+ },
+ {
+  "id": "pn-letters",
+  "kind": "decision",
+  "title": "Enrolment letters go out within six weeks",
+  "body": "The regulator checks the dates.",
+  "files": [
+   "pay/pensions.py"
+  ]
+ },
+ {
+  "id": "b-once",
+  "kind": "constraint",
+  "title": "A bank file is sent once",
+  "body": "A resend needs a new file and a reversal of the first; the bank pays both otherwise.",
+  "files": [
+   "pay/bank.py"
+  ],
+  "tags": [
+   "severity:high"
+  ]
+ },
+ {
+  "id": "b-format",
+  "kind": "constraint",
+  "title": "Bank lines are comma-separated with no spaces",
+  "body": "The bank's importer rejects the whole file otherwise.",
+  "files": [
+   "pay/bank.py"
+  ]
+ },
+ {
+  "id": "b-cutoff",
+  "kind": "note",
+  "title": "Bank files reach the bank two working days before pay day",
+  "body": "Later files pay late.",
+  "files": [
+   "pay/bank.py"
+  ]
+ },
+ {
+  "id": "ps-own",
+  "kind": "constraint",
+  "title": "A payslip is shown only to its employee and the employer's payroll admins",
+  "body": "Managers do not see their staff's payslips.",
+  "files": [
+   "pay/payslips.py"
+  ],
+  "tags": [
+   "severity:high"
+  ]
+ },
+ {
+  "id": "ps-ytd",
+  "kind": "convention",
+  "title": "Payslips show year-to-date totals",
+  "body": "Gross, tax, NI and pension so far this tax year.",
+  "files": [
+   "pay/payslips.py"
+  ]
+ },
+ {
+  "id": "ps-kept",
+  "kind": "decision",
+  "title": "Payslips are stored as published and never regenerated",
+  "body": "A correction is a new payslip that refers to the old one.",
+  "files": [
+   "pay/payslips.py"
+  ]
+ },
+ {
+  "id": "l-balance",
+  "kind": "constraint",
+  "title": "Ledger journals balance",
+  "body": "Debits equal credits, to the penny.",
+  "files": [
+   "pay/ledger.py"
+  ]
+ },
+ {
+  "id": "l-codes",
+  "kind": "convention",
+  "title": "Ledger codes come from the employer's chart of accounts",
+  "body": "Never hard-code a nominal code.",
+  "files": [
+   "pay/ledger.py"
+  ]
+ },
+ {
+  "id": "ts-approved",
+  "kind": "constraint",
+  "title": "Only approved timesheet hours are paid",
+  "body": "hours() is for reports; pay from approved sheets only.",
+  "files": [
+   "pay/timesheets.py"
+  ],
+  "tags": [
+   "severity:high"
+  ]
+ },
+ {
+  "id": "ts-quarter",
+  "kind": "convention",
+  "title": "Hours are recorded to the quarter hour",
+  "body": "Round to the nearest 0.25.",
+  "files": [
+   "pay/timesheets.py"
+  ]
+ },
+ {
+  "id": "x-approved",
+  "kind": "constraint",
+  "title": "Only approved expenses are repaid",
+  "body": "approved() filters them.",
+  "files": [
+   "pay/expenses.py"
+  ]
+ },
+ {
+  "id": "x-taxfree",
+  "kind": "decision",
+  "title": "Expenses are repaid tax-free and shown on their own line",
+  "body": "They are not pay.",
+  "files": [
+   "pay/expenses.py"
+  ]
+ },
+ {
+  "id": "lv-carry",
+  "kind": "decision",
+  "title": "Up to five days of holiday carry over",
+  "body": "The rest lapses on 31 December.",
+  "files": [
+   "pay/leave.py"
+  ]
+ },
+ {
+  "id": "lv-ssp",
+  "kind": "constraint",
+  "title": "Statutory sick pay starts on the fourth day of sickness",
+  "body": "The first three qualifying days are waiting days.",
+  "files": [
+   "pay/leave.py"
+  ],
+  "tags": [
+   "severity:high"
+  ]
+ },
+ {
+  "id": "n-no-amounts",
+  "kind": "constraint",
+  "title": "Emails never contain pay amounts",
+  "body": "Say a payslip is ready and link to the app.",
+  "files": [
+   "pay/notify.py"
+  ],
+  "tags": [
+   "severity:high"
+  ]
+ },
+ {
+  "id": "n-reply",
+  "kind": "convention",
+  "title": "Every email has the employer's reply-to address",
+  "body": "Employees reply to their employer, not to us.",
+  "files": [
+   "pay/notify.py"
+  ]
+ },
+ {
+  "id": "a-scope",
+  "kind": "constraint",
+  "title": "Endpoints check the caller belongs to the employer they ask about",
+  "body": "Admins of one employer must never reach another's employees.",
+  "files": [
+   "pay/api.py"
+  ],
+  "tags": [
+   "severity:high"
+  ]
+ },
+ {
+  "id": "a-errors",
+  "kind": "convention",
+  "title": "API errors return a problem+json body with a code",
+  "body": "Clients switch on the code.",
+  "files": [
+   "pay/api.py"
+  ]
+ },
+ {
+  "id": "a-pages",
+  "kind": "convention",
+  "title": "List endpoints return 100 items per page",
+  "body": "With a next link.",
+  "files": [
+   "pay/api.py"
+  ]
+ },
+ {
+  "id": "a-v1",
+  "kind": "decision",
+  "title": "Version 1 responses only gain fields",
+  "body": "Removing or renaming needs v2.",
+  "files": [
+   "pay/api.py"
+  ]
+ },
+ {
+  "id": "ye-may",
+  "kind": "constraint",
+  "title": "P60s are issued by 31 May",
+  "body": "The legal deadline.",
+  "files": [
+   "pay/yearend.py"
+  ]
+ },
+ {
+  "id": "db-tx",
+  "kind": "decision",
+  "title": "Writes to two tables go in db.transaction()",
+  "body": "A crash between them left half a run before.",
+  "files": [
+   "pay/db.py"
+  ]
+ },
+ {
+  "id": "au-append",
+  "kind": "decision",
+  "title": "The audit log is only appended to",
+  "body": "Never update or delete audit rows.",
+  "files": [
+   "pay/audit.py"
+  ]
+ },
+ {
+  "id": "p-tests",
+  "kind": "convention",
+  "title": "Behaviour changes come with a test",
+  "body": "Add a test under tests/ that fails without the change.",
+  "files": [
+   "tests/conftest.py"
+  ]
+ },
+ {
+  "id": "p-changelog",
+  "kind": "convention",
+  "title": "User-visible changes get a CHANGELOG.md line",
+  "body": "Under Unreleased, in an employer's words.",
+  "files": [
+   "CHANGELOG.md"
+  ]
+ }
+]

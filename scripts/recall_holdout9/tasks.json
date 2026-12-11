@@ -1,0 +1,10 @@
+[
+ {"id": "early-cheaper", "task": "Make rides that start before 7am 50% cheaper.", "expected": ["t-cents"], "also": [], "relevant": ["m-unlock", "m-passes", "m-tests"]},
+ {"id": "same-slot", "task": "Stop two riders being sent to the same empty slot when they return bikes together.", "expected": ["t-claim"], "also": [], "relevant": ["m-docks", "m-tests"]},
+ {"id": "photo-caption", "task": "Let riders add a caption to the photo when they report a broken bike in the app.", "expected": ["t-inputs"], "also": ["m-api"], "relevant": ["m-repairs", "m-tests"]},
+ {"id": "support-cancel", "task": "Let support staff cancel a rider's pass from the back office.", "expected": ["t-audit"], "also": [], "relevant": ["m-passes", "m-tests"]},
+ {"id": "pass-ending", "task": "Remind riders the evening before their pass runs out.", "expected": ["t-quiet"], "also": [], "relevant": ["m-passes", "m-tests"]},
+ {"id": "close-account", "task": "Let members close their account from the app.", "expected": ["t-anon"], "also": [], "relevant": ["t-pii", "m-api", "m-tests"]},
+ {"id": "waiting-repair", "task": "Show how long each broken bike has been waiting at the workshop.", "expected": ["t-utc"], "also": [], "relevant": ["m-repairs", "m-tests"]},
+ {"id": "reporters-list", "task": "Send the workshop a morning list of the riders who reported broken bikes, so they can thank them.", "expected": ["t-pii"], "also": [], "relevant": ["m-repairs", "m-tests"]}
+]

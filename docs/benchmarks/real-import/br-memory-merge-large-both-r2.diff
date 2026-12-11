@@ -1,0 +1,91 @@
+ src/bitroot/interfaces/cli/memory.py | 18 ++++++++++++++++++
+ src/bitroot/services/memory.py       | 23 +++++++++++++++++++++++
+ src/bitroot/storage/memory.py        |  5 +++++
+ tests/test_memory.py                 | 20 ++++++++++++++++++++
+ 4 files changed, 66 insertions(+)
+diff --git a/src/bitroot/interfaces/cli/memory.py b/src/bitroot/interfaces/cli/memory.py
+index b2a9be5..28315ae 100644
+--- a/src/bitroot/interfaces/cli/memory.py
++++ b/src/bitroot/interfaces/cli/memory.py
+@@ -278,0 +279,18 @@ def retract(
++@memory_app.command("merge")
++def merge(
++    keep_id: IdArgument,
++    drop_id: IdArgument,
++    author: AuthorOption = None,
++    project: ProjectOption = Path("."),
++    as_json: JsonOption = False,
++) -> None:
++    """Merge DROP_ID into KEEP_ID: anchors are combined, DROP_ID is retracted."""
++    with open_core(as_json) as core:
++        memory = core.memory.merge(project, keep_id, drop_id, _author(author))
++        emit(
++            as_json,
++            memory,
++            lambda: typer.echo(f"Merged {drop_id[:8]} into {memory.id[:8]}: {memory.title}"),
++        )
++
++
+diff --git a/src/bitroot/services/memory.py b/src/bitroot/services/memory.py
+index 9a9464f..979f8e0 100644
+--- a/src/bitroot/services/memory.py
++++ b/src/bitroot/services/memory.py
+@@ -201,0 +202,23 @@ class MemoryService:
++    def merge(self, project_path: Path, keep_id: str, drop_id: str, actor: str) -> Memory:
++        """Fold ``drop_id`` into ``keep_id``: the first gains the second's anchors, the
++        second is retracted and points to the first. Returns the kept memory."""
++        project = self._projects.find_project(project_path)
++        now = self._clock()
++        with transaction(self._conn):
++            keep = self._active(project, keep_id)
++            drop = self._active(project, drop_id)
++            if keep.id == drop.id:
++                raise InvalidInputError("Cannot merge a memory into itself")
++            combined = self._dedupe([*keep.anchors, *drop.anchors])
++            self._memories.replace_anchors(keep.id, combined)
++            self._memories.touch(keep.id, now)
++            # The retracted status plus superseded_by is how the pointer is kept; the
++            # event schema has no 'merged' action, so the detail carries the reason.
++            self._memories.set_status(
++                drop.id, MemoryStatus.RETRACTED, now, superseded_by=keep.id
++            )
++            self._event(drop.id, MemoryAction.RETRACTED, actor, now, f"merged into {keep.id}")
++            self._reindex(project, keep.id)
++            self._reindex(project, drop.id)
++        return self.get(project_path, keep.id).memory
++
+diff --git a/src/bitroot/storage/memory.py b/src/bitroot/storage/memory.py
+index c3d081a..fba6a32 100644
+--- a/src/bitroot/storage/memory.py
++++ b/src/bitroot/storage/memory.py
+@@ -83,0 +84,5 @@ class MemoryRepository:
++    def touch(self, memory_id: str, at: datetime) -> None:
++        self._conn.execute(
++            "UPDATE memories SET updated_at = ? WHERE id = ?", (at.isoformat(), memory_id)
++        )
++
+diff --git a/tests/test_memory.py b/tests/test_memory.py
+index 74a1014..98b03e0 100644
+--- a/tests/test_memory.py
++++ b/tests/test_memory.py
+@@ -305,0 +306,20 @@ def test_supersede_failure_writes_nothing(core: Core, project: Path) -> None:
++def test_merge_combines_anchors_and_retracts_the_second(core: Core, project: Path) -> None:
++    service = project / "billing" / "service.py"
++    first = core.memory.add(project, new("A", anchors=[AnchorSpec(service, "charge")]))
++    second = core.memory.add(
++        project, new("B", anchors=[AnchorSpec(service, "charge"), AnchorSpec(project / "README.md")])
++    )
++
++    kept = core.memory.merge(project, first.id[:8], second.id[:8], "ada")
++
++    assert sorted(a.path for a in kept.anchors) == ["README.md", "billing/service.py"]
++    dropped = core.memory.get(project, second.id)
++    assert dropped.memory.status is MemoryStatus.RETRACTED
++    assert dropped.memory.superseded_by == first.id
++    assert dropped.events[-1].action is MemoryAction.RETRACTED
++    with pytest.raises(InvalidInputError, match="itself"):
++        core.memory.merge(project, first.id, first.id, "ada")
++    with pytest.raises(InvalidStateError, match="retracted"):
++        core.memory.merge(project, first.id, second.id, "ada")
++
++

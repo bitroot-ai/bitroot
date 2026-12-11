@@ -1,0 +1,1503 @@
+{
+  "excalidraw": {
+    "indexed_symbols": {
+      "n": 25,
+      "hit@1": 24,
+      "hit@10": 25,
+      "misses": [],
+      "rows": [
+        {
+          "name": "fetchImageFilesFromFirebase",
+          "path": "excalidraw-app/collab/Collab.tsx",
+          "rank": 1
+        },
+        {
+          "name": "registerSchedulerCleanup",
+          "path": "packages/excalidraw/renderer/animation.ts",
+          "rank": 1
+        },
+        {
+          "name": "getSnapshotBeforeUpdate",
+          "path": "packages/excalidraw/components/App.tsx",
+          "rank": 1
+        },
+        {
+          "name": "isPointHittingLinkIcon",
+          "path": "packages/excalidraw/components/hyperlink/helpers.ts",
+          "rank": 1
+        },
+        {
+          "name": "syncableElements",
+          "path": "excalidraw-app/collab/Portal.tsx",
+          "rank": 1
+        },
+        {
+          "name": "broadcastElements",
+          "path": "excalidraw-app/collab/Collab.tsx",
+          "rank": 1
+        },
+        {
+          "name": "getCollapsedState",
+          "path": "packages/excalidraw/components/regions/RegionItems.tsx",
+          "rank": 1
+        },
+        {
+          "name": "stripIrrelevantProps",
+          "path": "packages/history/src/delta.ts",
+          "rank": 1
+        },
+        {
+          "name": "isEmbedsEnabled",
+          "path": "packages/excalidraw/components/App.tsx",
+          "rank": 1
+        },
+        {
+          "name": "BraveMeasureTextError",
+          "path": "packages/excalidraw/components/BraveMeasureTextError.tsx",
+          "rank": 1
+        },
+        {
+          "name": "TTDDialogPanel",
+          "path": "packages/excalidraw/components/TTDDialog/TTDDialogPanel.tsx",
+          "rank": 3
+        },
+        {
+          "name": "generateIndices",
+          "path": "packages/element/src/fractionalIndex.ts",
+          "rank": 1
+        },
+        {
+          "name": "doesNeedUpdate",
+          "path": "packages/element/src/binding.ts",
+          "rank": 1
+        },
+        {
+          "name": "autoPan",
+          "path": "packages/excalidraw/components/Minimap/minimap-controller.chunk.ts",
+          "rank": 1
+        },
+        {
+          "name": "deletedValue",
+          "path": "packages/history/src/deltaBase.ts",
+          "rank": 1
+        },
+        {
+          "name": "isPropertyEditable",
+          "path": "packages/excalidraw/components/Stats/utils.ts",
+          "rank": 1
+        },
+        {
+          "name": "base64urlToString",
+          "path": "packages/excalidraw/data/encode.ts",
+          "rank": 1
+        },
+        {
+          "name": "fetchFont",
+          "path": "packages/excalidraw/fonts/ExcalidrawFontFace.ts",
+          "rank": 1
+        },
+        {
+          "name": "selectNode",
+          "path": "packages/common/src/utils.ts",
+          "rank": 1
+        },
+        {
+          "name": "ArrowheadArrowIcon",
+          "path": "packages/excalidraw/components/icons.tsx",
+          "rank": 1
+        },
+        {
+          "name": "validateFontFaceDescriptors",
+          "path": "packages/excalidraw/fonts/Fonts.ts",
+          "rank": 1
+        },
+        {
+          "name": "getMinTextElementWidth",
+          "path": "packages/element/src/textMeasurements.ts",
+          "rank": 1
+        },
+        {
+          "name": "isPointInsideBindable",
+          "path": "packages/element/src/collision.ts",
+          "rank": 1
+        },
+        {
+          "name": "getApplicableTextElements",
+          "path": "packages/excalidraw/components/Stats/MultiFontSize.tsx",
+          "rank": 1
+        },
+        {
+          "name": "isDebugPolygon",
+          "path": "excalidraw-app/components/DebugCanvas.tsx",
+          "rank": 1
+        }
+      ]
+    },
+    "exported_constants": {
+      "n": 15,
+      "hit@1": 8,
+      "hit@10": 10,
+      "misses": [
+        "actionChangeViewBackgroundColor packages/excalidraw/actions/actionCanvas.tsx",
+        "actionChangeArrowType packages/excalidraw/actions/actionProperties.tsx",
+        "ZOOM_STEP packages/common/src/constants.ts",
+        "Preferences packages/excalidraw/components/main-menu/DefaultItems.tsx",
+        "ELBOW_ARROW_CORNER_RADIUS packages/element/src/shape.ts"
+      ],
+      "rows": [
+        {
+          "name": "actionChangeViewBackgroundColor",
+          "path": "packages/excalidraw/actions/actionCanvas.tsx",
+          "rank": null,
+          "top": [
+            "CanvasActions",
+            "canChangeBackgroundColor",
+            "ViewportStatusFrame"
+          ]
+        },
+        {
+          "name": "actionChangeArrowType",
+          "path": "packages/excalidraw/actions/actionProperties.tsx",
+          "rank": null,
+          "top": [
+            "ChangeFontFamilyData",
+            "CanvasActions",
+            "App.handleDelayedBindModeChange"
+          ]
+        },
+        {
+          "name": "debugClear",
+          "path": "packages/element/src/visualdebug.ts",
+          "rank": 1,
+          "top": [
+            "debugClear",
+            "Debug.debugLogger",
+            "DebugCanvasProps"
+          ]
+        },
+        {
+          "name": "actionFinalize",
+          "path": "packages/excalidraw/actions/actionFinalize.tsx",
+          "rank": 3,
+          "top": [
+            "points",
+            "FormData",
+            "packages/excalidraw/actions/actionFinalize.tsx"
+          ]
+        },
+        {
+          "name": "normalizeStickyNoteStrokeColor",
+          "path": "packages/element/src/stickyNote.ts",
+          "rank": 1,
+          "top": [
+            "normalizeStickyNoteStrokeColor",
+            "normalizeStickyNoteBackgroundColor",
+            "getColorUpdate"
+          ]
+        },
+        {
+          "name": "googleFontsCss2Source",
+          "path": "packages/excalidraw/fonts/google/index.ts",
+          "rank": 1,
+          "top": [
+            "googleFontsCss2Source",
+            "createGoogleFontResolver",
+            "GoogleFontSource"
+          ]
+        },
+        {
+          "name": "intersectElementWithLineSegment",
+          "path": "packages/element/src/collision.ts",
+          "rank": 1,
+          "top": [
+            "intersectElementWithLineSegment",
+            "isPointInElement.intersections",
+            "intersectLinearOrFreeDrawWithLineSegment"
+          ]
+        },
+        {
+          "name": "getStickyNoteLayout",
+          "path": "packages/element/src/stickyNote.ts",
+          "rank": 1,
+          "top": [
+            "getStickyNoteLayout",
+            "getStickyNoteLayout.fit",
+            "updateStickyNoteLayout"
+          ]
+        },
+        {
+          "name": "ZOOM_STEP",
+          "path": "packages/common/src/constants.ts",
+          "rank": null,
+          "top": [
+            "panAndZoom",
+            "zoomToFitBounds",
+            "getStepSizedValue"
+          ]
+        },
+        {
+          "name": "removeDarkModeFilter",
+          "path": "packages/common/src/colors.ts",
+          "rank": 1,
+          "top": [
+            "removeDarkModeFilter",
+            "applyDarkModeFilter",
+            "DarkModeToggle"
+          ]
+        },
+        {
+          "name": "BASE_ARROW_MIN_LENGTH",
+          "path": "packages/element/src/binding.ts",
+          "rank": 6,
+          "top": [
+            "fitStickyNoteFont",
+            "astar",
+            "curveLength"
+          ]
+        },
+        {
+          "name": "isOverScrollBars",
+          "path": "packages/excalidraw/scene/scrollbars.ts",
+          "rank": 1,
+          "top": [
+            "isOverScrollBars",
+            "App.maybeUpdateFrameToHighlightOnPointerMove",
+            "App.handleDraggingScrollBar"
+          ]
+        },
+        {
+          "name": "ellipseAxes",
+          "path": "packages/element/src/geometricShapes.ts",
+          "rank": 1,
+          "top": [
+            "ellipseAxes",
+            "Ellipse",
+            "getSegmentsOnEllipse"
+          ]
+        },
+        {
+          "name": "Preferences",
+          "path": "packages/excalidraw/components/main-menu/DefaultItems.tsx",
+          "rank": null,
+          "top": [
+            "PreferencesInputDeviceItem",
+            "PreferencesToggleMinimapItem",
+            "PreferencesBoxSelectionModeItem"
+          ]
+        },
+        {
+          "name": "ELBOW_ARROW_CORNER_RADIUS",
+          "path": "packages/element/src/shape.ts",
+          "rank": null,
+          "top": [
+            "getElbowArrowCornerPoints",
+            "generateElbowArrowShape",
+            "getElbowArrowRoute"
+          ]
+        }
+      ]
+    },
+    "latency": {
+      "cli_search_median_s": 0.476,
+      "mcp_search_median_ms": 22.2,
+      "mcp_search_p90_ms": 31.6,
+      "mcp_retrieve_context_ms": 310.0,
+      "hook_briefing_s": {
+        "median_s": 0.736,
+        "max_s": 0.831
+      }
+    }
+  },
+  "polar": {
+    "indexed_symbols": {
+      "n": 25,
+      "hit@1": 24,
+      "hit@10": 25,
+      "misses": [],
+      "rows": [
+        {
+          "name": "SlackIntegrationManifest",
+          "path": "server/polar/integrations/slack/schemas.py",
+          "rank": 1
+        },
+        {
+          "name": "CanonicalPaymentMethod",
+          "path": "server/polar/merchant_migration/canonical.py",
+          "rank": 1
+        },
+        {
+          "name": "SSOConnectionFormFields",
+          "path": "clients/apps/web/src/components/Settings/SSO/SSOConnectionFormFields.tsx",
+          "rank": 1
+        },
+        {
+          "name": "PrometheusUpDownCounter",
+          "path": "server/polar/observability/otel_prometheus.py",
+          "rank": 1
+        },
+        {
+          "name": "PaymentRetryAlertClient",
+          "path": "server/polar/integrations/payment_retry_alert/client.py",
+          "rank": 1
+        },
+        {
+          "name": "confirm_review_atomic",
+          "path": "server/polar/organization/repository.py",
+          "rank": 1
+        },
+        {
+          "name": "AgentClaimConfirm",
+          "path": "server/polar/agent/schemas.py",
+          "rank": 1
+        },
+        {
+          "name": "removeEmailInput",
+          "path": "clients/apps/web/src/components/Checkout/CheckoutSeatInvitations.tsx",
+          "rank": 1
+        },
+        {
+          "name": "redeem_order_discount",
+          "path": "server/polar/discount/service.py",
+          "rank": 1
+        },
+        {
+          "name": "_create_order_items",
+          "path": "server/polar/billing_entry/service.py",
+          "rank": 1
+        },
+        {
+          "name": "CheckoutOrderSummary",
+          "path": "clients/apps/web/src/components/Checkout/CheckoutOrderSummary.tsx",
+          "rank": 1
+        },
+        {
+          "name": "get_billed_versions",
+          "path": "server/polar/meter/repository.py",
+          "rank": 1
+        },
+        {
+          "name": "_store_filter",
+          "path": "server/polar/merchant_migration/adapters/lemon_squeezy.py",
+          "rank": 1
+        },
+        {
+          "name": "HomeContent",
+          "path": "clients/apps/app/app/(authenticated)/home/index.tsx",
+          "rank": 1
+        },
+        {
+          "name": "EventTypesSortProperty",
+          "path": "server/polar/event_type/sorting.py",
+          "rank": 1
+        },
+        {
+          "name": "ZAVATValidator",
+          "path": "server/polar/tax/tax_id.py",
+          "rank": 1
+        },
+        {
+          "name": "arraysEqual",
+          "path": "clients/packages/i18n/scripts/utils.ts",
+          "rank": 1
+        },
+        {
+          "name": "EventDoesNotExist",
+          "path": "server/polar/webhook/service.py",
+          "rank": 1
+        },
+        {
+          "name": "OrganizationAppealResponse",
+          "path": "server/polar/organization/schemas.py",
+          "rank": 1
+        },
+        {
+          "name": "recorded_exchange_rate_clauses",
+          "path": "server/polar/metrics/fx.py",
+          "rank": 1
+        },
+        {
+          "name": "_empty_if_none",
+          "path": "server/polar/integrations/slack/schemas.py",
+          "rank": 1
+        },
+        {
+          "name": "_has_short_us_billing_address",
+          "path": "server/polar/models/checkout.py",
+          "rank": 1
+        },
+        {
+          "name": "_handle_meter_cycle_dunning_attempt",
+          "path": "server/polar/order/service.py",
+          "rank": 1
+        },
+        {
+          "name": "WebhookRefundBase",
+          "path": "server/polar/webhook/webhooks.py",
+          "rank": 1
+        },
+        {
+          "name": "_check_token",
+          "path": "server/polar/integrations/github/service/secret_scanning.py",
+          "rank": 2
+        }
+      ]
+    },
+    "exported_constants": {
+      "n": 15,
+      "hit@1": 9,
+      "hit@10": 12,
+      "misses": [
+        "precheckReasonLevelValues clients/packages/client/src/v1.ts",
+        "CURRENT_API_VERSION sdk/generator/cli_commands/template/src/runtime.ts",
+        "subscriptionStatusDisplayNames clients/apps/web/src/components/Subscriptions/utils.tsx"
+      ],
+      "rows": [
+        {
+          "name": "createCustomerSessions",
+          "path": "sdk/typescript/src/2026-10/services/customer_sessions.ts",
+          "rank": 2,
+          "top": [
+            "createCustomerSessions",
+            "createCustomerSessions",
+            "createCustomerSessions"
+          ]
+        },
+        {
+          "name": "buildBillingPlanUrls",
+          "path": "clients/apps/web/src/utils/billingPlanTelemetry.ts",
+          "rank": 2,
+          "top": [
+            "BuildBillingPlanUrlsInput",
+            "buildBillingPlanUrls",
+            "useBillingPlanTelemetry.buildUrls"
+          ]
+        },
+        {
+          "name": "MarginPoster",
+          "path": "clients/apps/web/src/components/Brand/posters/story/ActPrice.tsx",
+          "rank": 1,
+          "top": [
+            "MarginPoster",
+            "poster.Poster",
+            "clients/apps/web/src/components/Brand/posters/boards.ts"
+          ]
+        },
+        {
+          "name": "ProfileSettings",
+          "path": "clients/apps/web/src/app/(main)/dashboard/[organization]/(header)/settings/[section]/PersonalSettingsSections.tsx",
+          "rank": 1,
+          "top": [
+            "ProfileSettings",
+            "OrganizationProfileSettingsProps",
+            "OrganizationProfileSettings"
+          ]
+        },
+        {
+          "name": "precheckReasonLevelValues",
+          "path": "clients/packages/client/src/v1.ts",
+          "rank": null,
+          "top": [
+            "PrecheckReasonLevel",
+            "Reason.level",
+            "useMigrationRecords"
+          ]
+        },
+        {
+          "name": "getActivationLicenseKeys",
+          "path": "sdk/typescript/src/2027-01/services/license_keys.ts",
+          "rank": 3,
+          "top": [
+            "getActivationLicenseKeys",
+            "getActivationLicenseKeys",
+            "getActivationLicenseKeys"
+          ]
+        },
+        {
+          "name": "CURRENT_API_VERSION",
+          "path": "sdk/generator/cli_commands/template/src/runtime.ts",
+          "rank": null,
+          "top": [
+            "CurrentApiVersion",
+            "ApiRuntime",
+            "ApiRuntime"
+          ]
+        },
+        {
+          "name": "SlackSharedChannelCells",
+          "path": "clients/apps/web/src/components/Benefit/BenefitDetailCells.tsx",
+          "rank": 1,
+          "top": [
+            "SlackSharedChannelCells",
+            "BenefitSlackSharedChannel",
+            "BenefitSlackSharedChannelPublic"
+          ]
+        },
+        {
+          "name": "useSendEmailUpdate",
+          "path": "clients/apps/web/src/hooks/emailUpdate.ts",
+          "rank": 1,
+          "top": [
+            "useSendEmailUpdate",
+            "useSendEmailUpdate.func",
+            "SubscriptionService.send_subscription_updated_email"
+          ]
+        },
+        {
+          "name": "AccountNavigation",
+          "path": "clients/apps/web/src/components/Layout/Dashboard/DashboardNavigation.tsx",
+          "rank": 1,
+          "top": [
+            "AccountNavigation",
+            "accountRoutesList",
+            "useAccountRoutes"
+          ]
+        },
+        {
+          "name": "getPayoutAccountPresentation",
+          "path": "clients/apps/web/src/components/Finance/payoutAccountPresentation.ts",
+          "rank": 1,
+          "top": [
+            "getPayoutAccountPresentation",
+            "PayoutAccountPresentation",
+            "PayoutAccountState"
+          ]
+        },
+        {
+          "name": "EventTimestamp",
+          "path": "clients/apps/web/src/components/Events/EventTimestamp.tsx",
+          "rank": 1,
+          "top": [
+            "EventTimestamp",
+            "TimestampFormat",
+            "TimestampLabel"
+          ]
+        },
+        {
+          "name": "sameCurrencies",
+          "path": "clients/packages/config/src/schema/price.ts",
+          "rank": 1,
+          "top": [
+            "sameCurrencies",
+            "TestUpdate.test_multi_currencies_product_change_same_currency",
+            "TestCreate.test_invalid_inconsistent_tax_behavior_same_currency"
+          ]
+        },
+        {
+          "name": "useDeleteCustomerPaymentMethod",
+          "path": "clients/apps/web/src/hooks/queries/customerPortal.ts",
+          "rank": 1,
+          "top": [
+            "useDeleteCustomerPaymentMethod",
+            "useDeleteOrganizationPaymentMethod",
+            "CustomerService.delete_payment_method"
+          ]
+        },
+        {
+          "name": "subscriptionStatusDisplayNames",
+          "path": "clients/apps/web/src/components/Subscriptions/utils.tsx",
+          "rank": null,
+          "top": [
+            "OrganizationStatus.get_display_name",
+            "IdentityVerificationStatus.get_display_name",
+            "SubscriptionBase.get_amount_display"
+          ]
+        }
+      ]
+    },
+    "latency": {
+      "cli_search_median_s": 0.532,
+      "mcp_search_median_ms": 41.8,
+      "mcp_search_p90_ms": 66.5,
+      "mcp_retrieve_context_ms": 1533.1,
+      "hook_briefing_s": {
+        "median_s": 1.668,
+        "max_s": 1.838
+      }
+    }
+  },
+  "halo": {
+    "indexed_symbols": {
+      "n": 25,
+      "hit@1": 22,
+      "hit@10": 25,
+      "misses": [],
+      "rows": [
+        {
+          "name": "targets",
+          "path": "ui/packages/editor/src/editor-metadata/manifest.ts",
+          "rank": 3
+        },
+        {
+          "name": "setFocus",
+          "path": "ui/src/formkit/utils/focus.ts",
+          "rank": 1
+        },
+        {
+          "name": "RequiredKey",
+          "path": "ui/src/formkit/inputs/secret/types/index.ts",
+          "rank": 1
+        },
+        {
+          "name": "deleteSubscription",
+          "path": "ui/packages/api-client/src/api/subscription-v1alpha1-api.ts",
+          "rank": 1
+        },
+        {
+          "name": "HaloEditorMetadataDeclaration",
+          "path": "ui/packages/editor/src/editor-metadata/types.ts",
+          "rank": 1
+        },
+        {
+          "name": "RememberMeTokenV1alpha1ApiFactory",
+          "path": "ui/packages/api-client/src/api/remember-me-token-v1alpha1-api.ts",
+          "rank": 1
+        },
+        {
+          "name": "RoleBindingV1alpha1ApiCreateRoleBindingRequest",
+          "path": "ui/packages/api-client/src/api/role-binding-v1alpha1-api.ts",
+          "rank": 1
+        },
+        {
+          "name": "findAdjacentTextblockStart",
+          "path": "ui/packages/editor/src/extensions/gap-cursor/gap-cursor-navigation.ts",
+          "rank": 1
+        },
+        {
+          "name": "MenuV1alpha1ApiListMenuRequest",
+          "path": "ui/packages/api-client/src/api/menu-v1alpha1-api.ts",
+          "rank": 1
+        },
+        {
+          "name": "getEditorNodeElement",
+          "path": "ui/packages/editor/src/utils/node-view.ts",
+          "rank": 1
+        },
+        {
+          "name": "isPointInsideBeforeCorner",
+          "path": "ui/packages/editor/src/extensions/gap-cursor/gap-cursor-view.ts",
+          "rank": 1
+        },
+        {
+          "name": "PolicyTemplateV1alpha1Api",
+          "path": "ui/packages/api-client/src/api/policy-template-v1alpha1-api.ts",
+          "rank": 7
+        },
+        {
+          "name": "ConfigMapV1alpha1ApiCreateConfigMapRequest",
+          "path": "ui/packages/api-client/src/api/config-map-v1alpha1-api.ts",
+          "rank": 1
+        },
+        {
+          "name": "getHaloThemeModuleName",
+          "path": "ui/packages/ui-plugin-bundler-kit/src/utils/halo-plugin.ts",
+          "rank": 1
+        },
+        {
+          "name": "compareVersionCore",
+          "path": "ui/src/vite/library-external.ts",
+          "rank": 1
+        },
+        {
+          "name": "listUserNotifications",
+          "path": "ui/packages/api-client/src/api/notification-v1alpha1-uc-api.ts",
+          "rank": 1
+        },
+        {
+          "name": "ReasonV1alpha1ApiCreateReasonRequest",
+          "path": "ui/packages/api-client/src/api/reason-v1alpha1-api.ts",
+          "rank": 1
+        },
+        {
+          "name": "CategoryPositionRequest",
+          "path": "ui/packages/api-client/src/models/category-position-request.ts",
+          "rank": 1
+        },
+        {
+          "name": "showShort",
+          "path": "ui/packages/components/src/components/toast/Toast.stories.ts",
+          "rank": 1
+        },
+        {
+          "name": "listPosts",
+          "path": "ui/packages/api-client/src/api/post-v1alpha1-console-api.ts",
+          "rank": 4
+        },
+        {
+          "name": "appendChildRoute",
+          "path": "ui/src/setup/setupModules.ts",
+          "rank": 1
+        },
+        {
+          "name": "hasRemoteKeyword",
+          "path": "ui/console-src/components/command-palette/use-global-search.ts",
+          "rank": 1
+        },
+        {
+          "name": "sourcePriority",
+          "path": "ui/console-src/components/command-palette/command-palette-sections.ts",
+          "rank": 1
+        },
+        {
+          "name": "TagV1alpha1ApiUpdateTagRequest",
+          "path": "ui/packages/api-client/src/api/tag-v1alpha1-api.ts",
+          "rank": 1
+        },
+        {
+          "name": "UserV1alpha1ConsoleApiGrantPermissionRequest",
+          "path": "ui/packages/api-client/src/api/user-v1alpha1-console-api.ts",
+          "rank": 1
+        }
+      ]
+    },
+    "exported_constants": {
+      "n": 15,
+      "hit@1": 9,
+      "hit@10": 12,
+      "misses": [
+        "Default ui/packages/components/src/components/toast/Toast.stories.ts",
+        "Directive ui/packages/components/src/components/tooltip/Tooltip.stories.ts",
+        "Grouped ui/packages/components/src/components/filter/FilterDropdown.stories.ts"
+      ],
+      "rows": [
+        {
+          "name": "accordionSlotsKey",
+          "path": "ui/packages/components/src/components/accordion/types.ts",
+          "rank": 2,
+          "top": [
+            "ui/packages/components/src/components/accordion/SlotRenderer.ts",
+            "ui/packages/components/src/components/accordion/types.ts",
+            "VAccordionContext"
+          ]
+        },
+        {
+          "name": "CopyOperationOpEnum",
+          "path": "ui/packages/api-client/src/models/copy-operation.ts",
+          "rank": 1,
+          "top": [
+            "CopyOperationOpEnum",
+            "AddOperationOpEnum",
+            "MoveOperationOpEnum"
+          ]
+        },
+        {
+          "name": "IndexV1alpha1PublicApiFactory",
+          "path": "ui/packages/api-client/src/api/index-v1alpha1-public-api.ts",
+          "rank": 1,
+          "top": [
+            "IndexV1alpha1PublicApiFactory",
+            "CategoryV1alpha1PublicApiFactory",
+            "CommentV1alpha1PublicApiFactory"
+          ]
+        },
+        {
+          "name": "AttachmentV1alpha1UcApiFp",
+          "path": "ui/packages/api-client/src/api/attachment-v1alpha1-uc-api.ts",
+          "rank": 1,
+          "top": [
+            "AttachmentV1alpha1UcApiFp",
+            "AttachmentV1alpha1ApiFp",
+            "DeviceV1alpha1UcApiFp"
+          ]
+        },
+        {
+          "name": "SUDO_REQUIRED_TYPE",
+          "path": "ui/src/composables/use-sudo-confirm.ts",
+          "rank": 2,
+          "top": [
+            "isSudoRequiredError",
+            "ui/src/composables/use-sudo-confirm.ts",
+            "ui/src/composables/__tests__/use-sudo-confirm.spec.ts"
+          ]
+        },
+        {
+          "name": "Default",
+          "path": "ui/packages/components/src/components/toast/Toast.stories.ts",
+          "rank": null,
+          "top": [
+            "useCommandPalette.defaultSections",
+            "CreateDefaultSectionsOptions",
+            "createDefaultSections"
+          ]
+        },
+        {
+          "name": "MenuItemV1alpha1ApiFp",
+          "path": "ui/packages/api-client/src/api/menu-item-v1alpha1-api.ts",
+          "rank": 1,
+          "top": [
+            "MenuItemV1alpha1ApiFp",
+            "MenuItemV1alpha1ConsoleApiFp",
+            "MenuV1alpha1ApiFp"
+          ]
+        },
+        {
+          "name": "TagV1alpha1ConsoleApiAxiosParamCreator",
+          "path": "ui/packages/api-client/src/api/tag-v1alpha1-console-api.ts",
+          "rank": 1,
+          "top": [
+            "TagV1alpha1ConsoleApiAxiosParamCreator",
+            "TagV1alpha1ApiAxiosParamCreator",
+            "TagV1alpha1PublicApiAxiosParamCreator"
+          ]
+        },
+        {
+          "name": "getVideoSizePercentage",
+          "path": "ui/packages/editor/src/extensions/video/index.ts",
+          "rank": 1,
+          "top": [
+            "getVideoSizePercentage",
+            "getColumnPercentages",
+            "getVideoElement"
+          ]
+        },
+        {
+          "name": "blockDragHandleRule",
+          "path": "ui/packages/editor/src/components/drag/drag-handle-options.ts",
+          "rank": 1,
+          "top": [
+            "ui/packages/editor/src/components/drag/drag-handle-options.ts",
+            "evaluateRule",
+            "getAdjacentBlockIndent"
+          ]
+        },
+        {
+          "name": "Directive",
+          "path": "ui/packages/components/src/components/tooltip/Tooltip.stories.ts",
+          "rank": null,
+          "top": [
+            "TabsDirection",
+            "ensureDirectiveApp",
+            "TooltipDirectiveEntry"
+          ]
+        },
+        {
+          "name": "PostV1alpha1PublicApiFactory",
+          "path": "ui/packages/api-client/src/api/post-v1alpha1-public-api.ts",
+          "rank": 1,
+          "top": [
+            "PostV1alpha1PublicApiFactory",
+            "PostV1alpha1ApiFactory",
+            "PostV1alpha1ConsoleApiFactory"
+          ]
+        },
+        {
+          "name": "upControl",
+          "path": "ui/src/formkit/inputs/repeater/sections/index.ts",
+          "rank": 2,
+          "top": [
+            "upControl",
+            "upControl",
+            "startRowResize.onMouseUp"
+          ]
+        },
+        {
+          "name": "PostV1alpha1UcApiAxiosParamCreator",
+          "path": "ui/packages/api-client/src/api/post-v1alpha1-uc-api.ts",
+          "rank": 1,
+          "top": [
+            "PostV1alpha1UcApiAxiosParamCreator",
+            "AttachmentV1alpha1UcApiAxiosParamCreator",
+            "DeviceV1alpha1UcApiAxiosParamCreator"
+          ]
+        },
+        {
+          "name": "Grouped",
+          "path": "ui/packages/components/src/components/filter/FilterDropdown.stories.ts",
+          "rank": null,
+          "top": [
+            "useRouteMenuGenerator.groupedMenus",
+            "useRouteMenuGenerator.groupedMenus.group",
+            "useRouteMenuGenerator.groupedMenus.menuGroup"
+          ]
+        }
+      ]
+    },
+    "java_types": {
+      "n": 15,
+      "hit@1": 11,
+      "hit@10": 12,
+      "misses": [
+        "AttachmentPermalinkMatchRequest application/src/main/java/run/halo/app/core/attachment/AttachmentPermalinkMatchRequest.java",
+        "AuthProvider api/src/main/java/run/halo/app/core/extension/AuthProvider.java",
+        "Subscription api/src/main/java/run/halo/app/core/extension/notification/Subscription.java"
+      ],
+      "rows": [
+        {
+          "name": "SystemConfigFetcher",
+          "path": "application/src/main/java/run/halo/app/infra/SystemConfigFetcher.java",
+          "rank": 1
+        },
+        {
+          "name": "AuthProviderReconciler",
+          "path": "application/src/main/java/run/halo/app/core/reconciler/AuthProviderReconciler.java",
+          "rank": 1
+        },
+        {
+          "name": "LinkExpressionObjectDialect",
+          "path": "application/src/main/java/run/halo/app/theme/dialect/LinkExpressionObjectDialect.java",
+          "rank": 1
+        },
+        {
+          "name": "CommentPublicQueryServiceImpl",
+          "path": "application/src/main/java/run/halo/app/theme/finders/impl/CommentPublicQueryServiceImpl.java",
+          "rank": 1
+        },
+        {
+          "name": "AttachmentPermalinkMatchRequest",
+          "path": "application/src/main/java/run/halo/app/core/attachment/AttachmentPermalinkMatchRequest.java",
+          "rank": null
+        },
+        {
+          "name": "PostStatsUpdater",
+          "path": "application/src/main/java/run/halo/app/content/stats/PostStatsUpdater.java",
+          "rank": 1
+        },
+        {
+          "name": "PluginInstallationException",
+          "path": "application/src/main/java/run/halo/app/infra/exception/PluginInstallationException.java",
+          "rank": 1
+        },
+        {
+          "name": "ThemeTemplateAvailabilityProvider",
+          "path": "application/src/main/java/run/halo/app/theme/engine/ThemeTemplateAvailabilityProvider.java",
+          "rank": 1
+        },
+        {
+          "name": "CommentVo",
+          "path": "application/src/main/java/run/halo/app/theme/finders/vo/CommentVo.java",
+          "rank": 5
+        },
+        {
+          "name": "PluginAutoConfiguration",
+          "path": "application/src/main/java/run/halo/app/plugin/PluginAutoConfiguration.java",
+          "rank": 1
+        },
+        {
+          "name": "JacksonUtils",
+          "path": "application/src/main/java/run/halo/app/infra/utils/JacksonUtils.java",
+          "rank": 1
+        },
+        {
+          "name": "AuthProvider",
+          "path": "api/src/main/java/run/halo/app/core/extension/AuthProvider.java",
+          "rank": null
+        },
+        {
+          "name": "Subscription",
+          "path": "api/src/main/java/run/halo/app/core/extension/notification/Subscription.java",
+          "rank": null
+        },
+        {
+          "name": "InvalidEncryptedMessageException",
+          "path": "application/src/main/java/run/halo/app/security/authentication/login/InvalidEncryptedMessageException.java",
+          "rank": 1
+        },
+        {
+          "name": "IndexAttributeFactory",
+          "path": "api/src/main/java/run/halo/app/extension/index/IndexAttributeFactory.java",
+          "rank": 1
+        }
+      ]
+    },
+    "latency": {
+      "cli_search_median_s": 0.524,
+      "mcp_search_median_ms": 20.7,
+      "mcp_search_p90_ms": 27.8,
+      "mcp_retrieve_context_ms": 113.1,
+      "hook_briefing_s": {
+        "median_s": 0.743,
+        "max_s": 0.76
+      }
+    }
+  },
+  "nest": {
+    "indexed_symbols": {
+      "n": 25,
+      "hit@1": 21,
+      "hit@10": 25,
+      "misses": [],
+      "rows": [
+        {
+          "name": "ArgumentMetadata",
+          "path": "packages/common/interfaces/features/pipe-transform.interface.ts",
+          "rank": 1
+        },
+        {
+          "name": "redactEntryList",
+          "path": "packages/common/services/utils/redact.util.ts",
+          "rank": 1
+        },
+        {
+          "name": "handleExceptionFilterFailure",
+          "path": "packages/microservices/context/rpc-proxy.ts",
+          "rank": 1
+        },
+        {
+          "name": "getModuleByKey",
+          "path": "packages/core/injector/container.ts",
+          "rank": 1
+        },
+        {
+          "name": "droppedOptions",
+          "path": "packages/websockets/socket-server-provider.ts",
+          "rank": 1
+        },
+        {
+          "name": "PayloadTooLargeException",
+          "path": "packages/common/exceptions/payload-too-large.exception.ts",
+          "rank": 1
+        },
+        {
+          "name": "target",
+          "path": "packages/core/helpers/external-context-creator.ts",
+          "rank": 5
+        },
+        {
+          "name": "RuntimeException",
+          "path": "packages/core/errors/exceptions/runtime.exception.ts",
+          "rank": 1
+        },
+        {
+          "name": "isModuleMetadata",
+          "path": "packages/core/nest-factory.ts",
+          "rank": 1
+        },
+        {
+          "name": "registerRouters",
+          "path": "packages/core/router/routes-resolver.ts",
+          "rank": 3
+        },
+        {
+          "name": "releaseDetachedWrappersOnSettle",
+          "path": "packages/core/injector/injector.ts",
+          "rank": 1
+        },
+        {
+          "name": "PartnerGuard",
+          "path": "sample/38-webhooks/src/partners/partner.guard.ts",
+          "rank": 1
+        },
+        {
+          "name": "setInstanceByContextId",
+          "path": "packages/core/injector/instance-wrapper.ts",
+          "rank": 1
+        },
+        {
+          "name": "waitForPromiseDelayedSseStat",
+          "path": "integration/nest-application/sse/e2e/utils.ts",
+          "rank": 1
+        },
+        {
+          "name": "initializeAdapter",
+          "path": "packages/websockets/socket-module.ts",
+          "rank": 1
+        },
+        {
+          "name": "setHttpAdapter",
+          "path": "packages/core/injector/container.ts",
+          "rank": 1
+        },
+        {
+          "name": "createSocketServer",
+          "path": "packages/websockets/socket-server-provider.ts",
+          "rank": 1
+        },
+        {
+          "name": "getProviders",
+          "path": "packages/core/discovery/discovery-service.ts",
+          "rank": 3
+        },
+        {
+          "name": "isRouteExcluded",
+          "path": "packages/core/router/utils/exclude-route.util.ts",
+          "rank": 1
+        },
+        {
+          "name": "UNSUPPORTED_PATH_MESSAGE",
+          "path": "packages/core/router/legacy-route-converter.ts",
+          "rank": 1
+        },
+        {
+          "name": "composed",
+          "path": "packages/common/decorators/core/apply-decorators.ts",
+          "rank": 4
+        },
+        {
+          "name": "allSigned",
+          "path": "integration/cookies/src/app.controller.ts",
+          "rank": 1
+        },
+        {
+          "name": "ResponseController",
+          "path": "integration/http-adapters/src/streaming/streaming.module.ts",
+          "rank": 1
+        },
+        {
+          "name": "getGlobalRequestPipes",
+          "path": "packages/core/application-config.ts",
+          "rank": 1
+        },
+        {
+          "name": "RequestService",
+          "path": "integration/lazy-modules/src/request.service.ts",
+          "rank": 1
+        }
+      ]
+    },
+    "exported_constants": {
+      "n": 15,
+      "hit@1": 3,
+      "hit@10": 4,
+      "misses": [
+        "WRONG_ADAPTER_MESSAGE packages/platform-fastify/multipart/multipart/multipart.constants.ts",
+        "PIPES_METADATA packages/common/constants.ts",
+        "SELF_DECLARED_DEPS_METADATA packages/common/constants.ts",
+        "orders sample/37-outbox/src/database/schema.ts",
+        "CONNECTION_FAILED_MESSAGE packages/microservices/constants.ts",
+        "ROUTES packages/core/router/router-module.ts",
+        "OPTIONAL_DEPS_METADATA packages/common/constants.ts",
+        "CONNECTION_EVENT packages/websockets/constants.ts",
+        "GRPC_DEFAULT_PROTO_LOADER packages/microservices/constants.ts",
+        "SYMBOL_TOKEN integration/injector/src/properties/properties.service.ts"
+      ],
+      "rows": [
+        {
+          "name": "WRONG_ADAPTER_MESSAGE",
+          "path": "packages/platform-fastify/multipart/multipart/multipart.constants.ts",
+          "rank": null,
+          "top": [
+            "FastifyAdapter.end",
+            "ExpressAdapter.end",
+            "WsAdapter.bindMessageHandlers.onMessage"
+          ]
+        },
+        {
+          "name": "jwtConstants",
+          "path": "sample/19-auth-jwt/src/auth/constants.ts",
+          "rank": 2,
+          "top": [
+            "AuthModule",
+            "sample/19-auth-jwt/src/auth/constants.ts",
+            "sample/19-auth-jwt/src/auth/auth.module.ts"
+          ]
+        },
+        {
+          "name": "PIPES_METADATA",
+          "path": "packages/common/constants.ts",
+          "rank": null,
+          "top": [
+            "ValidationPipe.transform",
+            "ValidationPipe.toValidate",
+            "ValidationPipe.transformPrimitive"
+          ]
+        },
+        {
+          "name": "createPipesRpcParamDecorator",
+          "path": "packages/microservices/utils/param.utils.ts",
+          "rank": 1,
+          "top": [
+            "createPipesRpcParamDecorator",
+            "createRpcParamDecorator",
+            "createPipesRouteParamDecorator"
+          ]
+        },
+        {
+          "name": "SELF_DECLARED_DEPS_METADATA",
+          "path": "packages/common/constants.ts",
+          "rank": null,
+          "top": [
+            "SelfInjectionProviderModule",
+            "SelfInjectionForwardProviderModule",
+            "SelfInjectionProviderCustomTokenModule"
+          ]
+        },
+        {
+          "name": "orders",
+          "path": "sample/37-outbox/src/database/schema.ts",
+          "rank": null,
+          "top": [
+            "OrderItem",
+            "OrderItem",
+            "OrdersController"
+          ]
+        },
+        {
+          "name": "KafkaLogger",
+          "path": "packages/microservices/helpers/kafka-logger.ts",
+          "rank": 1,
+          "top": [
+            "KafkaLogger",
+            "LoggerEntryContent",
+            "packages/microservices/helpers/kafka-logger.ts"
+          ]
+        },
+        {
+          "name": "CONNECTION_FAILED_MESSAGE",
+          "path": "packages/microservices/constants.ts",
+          "rank": null,
+          "top": [
+            "ClientRMQ.mergeDisconnectEvent.connectFailed$",
+            "fail",
+            "WebSocketsController.getConnectionHandler"
+          ]
+        },
+        {
+          "name": "ROUTES",
+          "path": "packages/core/router/router-module.ts",
+          "rank": null,
+          "top": [
+            "RouteDefinition",
+            "RouterExplorer",
+            "RoutesResolver"
+          ]
+        },
+        {
+          "name": "OPTIONAL_DEPS_METADATA",
+          "path": "packages/common/constants.ts",
+          "rank": null,
+          "top": [
+            "Injector.warnOnMissingDecoratorMetadata",
+            "DependenciesScanner.reflectMetadata",
+            "Injector.addDependencyMetadata"
+          ]
+        },
+        {
+          "name": "CONNECTION_EVENT",
+          "path": "packages/websockets/constants.ts",
+          "rank": null,
+          "top": [
+            "WebSocketsController.subscribeConnectionEvent",
+            "ConnectEvent",
+            "ClientProxy.connect$"
+          ]
+        },
+        {
+          "name": "isEmpty",
+          "path": "packages/common/utils/shared.utils.ts",
+          "rank": 1,
+          "top": [
+            "isEmpty",
+            "FastifyAdapter.requireNonEmptyParams",
+            "Batch"
+          ]
+        },
+        {
+          "name": "GRPC_DEFAULT_PROTO_LOADER",
+          "path": "packages/microservices/constants.ts",
+          "rank": null,
+          "top": [
+            "getGrpcPackageDefinition",
+            "InstanceLoader.createPrototypes",
+            "InstanceLoader.createPrototypesOfControllers"
+          ]
+        },
+        {
+          "name": "SYMBOL_TOKEN",
+          "path": "integration/injector/src/properties/properties.service.ts",
+          "rank": null,
+          "top": [
+            "PropertiesModule",
+            "PropertiesModule",
+            "InjectionToken"
+          ]
+        },
+        {
+          "name": "CONTROLLER_ID_KEY",
+          "path": "packages/core/injector/constants.ts",
+          "rank": null,
+          "top": [
+            "ByReferenceModuleOpaqueKeyFactory.getOrCreateModuleId",
+            "PhotosController.completeUpload",
+            "DeepHashedModuleOpaqueKeyFactory.getModuleId"
+          ]
+        }
+      ]
+    },
+    "latency": {
+      "cli_search_median_s": 0.638,
+      "mcp_search_median_ms": 21.8,
+      "mcp_search_p90_ms": 31.1,
+      "mcp_retrieve_context_ms": 339.7,
+      "hook_briefing_s": {
+        "median_s": 0.696,
+        "max_s": 0.823
+      }
+    }
+  },
+  "ripgrep": {
+    "rust_items": {
+      "n": 15,
+      "hit@1": 5,
+      "hit@10": 9,
+      "misses": [
+        "FileTypeDef crates/ignore/src/types.rs",
+        "NoError crates/matcher/src/lib.rs",
+        "escape crates/globset/src/lib.rs",
+        "Encoding crates/searcher/src/searcher/mod.rs",
+        "StandardStream crates/cli/src/wtr.rs",
+        "resolve_binary crates/cli/src/decompress.rs"
+      ],
+      "rows": [
+        {
+          "name": "FileTypeDef",
+          "path": "crates/ignore/src/types.rs",
+          "rank": null,
+          "top": [
+            "crates/ignore/src/default_types.rs",
+            "GUIDE.md",
+            "CHANGELOG.md"
+          ]
+        },
+        {
+          "name": "NoError",
+          "path": "crates/matcher/src/lib.rs",
+          "rank": null,
+          "top": [
+            "GUIDE.md",
+            "CHANGELOG.md",
+            "FAQ.md"
+          ]
+        },
+        {
+          "name": "parse_human_readable_size",
+          "path": "crates/cli/src/human.rs",
+          "rank": 2,
+          "top": [
+            "CHANGELOG.md",
+            "crates/cli/src/human.rs",
+            "crates/core/flags/parse.rs"
+          ]
+        },
+        {
+          "name": "escape",
+          "path": "crates/globset/src/lib.rs",
+          "rank": null,
+          "top": [
+            "crates/cli/src/escape.rs",
+            "GUIDE.md",
+            "CHANGELOG.md"
+          ]
+        },
+        {
+          "name": "escape",
+          "path": "crates/cli/src/escape.rs",
+          "rank": 1,
+          "top": [
+            "crates/cli/src/escape.rs",
+            "GUIDE.md",
+            "CHANGELOG.md"
+          ]
+        },
+        {
+          "name": "Override",
+          "path": "crates/ignore/src/overrides.rs",
+          "rank": 1,
+          "top": [
+            "crates/ignore/src/overrides.rs",
+            "GUIDE.md",
+            "CHANGELOG.md"
+          ]
+        },
+        {
+          "name": "MmapChoice",
+          "path": "crates/searcher/src/searcher/mmap.rs",
+          "rank": 1,
+          "top": [
+            "crates/searcher/src/searcher/mmap.rs",
+            "GUIDE.md",
+            "FAQ.md"
+          ]
+        },
+        {
+          "name": "Encoding",
+          "path": "crates/searcher/src/searcher/mod.rs",
+          "rank": null,
+          "top": [
+            "crates/core/flags/complete/encodings.sh",
+            "GUIDE.md",
+            "CHANGELOG.md"
+          ]
+        },
+        {
+          "name": "RegexCaptures",
+          "path": "crates/regex/src/matcher.rs",
+          "rank": 7,
+          "top": [
+            "GUIDE.md",
+            "CHANGELOG.md",
+            "crates/regex/README.md"
+          ]
+        },
+        {
+          "name": "SinkMatch",
+          "path": "crates/searcher/src/sink.rs",
+          "rank": 1,
+          "top": [
+            "crates/searcher/src/sink.rs",
+            "crates/matcher/README.md",
+            "crates/regex/src/matcher.rs"
+          ]
+        },
+        {
+          "name": "StandardStream",
+          "path": "crates/cli/src/wtr.rs",
+          "rank": null,
+          "top": [
+            "GUIDE.md",
+            "crates/printer/src/standard.rs",
+            "CHANGELOG.md"
+          ]
+        },
+        {
+          "name": "resolve_binary",
+          "path": "crates/cli/src/decompress.rs",
+          "rank": null,
+          "top": [
+            "GUIDE.md",
+            "CHANGELOG.md",
+            "FAQ.md"
+          ]
+        },
+        {
+          "name": "pattern_from_bytes",
+          "path": "crates/cli/src/pattern.rs",
+          "rank": 6,
+          "top": [
+            "GUIDE.md",
+            "CHANGELOG.md",
+            "FAQ.md"
+          ]
+        },
+        {
+          "name": "pattern_from_os",
+          "path": "crates/cli/src/pattern.rs",
+          "rank": 6,
+          "top": [
+            "GUIDE.md",
+            "CHANGELOG.md",
+            "FAQ.md"
+          ]
+        },
+        {
+          "name": "StandardBuilder",
+          "path": "crates/printer/src/standard.rs",
+          "rank": 1,
+          "top": [
+            "crates/printer/src/standard.rs",
+            "README.md",
+            "GUIDE.md"
+          ]
+        }
+      ]
+    },
+    "latency": {
+      "cli_search_median_s": null,
+      "mcp_search_median_ms": 1.7,
+      "mcp_search_p90_ms": 2.3,
+      "mcp_retrieve_context_ms": 5.2,
+      "hook_briefing_s": {
+        "median_s": 0.507,
+        "max_s": 0.513
+      }
+    }
+  }
+}

@@ -1,0 +1,60 @@
+ apps/web/components/modules/module-card-item.tsx | 14 +++++++++++
+ apps/web/components/modules/module-list-item.tsx | 30 ++++++++++++++++++------
+ 2 files changed, 37 insertions(+), 7 deletions(-)
+diff --git a/apps/web/components/modules/module-card-item.tsx b/apps/web/components/modules/module-card-item.tsx
+index ad1be5168d..8de83d278f 100644
+--- a/apps/web/components/modules/module-card-item.tsx
++++ b/apps/web/components/modules/module-card-item.tsx
+@@ -165,0 +166,9 @@ export const ModuleCardItem = observer(function ModuleCardItem(props: Props) {
++  const targetDate = getDate(moduleDetails.target_date);
++  const today = new Date();
++  today.setHours(0, 0, 0, 0);
++  const isOverdue =
++    !!targetDate &&
++    targetDate < today &&
++    moduleDetails.status?.toLowerCase() !== "completed" &&
++    moduleDetails.status?.toLowerCase() !== "cancelled";
++
+@@ -192,0 +202,5 @@ export const ModuleCardItem = observer(function ModuleCardItem(props: Props) {
++                {isOverdue && (
++                  <span className="flex-shrink-0 rounded-sm bg-red-500/10 px-1.5 py-0.5 text-11 font-medium text-red-500">
++                    Overdue
++                  </span>
++                )}
+diff --git a/apps/web/components/modules/module-list-item.tsx b/apps/web/components/modules/module-list-item.tsx
+index cf0e0c868b..298721e391 100644
+--- a/apps/web/components/modules/module-list-item.tsx
++++ b/apps/web/components/modules/module-list-item.tsx
+@@ -15 +15 @@ import { CircularProgress } from "@makeplane/propel/components/circular-progress
+-import { generateQueryParams } from "@plane/utils";
++import { generateQueryParams, getDate } from "@plane/utils";
+@@ -52,0 +53,9 @@ export const ModuleListItem = observer(function ModuleListItem(props: Props) {
++  const targetDate = getDate(moduleDetails.target_date);
++  const today = new Date();
++  today.setHours(0, 0, 0, 0);
++  const isOverdue =
++    !!targetDate &&
++    targetDate < today &&
++    moduleDetails.status?.toLowerCase() !== "completed" &&
++    moduleDetails.status?.toLowerCase() !== "cancelled";
++
+@@ -103,6 +112,13 @@ export const ModuleListItem = observer(function ModuleListItem(props: Props) {
+-        <button
+-          onClick={openModuleOverview}
+-          className={`z-[5] flex-shrink-0 ${isMobile ? "flex" : "hidden group-hover:flex"}`}
+-        >
+-          <InfoOutline className="h-4 w-4 text-placeholder" />
+-        </button>
++        <>
++          {isOverdue && (
++            <span className="flex-shrink-0 rounded-sm bg-red-500/10 px-1.5 py-0.5 text-11 font-medium text-red-500">
++              Overdue
++            </span>
++          )}
++          <button
++            onClick={openModuleOverview}
++            className={`z-[5] flex-shrink-0 ${isMobile ? "flex" : "hidden group-hover:flex"}`}
++          >
++            <InfoOutline className="h-4 w-4 text-placeholder" />
++          </button>
++        </>

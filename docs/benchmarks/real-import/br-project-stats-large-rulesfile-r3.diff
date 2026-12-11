@@ -1,0 +1,90 @@
+ src/bitroot/interfaces/cli/memory.py | 18 ++++++++++++++++++
+ src/bitroot/services/memory.py       | 12 ++++++++++++
+ src/bitroot/storage/memory.py        | 16 ++++++++++++++++
+ tests/test_cli.py                    | 18 ++++++++++++++++++
+ 4 files changed, 64 insertions(+)
+diff --git a/src/bitroot/interfaces/cli/memory.py b/src/bitroot/interfaces/cli/memory.py
+index b2a9be5..93386fb 100644
+--- a/src/bitroot/interfaces/cli/memory.py
++++ b/src/bitroot/interfaces/cli/memory.py
+@@ -226,0 +227,18 @@ def list_command(
++@memory_app.command("stats")
++def stats_command(project: ProjectOption = Path("."), as_json: JsonOption = False) -> None:
++    """Show memory counts by kind and status, and when the newest was recorded."""
++    with open_core(as_json) as core:
++        data = core.memory.stats(project)
++
++        def render() -> None:
++            if not data["counts"]:
++                typer.echo("No memories yet. Record one with `bitroot memory add`.")
++                return
++            for row in data["counts"]:
++                typer.echo(f"{row['kind']:<14} {row['status']:<11} {row['count']}")
++            typer.echo(f"total: {data['total']}")
++            typer.echo(f"newest recorded: {data['newest_recorded_at']}")
++
++        emit(as_json, data, render)
++
++
+diff --git a/src/bitroot/services/memory.py b/src/bitroot/services/memory.py
+index 9a9464f..16d6e1d 100644
+--- a/src/bitroot/services/memory.py
++++ b/src/bitroot/services/memory.py
+@@ -6,0 +7 @@ import sqlite3
++from typing import Any
+@@ -246,0 +248,11 @@ class MemoryService:
++    def stats(self, project_path: Path) -> dict[str, Any]:
++        """Memory counts per kind and status, plus when the newest was recorded."""
++        project = self._projects.find_project(project_path)
++        rows = self._memories.kind_status_counts(project.id)
++        newest = self._memories.newest_created_at(project.id)
++        return {
++            "total": sum(n for _, _, n in rows),
++            "counts": [{"kind": k, "status": s, "count": n} for k, s, n in rows],
++            "newest_recorded_at": newest.isoformat() if newest else None,
++        }
++
+diff --git a/src/bitroot/storage/memory.py b/src/bitroot/storage/memory.py
+index c3d081a..2e97868 100644
+--- a/src/bitroot/storage/memory.py
++++ b/src/bitroot/storage/memory.py
+@@ -165,0 +166,16 @@ class MemoryRepository:
++    def kind_status_counts(self, project_id: str) -> list[tuple[str, str, int]]:
++        """Return (kind, status, count) rows for a project, ordered by kind then status."""
++        rows = self._conn.execute(
++            "SELECT kind, status, COUNT(*) FROM memories WHERE project_id = ? "
++            "GROUP BY kind, status ORDER BY kind, status",
++            (project_id,),
++        )
++        return [(str(r[0]), str(r[1]), int(r[2])) for r in rows]
++
++    def newest_created_at(self, project_id: str) -> datetime | None:
++        """Return when the most recently recorded memory was created, if any."""
++        row = self._conn.execute(
++            "SELECT MAX(created_at) FROM memories WHERE project_id = ?", (project_id,)
++        ).fetchone()
++        return _dt(row[0])
++
+diff --git a/tests/test_cli.py b/tests/test_cli.py
+index 834ab0b..baf79bb 100644
+--- a/tests/test_cli.py
++++ b/tests/test_cli.py
+@@ -178,0 +179,18 @@ def test_memory_commands_end_to_end(
++def test_memory_stats(bitroot_home: Path, repo: Path) -> None:
++    runner.invoke(app, ["init", str(repo)])
++    empty = json.loads(runner.invoke(app, ["memory", "stats", "-p", str(repo), "--json"]).output)
++    assert empty == {"total": 0, "counts": [], "newest_recorded_at": None}
++
++    for kind, title in [("decision", "A"), ("decision", "B"), ("note", "C")]:
++        added = runner.invoke(app, ["memory", "add", kind, title, "-p", str(repo)])
++        assert added.exit_code == 0, added.output
++
++    result = runner.invoke(app, ["memory", "stats", "-p", str(repo), "--json"])
++    data = json.loads(result.output)
++    assert data["total"] == 3
++    by_kind = {(c["kind"], c["status"]): c["count"] for c in data["counts"]}
++    assert sum(n for (k, _), n in by_kind.items() if k == "decision") == 2
++    assert data["newest_recorded_at"] is not None
++    assert "newest recorded:" in runner.invoke(app, ["memory", "stats", "-p", str(repo)]).output
++
++

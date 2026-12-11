@@ -1,0 +1,74 @@
+ apps/api/plane/app/urls/issue.py       |  6 +++++
+ apps/api/plane/app/views/__init__.py   |  1 +
+ apps/api/plane/app/views/issue/base.py | 47 ++++++++++++++++++++++++++++++++++
+ 3 files changed, 54 insertions(+)
+diff --git a/apps/api/plane/app/urls/issue.py b/apps/api/plane/app/urls/issue.py
+index 436d227705..5f5c9fbd81 100644
+--- a/apps/api/plane/app/urls/issue.py
++++ b/apps/api/plane/app/urls/issue.py
+@@ -17,0 +18 @@ from plane.app.views import (
++    StaleIssueListEndpoint,
+@@ -41,0 +43,5 @@ urlpatterns = [
++    path(
++        "workspaces/<str:slug>/projects/<uuid:project_id>/issues/stale/",
++        StaleIssueListEndpoint.as_view(),
++        name="project-issue-stale",
++    ),
+diff --git a/apps/api/plane/app/views/__init__.py b/apps/api/plane/app/views/__init__.py
+index 84f7872ec8..3a6e881aeb 100644
+--- a/apps/api/plane/app/views/__init__.py
++++ b/apps/api/plane/app/views/__init__.py
+@@ -119,0 +120 @@ from .issue.base import (
++    StaleIssueListEndpoint,
+diff --git a/apps/api/plane/app/views/issue/base.py b/apps/api/plane/app/views/issue/base.py
+index 3b8b05a6a2..287c7915ca 100644
+--- a/apps/api/plane/app/views/issue/base.py
++++ b/apps/api/plane/app/views/issue/base.py
+@@ -79,0 +80,47 @@ from .. import BaseAPIView, BaseViewSet
++class StaleIssueListEndpoint(BaseAPIView):
++    """Open issues of a project that have not been updated in the last 30 days."""
++
++    STALE_DAYS = 30
++
++    @allow_permission([ROLE.ADMIN, ROLE.MEMBER, ROLE.GUEST])
++    def get(self, request, slug, project_id):
++        cutoff = timezone.now() - timezone.timedelta(days=self.STALE_DAYS)
++
++        queryset = Issue.issue_objects.filter(
++            workspace__slug=slug,
++            project_id=project_id,
++            updated_at__lt=cutoff,
++            state__group__in=["backlog", "unstarted", "started"],
++            state__deleted_at__isnull=True,
++        )
++
++        # Restrict guests without full feature access to issues they created.
++        if ProjectMember.objects.filter(
++            workspace__slug=slug,
++            project_id=project_id,
++            member=request.user,
++            role=ROLE.GUEST.value,
++            is_active=True,
++            project__guest_view_all_features=False,
++        ).exists():
++            queryset = queryset.filter(created_by=request.user)
++
++        queryset = queryset.order_by("updated_at").values(
++            "id",
++            "name",
++            "sequence_id",
++            "priority",
++            "state_id",
++            "project_id",
++            "created_at",
++            "updated_at",
++        )
++
++        return self.paginate(
++            request=request,
++            order_by="updated_at",
++            queryset=queryset,
++            on_results=lambda issues: list(issues),
++        )
++
++

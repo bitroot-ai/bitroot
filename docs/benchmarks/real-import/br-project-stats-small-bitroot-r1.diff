@@ -1,0 +1,79 @@
+ src/bitroot/interfaces/cli/memory.py | 34 ++++++++++++++++++++++++++++++++++
+ tests/test_memory_stats.py           | 31 +++++++++++++++++++++++++++++++
+ 2 files changed, 65 insertions(+)
+diff --git a/src/bitroot/interfaces/cli/memory.py b/src/bitroot/interfaces/cli/memory.py
+index b2a9be5..6833cdb 100644
+--- a/src/bitroot/interfaces/cli/memory.py
++++ b/src/bitroot/interfaces/cli/memory.py
+@@ -226,0 +227,34 @@ def list_command(
++@memory_app.command("stats")
++def stats_command(project: ProjectOption = Path("."), as_json: JsonOption = False) -> None:
++    """Count memories by kind and status, and show when the newest was recorded."""
++    with open_core(as_json) as core:
++        memories = core.memory.list_memories(
++            project, MemoryFilter(statuses=list(MemoryStatus))
++        )
++        counts: dict[str, dict[str, int]] = {}
++        for m in memories:
++            by_status = counts.setdefault(m.kind.value, {})
++            by_status[m.status.value] = by_status.get(m.status.value, 0) + 1
++        newest = max((m.created_at for m in memories), default=None)
++
++        def render() -> None:
++            if not memories:
++                typer.echo("No memories yet. Record one with `bitroot memory add`.")
++                return
++            typer.echo(f"{len(memories)} memories")
++            for kind, by_status in sorted(counts.items()):
++                detail = ", ".join(f"{s}: {n}" for s, n in sorted(by_status.items()))
++                typer.echo(f"  {kind:<12} {sum(by_status.values()):>3}  ({detail})")
++            typer.echo(f"newest recorded: {when(newest)}")
++
++        emit(
++            as_json,
++            {
++                "total": len(memories),
++                "counts": counts,
++                "newest_created_at": newest.isoformat() if newest else None,
++            },
++            render,
++        )
++
++
+diff --git a/tests/test_memory_stats.py b/tests/test_memory_stats.py
+new file mode 100644
+index 0000000..82dc24a
+--- /dev/null
++++ b/tests/test_memory_stats.py
+@@ -0,0 +1,31 @@
++"""`bitroot memory stats` counts memories by kind and status."""
++
++from __future__ import annotations
++
++import json
++from pathlib import Path
++
++from typer.testing import CliRunner
++
++from bitroot.interfaces.cli.app import app
++
++
++def test_memory_stats_cli(bitroot_home: Path, repo: Path) -> None:
++    runner = CliRunner()
++    runner.invoke(app, ["init", str(repo)])
++    runner.invoke(app, ["index", str(repo)])
++    empty = runner.invoke(app, ["memory", "stats", "-p", str(repo), "--json"])
++    assert empty.exit_code == 0, empty.output
++    assert json.loads(empty.output)["newest_created_at"] is None
++
++    for kind, title in [("decision", "Alpha plan"), ("decision", "Beta ship"), ("bug", "Gamma")]:
++        added = runner.invoke(app, ["memory", "add", kind, title, "-p", str(repo)])
++        assert added.exit_code == 0, added.output
++    result = runner.invoke(app, ["memory", "stats", "-p", str(repo), "--json"])
++    assert result.exit_code == 0, result.output
++    data = json.loads(result.output)
++    assert data["total"] == 3
++    assert data["counts"] == {"decision": {"active": 2}, "bug": {"active": 1}}
++    assert data["newest_created_at"]
++    text = runner.invoke(app, ["memory", "stats", "-p", str(repo)])
++    assert "newest recorded" in text.output

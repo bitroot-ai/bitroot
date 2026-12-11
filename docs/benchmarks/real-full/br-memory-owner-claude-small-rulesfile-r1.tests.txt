@@ -1,0 +1,36 @@
+........................................................................ [ 19%]
+.......................................F................................ [ 39%]
+........................................................................ [ 59%]
+........................................................................ [ 79%]
+........................................................................ [ 98%]
+....                                                                     [100%]
+=================================== FAILURES ===================================
+_____________________ test_briefing_shows_the_owning_team ______________________
+
+core = <bitroot.core.Core object at 0x10c12d300>
+project = PosixPath('/private/var/folders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-346/test_briefing_shows_the_owning0/sample-repo')
+bitroot_home = PosixPath('/private/var/folders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-346/test_briefing_shows_the_owning0/bitroot-home')
+
+    def test_briefing_shows_the_owning_team(core: Core, project: Path, bitroot_home: Path) -> None:
+        core.memory.add(
+            project,
+            NewMemory(
+                kind=MemoryKind.CONSTRAINT,
+                title="Greeting text is reviewed by marketing",
+                body="",
+                provenance=Provenance(SourceType.HUMAN, "team"),
+                anchors=[AnchorSpec(project / "src" / "main.py")],
+                owner="  brand   team ",
+            ),
+        )
+        text = briefing_for(event(project), Settings(home=bitroot_home))
+        assert text is not None
+        assert "Greeting text is reviewed by marketing (owner: brand team)" in text
+>       assert "Greeting printed by main comes from the config -" in text  # no owner, no label
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: assert 'Greeting printed by main comes from the config -' in 'Bitroot briefing for this request (from the local index of this repository).\n\nTeam rules that apply. Follow them; [...reviewed by marketing (owner: brand team)\n\nCode to look at first (path:line symbol):\n- src/main.py:1 print_greeting'
+
+tests/test_hook.py:70: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_hook.py::test_briefing_shows_the_owning_team - AssertionErr...
+1 failed, 363 passed in 25.75s

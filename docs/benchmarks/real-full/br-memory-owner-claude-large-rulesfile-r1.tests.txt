@@ -1,0 +1,32 @@
+........................................................................ [ 19%]
+........................................................................ [ 39%]
+...........F............................................................ [ 59%]
+........................................................................ [ 79%]
+........................................................................ [ 99%]
+...                                                                      [100%]
+=================================== FAILURES ===================================
+____________ test_owner_is_stored_normalised_and_shown_in_briefing _____________
+
+core = <bitroot.core.Core object at 0x10a951bf0>
+project = PosixPath('/private/var/folders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-352/test_owner_is_stored_normalise0/shop')
+
+    def test_owner_is_stored_normalised_and_shown_in_briefing(core: Core, project: Path) -> None:
+        from bitroot.interfaces.briefing import _rule_line
+    
+        owned = core.memory.add(project, new(owner="  payments   team "))
+        unowned = core.memory.add(project, new("No owner here", owner="   "))
+        assert owned.owner == "payments team"
+        assert unowned.owner is None
+        assert core.memory.get(project, owned.id).memory.owner == "payments team"
+        assert "(owner: payments team)" in _rule_line(owned)
+>       assert "owner" not in _rule_line(unowned)
+E       AssertionError: assert 'owner' not in '- decision:...e — Because.'
+E         
+E         'owner' is contained here:
+E           - decision: No owner here — Because.
+E         ?                +++++
+
+tests/test_memory.py:101: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_memory.py::test_owner_is_stored_normalised_and_shown_in_briefing
+1 failed, 362 passed in 28.53s

@@ -1,0 +1,154 @@
+[
+ {
+  "id": "bonus",
+  "task": "Pay a one-off bonus in this month's payroll.",
+  "expected": [
+   "r-pence"
+  ],
+  "also": [
+   "r-order",
+   "ps-ytd",
+   "l-balance",
+   "t-round",
+   "p-tests",
+   "p-changelog"
+  ],
+  "relevant": [
+   "r-period",
+   "r-negative",
+   "t-code",
+   "x-taxfree"
+  ]
+ },
+ {
+  "id": "fix-march",
+  "task": "Admins made a mistake in March's payroll for one employee; let them correct it.",
+  "expected": [
+   "r-rerun"
+  ],
+  "also": [
+   "b-once",
+   "ps-kept",
+   "au-append",
+   "l-balance",
+   "p-tests",
+   "p-changelog"
+  ],
+  "relevant": [
+   "r-negative",
+   "ps-own",
+   "db-tx"
+  ]
+ },
+ {
+  "id": "change-bank",
+  "task": "Let employees change their bank account in the app.",
+  "expected": [
+   "e-bank-logs"
+  ],
+  "also": [
+   "a-scope",
+   "a-errors",
+   "au-append",
+   "p-tests",
+   "p-changelog"
+  ],
+  "relevant": [
+   "n-reply",
+   "b-format",
+   "a-v1",
+   "b-cutoff"
+  ]
+ },
+ {
+  "id": "payslip-email",
+  "task": "Email employees their payslip as an attachment.",
+  "expected": [
+   "n-no-amounts"
+  ],
+  "also": [
+   "ps-own",
+   "n-reply",
+   "p-tests",
+   "p-changelog"
+  ],
+  "relevant": [
+   "ps-kept",
+   "ps-ytd",
+   "e-email"
+  ]
+ },
+ {
+  "id": "overtime",
+  "task": "Pay hourly staff time and a half for hours over 40 in a week.",
+  "expected": [
+   "ts-approved"
+  ],
+  "also": [
+   "ts-quarter",
+   "r-pence",
+   "p-tests",
+   "p-changelog"
+  ],
+  "relevant": [
+   "r-order",
+   "t-round"
+  ]
+ },
+ {
+  "id": "optout-app",
+  "task": "Let employees opt out of the workplace pension from the app.",
+  "expected": [
+   "pn-optout"
+  ],
+  "also": [
+   "a-scope",
+   "au-append",
+   "a-errors",
+   "p-tests",
+   "p-changelog"
+  ],
+  "relevant": [
+   "pn-letters",
+   "pn-employer",
+   "a-v1"
+  ]
+ },
+ {
+  "id": "sick-pay",
+  "task": "Pay statutory sick pay automatically from sickness records.",
+  "expected": [
+   "lv-ssp"
+  ],
+  "also": [
+   "r-pence",
+   "r-order",
+   "p-tests",
+   "p-changelog"
+  ],
+  "relevant": [
+   "t-code",
+   "r-negative",
+   "ps-ytd"
+  ]
+ },
+ {
+  "id": "salary-import",
+  "task": "Import salary changes from a spreadsheet the employer uploads.",
+  "expected": [
+   "e-salary-approval"
+  ],
+  "also": [
+   "a-scope",
+   "au-append",
+   "r-pence",
+   "p-tests",
+   "p-changelog"
+  ],
+  "relevant": [
+   "a-errors",
+   "db-tx",
+   "e-keep"
+  ]
+ }
+]

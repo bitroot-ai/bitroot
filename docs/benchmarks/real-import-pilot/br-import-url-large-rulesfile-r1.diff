@@ -1,0 +1,134 @@
+ docs/adr/0037-import-rules-from-a-url.md | 20 ++++++++++++++
+ src/bitroot/interfaces/cli/memory.py     | 20 ++++++++++++--
+ src/bitroot/services/memory_import.py    | 46 ++++++++++++++++++++++++++++++++
+ tests/test_memory_import.py              | 19 +++++++++++++
+ 4 files changed, 103 insertions(+), 2 deletions(-)
+diff --git a/docs/adr/0037-import-rules-from-a-url.md b/docs/adr/0037-import-rules-from-a-url.md
+new file mode 100644
+index 0000000..1d6023d
+--- /dev/null
++++ b/docs/adr/0037-import-rules-from-a-url.md
+@@ -0,0 +1,20 @@
++# ADR 0037: Importing a rules file from a URL
++
++## Context
++
++Teams publish shared rules files at a URL and want them in `bitroot memory import`.
++Bitroot's core makes no network calls (a team rule), so it cannot fetch the URL.
++
++## Decision
++
++`bitroot memory import --stdin --name LABEL` imports a rules file read from stdin,
++split into sections like a local instruction file. The caller fetches it:
++`curl -fsSL URL | bitroot memory import --stdin --name URL`. Memories carry the source
++ref `import-text:LABEL#section`, are `asserted`, and have no anchor. Re-importing with
++the same label updates or retracts only that label's memories; the file import is untouched.
++
++## Consequences
++
++- No network code or dependency in the core.
++- Importing from a URL takes a pipe rather than a single argument.
++- Input over 256 KiB is skipped, as for files.
+diff --git a/src/bitroot/interfaces/cli/memory.py b/src/bitroot/interfaces/cli/memory.py
+index b2a9be5..19586de 100644
+--- a/src/bitroot/interfaces/cli/memory.py
++++ b/src/bitroot/interfaces/cli/memory.py
+@@ -283,0 +284,8 @@ def import_files(
++    stdin: Annotated[
++        bool,
++        typer.Option("--stdin", help="Import a rules file piped in on stdin (needs --name)."),
++    ] = False,
++    name: Annotated[
++        str | None,
++        typer.Option("--name", help="Label for --stdin input, e.g. the URL it came from."),
++    ] = None,
+@@ -290 +298,6 @@ def import_files(
+-    their file and section; re-running updates or retracts them to match the files."""
++    their file and section; re-running updates or retracts them to match the files.
++
++    Bitroot makes no network calls, so to import a rules file from a URL fetch it
++    yourself: `curl -fsSL URL | bitroot memory import --stdin --name URL`."""
++    if stdin != (name is not None):
++        raise InvalidInputError("--stdin and --name must be used together")
+@@ -292 +305,4 @@ def import_files(
+-        report = core.memory_import.run(project, dry_run=dry_run)
++        if name is not None:
++            report = core.memory_import.run_text(project, name, sys.stdin.read(), dry_run)
++        else:
++            report = core.memory_import.run(project, dry_run=dry_run)
+diff --git a/src/bitroot/services/memory_import.py b/src/bitroot/services/memory_import.py
+index c90ea9b..2229f0e 100644
+--- a/src/bitroot/services/memory_import.py
++++ b/src/bitroot/services/memory_import.py
+@@ -43,0 +44,2 @@ REF_PREFIX = "import:"
++# Not a prefix-extension of REF_PREFIX, so the file import never retracts these.
++REMOTE_PREFIX = "import-text:"
+@@ -200,0 +203,44 @@ class MemoryImportService:
++    def run_text(
++        self, project_path: Path, source: str, text: str, dry_run: bool = False
++    ) -> ImportReport:
++        """Import rules text fetched outside the core (e.g. from a URL) under a label.
++
++        Only memories from the same ``source`` are reconciled, so the file-based import
++        and other sources are left alone. Nothing is anchored: there is no local file."""
++        project = self._projects.find_project(project_path)
++        root = project.root_path
++        report = ImportReport(dry_run=dry_run, files=[source])
++        if len(text.encode("utf-8")) > MAX_FILE_BYTES:
++            report.skipped.append(f"{source}: larger than {MAX_FILE_BYTES // 1024} KiB")
++            return report
++        prefix = f"{REMOTE_PREFIX}{source}#"
++        wanted = {s.ref: s for s in split_sections(source, text)}
++        wanted = {f"{prefix}{s.key}": s for s in wanted.values()}
++        existing: dict[str, Memory] = {}
++        for m in self._memory.list_memories(root, MemoryFilter(tags=[TAG])):
++            ref = m.provenance.source_ref or ""
++            if ref.startswith(prefix):
++                existing[ref] = m
++        for ref, section in wanted.items():
++            old = existing.get(ref)
++            if old is not None and old.title == section.title and old.body == section.body:
++                report.unchanged += 1
++                continue
++            (report.updated if old else report.added).append(section.title)
++            if not dry_run:
++                new = NewMemory(
++                    kind=section.kind,
++                    title=section.title,
++                    body=section.body,
++                    provenance=Provenance(SourceType.SYSTEM, AUTHOR, ref),
++                    confidence=Confidence.ASSERTED,
++                    tags=[TAG],
++                )
++                self._memory.add(root, new, supersedes=old.id if old else None)
++        for ref, old in existing.items():
++            if ref not in wanted:
++                report.retracted.append(old.title)
++                if not dry_run:
++                    self._memory.retract(root, old.id, AUTHOR, f"no longer in {source}")
++        return report
++
+diff --git a/tests/test_memory_import.py b/tests/test_memory_import.py
+index fb920cb..da6137a 100644
+--- a/tests/test_memory_import.py
++++ b/tests/test_memory_import.py
+@@ -105,0 +106,19 @@ def test_import_reads_files_labels_them_and_never_writes(core: Core, repo: Path)
++def test_import_text_is_scoped_to_its_source(core: Core, repo: Path) -> None:
++    url = "https://example.com/rules.md"
++    core.memory_import.run(repo)
++    first = core.memory_import.run_text(repo, url, AGENTS)
++    assert len(first.added) == 3
++    assert core.memory_import.run_text(repo, url, AGENTS).unchanged == 3
++    # The file import must not retract memories that came from the URL.
++    assert core.memory_import.run(repo).retracted == []
++    trimmed = core.memory_import.run_text(repo, url, "## Testing\n\nRun it.\n")
++    assert len(trimmed.retracted) == 2 and len(trimmed.updated) == 1
++
++
++def test_cli_stdin_requires_name(repo: Path, tmp_path: Path) -> None:
++    result = CliRunner().invoke(
++        app, ["memory", "import", "--stdin", "--project", str(repo)], input=AGENTS
++    )
++    assert result.exit_code != 0
++
++

@@ -1,0 +1,77 @@
+ src/bitroot/interfaces/cli/memory.py | 24 ++++++++++++++++++++++++
+ src/bitroot/services/memory.py       | 24 ++++++++++++++++++++++++
+ src/bitroot/storage/memory.py        | 10 ++++++++++
+ 3 files changed, 58 insertions(+)
+diff --git a/src/bitroot/interfaces/cli/memory.py b/src/bitroot/interfaces/cli/memory.py
+index b2a9be5..7458a48 100644
+--- a/src/bitroot/interfaces/cli/memory.py
++++ b/src/bitroot/interfaces/cli/memory.py
+@@ -278,0 +279,24 @@ def retract(
++@memory_app.command("merge")
++def merge(
++    keep_id: Annotated[str, typer.Argument(help="Memory to keep (id or unique prefix).")],
++    duplicate_id: Annotated[
++        str, typer.Argument(help="Memory to fold into it; it is retracted and points to the first.")
++    ],
++    author: AuthorOption = None,
++    project: ProjectOption = Path("."),
++    as_json: JsonOption = False,
++) -> None:
++    """Merge two memories: the second is retracted and points to the first, and the
++    first gains the second's anchors and tags."""
++    with open_core(as_json) as core:
++        memory = core.memory.merge(project, keep_id, duplicate_id, _author(author))
++        emit(
++            as_json,
++            memory,
++            lambda: typer.echo(
++                f"Merged {duplicate_id[:8]} into {memory.id[:8]}: {memory.title} "
++                f"({len(memory.anchors)} anchors)"
++            ),
++        )
++
++
+diff --git a/src/bitroot/services/memory.py b/src/bitroot/services/memory.py
+index 9a9464f..c429998 100644
+--- a/src/bitroot/services/memory.py
++++ b/src/bitroot/services/memory.py
+@@ -201,0 +202,24 @@ class MemoryService:
++    def merge(self, project_path: Path, keep_id: str, duplicate_id: str, actor: str) -> Memory:
++        """Fold ``duplicate_id`` into ``keep_id``: the duplicate is retracted and points
++        to the kept memory, which gains the duplicate's anchors (and tags)."""
++        project = self._projects.find_project(project_path)
++        now = self._clock()
++        with transaction(self._conn):
++            keep = self._active(project, keep_id)
++            duplicate = self._active(project, duplicate_id)
++            if keep.id == duplicate.id:
++                raise InvalidInputError("Cannot merge a memory into itself")
++            # The kept memory's anchors win where both anchor the same place.
++            combined = self._dedupe([*duplicate.anchors, *keep.anchors])
++            self._memories.replace_anchors(keep.id, combined)
++            self._memories.set_tags(keep.id, sorted({*keep.tags, *duplicate.tags}), now)
++            self._memories.set_status(
++                duplicate.id, MemoryStatus.RETRACTED, now, superseded_by=keep.id
++            )
++            self._event(
++                duplicate.id, MemoryAction.RETRACTED, actor, now, f"merged into {keep.id}"
++            )
++            self._reindex(project, keep.id)
++            self._reindex(project, duplicate.id)
++        return self.get(project_path, keep.id).memory
++
+diff --git a/src/bitroot/storage/memory.py b/src/bitroot/storage/memory.py
+index c3d081a..9bb1903 100644
+--- a/src/bitroot/storage/memory.py
++++ b/src/bitroot/storage/memory.py
+@@ -71,0 +72,10 @@ class MemoryRepository:
++    def set_tags(self, memory_id: str, tags: Sequence[str], updated_at: datetime) -> None:
++        self._conn.execute("DELETE FROM memory_tags WHERE memory_id = ?", (memory_id,))
++        self._conn.executemany(
++            "INSERT INTO memory_tags (memory_id, tag) VALUES (?, ?)",
++            ((memory_id, tag) for tag in tags),
++        )
++        self._conn.execute(
++            "UPDATE memories SET updated_at = ? WHERE id = ?", (updated_at.isoformat(), memory_id)
++        )
++

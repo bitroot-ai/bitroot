@@ -1,0 +1,11 @@
+[project]
+name = "boxoffice"
+version = "3.4.0"
+requires-python = ">=3.12"
+dependencies = [
+    "jinja2==3.1.4",
+    "stripe==10.1.0",
+]
+
+[tool.mypy]
+strict = true

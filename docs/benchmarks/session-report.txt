@@ -1,0 +1,9 @@
+none       sessions 12  input/session med 1,229,864  prompts broken  27/48  cost $ 18.89  per prompt 79k 310k 348k 297k
+rulesfile  sessions 12  input/session med 1,675,836  prompts broken  11/48  cost $ 24.50  per prompt 293k 437k 496k 265k
+bitroot    sessions 12  input/session med 1,335,700  prompts broken  10/48  cost $ 19.30  per prompt 94k 234k 400k 270k
+graperoot  sessions 12  input/session med 4,129,944  prompts broken   7/48  cost $ 46.02  per prompt 866k 1028k 1108k 623k
+graperoot/rulesfile: median session ratio 2.440 over 12
+bitroot/graperoot: median session ratio 0.334 over 12
+bitroot/rulesfile: median session ratio 0.742 over 12
+graperoot/none: median session ratio 3.189 over 12
+bitroot/none: median session ratio 1.035 over 12

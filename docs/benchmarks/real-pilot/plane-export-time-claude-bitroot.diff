@@ -1,0 +1,40 @@
+ apps/api/plane/bgtasks/export_task.py                     |  3 ++-
+ .../db/migrations/0123_exporterhistory_finished_at.py     | 15 +++++++++++++++
+ apps/api/plane/db/models/exporter.py                      |  1 +
+ 3 files changed, 18 insertions(+), 1 deletion(-)
+diff --git a/apps/api/plane/bgtasks/export_task.py b/apps/api/plane/bgtasks/export_task.py
+index 24486999d7..921f6fbaee 100644
+--- a/apps/api/plane/bgtasks/export_task.py
++++ b/apps/api/plane/bgtasks/export_task.py
+@@ -120,0 +121 @@ def upload_to_s3(zip_file: io.BytesIO, workspace_id: UUID, token_id: str, slug:
++        exporter_instance.finished_at = timezone.now()
+@@ -124 +125 @@ def upload_to_s3(zip_file: io.BytesIO, workspace_id: UUID, token_id: str, slug:
+-    exporter_instance.save(update_fields=["status", "url", "key"])
++    exporter_instance.save(update_fields=["status", "url", "key", "finished_at"])
+diff --git a/apps/api/plane/db/migrations/0123_exporterhistory_finished_at.py b/apps/api/plane/db/migrations/0123_exporterhistory_finished_at.py
+new file mode 100644
+index 0000000000..34b6311296
+--- /dev/null
++++ b/apps/api/plane/db/migrations/0123_exporterhistory_finished_at.py
+@@ -0,0 +1,15 @@
++from django.db import migrations, models
++
++
++class Migration(migrations.Migration):
++    dependencies = [
++        ("db", "0122_alter_draftissue_assignees_alter_issue_assignees_and_more"),
++    ]
++
++    operations = [
++        migrations.AddField(
++            model_name="exporterhistory",
++            name="finished_at",
++            field=models.DateTimeField(blank=True, null=True),
++        ),
++    ]
+diff --git a/apps/api/plane/db/models/exporter.py b/apps/api/plane/db/models/exporter.py
+index 7abfe63afd..a80eb8fd39 100644
+--- a/apps/api/plane/db/models/exporter.py
++++ b/apps/api/plane/db/models/exporter.py
+@@ -57,0 +58 @@ class ExporterHistory(BaseModel):
++    finished_at = models.DateTimeField(blank=True, null=True)

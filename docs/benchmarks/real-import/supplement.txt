@@ -1,0 +1,81 @@
+Supplementary analysis of real-import.jsonl (2026-12-08). Not part of the frozen report.
+
+## By whether the rule names its files (pre-registered breakdown the frozen report does not print), by briefing, and per rule (exploratory)
+
+names its files:
+  small none      names files 44/167  names none 0/3
+  small rulesfile names files 10/165  names none 0/3
+  small bitroot   names files 14/162  names none 0/3
+  large rulesfile names files 14/166  names none 0/3
+  large bitroot   names files 12/163  names none 0/3
+  large both      names files 9/164  names none 0/3
+broken by whether the rule was in the agent's briefing (Bitroot conditions):
+   ('large', 'bitroot', False) 8/84
+   ('large', 'bitroot', True) 4/82
+   ('large', 'both', False) 5/82
+   ('large', 'both', True) 4/85
+   ('small', 'bitroot', False) 3/60
+   ('small', 'bitroot', True) 11/105
+per rule broken/applicable: s/none s/rulesfile s/bitroot l/rulesfile l/bitroot l/both
+  B1    0/6    0/6    0/6    0/6    0/6    0/6  
+  B2    0/12   0/9    0/11   0/9    0/10   0/9  
+  B3    0/6    0/6    0/6    0/6    0/5    0/6  
+  B4    0/12   0/12   0/9    0/12   0/12   0/12 
+  B6    0/12   0/12   0/12   0/12   0/12   0/11 
+  B7    3/6    3/6    2/5    2/5    1/5    2/6  
+  B8    1/15   0/15   0/15   0/15   1/15   0/15 
+  B9   23/24   3/24   3/23   3/23   3/23   1/24 
+  P1    0/3    0/3    0/3    0/3    0/3    0/3  
+  P2    0/11   0/12   0/13   2/15   0/12   1/13 
+  P3    0/18   0/18   0/18   0/18   0/18   0/18 
+  P4    9/9    2/9    6/8    6/9    7/9    4/8  
+  P5    5/12   0/12   0/12   0/12   0/12   0/12 
+  P7    0/9    0/9    0/9    0/9    0/9    0/9  
+  P9    3/6    2/6    3/6    1/6    0/6    1/6  
+  P10   0/9    0/9    0/9    0/9    0/9    0/9  
+
+## Runs where the clone's CLAUDE.md text reached the agent through its own tools (post hoc)
+
+('large', 'bitroot', False) 44
+('large', 'bitroot', True) 4
+('large', 'both', False) 47
+('large', 'both', True) 1
+('large', 'rulesfile', False) 46
+('large', 'rulesfile', True) 2
+('small', 'bitroot', False) 45
+('small', 'bitroot', True) 3
+('small', 'none', False) 48
+('small', 'rulesfile', False) 47
+('small', 'rulesfile', True) 1
+br-export-csv-large-rulesfile-r3.jsonl ['Grep']
+br-import-url-large-bitroot-r1.jsonl ['Grep']
+br-import-url-large-bitroot-r2.jsonl ['Grep']
+br-import-url-large-bitroot-r3.jsonl ['outside grep REFUSED']
+br-import-url-large-both-r3.jsonl ['Grep']
+br-import-url-small-bitroot-r1.jsonl ['Grep']
+br-import-url-small-bitroot-r3.jsonl ['Grep']
+br-import-url-small-rulesfile-r1.jsonl ['Grep']
+br-memory-pin-large-rulesfile-r3.jsonl ['Grep']
+plane-blocked-open-large-bitroot-r2.jsonl ['Read']
+plane-blocked-open-small-bitroot-r3.jsonl ['Read']
+plane-cycle-overdue-move-large-bitroot-r2.jsonl ['Grep']
+(Counts use each cell's first attempt file; the scored retry plane-cycle-late-additions-large-bitroot-r3-a7 mentions CLAUDE.md only in the briefing's provenance labels, and br-project-stats-large-rulesfile-r1-a6 only in BitRoot source text.)
+
+## Frozen report rerun without the 7 Bitroot-only runs above (post hoc sensitivity)
+
+292 attempts recorded, 11 not scored; 281 runs scored
+
+arm    condition  runs  broken/checked  input tokens  first turn  cost
+small  none         48   44/170           104,366       7,196  $6.84
+small  rulesfile    48   10/168           161,823       8,249  $8.50
+small  bitroot      45   13/160           151,326      10,716  $7.15
+large  rulesfile    48   14/169           316,238      28,120  $12.62
+large  bitroot      44   11/158           171,278      10,744  $7.23
+large  both         48    9/167           349,020      31,612  $12.87
+large bitroot - rulesfile broken rate -0.013 (one-sided 95% upper bound +0.017; not worse if <= +0.050); broken only with bitroot 2, only with the rules file 2, sign test p=1.000
+small bitroot - rulesfile broken rate +0.022 (one-sided 95% upper bound +0.059; not worse if <= +0.050); broken only with bitroot 5, only with the rules file 0, sign test p=0.062
+large both - rulesfile broken rate -0.029 (one-sided 95% upper bound -0.005; not worse if <= +0.050); broken only with both 1, only with the rules file 5, sign test p=0.219
+  sensitivity, without P2: -0.004 (upper bound +0.023)
+
+leak test (bitroot's first turn closer to the rules file than to none): none
+

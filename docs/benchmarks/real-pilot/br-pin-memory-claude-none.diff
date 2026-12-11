@@ -1,0 +1,156 @@
+ src/bitroot/domain/memory.py                       |  7 +++++
+ src/bitroot/interfaces/cli/memory.py               | 31 +++++++++++++++++++++-
+ src/bitroot/services/memory.py                     | 22 +++++++++++++++
+ src/bitroot/services/search.py                     | 11 +++++++-
+ src/bitroot/storage/memory.py                      | 17 ++++++++++--
+ .../storage/migrations/0014_pinned_memories.sql    | 20 ++++++++++++++
+ 6 files changed, 104 insertions(+), 4 deletions(-)
+diff --git a/src/bitroot/domain/memory.py b/src/bitroot/domain/memory.py
+index bcb37b3..7994ddc 100644
+--- a/src/bitroot/domain/memory.py
++++ b/src/bitroot/domain/memory.py
+@@ -135,0 +136,5 @@ class Memory:
++    pinned_at: datetime | None = None  # set while pinned: always included in briefings
++
++    @property
++    def pinned(self) -> bool:
++        return self.pinned_at is not None
+@@ -142,0 +148,2 @@ class MemoryAction(StrEnum):
++    PINNED = "pinned"
++    UNPINNED = "unpinned"
+diff --git a/src/bitroot/interfaces/cli/memory.py b/src/bitroot/interfaces/cli/memory.py
+index b2a9be5..1d1bbe6 100644
+--- a/src/bitroot/interfaces/cli/memory.py
++++ b/src/bitroot/interfaces/cli/memory.py
+@@ -70 +70,2 @@ def _print_line(memory: Memory) -> None:
+-        f"{memory.title}{status}{_review_marker(memory)}"
++        f"{memory.title}{status}{' [pinned]' if memory.pinned_at else ''}"
++        f"{_review_marker(memory)}"
+@@ -90,0 +92,2 @@ def _print_full(memory: Memory) -> None:
++    if memory.pinned_at:
++        typer.echo(f"  pinned:      {when(memory.pinned_at)}")
+@@ -264,0 +268,26 @@ def verify(
++@memory_app.command("pin")
++def pin(
++    memory_id: IdArgument,
++    author: AuthorOption = None,
++    project: ProjectOption = Path("."),
++    as_json: JsonOption = False,
++) -> None:
++    """Always include a memory in briefings, whatever the task."""
++    with open_core(as_json) as core:
++        memory = core.memory.pin(project, memory_id, _author(author))
++        emit(as_json, memory, lambda: typer.echo(f"Pinned {memory.id[:8]}: {memory.title}"))
++
++
++@memory_app.command("unpin")
++def unpin(
++    memory_id: IdArgument,
++    author: AuthorOption = None,
++    project: ProjectOption = Path("."),
++    as_json: JsonOption = False,
++) -> None:
++    """Stop always including a memory in briefings."""
++    with open_core(as_json) as core:
++        memory = core.memory.unpin(project, memory_id, _author(author))
++        emit(as_json, memory, lambda: typer.echo(f"Unpinned {memory.id[:8]}: {memory.title}"))
++
++
+diff --git a/src/bitroot/services/memory.py b/src/bitroot/services/memory.py
+index 9a9464f..1249186 100644
+--- a/src/bitroot/services/memory.py
++++ b/src/bitroot/services/memory.py
+@@ -201,0 +202,22 @@ class MemoryService:
++    def pin(self, project_path: Path, memory_id: str, actor: str) -> Memory:
++        """Always include an active memory in briefings. Pinning twice keeps the
++        original time."""
++        project = self._projects.find_project(project_path)
++        now = self._clock()
++        with transaction(self._conn):
++            memory = self._active(project, memory_id)
++            if memory.pinned_at is None:
++                self._memories.set_pinned(memory.id, now)
++                self._event(memory.id, MemoryAction.PINNED, actor, now)
++        return self.get(project_path, memory.id).memory
++
++    def unpin(self, project_path: Path, memory_id: str, actor: str) -> Memory:
++        project = self._projects.find_project(project_path)
++        now = self._clock()
++        with transaction(self._conn):
++            memory = self._resolve(project, memory_id)
++            if memory.pinned_at is not None:
++                self._memories.set_pinned(memory.id, None)
++                self._event(memory.id, MemoryAction.UNPINNED, actor, now)
++        return self.get(project_path, memory.id).memory
++
+diff --git a/src/bitroot/services/search.py b/src/bitroot/services/search.py
+index 9d6d91e..049cce3 100644
+--- a/src/bitroot/services/search.py
++++ b/src/bitroot/services/search.py
+@@ -340 +340,8 @@ class SearchService:
+-        chosen: list[ContextMemory] = []
++        # Pinned memories always come first, outside the limit and the per-file cap.
++        chosen: list[ContextMemory] = [
++            ContextMemory(self._with_freshness(project, memory), "pinned")
++            for memory in self._memories.query(project.id, MemoryFilter(pinned=True))
++        ]
++        pinned_ids = {item.memory.id for item in chosen}
++        pinned_count = len(chosen)
++        limit += pinned_count
+@@ -342,0 +350,2 @@ class SearchService:
++            if item.memory.id in pinned_ids:
++                continue
+diff --git a/src/bitroot/storage/memory.py b/src/bitroot/storage/memory.py
+index c3d081a..f5aa898 100644
+--- a/src/bitroot/storage/memory.py
++++ b/src/bitroot/storage/memory.py
+@@ -24 +24 @@ _COLUMNS = (
+-    "source_ref, created_at, updated_at, last_verified_at, superseded_by"
++    "source_ref, created_at, updated_at, last_verified_at, superseded_by, pinned_at"
+@@ -33,0 +34 @@ class MemoryFilter:
++    pinned: bool = False  # only pinned memories
+@@ -49 +50 @@ class MemoryRepository:
+-            f"INSERT INTO memories ({_COLUMNS}) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
++            f"INSERT INTO memories ({_COLUMNS}) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+@@ -55,0 +57 @@ class MemoryRepository:
++                memory.pinned_at.isoformat() if memory.pinned_at else None,
+@@ -89,0 +92,8 @@ class MemoryRepository:
++    def set_pinned(self, memory_id: str, pinned_at: datetime | None) -> None:
++        """Pin (with the time) or unpin (None). Pinning is not a change to the knowledge,
++        so ``updated_at`` is left alone."""
++        self._conn.execute(
++            "UPDATE memories SET pinned_at = ? WHERE id = ?",
++            (pinned_at.isoformat() if pinned_at else None, memory_id),
++        )
++
+@@ -128,0 +139,2 @@ class MemoryRepository:
++        if filters.pinned:
++            clauses.append("m.pinned_at IS NOT NULL")
+@@ -210,0 +223 @@ class MemoryRepository:
++                pinned_at=_dt(r["pinned_at"]),
+diff --git a/src/bitroot/storage/migrations/0014_pinned_memories.sql b/src/bitroot/storage/migrations/0014_pinned_memories.sql
+new file mode 100644
+index 0000000..b37ec24
+--- /dev/null
++++ b/src/bitroot/storage/migrations/0014_pinned_memories.sql
+@@ -0,0 +1,20 @@
++-- A pinned memory is always included in briefings, whatever the task. `pinned_at` is
++-- when it was pinned (NULL = not pinned); who pinned it and when it was unpinned stay
++-- in the event log, which now accepts 'pinned' and 'unpinned'.
++ALTER TABLE memories ADD COLUMN pinned_at TEXT;
++
++CREATE TABLE memory_events_new (
++    id         INTEGER PRIMARY KEY,
++    memory_id  TEXT NOT NULL REFERENCES memories(id) ON DELETE CASCADE,
++    action     TEXT NOT NULL CHECK (action IN
++                 ('created', 'verified', 'superseded', 'retracted', 'pinned', 'unpinned')),
++    actor      TEXT NOT NULL,
++    at         TEXT NOT NULL,
++    detail     TEXT
++) STRICT;
++
++INSERT INTO memory_events_new (id, memory_id, action, actor, at, detail)
++    SELECT id, memory_id, action, actor, at, detail FROM memory_events;
++DROP TABLE memory_events;
++ALTER TABLE memory_events_new RENAME TO memory_events;
++CREATE INDEX memory_events_by_memory ON memory_events (memory_id, id);

@@ -1,0 +1,16 @@
+120 scored runs
+| Run | Runs | Check followed / broken / n/a | Median explore before edit | Median input |
+|---|---|---|---|---|
+| t1 | 30 | 13 / 4 / 13 | 5 | 74k |
+| cold | 30 | 7 / 9 / 14 | 4 | 64k |
+| carry | 30 | 10 / 6 / 14 | 5 | 75k |
+| oracle | 30 | 15 / 3 / 12 | 5 | 74k |
+carry vs cold, explore_before_edit: lower in 4, higher in 4 of 10 pairs (sign test p=1.000)
+oracle vs cold, explore_before_edit: lower in 3, higher in 4 of 10 pairs (sign test p=1.000)
+oracle vs carry, explore_before_edit: lower in 2, higher in 3 of 10 pairs (sign test p=1.000)
+carry vs cold, input_tokens: lower in 4, higher in 6 of 10 pairs (sign test p=0.754)
+oracle vs cold, input_tokens: lower in 3, higher in 7 of 10 pairs (sign test p=0.344)
+oracle vs carry, input_tokens: lower in 2, higher in 8 of 10 pairs (sign test p=0.109)
+T1 capture: fact captured in 0 of 30 runs; suggestions per run median 0; 0 of 0 approved carry anchors or evidence; 0 could not be approved
+Retrieval: a carried memory was in 0 of 30 carry briefings
+Net tokens per carried task: saved 20,072 in T2, capture cost 3,794 in T1 (turns x 346); net +16,277

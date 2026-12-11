@@ -1,0 +1,106 @@
+ apps/api/plane/app/urls/issue.py        |  6 +++
+ apps/api/plane/app/views/__init__.py    |  2 +-
+ apps/api/plane/app/views/issue/label.py | 75 ++++++++++++++++++++++++++++++++-
+ 3 files changed, 80 insertions(+), 3 deletions(-)
+diff --git a/apps/api/plane/app/urls/issue.py b/apps/api/plane/app/urls/issue.py
+index 436d227705..ef43850f11 100644
+--- a/apps/api/plane/app/urls/issue.py
++++ b/apps/api/plane/app/urls/issue.py
+@@ -8,0 +9 @@ from plane.app.views import (
++    LabelMergeEndpoint,
+@@ -87,0 +89,5 @@ urlpatterns = [
++    path(
++        "workspaces/<str:slug>/projects/<uuid:project_id>/issue-labels/<uuid:pk>/merge/",
++        LabelMergeEndpoint.as_view(),
++        name="project-issue-labels-merge",
++    ),
+diff --git a/apps/api/plane/app/views/__init__.py b/apps/api/plane/app/views/__init__.py
+index 84f7872ec8..8dbcc76b41 100644
+--- a/apps/api/plane/app/views/__init__.py
++++ b/apps/api/plane/app/views/__init__.py
+@@ -143 +143 @@ from .issue.comment import IssueCommentViewSet, CommentReactionViewSet
+-from .issue.label import LabelViewSet, BulkCreateIssueLabelsEndpoint
++from .issue.label import LabelViewSet, BulkCreateIssueLabelsEndpoint, LabelMergeEndpoint
+diff --git a/apps/api/plane/app/views/issue/label.py b/apps/api/plane/app/views/issue/label.py
+index 05033593e6..6463f44421 100644
+--- a/apps/api/plane/app/views/issue/label.py
++++ b/apps/api/plane/app/views/issue/label.py
+@@ -5,0 +6 @@
++import json
+@@ -9 +10,3 @@ import random
+-from django.db import IntegrityError
++from django.core.exceptions import ValidationError
++from django.db import IntegrityError, transaction
++from django.utils import timezone
+@@ -19 +22,3 @@ from plane.app.permissions import allow_permission, ProjectBasePermission, ROLE
+-from plane.db.models import Project, Label
++from plane.db.models import Project, Label, IssueLabel
++from plane.bgtasks.issue_activities_task import issue_activity
++from plane.utils.host import base_host
+@@ -89,0 +95,66 @@ class LabelViewSet(BaseViewSet):
++class LabelMergeEndpoint(BaseAPIView):
++    """Merge a label into another: issues move to the target, source is deleted."""
++
++    @invalidate_cache(path="/api/workspaces/:slug/labels/", url_params=True, user=False)
++    @allow_permission([ROLE.ADMIN])
++    def post(self, request, slug, project_id, pk):
++        target_id = request.data.get("target_label_id")
++        if not target_id:
++            return Response({"error": "target_label_id is required"}, status=status.HTTP_400_BAD_REQUEST)
++        if str(target_id) == str(pk):
++            return Response(
++                {"error": "Cannot merge a label into itself"},
++                status=status.HTTP_400_BAD_REQUEST,
++            )
++
++        try:
++            source = Label.objects.get(pk=pk, project_id=project_id, workspace__slug=slug)
++            target = Label.objects.get(pk=target_id, project_id=project_id, workspace__slug=slug)
++        except (Label.DoesNotExist, ValidationError, ValueError):
++            return Response({"error": "Label not found"}, status=status.HTTP_404_NOT_FOUND)
++
++        activities = []
++        with transaction.atomic():
++            source_links = IssueLabel.objects.filter(
++                label_id=source.id, project_id=project_id, issue__deleted_at__isnull=True
++            )
++            issue_ids = list(source_links.values_list("issue_id", flat=True))
++            already_targeted = set(
++                IssueLabel.objects.filter(label_id=target.id, issue_id__in=issue_ids).values_list(
++                    "issue_id", flat=True
++                )
++            )
++            for issue_id in issue_ids:
++                current = [
++                    str(i)
++                    for i in IssueLabel.objects.filter(issue_id=issue_id).values_list("label_id", flat=True)
++                ]
++                requested = [i for i in current if i != str(source.id)]
++                if str(target.id) not in requested:
++                    requested.append(str(target.id))
++                activities.append((str(issue_id), current, requested))
++
++            to_move = [i for i in issue_ids if i not in already_targeted]
++            IssueLabel.objects.filter(label_id=source.id, issue_id__in=to_move).update(label_id=target.id)
++            # Children of the merged label move to the target
++            Label.objects.filter(parent_id=source.id).update(parent_id=target.id)
++            # Delete remaining links (duplicates) and the label itself
++            IssueLabel.objects.filter(label_id=source.id).delete()
++            source.delete()
++
++        for issue_id, current, requested in activities:
++            issue_activity.delay(
++                type="issue.activity.updated",
++                requested_data=json.dumps({"label_ids": requested}),
++                actor_id=str(request.user.id),
++                issue_id=issue_id,
++                project_id=str(project_id),
++                current_instance=json.dumps({"label_ids": current}),
++                epoch=int(timezone.now().timestamp()),
++                notification=True,
++                origin=base_host(request=request, is_app=True),
++            )
++
++        return Response(status=status.HTTP_204_NO_CONTENT)
++
++

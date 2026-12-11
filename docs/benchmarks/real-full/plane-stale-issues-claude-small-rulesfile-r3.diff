@@ -1,0 +1,60 @@
+ apps/api/plane/api/urls/work_item.py |  6 ++++++
+ apps/api/plane/api/views/__init__.py |  1 +
+ apps/api/plane/api/views/issue.py    | 32 ++++++++++++++++++++++++++++++++
+ 3 files changed, 39 insertions(+)
+diff --git a/apps/api/plane/api/urls/work_item.py b/apps/api/plane/api/urls/work_item.py
+index 1a1704f277..e3663efaed 100644
+--- a/apps/api/plane/api/urls/work_item.py
++++ b/apps/api/plane/api/urls/work_item.py
+@@ -19,0 +20 @@ from plane.api.views import (
++    StaleIssueListAPIEndpoint,
+@@ -88,0 +90,5 @@ new_url_patterns = [
++    path(
++        "workspaces/<str:slug>/projects/<uuid:project_id>/work-items/stale/",
++        StaleIssueListAPIEndpoint.as_view(http_method_names=["get"]),
++        name="work-item-stale",
++    ),
+diff --git a/apps/api/plane/api/views/__init__.py b/apps/api/plane/api/views/__init__.py
+index 5e4660a7b2..a89c8cfc73 100644
+--- a/apps/api/plane/api/views/__init__.py
++++ b/apps/api/plane/api/views/__init__.py
+@@ -32,0 +33 @@ from .issue import (
++    StaleIssueListAPIEndpoint,
+diff --git a/apps/api/plane/api/views/issue.py b/apps/api/plane/api/views/issue.py
+index abfbd5acad..baaf0240bd 100644
+--- a/apps/api/plane/api/views/issue.py
++++ b/apps/api/plane/api/views/issue.py
+@@ -8,0 +9 @@ import re
++from datetime import timedelta
+@@ -1748,0 +1750,31 @@ class IssueActivityListAPIEndpoint(BaseAPIView):
++class StaleIssueListAPIEndpoint(BaseAPIView):
++    """List open issues in a project not updated in the last 30 days."""
++
++    permission_classes = [ProjectEntityPermission]
++    use_read_replica = True
++
++    STALE_DAYS = 30
++
++    def get(self, request, slug, project_id):
++        cutoff = timezone.now() - timedelta(days=self.STALE_DAYS)
++        issues = (
++            Issue.issue_objects.filter(
++                workspace__slug=slug,
++                project_id=project_id,
++                deleted_at__isnull=True,
++                updated_at__lt=cutoff,
++            )
++            .exclude(state__group__in=["completed", "cancelled"])
++            .select_related("workspace", "project", "state", "parent")
++            .order_by("updated_at")
++        )
++
++        return self.paginate(
++            request=request,
++            queryset=issues,
++            on_results=lambda issues: IssueSerializer(
++                issues, many=True, fields=self.fields, expand=self.expand
++            ).data,
++        )
++
++

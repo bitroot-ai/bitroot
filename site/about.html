@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#ffffff">
+<title>About BitRoot</title>
+<meta name="description" content="Why BitRoot exists, the principles it is built on, what's next, and common questions.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="About BitRoot">
+<meta property="og:description" content="Why BitRoot exists, the principles it is built on, what's next, and common questions.">
+<link rel="canonical" href="https://bitroot-delta.vercel.app/about">
+<meta property="og:url" content="https://bitroot-delta.vercel.app/about">
+<meta property="og:image" content="https://bitroot-delta.vercel.app/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="preload" href="/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/site.css?v=6">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<nav aria-label="Main">
+  <div class="wrap">
+    <a class="logo" href="/" aria-label="BitRoot home">
+      <svg width="28" height="28" viewBox="0.5 0 10 10" shape-rendering="crispEdges" aria-hidden="true"><g fill="var(--ink)"><rect x="2" y="0" width="1" height="1"/><rect x="7" y="0" width="1" height="1"/><rect x="3" y="1" width="1" height="1"/><rect x="6" y="1" width="1" height="1"/><rect x="4" y="2" width="2" height="1"/></g><g fill="var(--red)"><rect x="3" y="3" width="4" height="1"/><rect x="2" y="4" width="6" height="3"/><rect x="3" y="7" width="4" height="1"/><rect x="4" y="8" width="2" height="1"/><rect x="5" y="9" width="1" height="1"/></g><rect x="3" y="4" width="1" height="1" fill="#fff"/></svg>
+      BitRoot
+    </a>
+    <div class="links">
+      <a href="/setup">Setup</a><a href="/docs">Docs</a><a href="/benchmarks">Benchmarks</a><a href="/about" aria-current="page">About</a><a href="/testers">Testers</a>
+    </div>
+    <details class="menu">
+      <summary>Menu</summary>
+      <div>
+        <a href="/setup">Setup</a><a href="/docs">Docs</a><a href="/benchmarks">Benchmarks</a><a href="/about" aria-current="page">About</a><a href="/testers">Testers</a>
+      </div>
+    </details>
+    <a class="btn" href="/setup#install">Install</a>
+  </div>
+</nav>
+
+<main id="main">
+<header class="band phead">
+  <div class="wrap">
+    <p class="eyebrow">About</p>
+    <h1>Engineering knowledge that outlives any one agent.</h1>
+    <p class="lede">Code tells you what it does. It rarely tells you why: the decision behind it, the constraint it protects, the bug it once caused. That knowledge sits in people's heads and in chat logs, and every new AI session starts without it.</p>
+  </div>
+</header>
+<section class="band tight">
+  <div class="wrap narrow prose">
+    <p>BitRoot keeps a local model of how your code connects, and the team's knowledge about it, anchored to the code it describes. Every agent you use reads the same memory, so switching tools doesn't mean starting over, and a rule learned in one session reaches the next.</p>
+    <p>It is a deterministic engine, not a model: it gives AI agents better context without being one. It is in early development, built in the open, and measured as it goes. The <a href="/benchmarks">benchmarks</a> include what didn't work.</p>
+  </div>
+</section>
+
+<section class="band flush" id="principles">
+  <div class="wrap">
+    <h2>Built to be trusted with your code.</h2>
+    <div class="rules">
+      <div><h3>Local first</h3><p>Everything lives in one SQLite file on your machine or your own drive. No account, no upload.</p></div>
+      <div><h3>Read-only</h3><p>BitRoot never writes into the repositories it analyses.</p></div>
+      <div><h3>Facts, labelled</h3><p>Resolved and inferred links are kept apart and named. Impact is shown as places to check, not predicted failures.</p></div>
+      <div><h3>Deterministic</h3><p>No AI models or embeddings in the core. The same code gives the same answer.</p></div>
+      <div><h3>With provenance</h3><p>Every memory records who wrote it, from what source, and when it was last verified.</p></div>
+      <div><h3>Agent neutral</h3><p>One brain for every tool, instead of a separate memory locked inside each one.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band tint" id="roadmap">
+  <div class="wrap">
+    <h2>What we're building next.</h2>
+    <div class="road">
+      <div class="on"><small>Working now</small><h3>Core engine</h3><p>Index, relationships, memory, search, briefings and change impact for Python, TypeScript, JavaScript and Go.</p></div>
+      <div class="on"><small>Working now</small><h3>Agent access</h3><p>A local MCP server, a browser UI and an HTTP API, all on your machine.</p></div>
+      <div class="on"><small>Working now</small><h3>One-step setup</h3><p>A one-line installer, and <code>bitroot setup</code> to connect Claude Code, Codex and five more agents.</p></div>
+      <div><small>Next</small><h3>Make it help</h3><p>Our first 240-run test on real code found that BitRoot's briefing missed rules a plain rules file keeps. After briefings were changed to always carry the rules that apply to every change, a second, 288-run test on new tasks found BitRoot no worse than a rules file at about 300 rules, with 46% fewer input tokens, though not shown with 10 rules (<a href="/benchmarks">results</a>). Next: testing with teams' own rules.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="faq">
+  <div class="wrap faq">
+    <h2>Questions.</h2>
+    <div>
+      <details open><summary>Does my code leave my machine?</summary><p>No. BitRoot reads your repository locally and stores what it learns in a single SQLite file in a folder you choose. The MCP server talks only to the agent that launched it.</p></details>
+      <details><summary>Does it use AI to understand the code?</summary><p>No. Parsing, linking, search and impact analysis are deterministic. BitRoot gives AI agents better context without being a model itself.</p></details>
+      <details><summary>Which agents can use it?</summary><p>Any client that runs MCP servers over stdio. <code>bitroot setup</code> connects Claude Code, Codex, Gemini CLI, GitHub Copilot, Cursor, Windsurf and OpenCode; Claude Code is tested, and each of the others has been checked with the real agent. See <a href="/setup">Setup</a>. Without an agent, the same answers are on the command line, with JSON for scripts.</p></details>
+      <details><summary>Which languages does it support?</summary><p>Python, TypeScript, JavaScript and Go are parsed today, including JSX components and Go packages. Other files are tracked and searchable by path; more languages are on the roadmap.</p></details>
+      <details><summary>Will it cut my agent's token bill?</summary><p>Not yet, as far as we can measure. On 18 real tasks, Claude Code with BitRoot cost about the same as without it, and read more input tokens. We have since cut the tool text sent each turn by almost half; that brought the extra input down from 26% to 17%, but cost is still unchanged. The automatic briefing (a Claude Code hook that stops the agent breaking team rules) also left cost unchanged, at 33% more input. The <a href="/benchmarks">benchmarks</a> are updated as results come in.</p></details>
+      <details><summary>How do I report a bug or give feedback?</summary><p>Open an issue in <a href="https://github.com/bitroot-ai/bitroot-feedback/issues/new/choose">bitroot-feedback</a> on GitHub, with a form for bug reports and one for feedback. BitRoot sends nothing back to us, so issues are the only way we learn what works and what doesn't. Issues are public: describe private code or rules rather than pasting them.</p></details>
+      <details><summary>How is this different from search or an IDE?</summary><p>Search finds text. BitRoot keeps a model of how code connects and why it was written that way, keeps it between sessions, and makes it available to every agent you use.</p></details>
+      <details><summary>Can I trust the impact report?</summary><p>It separates links it followed from the code from links it inferred, and lists candidates to check rather than claiming anything is broken. HTTP routes from FastAPI, Flask, Django, Express, Next.js and Go (net/http, Gin, Echo, Chi) are recognised; other framework dispatch, such as signals, is not yet visible to it.</p></details>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="band foot">
+  <div class="wrap">
+    <span><b>BitRoot</b>: local engineering memory for humans and AI agents.</span>
+    <span class="flinks"><a href="/setup">Setup</a><a href="/docs">Docs</a><a href="/benchmarks">Benchmarks</a><a href="/about">About</a><a href="/testers">Testers</a><a href="https://github.com/bitroot-ai/bitroot">GitHub</a><a href="https://github.com/bitroot-ai/bitroot-feedback/issues/new/choose">Feedback</a><a href="/install.sh">install.sh</a></span>
+    <span>Local-first. Early development.</span>
+  </div>
+</footer>
+
+<script src="/site.js?v=5" defer></script>
+</body>
+</html>

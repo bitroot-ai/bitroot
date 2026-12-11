@@ -1,0 +1,107 @@
+ src/bitroot/interfaces/cli/memory.py | 16 ++++++++++++++++
+ src/bitroot/services/memory.py       | 24 ++++++++++++++++++++++++
+ src/bitroot/storage/memory.py        | 17 +++++++++++++++++
+ tests/test_memory.py                 | 24 ++++++++++++++++++++++++
+ 4 files changed, 81 insertions(+)
+diff --git a/src/bitroot/interfaces/cli/memory.py b/src/bitroot/interfaces/cli/memory.py
+index b2a9be5..651e6a8 100644
+--- a/src/bitroot/interfaces/cli/memory.py
++++ b/src/bitroot/interfaces/cli/memory.py
+@@ -348,0 +349,16 @@ def export_command(
++@memory_app.command("stats")
++def stats_command(project: ProjectOption = Path("."), as_json: JsonOption = False) -> None:
++    """Show how many memories the project has of each kind and status, and the newest."""
++    with open_core(as_json) as core:
++        stats = core.memory.stats(project)
++
++        def render() -> None:
++            typer.echo(f"{stats.total} memories")
++            for row in stats.by_kind_status:
++                typer.echo(f"  {row.kind:<12} {row.status:<11} {row.count:>4}")
++            newest = when(stats.newest_at) if stats.newest_at else "never"
++            typer.echo(f"Newest recorded: {newest}")
++
++        emit(as_json, stats, render)
++
++
+diff --git a/src/bitroot/services/memory.py b/src/bitroot/services/memory.py
+index 9a9464f..78579e4 100644
+--- a/src/bitroot/services/memory.py
++++ b/src/bitroot/services/memory.py
+@@ -76,0 +77,14 @@ class NewMemory:
++@dataclass(frozen=True, slots=True)
++class MemoryStatsRow:
++    kind: str
++    status: str
++    count: int
++
++
++@dataclass(frozen=True, slots=True)
++class MemoryStats:
++    total: int
++    by_kind_status: list[MemoryStatsRow]
++    newest_at: datetime | None
++
++
+@@ -274,0 +289,10 @@ class MemoryService:
++    def stats(self, project_path: Path) -> MemoryStats:
++        """How many memories the project has per kind and status, and the newest's time."""
++        project = self._projects.find_project(project_path)
++        rows = self._memories.counts_by_kind_status(project.id)
++        return MemoryStats(
++            total=sum(n for _, _, n in rows),
++            by_kind_status=[MemoryStatsRow(kind=k, status=s, count=n) for k, s, n in rows],
++            newest_at=self._memories.newest_created_at(project.id),
++        )
++
+diff --git a/src/bitroot/storage/memory.py b/src/bitroot/storage/memory.py
+index c3d081a..d68cd8b 100644
+--- a/src/bitroot/storage/memory.py
++++ b/src/bitroot/storage/memory.py
+@@ -165,0 +166,17 @@ class MemoryRepository:
++    def counts_by_kind_status(self, project_id: str) -> list[tuple[str, str, int]]:
++        """(kind, status, count) for every combination present, in every status."""
++        rows = self._conn.execute(
++            "SELECT kind, status, COUNT(*) FROM memories WHERE project_id = ? "
++            "GROUP BY kind, status ORDER BY kind, status",
++            (project_id,),
++        )
++        return [(r[0], r[1], int(r[2])) for r in rows]
++
++    def newest_created_at(self, project_id: str) -> datetime | None:
++        row = self._conn.execute(
++            "SELECT created_at FROM memories WHERE project_id = ? "
++            "ORDER BY created_at DESC LIMIT 1",
++            (project_id,),
++        ).fetchone()
++        return _dt(row[0]) if row else None
++
+diff --git a/tests/test_memory.py b/tests/test_memory.py
+index 74a1014..a8642fb 100644
+--- a/tests/test_memory.py
++++ b/tests/test_memory.py
+@@ -78,0 +79,24 @@ def issues(core: Core, root: Path, memory_id: str) -> list[FreshnessIssue]:
++def test_stats_count_kinds_and_statuses(core: Core, project: Path) -> None:
++    empty = core.memory.stats(project)
++    assert empty.total == 0 and empty.newest_at is None
++
++    core.memory.add(project, new("A"))
++    core.memory.add(project, new("B"))
++    old = core.memory.add(project, new("C", kind=MemoryKind.NOTE))
++    newest = core.memory.add(project, new("D", kind=MemoryKind.NOTE))
++    core.memory.retract(project, old.id, "ada", "wrong")
++
++    stats = core.memory.stats(project)
++    assert stats.total == 4
++    assert {(r.kind, r.status, r.count) for r in stats.by_kind_status} == {
++        ("decision", "active", 2),
++        ("note", "active", 1),
++        ("note", "retracted", 1),
++    }
++    assert stats.newest_at == newest.created_at
++
++    result = CliRunner().invoke(app, ["memory", "stats", "-p", str(project), "--json"])
++    assert result.exit_code == 0, result.output
++    assert json.loads(result.output)["total"] == 4
++
++

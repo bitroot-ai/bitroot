@@ -1,0 +1,48 @@
+ apps/web/components/modules/module-list-item.tsx | 31 ++++++++++++++++++------
+ packages/i18n/src/locales/en/common.json         |  1 +
+ 2 files changed, 25 insertions(+), 7 deletions(-)
+diff --git a/apps/web/components/modules/module-list-item.tsx b/apps/web/components/modules/module-list-item.tsx
+index cf0e0c868b..4059fca499 100644
+--- a/apps/web/components/modules/module-list-item.tsx
++++ b/apps/web/components/modules/module-list-item.tsx
+@@ -15 +15,2 @@ import { CircularProgress } from "@makeplane/propel/components/circular-progress
+-import { generateQueryParams } from "@plane/utils";
++import { useTranslation } from "@plane/i18n";
++import { generateQueryParams, getDate } from "@plane/utils";
+@@ -39,0 +41 @@ export const ModuleListItem = observer(function ModuleListItem(props: Props) {
++  const { t } = useTranslation();
+@@ -45,0 +48,8 @@ export const ModuleListItem = observer(function ModuleListItem(props: Props) {
++  const targetDate = getDate(moduleDetails.target_date);
++  const endOfTargetDate = targetDate ? new Date(targetDate).setHours(23, 59, 59, 999) : undefined;
++  const isOverdue =
++    endOfTargetDate !== undefined &&
++    endOfTargetDate < Date.now() &&
++    moduleDetails.status?.toLowerCase() !== "completed" &&
++    moduleDetails.status?.toLowerCase() !== "cancelled";
++
+@@ -103,6 +113,13 @@ export const ModuleListItem = observer(function ModuleListItem(props: Props) {
+-        <button
+-          onClick={openModuleOverview}
+-          className={`z-[5] flex-shrink-0 ${isMobile ? "flex" : "hidden group-hover:flex"}`}
+-        >
+-          <InfoOutline className="h-4 w-4 text-placeholder" />
+-        </button>
++        <>
++          {isOverdue && (
++            <span className="flex-shrink-0 rounded-sm bg-danger-subtle px-2 py-0.5 text-11 font-medium text-danger-primary">
++              {t("overdue")}
++            </span>
++          )}
++          <button
++            onClick={openModuleOverview}
++            className={`z-[5] flex-shrink-0 ${isMobile ? "flex" : "hidden group-hover:flex"}`}
++          >
++            <InfoOutline className="h-4 w-4 text-placeholder" />
++          </button>
++        </>
+diff --git a/packages/i18n/src/locales/en/common.json b/packages/i18n/src/locales/en/common.json
+index ce516749d2..fcccd0d994 100644
+--- a/packages/i18n/src/locales/en/common.json
++++ b/packages/i18n/src/locales/en/common.json
+@@ -8,0 +9 @@
++  "overdue": "Overdue",

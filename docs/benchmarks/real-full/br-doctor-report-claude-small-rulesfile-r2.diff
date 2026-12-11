@@ -1,0 +1,104 @@
+ docs/adr/0037-doctor-report-file.md | 22 ++++++++++++++++++++++
+ src/bitroot/interfaces/cli/app.py   | 28 ++++++++++++++++++++++++++++
+ tests/test_doctor.py                | 31 +++++++++++++++++++++++++++++++
+ 3 files changed, 81 insertions(+)
+diff --git a/docs/adr/0037-doctor-report-file.md b/docs/adr/0037-doctor-report-file.md
+new file mode 100644
+index 0000000..b4a909d
+--- /dev/null
++++ b/docs/adr/0037-doctor-report-file.md
+@@ -0,0 +1,22 @@
++# ADR 0037: `bitroot doctor --output` saves findings to a file
++
++- **Status:** Accepted
++- **Date:** 2026-12-05
++
++## Context
++
++People reporting a bug need to attach what `bitroot doctor` found. Copying terminal
++output is lossy, and Bitroot must never write into the user's repository on its own.
++
++## Decision
++
++`bitroot doctor --output PATH` (`-o`) additionally writes the findings as one JSON
++document (generation time, project, health, findings, repairs) to PATH. There is no
++default path: the file is written only where the user says. It contains no memories or
++file contents. A path that cannot be written raises `InvalidPathError`. Stdout output
++(text or `--json`) is unchanged.
++
++## Consequences
++
++- Reports are easy to attach and machine-readable.
++- The report includes the project's root path, which users may want to redact.
+diff --git a/src/bitroot/interfaces/cli/app.py b/src/bitroot/interfaces/cli/app.py
+index eff6bfe..d0404ea 100644
+--- a/src/bitroot/interfaces/cli/app.py
++++ b/src/bitroot/interfaces/cli/app.py
+@@ -571,0 +572,9 @@ def doctor(
++    output: Annotated[
++        Path | None,
++        typer.Option(
++            "--output",
++            "-o",
++            help="Also save the findings as a JSON file to attach to a bug report. "
++            "Written only to this path; there is no default location.",
++        ),
++    ] = None,
+@@ -579,0 +589,5 @@ def doctor(
++    import json
++
++    from bitroot.domain.errors import InvalidPathError
++    from bitroot.domain.models import utc_now
++    from bitroot.domain.serialization import to_jsonable
+@@ -583,0 +598,12 @@ def doctor(
++        if output is not None:
++            document = {
++                "generated_at": utc_now(),
++                "project": report.project,
++                "health": report.health,
++                "findings": report.findings,
++                "repaired": report.repaired,
++            }
++            try:
++                output.write_text(json.dumps(to_jsonable(document), indent=2) + "\n")
++            except OSError as exc:
++                raise InvalidPathError(f"Cannot write report to {output}: {exc.strerror}") from exc
+@@ -598,0 +625,2 @@ def doctor(
++            if output is not None:
++                typer.echo(f"Report saved to {output}")
+diff --git a/tests/test_doctor.py b/tests/test_doctor.py
+index 8be2062..4a12903 100644
+--- a/tests/test_doctor.py
++++ b/tests/test_doctor.py
+@@ -174,0 +175,31 @@ def test_doctor_cli(bitroot_home: Path, repo: Path) -> None:
++
++
++def test_doctor_saves_report_to_explicit_path(
++    bitroot_home: Path, repo: Path, tmp_path: Path
++) -> None:
++    import json
++
++    runner = CliRunner()
++    assert runner.invoke(app, ["init", str(repo)]).exit_code == 0
++    assert runner.invoke(app, ["index", str(repo)]).exit_code == 0
++    before = sorted(p.name for p in repo.iterdir())
++
++    # Without --output nothing is written anywhere.
++    assert runner.invoke(app, ["doctor", str(repo)]).exit_code == 0
++    assert sorted(p.name for p in repo.iterdir()) == before
++
++    target = tmp_path / "out" / "report.json"
++    target.parent.mkdir()
++    result = runner.invoke(app, ["doctor", str(repo), "-o", str(target)])
++    assert result.exit_code == 0, result.output
++    assert "Report saved" in result.output
++    saved = json.loads(target.read_text())
++    assert saved["health"] == "ok"
++    assert saved["generated_at"]
++    assert {f["check"] for f in saved["findings"]} >= {"database", "repository"}
++    assert sorted(p.name for p in repo.iterdir()) == before
++
++    missing = tmp_path / "nope" / "report.json"
++    failed = runner.invoke(app, ["doctor", str(repo), "-o", str(missing), "--json"])
++    assert failed.exit_code == 1
++    assert json.loads(failed.output)["error"]["code"] == "invalid_path"

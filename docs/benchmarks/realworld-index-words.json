@@ -1,0 +1,322 @@
+{
+  "halo": {
+    "commit": "6664a2cf953770b54c92b31cf064ce93adf87ea1",
+    "db": {
+      "duplicate_symbols_sample": [],
+      "files_stored": 3555,
+      "git_tracked": 3575,
+      "http_routes": 0,
+      "imports": 8243,
+      "languages": {
+        "css": 34,
+        "dockerfile": 1,
+        "groovy": 7,
+        "html": 43,
+        "java": 1443,
+        "javascript": 14,
+        "json": 51,
+        "make": 1,
+        "markdown": 243,
+        "properties": 104,
+        "shell": 2,
+        "sql": 4,
+        "text": 5,
+        "toml": 1,
+        "typescript": 1017,
+        "unknown": 50,
+        "vue": 430,
+        "yaml": 105
+      },
+      "not_parsed_by_language": {
+        "css": 34,
+        "groovy": 7,
+        "html": 43,
+        "java": 1443,
+        "json": 51,
+        "markdown": 243,
+        "properties": 104,
+        "sql": 4,
+        "text": 5,
+        "unknown": 50,
+        "vue": 430,
+        "yaml": 105
+      },
+      "parse_errors_sample": [
+        [
+          "ui/console-src/composables/__tests__/use-activated-theme.spec.ts",
+          "syntax errors present"
+        ],
+        [
+          "ui/console-src/modules/interface/menus/components/__tests__/MenuItemEditingModal.form.spec.ts",
+          "syntax errors present"
+        ],
+        [
+          "ui/console-src/modules/interface/themes/components/preview/__tests__/ThemePreviewModal.spec.ts",
+          "syntax errors present"
+        ],
+        [
+          "ui/console-src/modules/interface/themes/layouts/__tests__/ThemeLayout.spec.ts",
+          "syntax errors present"
+        ],
+        [
+          "ui/packages/components/src/components/accordion/index.ts",
+          "syntax errors present"
+        ],
+        [
+          "ui/packages/components/src/components/description/index.ts",
+          "syntax errors present"
+        ]
+      ],
+      "parse_status": {
+        "None:not-parsed": 50,
+        "css:not-parsed": 34,
+        "dockerfile:not-parsed": 1,
+        "groovy:not-parsed": 7,
+        "html:not-parsed": 43,
+        "java:not-parsed": 1443,
+        "javascript:parsed": 14,
+        "json:not-parsed": 51,
+        "make:not-parsed": 1,
+        "markdown:not-parsed": 243,
+        "properties:not-parsed": 104,
+        "shell:not-parsed": 2,
+        "sql:not-parsed": 4,
+        "text:not-parsed": 5,
+        "toml:not-parsed": 1,
+        "typescript:parsed": 1011,
+        "typescript:partial": 6,
+        "vue:not-parsed": 430,
+        "yaml:not-parsed": 105
+      },
+      "parsed_languages": [
+        "javascript",
+        "typescript"
+      ],
+      "relationships": {
+        "calls:inferred": 1044,
+        "calls:resolved": 2587,
+        "imports:external": 1927,
+        "imports:inferred": 350,
+        "imports:resolved": 3688,
+        "imports:unresolved": 2,
+        "inherits:resolved": 99,
+        "tests:inferred": 1
+      },
+      "stored_missing_on_disk": [],
+      "stored_not_tracked": [
+        "ui/docs/extension-points/default-editor\u2013extension.md"
+      ],
+      "symbols": 3743,
+      "symbols_by_kind": {
+        "class": 112,
+        "enum": 11,
+        "function": 1894,
+        "interface": 968,
+        "method": 510,
+        "type": 248
+      },
+      "symbols_by_language": {
+        "javascript": 44,
+        "typescript": 3699
+      },
+      "tracked_not_stored": 21,
+      "tracked_not_stored_by_ext": {
+        ".docx": 1,
+        ".ico": 1,
+        ".jar": 2,
+        ".jpg": 1,
+        ".md\"": 1,
+        ".png": 10,
+        ".xlsx": 1,
+        ".yaml": 1,
+        ".zip": 2,
+        "verify": 1
+      },
+      "tracked_not_stored_sample": [
+        "\"ui/docs/extension-points/default-editor\\342\\200\\223extension.md\"",
+        ".claude/skills/verify",
+        "application/src/main/resources/static/images/extension-points/lucene.png",
+        "application/src/main/resources/static/images/logo.png",
+        "application/src/main/resources/themes/theme-earth.zip",
+        "application/src/test/resources/file-type-detect/other.xlsx",
+        "application/src/test/resources/file-type-detect/test.docx",
+        "application/src/test/resources/file-type-detect/test.png",
+        "application/src/test/resources/presets/plugins/fake-plugin.jar",
+        "application/src/test/resources/static/images/halo-logo-401x401.png",
+        "application/src/test/resources/themes/test-theme.zip",
+        "docs/full-text-search/algolia.png",
+        "docs/full-text-search/meilisearch.jpg",
+        "docs/notification/image-knhw.png",
+        "docs/notification/notification-ui.png"
+      ]
+    },
+    "doctor": "{\n  \"project\": {\n    \"id\": \"185faa0c36844acd922282ba71047545\",\n    \"name\": \"halo\",\n    \"root_path\": \"~/.cache/bitroot-realworld/repos/halo\",\n    \"created_at\": \"2026-12-05T10:13:37.380658+00:00\",\n    \"updated_at\": \"2026-12-05T10:13:37.380658+00:00\"\n  },\n  \"health\": \"ok\",\n  \"findings\": [\n    {\n      \"check\": \"database\",\n      \"health\": \"ok\",\n      \"detail\": \"SQLite integrity and foreign keys OK\",\n      \"repair\": null\n    },\n    {\n      \"check\": \"repository\",\n      \"health\": \"ok\",\n      \"detail\": \"~/.cache/bitroot-realworld/repos/halo\",\n      \"repair\": null\n    },\n    {\n      \"check\": \"code structure\",\n      \"health\": \"ok\",\n      \"detail\": \"matches every indexed file's content\",\n      \"repair\": null\n    },\n    {\n      \"check\": \"file words\",\n      \"health\": \"ok\",\n      \"detail\": \"current for every searchable file\",\n      \"repair\": null\n    },\n    {\n      \"check\": \"search documents\",\n      \"health\": \"ok\",\n      \"detail\": \"one per indexed file (3555)\",\n      \"repair\": null\n    },\n    {\n      \"check\": \"relationships\",\n      \"health\": \"ok\",\n      \"detail\": \"derived by the current resolver\",\n      \"repair\": null\n    }\n  ],\n  \"repaired\": []\n}\n",
+    "doctor_exit": 0,
+    "full_reindex": {
+      "max_rss_mb": 73.6,
+      "wall_s": 0.915
+    },
+    "home_kb_after_index": 35264,
+    "home_kb_final": 35264,
+    "initial_index": {
+      "changes": {
+        "added": 3555,
+        "deleted": 0,
+        "modified": 0,
+        "unchanged": 0
+      },
+      "max_rss_mb": 108.9,
+      "parsing": {
+        "failed": 0,
+        "parsed": 1025,
+        "partial": 6
+      },
+      "skipped": {
+        "binary": 18,
+        "generated": 1,
+        "symlink": 1
+      },
+      "status": "succeeded",
+      "wall_s": 5.156
+    },
+    "noop_reindex": {
+      "changes": {
+        "added": 0,
+        "deleted": 0,
+        "modified": 0,
+        "unchanged": 3555
+      },
+      "max_rss_mb": 73.3,
+      "wall_s": 0.805
+    },
+    "repo_kb_without_git": 27756,
+    "status_counts": {
+      "file_count": 3555,
+      "import_count": 8243,
+      "symbol_count": 3743
+    }
+  },
+  "ripgrep": {
+    "commit": "3e85c6c148fdce38a99ceeb9d2780dc7b03b4a4f",
+    "db": {
+      "duplicate_symbols_sample": [],
+      "files_stored": 221,
+      "git_tracked": 231,
+      "http_routes": 0,
+      "imports": 0,
+      "languages": {
+        "lua": 1,
+        "markdown": 23,
+        "ruby": 1,
+        "rust": 105,
+        "shell": 3,
+        "text": 1,
+        "toml": 14,
+        "unknown": 66,
+        "xml": 1,
+        "yaml": 6
+      },
+      "not_parsed_by_language": {
+        "lua": 1,
+        "markdown": 23,
+        "ruby": 1,
+        "rust": 105,
+        "shell": 3,
+        "text": 1,
+        "toml": 14,
+        "unknown": 66,
+        "xml": 1,
+        "yaml": 6
+      },
+      "parse_errors_sample": [],
+      "parse_status": {
+        "None:not-parsed": 66,
+        "lua:not-parsed": 1,
+        "markdown:not-parsed": 23,
+        "ruby:not-parsed": 1,
+        "rust:not-parsed": 105,
+        "shell:not-parsed": 3,
+        "text:not-parsed": 1,
+        "toml:not-parsed": 14,
+        "xml:not-parsed": 1,
+        "yaml:not-parsed": 6
+      },
+      "parsed_languages": [],
+      "relationships": {},
+      "stored_missing_on_disk": [],
+      "stored_not_tracked": [],
+      "symbols": 0,
+      "symbols_by_kind": {},
+      "symbols_by_language": {},
+      "tracked_not_stored": 10,
+      "tracked_not_stored_by_ext": {
+        ".bz2": 1,
+        ".gz": 1,
+        ".lock": 2,
+        ".lz4": 1,
+        ".lzma": 1,
+        ".xz": 1,
+        ".z": 1,
+        ".zst": 1,
+        "HomebrewFormula": 1
+      },
+      "tracked_not_stored_sample": [
+        "Cargo.lock",
+        "HomebrewFormula",
+        "fuzz/Cargo.lock",
+        "tests/data/sherlock.Z",
+        "tests/data/sherlock.bz2",
+        "tests/data/sherlock.gz",
+        "tests/data/sherlock.lz4",
+        "tests/data/sherlock.lzma",
+        "tests/data/sherlock.xz",
+        "tests/data/sherlock.zst"
+      ]
+    },
+    "doctor": "{\n  \"project\": {\n    \"id\": \"6b98c13dd1f64c95a7fb231bdc78e58a\",\n    \"name\": \"ripgrep\",\n    \"root_path\": \"~/.cache/bitroot-realworld/repos/ripgrep\",\n    \"created_at\": \"2026-12-05T10:13:46.552200+00:00\",\n    \"updated_at\": \"2026-12-05T10:13:46.552200+00:00\"\n  },\n  \"health\": \"ok\",\n  \"findings\": [\n    {\n      \"check\": \"database\",\n      \"health\": \"ok\",\n      \"detail\": \"SQLite integrity and foreign keys OK\",\n      \"repair\": null\n    },\n    {\n      \"check\": \"repository\",\n      \"health\": \"ok\",\n      \"detail\": \"~/.cache/bitroot-realworld/repos/ripgrep\",\n      \"repair\": null\n    },\n    {\n      \"check\": \"code structure\",\n      \"health\": \"ok\",\n      \"detail\": \"matches every indexed file's content\",\n      \"repair\": null\n    },\n    {\n      \"check\": \"file words\",\n      \"health\": \"ok\",\n      \"detail\": \"current for every searchable file\",\n      \"repair\": null\n    },\n    {\n      \"check\": \"search documents\",\n      \"health\": \"ok\",\n      \"detail\": \"one per indexed file (221)\",\n      \"repair\": null\n    },\n    {\n      \"check\": \"relationships\",\n      \"health\": \"ok\",\n      \"detail\": \"derived by the current resolver\",\n      \"repair\": null\n    }\n  ],\n  \"repaired\": []\n}\n",
+    "doctor_exit": 0,
+    "full_reindex": {
+      "max_rss_mb": 67.2,
+      "wall_s": 0.561
+    },
+    "home_kb_after_index": 1656,
+    "home_kb_final": 1656,
+    "initial_index": {
+      "changes": {
+        "added": 221,
+        "deleted": 0,
+        "modified": 0,
+        "unchanged": 0
+      },
+      "max_rss_mb": 70.6,
+      "parsing": {
+        "failed": 0,
+        "parsed": 0,
+        "partial": 0
+      },
+      "skipped": {
+        "binary": 7,
+        "generated": 2,
+        "symlink": 1
+      },
+      "status": "succeeded",
+      "wall_s": 0.903
+    },
+    "noop_reindex": {
+      "changes": {
+        "added": 0,
+        "deleted": 0,
+        "modified": 0,
+        "unchanged": 221
+      },
+      "max_rss_mb": 67.0,
+      "wall_s": 0.557
+    },
+    "repo_kb_without_git": 3860,
+    "status_counts": {
+      "file_count": 221,
+      "import_count": 0,
+      "symbol_count": 0
+    }
+  }
+}

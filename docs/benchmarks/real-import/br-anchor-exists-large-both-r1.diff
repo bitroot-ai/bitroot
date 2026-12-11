@@ -1,0 +1,39 @@
+ src/bitroot/services/memory.py | 5 +++++
+ tests/test_mcp.py              | 2 +-
+ tests/test_memory.py           | 4 ++++
+ tests/test_memory_review.py    | 2 +-
+ 4 files changed, 11 insertions(+), 2 deletions(-)
+diff --git a/src/bitroot/services/memory.py b/src/bitroot/services/memory.py
+index 9a9464f..6064185 100644
+--- a/src/bitroot/services/memory.py
++++ b/src/bitroot/services/memory.py
+@@ -338,0 +339,5 @@ class MemoryService:
++        # Checked on disk first so a typo gets a clear message, not an index hint.
++        if not target.exists():
++            raise InvalidInputError(
++                f"Cannot anchor to {relative}: the file does not exist in project '{project.name}'."
++            )
+diff --git a/tests/test_mcp.py b/tests/test_mcp.py
+index 104b669..a9d5447 100644
+--- a/tests/test_mcp.py
++++ b/tests/test_mcp.py
+@@ -332 +332 @@ def test_agent_memories_wait_for_a_person_then_carry_agent_provenance(
+-        assert error and "not in the index" in text
++        assert error and "does not exist" in text
+diff --git a/tests/test_memory.py b/tests/test_memory.py
+index 74a1014..3fbac30 100644
+--- a/tests/test_memory.py
++++ b/tests/test_memory.py
+@@ -119,0 +120,3 @@ def test_anchor_validation(core: Core, project: Path, tmp_path: Path) -> None:
++    with pytest.raises(InvalidInputError, match="does not exist"):
++        core.memory.add(project, new(anchors=[AnchorSpec(project / "new.py")]))
++    (project / "new.py").write_text("x = 1\n")  # exists on disk but was never indexed
+@@ -121,0 +125 @@ def test_anchor_validation(core: Core, project: Path, tmp_path: Path) -> None:
++    (project / "new.py").unlink()
+diff --git a/tests/test_memory_review.py b/tests/test_memory_review.py
+index c446477..ab85188 100644
+--- a/tests/test_memory_review.py
++++ b/tests/test_memory_review.py
+@@ -169 +169 @@ def test_invalid_suggestions_are_refused(core: Core, root: Path) -> None:
+-    with pytest.raises(InvalidInputError, match="not in the index"):
++    with pytest.raises(InvalidInputError, match="does not exist"):

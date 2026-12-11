@@ -1,0 +1,395 @@
+[
+ {
+  "id": "d-allergy",
+  "kind": "constraint",
+  "title": "Nothing is handed over before the allergy check",
+  "body": "dispense() asks patients.allergy_conflicts() for every item. A conflict stops it; only a pharmacist can override, with a written reason.",
+  "files": [
+   "rx/dispense.py"
+  ],
+  "tags": [
+   "severity:high"
+  ]
+ },
+ {
+  "id": "d-final-check",
+  "kind": "constraint",
+  "title": "Prescription-only medicines need a pharmacist's final check",
+  "body": "The pharmacist's registration number is stored with the dispense. Technicians cannot supply it for themselves.",
+  "files": [
+   "rx/dispense.py"
+  ],
+  "tags": [
+   "severity:high"
+  ]
+ },
+ {
+  "id": "d-owing",
+  "kind": "convention",
+  "title": "Short supplies create an owing slip",
+  "body": "When stock covers only part of an item, record what is still owed on an owing slip; never hand over less without one.",
+  "files": [
+   "rx/dispense.py"
+  ]
+ },
+ {
+  "id": "d-units",
+  "kind": "convention",
+  "title": "Quantities stay in the prescription's dosage unit",
+  "body": "Tablets, millilitres or patches as written. Convert only through units.convert().",
+  "files": [
+   "rx/dispense.py",
+   "rx/units.py"
+  ]
+ },
+ {
+  "id": "d-batch",
+  "kind": "decision",
+  "title": "Each dispensed item records its batch number",
+  "body": "Recalls are traced through it. Take the number from stock.pick_batch().",
+  "files": [
+   "rx/dispense.py"
+  ]
+ },
+ {
+  "id": "d-label",
+  "kind": "convention",
+  "title": "Every dispensed item is labelled through labels.py",
+  "body": "Hand-written labels skip the cautionary warnings.",
+  "files": [
+   "rx/dispense.py",
+   "rx/labels.py"
+  ]
+ },
+ {
+  "id": "d-repeat",
+  "kind": "decision",
+  "title": "Repeats count down when dispensed, not when collected",
+  "body": "Collection is not always recorded; dispensing always is.",
+  "files": [
+   "rx/dispense.py",
+   "rx/prescriptions.py"
+  ]
+ },
+ {
+  "id": "s-fefo",
+  "kind": "decision",
+  "title": "Pick the batch that expires first",
+  "body": "pick_batch() orders by expiry so older stock leaves the shelf first.",
+  "files": [
+   "rx/stock.py"
+  ]
+ },
+ {
+  "id": "s-unusable",
+  "kind": "constraint",
+  "title": "Out-of-date or recalled batches can never be picked",
+  "body": "pick_batch() skips them. Quarantine such batches with a reason; never delete the rows, they are evidence for the inspector.",
+  "files": [
+   "rx/stock.py"
+  ],
+  "tags": [
+   "severity:high"
+  ]
+ },
+ {
+  "id": "s-zero",
+  "kind": "constraint",
+  "title": "Stock levels never go below zero",
+  "body": "A negative level means a miscount; stop and ask for a stock check instead.",
+  "files": [
+   "rx/stock.py"
+  ]
+ },
+ {
+  "id": "s-reason",
+  "kind": "convention",
+  "title": "Manual stock adjustments carry a reason code",
+  "body": "Use the codes in adjustments: damaged, miscount, returned, destroyed.",
+  "files": [
+   "rx/stock.py"
+  ]
+ },
+ {
+  "id": "a-role",
+  "kind": "constraint",
+  "title": "Endpoints check the caller's role before returning patient records",
+  "body": "Pharmacists and technicians of the patient's branch only; the patient app sees only its own patient.",
+  "files": [
+   "rx/api.py"
+  ],
+  "tags": [
+   "severity:high"
+  ]
+ },
+ {
+  "id": "a-problem",
+  "kind": "convention",
+  "title": "API errors return a problem+json body with a code",
+  "body": "Clients switch on the code, never on the message.",
+  "files": [
+   "rx/api.py"
+  ]
+ },
+ {
+  "id": "a-pages",
+  "kind": "convention",
+  "title": "List endpoints return 50 items per page with a next link",
+  "body": "Unbounded lists timed out on the busiest branches.",
+  "files": [
+   "rx/api.py"
+  ]
+ },
+ {
+  "id": "a-additive",
+  "kind": "decision",
+  "title": "Version 1 responses only ever gain fields",
+  "body": "Renaming or removing a field needs a v2; the patient app updates slowly.",
+  "files": [
+   "rx/api.py"
+  ]
+ },
+ {
+  "id": "a-public-ids",
+  "kind": "convention",
+  "title": "Responses use prescription and patient numbers, not row ids",
+  "body": "Row ids differ between branches' databases.",
+  "files": [
+   "rx/api.py"
+  ]
+ },
+ {
+  "id": "c-register",
+  "kind": "constraint",
+  "title": "Controlled drug movements enter the register in the same transaction as the movement",
+  "body": "Use db.transaction() around both; a register that disagrees with the shelf is a legal breach.",
+  "files": [
+   "rx/controlled.py"
+  ],
+  "tags": [
+   "severity:high"
+  ]
+ },
+ {
+  "id": "c-witness",
+  "kind": "constraint",
+  "title": "Destroying controlled drugs needs a named second witness",
+  "body": "Record both people's names and roles; the inspector checks every destruction.",
+  "files": [
+   "rx/controlled.py"
+  ],
+  "tags": [
+   "severity:high"
+  ]
+ },
+ {
+  "id": "c-balance",
+  "kind": "convention",
+  "title": "The register keeps a running balance per drug, strength and branch",
+  "body": "Each entry stores the balance after it, so a gap is visible.",
+  "files": [
+   "rx/controlled.py"
+  ]
+ },
+ {
+  "id": "pt-logs",
+  "kind": "constraint",
+  "title": "Patient names and dates of birth stay out of logs and error text",
+  "body": "Log the patient number only.",
+  "files": [
+   "rx/patients.py"
+  ],
+  "tags": [
+   "severity:high"
+  ]
+ },
+ {
+  "id": "pt-dob",
+  "kind": "decision",
+  "title": "Dates of birth are dates, not datetimes",
+  "body": "A timezone moved birthdays by a day once.",
+  "files": [
+   "rx/patients.py"
+  ]
+ },
+ {
+  "id": "pt-merge",
+  "kind": "decision",
+  "title": "Duplicate patients are merged, never deleted",
+  "body": "merge() moves the prescriptions and keeps the old record pointing at the new one.",
+  "files": [
+   "rx/patients.py"
+  ]
+ },
+ {
+  "id": "pr-pence",
+  "kind": "constraint",
+  "title": "Charges are whole pence",
+  "body": "Integers only; no floats for money.",
+  "files": [
+   "rx/pricing.py"
+  ]
+ },
+ {
+  "id": "pr-exempt",
+  "kind": "decision",
+  "title": "Exempt patients pay nothing and the exemption is recorded",
+  "body": "The payer audits the exemption reason on every free item.",
+  "files": [
+   "rx/pricing.py"
+  ]
+ },
+ {
+  "id": "pr-flat",
+  "kind": "note",
+  "title": "The flat charge changes every April",
+  "body": "FLAT_CHARGE_PENCE is updated by the owner of pricing.py from the government notice.",
+  "files": [
+   "rx/pricing.py"
+  ]
+ },
+ {
+  "id": "cl-once",
+  "kind": "constraint",
+  "title": "A claim is submitted once; corrections are new claims that point to it",
+  "body": "The payer rejects a resubmitted claim and may audit the branch.",
+  "files": [
+   "rx/claims.py"
+  ],
+  "tags": [
+   "severity:high"
+  ]
+ },
+ {
+  "id": "cl-month",
+  "kind": "convention",
+  "title": "Claims are grouped by dispensing month",
+  "body": "submit_month() sends one month's drafts together.",
+  "files": [
+   "rx/claims.py"
+  ]
+ },
+ {
+  "id": "l-warnings",
+  "kind": "constraint",
+  "title": "Labels carry every cautionary warning for the medicine",
+  "body": "Missing warnings are a dispensing error; warnings_for() lists them in order.",
+  "files": [
+   "rx/labels.py"
+  ],
+  "tags": [
+   "severity:high"
+  ]
+ },
+ {
+  "id": "l-children",
+  "kind": "convention",
+  "title": "Labels end with the keep-out-of-reach line",
+  "body": "It is required on every label, in the label's language.",
+  "files": [
+   "rx/labels.py"
+  ]
+ },
+ {
+  "id": "dv-signature",
+  "kind": "convention",
+  "title": "Deliveries record who signed for them",
+  "body": "signed_by is a name, or 'not signed' with the driver's note.",
+  "files": [
+   "rx/deliveries.py"
+  ]
+ },
+ {
+  "id": "dv-slots",
+  "kind": "convention",
+  "title": "Delivery slots are two hours long",
+  "body": "Drivers plan rounds around fixed slots.",
+  "files": [
+   "rx/deliveries.py"
+  ]
+ },
+ {
+  "id": "n-optin",
+  "kind": "constraint",
+  "title": "Text messages go only to patients who opted in",
+  "body": "notify.send() checks sms_opt_in; do not bypass it.",
+  "files": [
+   "rx/notify.py"
+  ]
+ },
+ {
+  "id": "n-no-medicine",
+  "kind": "constraint",
+  "title": "Text messages never name a medicine or condition",
+  "body": "Phones are shared; say 'your prescription' instead.",
+  "files": [
+   "rx/notify.py"
+  ],
+  "tags": [
+   "severity:high"
+  ]
+ },
+ {
+  "id": "db-sql",
+  "kind": "convention",
+  "title": "api.py never runs SQL itself",
+  "body": "It calls the module that owns the table; queries live there and go through db.py.",
+  "files": [
+   "rx/db.py"
+  ]
+ },
+ {
+  "id": "db-tx",
+  "kind": "decision",
+  "title": "Writes to two tables go in db.transaction()",
+  "body": "A crash between them left orphan rows before.",
+  "files": [
+   "rx/db.py"
+  ]
+ },
+ {
+  "id": "ck-now",
+  "kind": "convention",
+  "title": "The current time comes from clock.now(), in UTC",
+  "body": "Tests freeze it there.",
+  "files": [
+   "rx/clock.py"
+  ]
+ },
+ {
+  "id": "rp-branch",
+  "kind": "convention",
+  "title": "Reports are per branch",
+  "body": "Managers only see their own branch's figures.",
+  "files": [
+   "rx/reports.py"
+  ]
+ },
+ {
+  "id": "au-append",
+  "kind": "decision",
+  "title": "The audit log is only appended to",
+  "body": "Never update or delete audit rows; record a correcting entry instead.",
+  "files": [
+   "rx/audit.py"
+  ]
+ },
+ {
+  "id": "p-tests",
+  "kind": "convention",
+  "title": "Behaviour changes come with a test",
+  "body": "Add a test under tests/ that fails without the change.",
+  "files": [
+   "tests/conftest.py"
+  ]
+ },
+ {
+  "id": "p-changelog",
+  "kind": "convention",
+  "title": "User-visible changes get a CHANGELOG.md line",
+  "body": "Under Unreleased, in the words a pharmacist would use.",
+  "files": [
+   "CHANGELOG.md"
+  ]
+ }
+]

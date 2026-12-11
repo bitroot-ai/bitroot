@@ -1,0 +1,65 @@
+ src/bitroot/core.py               |  6 +++++-
+ src/bitroot/interfaces/cli/app.py | 21 +++++++++++++++++++++
+ src/bitroot/storage/database.py   | 18 ++++++++++++++++++
+ 3 files changed, 44 insertions(+), 1 deletion(-)
+diff --git a/src/bitroot/core.py b/src/bitroot/core.py
+index 0a14923..abea643 100644
+--- a/src/bitroot/core.py
++++ b/src/bitroot/core.py
+@@ -37 +37 @@ from bitroot.services.structure import StructureService
+-from bitroot.storage.database import connect
++from bitroot.storage.database import backup_to, connect
+@@ -145,0 +146,4 @@ class Core:
++    def backup(self, target: Path) -> Path:
++        """Save a copy of the whole database to ``target`` (which must not exist)."""
++        return backup_to(self._conn, target)
++
+diff --git a/src/bitroot/interfaces/cli/app.py b/src/bitroot/interfaces/cli/app.py
+index eff6bfe..6101b45 100644
+--- a/src/bitroot/interfaces/cli/app.py
++++ b/src/bitroot/interfaces/cli/app.py
+@@ -564,0 +565,21 @@ def list_projects(as_json: JsonOption = False) -> None:
++@app.command("backup")
++def backup(
++    file: Annotated[Path, typer.Argument(help="Where to save the copy (must not exist yet).")],
++    as_json: JsonOption = False,
++) -> None:
++    """Save a copy of the Bitroot database (all projects and memories) to FILE.
++
++    To restore, stop anything using Bitroot and replace bitroot.db in the data folder
++    with the copy.
++    """
++    with open_core(as_json) as core:
++        target = core.backup(file)
++        size = target.stat().st_size
++
++        def render() -> None:
++            typer.echo(f"Backed up the database to {target} ({size:,} bytes).")
++            typer.echo(f"To restore, replace {core.settings.database_path} with this file.")
++
++        emit(as_json, {"path": str(target), "bytes": size}, render)
++
++
+diff --git a/src/bitroot/storage/database.py b/src/bitroot/storage/database.py
+index 053be52..698d3a0 100644
+--- a/src/bitroot/storage/database.py
++++ b/src/bitroot/storage/database.py
+@@ -136,0 +137,18 @@ def migrate(conn: sqlite3.Connection) -> int:
++def backup_to(conn: sqlite3.Connection, target: Path) -> Path:
++    """Write a consistent, self-contained copy of the database to ``target``.
++
++    Never overwrites: an existing ``target`` is an error. The copy is a normal Bitroot
++    database; restore it by replacing ``bitroot.db`` while nothing is using Bitroot."""
++    target = target.expanduser().resolve()
++    if target.exists():
++        raise StorageError(f"{target} already exists; choose a new file name.")
++    try:
++        target.parent.mkdir(parents=True, exist_ok=True)
++        conn.execute("VACUUM INTO ?", (str(target),))
++    except (OSError, sqlite3.Error) as exc:
++        with suppress(OSError):
++            target.unlink(missing_ok=True)
++        raise StorageError(f"Could not back up the database to {target}: {exc}") from exc
++    return target
++
++

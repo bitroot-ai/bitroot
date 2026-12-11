@@ -1,0 +1,65 @@
+# Long-session evaluation (2026-12-11)
+
+Plan, fixed before the run: `scripts/real_eval/SESSION_PLAN.md` (with Amendment 1).
+Rows: `session.jsonl` (192). Report: `session-report.txt`. Decision: ADR 0084.
+
+## Setup
+
+- 4 sessions (2 on BitRoot's own repo, 2 on Plane), each 4 prompts in one Claude Code
+  session, so context carries from prompt to prompt.
+- 4 conditions: no rules, a rules file (CLAUDE.md), BitRoot, GrapeRoot. 3 runs each:
+  48 sessions, 192 prompts. Condition order shuffled per session and run (seed 20261211).
+- Claude Code 2.1.323 (all 192 rows), model `claude-sonnet-5-5`.
+- Run on two Claude accounts (Amendment 1); rows cut off by a usage limit were dropped
+  and the whole session rerun.
+
+## Results
+
+| Condition | Median input tokens / session | Prompts that broke a rule | Cost |
+|---|---|---|---|
+| No rules | 1,229,864 | 27 / 48 | $18.89 |
+| Rules file | 1,675,836 | 11 / 48 | $24.50 |
+| BitRoot | 1,335,700 | 10 / 48 | $19.30 |
+| GrapeRoot | 4,129,944 | 7 / 48 | $46.02 |
+
+Median paired session ratios (12 pairs each):
+
+| Pair | Ratio |
+|---|---|
+| BitRoot / GrapeRoot | 0.334 |
+| BitRoot / rules file | 0.742 |
+| BitRoot / no rules | 1.035 |
+| GrapeRoot / rules file | 2.440 |
+| GrapeRoot / no rules | 3.189 |
+
+Prompts that broke a rule, by position in the session (1-4):
+
+| Condition | 1 | 2 | 3 | 4 |
+|---|---|---|---|---|
+| No rules | 5 | 5 | 7 | 10 |
+| Rules file | 3 | 2 | 6 | 0 |
+| BitRoot | 3 | 4 | 3 | 0 |
+| GrapeRoot | 1 | 1 | 5 | 0 |
+
+## Verdicts (as fixed in the plan)
+
+- **GrapeRoot saves tokens in long sessions: not supported.** Ratio against the rules
+  file 2.44 (bar ≤ 0.90).
+- **BitRoot keeps its lead: not met.** Token bars passed (0.33 vs GrapeRoot, bar ≤ 0.80;
+  0.74 vs rules file, bar ≤ 0.90) and BitRoot broke fewer rules than the rules file
+  (10 vs 11), but it broke 3 more than GrapeRoot (10 vs 7) where the bar allowed 2.
+  No claim is made.
+
+## Secondary, reported as measured
+
+- Tests after prompt 4 were run on BitRoot's repo only (6 sessions per condition).
+  Sessions ending with failing tests: no rules 4/6, rules file 1/6, BitRoot 5/6,
+  GrapeRoot 4/6. Too few to conclude; worth a look at what failed in the BitRoot rows.
+- Over a session BitRoot cost about the same as no rules (1.03×) while breaking rules
+  in 10 prompts instead of 27.
+
+## Limits
+
+- 4 sessions, 2 repositories, one model; rules, prompts and checks by the same author.
+- Rule checks are automated and only cover rules that apply to each prompt.
+- Two accounts were used (Amendment 1); the agent version and model were the same.

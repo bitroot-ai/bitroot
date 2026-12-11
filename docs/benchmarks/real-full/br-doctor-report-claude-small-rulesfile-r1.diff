@@ -1,0 +1,109 @@
+ docs/adr/0037-doctor-report-file.md | 22 ++++++++++++++++++++++
+ src/bitroot/domain/errors.py        |  6 ++++++
+ src/bitroot/interfaces/cli/app.py   | 29 +++++++++++++++++++++++++++++
+ tests/test_doctor.py                | 24 ++++++++++++++++++++++++
+ 4 files changed, 81 insertions(+)
+diff --git a/docs/adr/0037-doctor-report-file.md b/docs/adr/0037-doctor-report-file.md
+new file mode 100644
+index 0000000..d0f91ab
+--- /dev/null
++++ b/docs/adr/0037-doctor-report-file.md
+@@ -0,0 +1,22 @@
++# ADR 0037: `bitroot doctor --output` saves a report for bug reports
++
++- **Status:** Accepted
++- **Date:** 2026-12-05
++
++## Context
++
++People reporting a problem had to copy `bitroot doctor` output by hand. A file can be
++attached to a bug report as is.
++
++## Decision
++
++`bitroot doctor --output PATH` (`-o`) also writes the findings as one JSON document:
++Bitroot version, Python and platform, a UTC timestamp, the project, overall health,
++findings and repairs. There is no default path: Bitroot never writes into the user's
++repository, so the file goes only where the user says. Normal output and the exit code
++are unchanged. A failed write raises `ReportWriteError` (`report_write_failed`).
++
++## Consequences
++
++The report includes the project's root path and name, so users should check it before
++sharing. It holds no memory content.
+diff --git a/src/bitroot/domain/errors.py b/src/bitroot/domain/errors.py
+index 08bd859..ba3d40f 100644
+--- a/src/bitroot/domain/errors.py
++++ b/src/bitroot/domain/errors.py
+@@ -66,0 +67,6 @@ class SchemaVersionError(StorageError):
++class ReportWriteError(BitrootError):
++    """A report could not be written to the path the user asked for."""
++
++    code = "report_write_failed"
++
++
+diff --git a/src/bitroot/interfaces/cli/app.py b/src/bitroot/interfaces/cli/app.py
+index eff6bfe..7b3bb4d 100644
+--- a/src/bitroot/interfaces/cli/app.py
++++ b/src/bitroot/interfaces/cli/app.py
+@@ -571,0 +572,8 @@ def doctor(
++    output: Annotated[
++        Path | None,
++        typer.Option(
++            "--output",
++            "-o",
++            help="Also save the findings as a JSON file to attach to a bug report.",
++        ),
++    ] = None,
+@@ -579,0 +588,6 @@ def doctor(
++    import json
++    import platform
++
++    from bitroot.domain.errors import ReportWriteError
++    from bitroot.domain.models import utc_now
++    from bitroot.domain.serialization import to_jsonable
+@@ -583,0 +598,15 @@ def doctor(
++        if output is not None:
++            document = {
++                "bitroot_version": __version__,
++                "python": platform.python_version(),
++                "platform": platform.platform(),
++                "created_at": utc_now(),
++                "project": report.project,
++                "health": report.health,
++                "findings": report.findings,
++                "repaired": report.repaired,
++            }
++            try:
++                output.write_text(json.dumps(to_jsonable(document), indent=2) + "\n")
++            except OSError as exc:
++                raise ReportWriteError(f"Cannot write report to {output}: {exc}") from exc
+diff --git a/tests/test_doctor.py b/tests/test_doctor.py
+index 8be2062..9feca21 100644
+--- a/tests/test_doctor.py
++++ b/tests/test_doctor.py
+@@ -174,0 +175,24 @@ def test_doctor_cli(bitroot_home: Path, repo: Path) -> None:
++
++
++def test_doctor_saves_a_report(bitroot_home: Path, repo: Path, tmp_path: Path) -> None:
++    import json
++
++    runner = CliRunner()
++    assert runner.invoke(app, ["init", str(repo)]).exit_code == 0
++    assert runner.invoke(app, ["index", str(repo)]).exit_code == 0
++    target = tmp_path / "report.json"
++    result = runner.invoke(app, ["doctor", str(repo), "--output", str(target)])
++    assert result.exit_code == 0, result.output
++    data = json.loads(target.read_text())
++    assert data["health"] == "ok"
++    assert {"bitroot_version", "created_at", "findings", "project"} <= data.keys()
++    assert not list(repo.glob("report*"))  # nothing written into the repository
++
++
++def test_doctor_report_to_unwritable_path_fails(
++    bitroot_home: Path, repo: Path, tmp_path: Path
++) -> None:
++    runner = CliRunner()
++    assert runner.invoke(app, ["init", str(repo)]).exit_code == 0
++    result = runner.invoke(app, ["doctor", str(repo), "-o", str(tmp_path / "no" / "r.json")])
++    assert result.exit_code != 0

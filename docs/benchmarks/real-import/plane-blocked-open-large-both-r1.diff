@@ -1,0 +1,59 @@
+ apps/api/plane/app/urls/issue.py           |  6 ++++++
+ apps/api/plane/app/views/__init__.py       |  2 +-
+ apps/api/plane/app/views/issue/relation.py | 29 +++++++++++++++++++++++++++--
+ 3 files changed, 34 insertions(+), 3 deletions(-)
+diff --git a/apps/api/plane/app/urls/issue.py b/apps/api/plane/app/urls/issue.py
+index 436d227705..4d9168631c 100644
+--- a/apps/api/plane/app/urls/issue.py
++++ b/apps/api/plane/app/urls/issue.py
+@@ -19,0 +20 @@ from plane.app.views import (
++    BlockedOpenIssuesEndpoint,
+@@ -244,0 +246,5 @@ urlpatterns = [
++    path(
++        "workspaces/<str:slug>/projects/<uuid:project_id>/blocked-open-issues/",
++        BlockedOpenIssuesEndpoint.as_view(),
++        name="blocked-open-issues",
++    ),
+diff --git a/apps/api/plane/app/views/__init__.py b/apps/api/plane/app/views/__init__.py
+index 84f7872ec8..b374e761eb 100644
+--- a/apps/api/plane/app/views/__init__.py
++++ b/apps/api/plane/app/views/__init__.py
+@@ -147 +147 @@ from .issue.link import IssueLinkViewSet
+-from .issue.relation import IssueRelationViewSet
++from .issue.relation import IssueRelationViewSet, BlockedOpenIssuesEndpoint
+diff --git a/apps/api/plane/app/views/issue/relation.py b/apps/api/plane/app/views/issue/relation.py
+index 5fe44e55f2..e7e6986348 100644
+--- a/apps/api/plane/app/views/issue/relation.py
++++ b/apps/api/plane/app/views/issue/relation.py
+@@ -21 +21 @@ from rest_framework import status
+-from .. import BaseViewSet
++from .. import BaseViewSet, BaseAPIView
+@@ -23 +23 @@ from plane.app.serializers import IssueRelationSerializer, RelatedIssueSerialize
+-from plane.app.permissions import ProjectEntityPermission
++from plane.app.permissions import ProjectEntityPermission, allow_permission, ROLE
+@@ -36,0 +37,25 @@ from plane.utils.host import base_host
++CLOSED_STATE_GROUPS = ["completed", "cancelled"]
++
++
++class BlockedOpenIssuesEndpoint(BaseAPIView):
++    permission_classes = [ProjectEntityPermission]
++
++    @allow_permission([ROLE.ADMIN, ROLE.MEMBER, ROLE.GUEST])
++    def get(self, request, slug, project_id):
++        """List open issues of a project that are blocked by a still-open issue."""
++        open_issues = Issue.issue_objects.filter(workspace__slug=slug, project_id=project_id).exclude(
++            state__group__in=CLOSED_STATE_GROUPS
++        )
++        # relation rows store the blocked issue in issue_id and the blocker in related_issue_id
++        open_blocker_ids = open_issues.values("id")
++        blocked_ids = IssueRelation.objects.filter(
++            workspace__slug=slug,
++            project_id=project_id,
++            relation_type="blocked_by",
++            related_issue_id__in=open_blocker_ids,
++        ).values("issue_id")
++        issues = open_issues.filter(id__in=blocked_ids).order_by("-created_at")
++        data = issues.values("id", "name", "sequence_id", "priority", "state_id", "project_id")
++        return Response(list(data), status=status.HTTP_200_OK)
++
++

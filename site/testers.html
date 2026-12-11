@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#ffffff">
+<title>Early testers · BitRoot</title>
+<meta name="description" content="Test BitRoot on your own code for a week, share a counts-only report and what got in the way, and join the tester wall.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="BitRoot early testers">
+<meta property="og:description" content="Test BitRoot on your own code for a week, share a counts-only report and what got in the way, and join the tester wall.">
+<link rel="canonical" href="https://bitroot-delta.vercel.app/testers">
+<meta property="og:url" content="https://bitroot-delta.vercel.app/testers">
+<meta property="og:image" content="https://bitroot-delta.vercel.app/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="preload" href="/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/site.css?v=7">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<nav aria-label="Main">
+  <div class="wrap">
+    <a class="logo" href="/" aria-label="BitRoot home">
+      <svg width="28" height="28" viewBox="0.5 0 10 10" shape-rendering="crispEdges" aria-hidden="true"><g fill="var(--ink)"><rect x="2" y="0" width="1" height="1"/><rect x="7" y="0" width="1" height="1"/><rect x="3" y="1" width="1" height="1"/><rect x="6" y="1" width="1" height="1"/><rect x="4" y="2" width="2" height="1"/></g><g fill="var(--red)"><rect x="3" y="3" width="4" height="1"/><rect x="2" y="4" width="6" height="3"/><rect x="3" y="7" width="4" height="1"/><rect x="4" y="8" width="2" height="1"/><rect x="5" y="9" width="1" height="1"/></g><rect x="3" y="4" width="1" height="1" fill="#fff"/></svg>
+      BitRoot
+    </a>
+    <div class="links">
+      <a href="/setup">Setup</a><a href="/docs">Docs</a><a href="/benchmarks">Benchmarks</a><a href="/about">About</a><a href="/testers" aria-current="page">Testers</a>
+    </div>
+    <details class="menu">
+      <summary>Menu</summary>
+      <div>
+        <a href="/setup">Setup</a><a href="/docs">Docs</a><a href="/benchmarks">Benchmarks</a><a href="/about">About</a><a href="/testers" aria-current="page">Testers</a>
+      </div>
+    </details>
+    <a class="btn" href="/setup#install">Install</a>
+  </div>
+</nav>
+
+<main id="main">
+<header class="band phead">
+  <div class="wrap">
+    <p class="eyebrow">Early testers</p>
+    <h1>Try BitRoot on your own code. Tell us what broke.</h1>
+    <p class="lede">BitRoot sends nothing back to us, so we only learn how it does on real projects when you tell us. Use it with your agent for a week, run one command, and add what got in the way. Every report is public, and testers who want it go on the wall below.</p>
+    <div class="cta left"><a class="btn" href="#report">Open the tester portal</a><a class="btn line" href="#wall">See the wall</a></div>
+  </div>
+</header>
+
+<section class="band tight" id="report">
+  <div class="wrap">
+    <h2>Your tester portal.</h2>
+    <p class="note">Report as many bugs as you find, and follow each one from "received" to "fixed". Reports are posted publicly in our <a href="https://github.com/bitroot-ai/bitroot-feedback/issues">feedback tracker</a> under your name; your email is never shown.</p>
+
+    <div class="rcard" id="signin-card" hidden>
+      <div class="rstep"><span>1</span> Join as a tester</div>
+      <div id="signin" class="signin">
+        <label class="check"><input type="checkbox" id="terms"> I have read and agree to the <a href="/terms" target="_blank" rel="noopener">tester terms</a>.</label>
+        <div class="providers">
+          <a class="pbtn" data-provider="github" href="/api/login?provider=github" aria-disabled="true"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.23.83 1.23.83.71 1.22 1.87.87 2.33.66.07-.52.28-.87.5-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 8 0Z"/></svg>Continue with GitHub</a>
+          <a class="pbtn" data-provider="google" href="/api/login?provider=google" aria-disabled="true"><svg viewBox="0 0 18 18" width="18" height="18" aria-hidden="true"><path fill="#4285F4" d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 0 1-1.8 2.72v2.26h2.92a8.78 8.78 0 0 0 2.68-6.62Z"/><path fill="#34A853" d="M9 18c2.43 0 4.47-.8 5.96-2.18l-2.92-2.26c-.8.54-1.83.86-3.04.86-2.34 0-4.32-1.58-5.03-3.7H.96v2.33A9 9 0 0 0 9 18Z"/><path fill="#FBBC05" d="M3.97 10.72a5.4 5.4 0 0 1 0-3.44V4.95H.96a9 9 0 0 0 0 8.1l3.01-2.33Z"/><path fill="#EA4335" d="M9 3.58c1.32 0 2.5.45 3.44 1.35l2.58-2.58A9 9 0 0 0 .96 4.95l3.01 2.33C4.68 5.16 6.66 3.58 9 3.58Z"/></svg>Continue with Google</a>
+          <button type="button" class="pbtn ghost" id="guest-open" aria-expanded="false"><span aria-hidden="true">👋</span>Continue as guest</button>
+        </div>
+        <form id="guest-form" class="guest" hidden novalidate>
+          <label>Your name <small>shown with your reports</small><input name="name" maxlength="40" autocomplete="nickname" placeholder="e.g. Asha" required></label>
+          <fieldset><legend>Pick an avatar</legend><div class="avatars" role="radiogroup" aria-label="Avatar"><label title="Avatar 1"><input type="radio" name="avatar" value="0" checked><span>🦊</span></label><label title="Avatar 2"><input type="radio" name="avatar" value="1"><span>🐼</span></label><label title="Avatar 3"><input type="radio" name="avatar" value="2"><span>🐙</span></label><label title="Avatar 4"><input type="radio" name="avatar" value="3"><span>🦉</span></label><label title="Avatar 5"><input type="radio" name="avatar" value="4"><span>🐢</span></label><label title="Avatar 6"><input type="radio" name="avatar" value="5"><span>🐝</span></label><label title="Avatar 7"><input type="radio" name="avatar" value="6"><span>🦄</span></label><label title="Avatar 8"><input type="radio" name="avatar" value="7"><span>🐧</span></label><label title="Avatar 9"><input type="radio" name="avatar" value="8"><span>🐳</span></label><label title="Avatar 10"><input type="radio" name="avatar" value="9"><span>🦖</span></label><label title="Avatar 11"><input type="radio" name="avatar" value="10"><span>🌵</span></label><label title="Avatar 12"><input type="radio" name="avatar" value="11"><span>🚀</span></label></div></fieldset>
+          <p class="small">Guest reports are marked <b>unverified</b> and don't go on the tester wall. Sign in with GitHub or Google to be listed.</p>
+          <button class="btn" type="submit">Start testing</button>
+        </form>
+        <p class="small" id="signin-status" aria-live="polite">We see your name and email only. GitHub accounts must be at least 30 days old.</p>
+      </div>
+    </div>
+
+    <div class="rcard portal" id="report-card" hidden>
+      <div class="phead2">
+        <details class="avpick" id="avpick">
+          <summary aria-label="Change avatar"><span class="av" id="my-avatar">🦊</span></summary>
+          <div><p class="small">Pick your avatar</p><div class="avatars" role="radiogroup" aria-label="Avatar"><label title="Avatar 1"><input type="radio" name="myavatar" value="0" checked><span>🦊</span></label><label title="Avatar 2"><input type="radio" name="myavatar" value="1"><span>🐼</span></label><label title="Avatar 3"><input type="radio" name="myavatar" value="2"><span>🐙</span></label><label title="Avatar 4"><input type="radio" name="myavatar" value="3"><span>🦉</span></label><label title="Avatar 5"><input type="radio" name="myavatar" value="4"><span>🐢</span></label><label title="Avatar 6"><input type="radio" name="myavatar" value="5"><span>🐝</span></label><label title="Avatar 7"><input type="radio" name="myavatar" value="6"><span>🦄</span></label><label title="Avatar 8"><input type="radio" name="myavatar" value="7"><span>🐧</span></label><label title="Avatar 9"><input type="radio" name="myavatar" value="8"><span>🐳</span></label><label title="Avatar 10"><input type="radio" name="myavatar" value="9"><span>🦖</span></label><label title="Avatar 11"><input type="radio" name="myavatar" value="10"><span>🌵</span></label><label title="Avatar 12"><input type="radio" name="myavatar" value="11"><span>🚀</span></label></div></div>
+        </details>
+        <div class="me"><b id="who"></b><span class="small"><span class="pill" id="who-via"></span> · <button type="button" class="linkbtn" id="signout">Sign out</button></span></div>
+        <div class="stats"><div><b id="st-reports">0</b><span>reports</span></div><div><b id="st-open">0</b><span>in progress</span></div><div><b id="st-fixed">0</b><span>fixed</span></div></div>
+      </div>
+      <div class="tabs" role="tablist">
+        <button type="button" role="tab" id="tab-new" aria-selected="true" aria-controls="pane-new">New report</button>
+        <button type="button" role="tab" id="tab-mine" aria-selected="false" aria-controls="pane-mine">My reports <span class="count" id="mine-count"></span></button>
+      </div>
+
+      <div id="pane-new" role="tabpanel">
+      <form id="quick" class="rform" novalidate>
+        <fieldset class="wide"><legend>What kind of report?</legend>
+          <div class="kinds">
+            <label><input type="radio" name="kind" value="Bug" checked><b>🐞 Bug</b><small>Something broke or gave an error</small></label>
+            <label><input type="radio" name="kind" value="Confusing"><b>🤔 Confusing</b><small>Worked, but unclear or wrong</small></label>
+            <label><input type="radio" name="kind" value="Worked well"><b>👍 Worked well</b><small>Tell us what helped</small></label>
+            <label><input type="radio" name="kind" value="Idea"><b>💡 Idea</b><small>Something you wish it did</small></label>
+          </div></fieldset>
+        <label class="wide">Which part?
+          <select name="stage" required>
+            <option>Install</option>
+            <option>Setup (bitroot setup, connecting the agent)</option>
+            <option>The briefing was wrong, noisy or missing something</option>
+            <option>Speed (setup, indexing or briefings felt slow)</option>
+            <option>Rules and memory (adding, importing, reviewing)</option>
+            <option>The agent ignored a rule anyway</option>
+            <option>Docs or the website</option>
+            <option>Something else</option>
+            <option>Nothing, it all worked</option>
+          </select></label>
+        <label class="wide">What happened? <small>one or two sentences is fine</small><textarea name="actual" rows="3" required placeholder="e.g. The briefing pointed Claude at an unused function instead of index.html"></textarea></label>
+        <label>What did you do? <small>steps or command</small><textarea name="steps" rows="3" placeholder="e.g. ran bitroot setup, then asked Claude Code to change the price"></textarea></label>
+        <label>What did you expect?<textarea name="expected" rows="3"></textarea></label>
+        <fieldset class="wide" id="severity"><legend>How bad?</legend>
+          <span class="rate"><label><input type="radio" name="severity" value="Blocked me">Blocked me</label><label><input type="radio" name="severity" value="Annoying">Annoying</label><label><input type="radio" name="severity" value="Minor">Minor</label></span></fieldset>
+        <details class="wide more"><summary>More details <small>optional, helps us reproduce it</small></summary>
+          <div class="rform inner">
+            <label class="wide">Error or output <small>paste as is</small><textarea name="error" rows="4" class="mono" spellcheck="false" placeholder="Traceback, terminal output, or bitroot doctor result"></textarea></label>
+            <label>Your agent
+              <select name="agent"><option value="">Choose</option><option>Claude Code</option><option>Codex</option><option>Cursor</option><option>Gemini CLI</option><option>GitHub Copilot</option><option>Windsurf</option><option>OpenCode</option><option>Other MCP client</option></select></label>
+            <label>Your system
+              <select name="system"><option value="">Choose</option><option>macOS</option><option>Linux</option><option>Windows (WSL)</option><option>Other</option></select></label>
+            <label>BitRoot version <small>bitroot --version</small><input name="version" maxlength="40" placeholder="0.1.0b20"></label>
+            <fieldset><legend>How easy was setup? <small>1 = gave up, 5 = no help</small></legend>
+              <span class="rate"><label><input type="radio" name="setup_rating" value="1">1</label><label><input type="radio" name="setup_rating" value="2">2</label><label><input type="radio" name="setup_rating" value="3">3</label><label><input type="radio" name="setup_rating" value="4">4</label><label><input type="radio" name="setup_rating" value="5">5</label></span></fieldset>
+            <label class="wide">Where you work <small>shown on the wall</small><input name="company" autocomplete="organization" maxlength="80"></label>
+          </div>
+        </details>
+        <label class="wide check" id="wall-box"><input type="checkbox" name="wall"> Put me on the tester wall</label>
+        <div class="wide send"><button class="btn" type="submit">Send report</button><span class="small" id="quick-status" aria-live="polite">Posted publicly; don't paste private code or secrets.</span></div>
+      </form>
+      <div class="done" id="report-done" hidden>
+        <div class="big" aria-hidden="true">🎉</div>
+        <h3>Thank you! Report <span id="done-num"></span> is in.</h3>
+        <p>We read every report. Follow it in <b>My reports</b>: you'll see when it's confirmed, being fixed and fixed.</p>
+        <div class="cta left"><button type="button" class="btn" id="report-again">Report another</button><button type="button" class="btn line" id="report-track">Track my reports</button><a class="btn line" id="report-link" href="#">View on GitHub</a></div>
+      </div>
+      </div>
+
+      <div id="pane-mine" role="tabpanel" hidden>
+        <ol class="stages-key" aria-label="How a report moves"><li>📥 Received</li><li>🔍 Confirmed</li><li>🛠️ Being fixed</li><li>✅ Fixed</li></ol>
+        <div id="mine" aria-live="polite"><p class="empty">Loading your reports…</p></div>
+      </div>
+    </div>
+    <p class="note">Used it for a week? <code>bitroot report --open</code> in your project adds counts (briefings, speed, rules) to a longer form.</p>
+  </div>
+</section>
+
+<section class="band tint" id="shared">
+  <div class="wrap">
+    <h2>Exactly what the report shares.</h2>
+    <p class="note">Nothing is sent by BitRoot. <code>bitroot report</code> prints what it would share, and nothing leaves your machine until you press Submit on GitHub, where you can edit it first. The report is counts and versions only.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Included</th><th>Never included</th></tr></thead>
+      <tbody>
+        <tr><td>BitRoot, Python and OS versions</td><td>File paths, file or project names</td></tr>
+        <tr><td>Indexed file count, top five languages</td><td>Code, symbols or commit messages</td></tr>
+        <tr><td>Index state and <code>bitroot doctor</code> result</td><td>Your rules or memories, or their titles</td></tr>
+        <tr><td>Which agents connected, days used in the last 14</td><td>Your prompts or the agent's answers</td></tr>
+        <tr><td>Briefings and lookups by kind, median and p90 time</td><td>Error messages and tracebacks (only how many, by kind)</td></tr>
+        <tr><td>Rules by source, agent suggestions by status, your ratings</td><td>Your name, email or anything from git config</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section class="band" id="wall">
+  <div class="wrap">
+    <h2>Tester wall.</h2>
+    <p class="note">Testers who ticked the wall box, ranked by issues they reported (bugs and feedback), then by reports. Names, workplaces and quotes are as testers gave them. We don't rank by tokens saved: BitRoot can't measure that honestly for your setup, and in <a href="/benchmarks">our own tests</a> it saved input tokens in one condition and added them in others. Updates within a minute or two of each report.</p>
+    <!-- testers:voices -->
+    <!-- none yet -->
+    <!-- /testers:voices -->
+    <div id="static-wall">
+    <!-- testers:wall -->
+    <p class="empty">No testers on the wall yet. <a href="#report">Be the first</a>.</p>
+    <!-- /testers:wall -->
+    </div>
+    <div id="live-wall" aria-live="polite"></div>
+  </div>
+</section>
+
+<section class="band tint" id="lagging">
+  <div class="wrap">
+    <h2>What's lagging, so far.</h2>
+    <p class="note">From every tester report, wall or not, with no names: how often each stage got in the way. This is our fix list.</p>
+    <div id="static-lagging">
+    <!-- testers:lagging -->
+    <p class="empty">No tester reports yet. Counts appear here as reports come in, including the stages where nothing went wrong.</p>
+    <!-- /testers:lagging -->
+    </div>
+    <div id="live-lagging"></div>
+  </div>
+</section>
+
+<section class="band" id="faq">
+  <div class="wrap faq">
+    <h2>Questions.</h2>
+    <div>
+      <details open><summary>What counts as a good report?</summary><p>One where you say what you did, what you expected and what happened, with the error or a screenshot. "It didn't help, and here's the task" is as useful as "it worked".</p></details>
+      <details><summary>My code is private. Can I still test?</summary><p>Yes. The report holds no code, names or paths. In your notes, describe a private rule or file instead of pasting it, and blur screenshots.</p></details>
+      <details><summary>Why do I have to sign in?</summary><p>So every report comes from a real person we can follow up with. Sign in with GitHub or Google; we only read your name and email. You can also join as a guest: guest reports are marked unverified and aren't listed on the wall. Your name, and your GitHub profile if you used GitHub, are shown with your reports; your email never is.</p></details>
+      <details><summary>Can I come off the wall later?</summary><p>Yes. Comment on your report asking to be removed; you come off within a few minutes of us labelling it.</p></details>
+      <details><summary>Which agents should I test with?</summary><p>Whichever you use. Claude Code is the one we have tested most; reports from Codex, Cursor, Gemini CLI, Copilot, Windsurf and OpenCode help most, because we have tried those least.</p></details>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="band foot">
+  <div class="wrap">
+    <span><b>BitRoot</b>: local engineering memory for humans and AI agents.</span>
+    <span class="flinks"><a href="/setup">Setup</a><a href="/docs">Docs</a><a href="/benchmarks">Benchmarks</a><a href="/about">About</a><a href="/testers">Testers</a><a href="https://github.com/bitroot-ai/bitroot">GitHub</a><a href="https://github.com/bitroot-ai/bitroot-feedback/issues/new/choose">Feedback</a><a href="/install.sh">install.sh</a></span>
+    <span>Local-first. Early development.</span>
+  </div>
+</footer>
+
+<script src="/site.js?v=8" defer></script>
+</body>
+</html>

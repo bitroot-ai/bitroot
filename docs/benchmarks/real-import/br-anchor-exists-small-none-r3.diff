@@ -1,0 +1,12 @@
+ src/bitroot/services/memory.py | 5 +++++
+ 1 file changed, 5 insertions(+)
+diff --git a/src/bitroot/services/memory.py b/src/bitroot/services/memory.py
+index 9a9464f..d73afec 100644
+--- a/src/bitroot/services/memory.py
++++ b/src/bitroot/services/memory.py
+@@ -338,0 +339,5 @@ class MemoryService:
++        if not target.exists():
++            raise InvalidInputError(
++                f"Cannot anchor to {relative}: no such file in project '{project.name}'. "
++                "Anchors must point at existing files."
++            )

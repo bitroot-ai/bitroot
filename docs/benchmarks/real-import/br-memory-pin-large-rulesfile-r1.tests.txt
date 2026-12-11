@@ -1,0 +1,33 @@
+........................................................................ [ 19%]
+........................................................................ [ 39%]
+............................F........................................... [ 59%]
+........................................................................ [ 79%]
+........................................................................ [ 98%]
+....                                                                     [100%]
+=================================== FAILURES ===================================
+__________ test_pinned_memory_comes_first_in_briefings_until_unpinned __________
+
+core = <bitroot.core.Core object at 0x10e96e340>
+project = PosixPath('/private/var/folders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-522/test_pinned_memory_comes_first0/shop')
+
+    def test_pinned_memory_comes_first_in_briefings_until_unpinned(core: Core, project: Path) -> None:
+        unrelated = core.memory.add(project, new("Quarterly audit schedule", body="Unrelated."))
+        core.memory.add(project, new("Charge amounts are whole cents", body="Charge in cents."))
+        task = "change how charge amounts are computed"
+    
+        before = core.search.context(project, task).memories
+        assert unrelated.id not in [m.memory.id for m in before]
+    
+        pinned = core.memory.pin(project, unrelated.id, "ada")
+        assert pinned.pinned_at is not None
+        core.memory.pin(project, unrelated.id, "ada")  # idempotent: no second event
+        first = core.search.context(project, task).memories
+        assert first[0].memory.id == unrelated.id
+>       assert first[0].why_included == "pinned"
+               ^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'ContextMemory' object has no attribute 'why_included'
+
+tests/test_memory.py:332: AttributeError
+=========================== short test summary info ============================
+FAILED tests/test_memory.py::test_pinned_memory_comes_first_in_briefings_until_unpinned
+1 failed, 363 passed in 19.27s

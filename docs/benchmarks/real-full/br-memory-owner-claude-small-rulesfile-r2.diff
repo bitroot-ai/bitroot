@@ -1,0 +1,123 @@
+ docs/adr/0037-memory-owner.md                      | 25 ++++++++++++++++++++++
+ src/bitroot/domain/memory.py                       |  1 +
+ src/bitroot/interfaces/briefing.py                 |  5 ++++-
+ src/bitroot/interfaces/cli/memory.py               |  6 ++++++
+ src/bitroot/services/memory.py                     |  2 ++
+ src/bitroot/storage/memory.py                      |  7 +++---
+ .../storage/migrations/0014_memory_owner.sql       |  2 ++
+ tests/test_hook.py                                 | 18 ++++++++++++++++
+ 8 files changed, 62 insertions(+), 4 deletions(-)
+diff --git a/docs/adr/0037-memory-owner.md b/docs/adr/0037-memory-owner.md
+new file mode 100644
+index 0000000..37b3ad1
+--- /dev/null
++++ b/docs/adr/0037-memory-owner.md
+@@ -0,0 +1,25 @@
++# ADR 0037: A memory can name the team that owns it
++
++- **Status:** Accepted
++- **Date:** 2026-12-05
++
++## Context
++
++Briefings give an agent the team rules that apply, but not who to ask about one or
++who must approve changing it.
++
++## Decision
++
++- A memory has an optional `owner`: free text naming a team, stored in a new
++  nullable `memories.owner` column (migration `0014_memory_owner.sql`; existing
++  memories have no owner).
++- `NewMemory.owner` sets it (whitespace is normalised, blank means none).
++  `bitroot memory add --owner TEAM` passes it; `memory show` prints it.
++- Briefing rule lines show it as `(owner: TEAM)` after the title.
++- Not yet settable through the HTTP API, MCP, import or transfer; those leave it empty.
++- The owner is not searched and does not change ranking.
++
++## Consequences
++
++- Ownership cannot be changed after recording; a correction supersedes the memory.
++- A rule line is up to ~20 characters longer, within the briefing's character budget.
+diff --git a/src/bitroot/domain/memory.py b/src/bitroot/domain/memory.py
+index bcb37b3..c8a438e 100644
+--- a/src/bitroot/domain/memory.py
++++ b/src/bitroot/domain/memory.py
+@@ -135,0 +136 @@ class Memory:
++    owner: str | None = None  # the team that owns this memory
+diff --git a/src/bitroot/interfaces/briefing.py b/src/bitroot/interfaces/briefing.py
+index 2086e7e..c73ac73 100644
+--- a/src/bitroot/interfaces/briefing.py
++++ b/src/bitroot/interfaces/briefing.py
+@@ -116 +116,4 @@ def _rule_line(memory: Memory, with_body: bool = True) -> str:
+-    return f"- {memory.kind.value}: {memory.title}{review}" + (f" — {body}" if body else "")
++    owner = f" (owner: {memory.owner})" if memory.owner else ""
++    return f"- {memory.kind.value}: {memory.title}{owner}{review}" + (
++        f" — {body}" if body else ""
++    )
+diff --git a/src/bitroot/interfaces/cli/memory.py b/src/bitroot/interfaces/cli/memory.py
+index b2a9be5..e9b93aa 100644
+--- a/src/bitroot/interfaces/cli/memory.py
++++ b/src/bitroot/interfaces/cli/memory.py
+@@ -85,0 +86,2 @@ def _print_full(memory: Memory) -> None:
++    if memory.owner:
++        typer.echo(f"  owner:       {memory.owner}")
+@@ -133,0 +136,3 @@ def add(
++    owner: Annotated[
++        str | None, typer.Option(help="Team that owns this memory (shown in briefings).")
++    ] = None,
+@@ -149,0 +155 @@ def add(
++                owner=owner,
+diff --git a/src/bitroot/services/memory.py b/src/bitroot/services/memory.py
+index 9a9464f..d81bcf1 100644
+--- a/src/bitroot/services/memory.py
++++ b/src/bitroot/services/memory.py
+@@ -74,0 +75 @@ class NewMemory:
++    owner: str | None = None  # the team that owns this memory
+@@ -132,0 +134 @@ class MemoryService:
++            owner=" ".join(new.owner.split()) or None if new.owner else None,
+diff --git a/src/bitroot/storage/memory.py b/src/bitroot/storage/memory.py
+index c3d081a..fa1bc13 100644
+--- a/src/bitroot/storage/memory.py
++++ b/src/bitroot/storage/memory.py
+@@ -24 +24 @@ _COLUMNS = (
+-    "source_ref, created_at, updated_at, last_verified_at, superseded_by"
++    "source_ref, created_at, updated_at, last_verified_at, superseded_by, owner"
+@@ -49 +49 @@ class MemoryRepository:
+-            f"INSERT INTO memories ({_COLUMNS}) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
++            f"INSERT INTO memories ({_COLUMNS}) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+@@ -55 +55 @@ class MemoryRepository:
+-                memory.superseded_by,
++                memory.superseded_by, memory.owner,
+@@ -210,0 +211 @@ class MemoryRepository:
++                owner=r["owner"],
+diff --git a/src/bitroot/storage/migrations/0014_memory_owner.sql b/src/bitroot/storage/migrations/0014_memory_owner.sql
+new file mode 100644
+index 0000000..b94d2dd
+--- /dev/null
++++ b/src/bitroot/storage/migrations/0014_memory_owner.sql
+@@ -0,0 +1,2 @@
++-- The team that owns a memory (ADR 0037). Optional free text; NULL means no owner.
++ALTER TABLE memories ADD COLUMN owner TEXT;
+diff --git a/tests/test_hook.py b/tests/test_hook.py
+index f7ff633..f714bd9 100644
+--- a/tests/test_hook.py
++++ b/tests/test_hook.py
+@@ -54,0 +55,18 @@ def test_first_prompt_gets_a_briefing_with_the_rule(project: Path, bitroot_home:
++def test_briefing_shows_the_owning_team(core: Core, project: Path, bitroot_home: Path) -> None:
++    owned = core.memory.add(
++        project,
++        NewMemory(
++            kind=MemoryKind.CONVENTION,
++            title="Greeting printed by main is translated",
++            body="Use the catalog.",
++            provenance=Provenance(SourceType.HUMAN, "team"),
++            owner="  platform   team ",
++        ),
++    )
++    assert owned.owner == "platform team"
++    assert core.memory.get(project, owned.id).memory.owner == "platform team"
++    text = briefing_for(event(project), Settings(home=bitroot_home)) or ""
++    assert "Greeting printed by main is translated (owner: platform team)" in text
++    assert "comes from the config (owner" not in text  # no owner, nothing shown
++
++

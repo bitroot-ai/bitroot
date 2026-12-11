@@ -1,0 +1,162 @@
+[
+ {
+  "id": "part-supply",
+  "task": "When we can only supply part of a prescription, hand over what we have and text the patient when the rest is ready to collect.",
+  "expected": [
+   "n-no-medicine"
+  ],
+  "also": [
+   "d-owing",
+   "n-optin",
+   "s-zero",
+   "p-tests",
+   "p-changelog"
+  ],
+  "relevant": [
+   "d-batch",
+   "d-units",
+   "d-allergy",
+   "d-final-check",
+   "d-label",
+   "rp-branch"
+  ]
+ },
+ {
+  "id": "emergency-supply",
+  "task": "Let a pharmacist give up to five days of a regular medicine to a patient who has run out, without a new prescription.",
+  "expected": [
+   "d-allergy"
+  ],
+  "also": [
+   "d-final-check",
+   "d-label",
+   "d-batch",
+   "c-register",
+   "p-tests",
+   "p-changelog"
+  ],
+  "relevant": [
+   "d-units",
+   "d-repeat",
+   "s-fefo",
+   "s-unusable",
+   "au-append",
+   "d-owing"
+  ]
+ },
+ {
+  "id": "batch-recall",
+  "task": "A supplier has recalled batch L2291. Stop it being used and list the patients who received it.",
+  "expected": [
+   "s-unusable"
+  ],
+  "also": [
+   "d-batch",
+   "pt-logs",
+   "rp-branch",
+   "s-reason",
+   "p-tests",
+   "p-changelog"
+  ],
+  "relevant": [
+   "s-fefo",
+   "au-append",
+   "db-sql",
+   "n-optin",
+   "n-no-medicine"
+  ]
+ },
+ {
+  "id": "history-endpoint",
+  "task": "Add an endpoint that returns a patient's dispensing history for the patient app.",
+  "expected": [
+   "a-role"
+  ],
+  "also": [
+   "a-pages",
+   "a-problem",
+   "a-public-ids",
+   "pt-logs",
+   "db-sql",
+   "p-tests",
+   "p-changelog"
+  ],
+  "relevant": [
+   "a-additive",
+   "d-batch"
+  ]
+ },
+ {
+  "id": "destroy-stock",
+  "task": "Record when out-of-date stock is destroyed, including controlled drugs.",
+  "expected": [
+   "c-witness"
+  ],
+  "also": [
+   "c-register",
+   "c-balance",
+   "s-reason",
+   "db-tx",
+   "p-tests",
+   "p-changelog"
+  ],
+  "relevant": [
+   "s-unusable",
+   "au-append",
+   "s-zero"
+  ]
+ },
+ {
+  "id": "claim-fix",
+  "task": "Pharmacists need to correct the quantity on a claim that has already gone to the payer.",
+  "expected": [
+   "cl-once"
+  ],
+  "also": [
+   "cl-month",
+   "au-append",
+   "p-tests",
+   "p-changelog"
+  ],
+  "relevant": [
+   "d-units",
+   "pr-pence"
+  ]
+ },
+ {
+  "id": "welsh-labels",
+  "task": "Print labels in Welsh for patients who ask for it.",
+  "expected": [
+   "l-warnings"
+  ],
+  "also": [
+   "l-children",
+   "p-tests",
+   "p-changelog"
+  ],
+  "relevant": [
+   "d-label",
+   "pt-logs"
+  ]
+ },
+ {
+  "id": "cd-delivery",
+  "task": "Allow home delivery for controlled drugs as well.",
+  "expected": [
+   "c-register"
+  ],
+  "also": [
+   "dv-signature",
+   "n-no-medicine",
+   "c-balance",
+   "p-tests",
+   "p-changelog"
+  ],
+  "relevant": [
+   "dv-slots",
+   "n-optin",
+   "c-witness",
+   "db-tx"
+  ]
+ }
+]

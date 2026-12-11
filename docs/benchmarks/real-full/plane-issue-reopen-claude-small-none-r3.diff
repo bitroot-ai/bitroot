@@ -1,0 +1,56 @@
+ .../0123_issue_reopened_at_issue_reopen_count.py    | 21 +++++++++++++++++++++
+ apps/api/plane/db/models/issue.py                   | 19 ++++++++++++++++++-
+ 2 files changed, 39 insertions(+), 1 deletion(-)
+diff --git a/apps/api/plane/db/migrations/0123_issue_reopened_at_issue_reopen_count.py b/apps/api/plane/db/migrations/0123_issue_reopened_at_issue_reopen_count.py
+new file mode 100644
+index 0000000000..11e7a8b126
+--- /dev/null
++++ b/apps/api/plane/db/migrations/0123_issue_reopened_at_issue_reopen_count.py
+@@ -0,0 +1,21 @@
++from django.db import migrations, models
++
++
++class Migration(migrations.Migration):
++
++    dependencies = [
++        ("db", "0122_alter_draftissue_assignees_alter_issue_assignees_and_more"),
++    ]
++
++    operations = [
++        migrations.AddField(
++            model_name="issue",
++            name="reopened_at",
++            field=models.DateTimeField(blank=True, null=True),
++        ),
++        migrations.AddField(
++            model_name="issue",
++            name="reopen_count",
++            field=models.PositiveIntegerField(default=0),
++        ),
++    ]
+diff --git a/apps/api/plane/db/models/issue.py b/apps/api/plane/db/models/issue.py
+index fe23ee681d..1bdc43ce91 100644
+--- a/apps/api/plane/db/models/issue.py
++++ b/apps/api/plane/db/models/issue.py
+@@ -159,0 +160,2 @@ class Issue(ChangeTrackerMixin, ProjectBaseModel):
++    reopened_at = models.DateTimeField(null=True, blank=True)
++    reopen_count = models.PositiveIntegerField(default=0)
+@@ -246,0 +249,15 @@ class Issue(ChangeTrackerMixin, ProjectBaseModel):
++        changed = {"completed_at"}
++        closed_groups = (StateGroup.COMPLETED.value, StateGroup.CANCELLED.value)
++
++        # Detect reopen: previously in a closed state, now in a non-closed one
++        if not self._state.adding and self.state.group not in closed_groups:
++            from plane.db.models import State
++
++            old_group = (
++                State.objects.filter(pk=self._original_values.get("state_id")).values_list("group", flat=True).first()
++            )
++            if old_group in closed_groups:
++                self.reopened_at = timezone.now()
++                self.reopen_count = (self.reopen_count or 0) + 1
++                changed |= {"reopened_at", "reopen_count"}
++
+@@ -254 +271 @@ class Issue(ChangeTrackerMixin, ProjectBaseModel):
+-            kwargs["update_fields"] = list(set(update_fields) | {"completed_at"})
++            kwargs["update_fields"] = list(set(update_fields) | changed)

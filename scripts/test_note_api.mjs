@@ -1,0 +1,13 @@
+import handler from '../site/api/note.mjs';
+const mk = () => { const r = { code: 0, json(o) { this.out = o; return this; }, status(c) { this.code = c; return this; } }; return r; };
+const call = async (body, method = 'POST') => { const res = mk(); await handler({ method, headers: { 'x-forwarded-for': '1.2.3.' + Math.random() }, body }, res); return [res.code, res.out]; };
+let sent;
+globalThis.fetch = async (url, opts) => { sent = { url, ...opts, body: JSON.parse(opts.body) }; return { ok: true, json: async () => ({ html_url: 'https://github.com/x/1' }) }; };
+console.log('GET', await call({}, 'GET'));
+console.log('no token', await call({ stage: 'Install', issues: 'It hung' }));
+process.env.FEEDBACK_TOKEN = 't';
+console.log('bad stage', await call({ stage: 'x', issues: 'It hung' }));
+console.log('honeypot', await call({ stage: 'Install', issues: 'spam', website: 'x' }), sent === undefined);
+console.log('ok', await call({ stage: 'Install', issues: 'Hung <script> @octocat', name: 'Ada', wall: true, setup_rating: '4', agent: 'Codex' }));
+console.log(sent.url, sent.body.labels, sent.body.title); console.log(sent.body.body);
+const res = mk(); for (let i = 0; i < 6; i++) await handler({ method: 'POST', headers: { 'x-forwarded-for': '9.9.9.9' }, body: { stage: 'Install', issues: 'again' } }, res); console.log('rate', res.code);

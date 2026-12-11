@@ -1,0 +1,68 @@
+ src/bitroot/interfaces/cli/app.py | 27 +++++++++++++++++++++++++++
+ src/bitroot/services/projects.py  |  9 +++++++++
+ src/bitroot/storage/projects.py   | 13 +++++++++++++
+ 3 files changed, 49 insertions(+)
+diff --git a/src/bitroot/interfaces/cli/app.py b/src/bitroot/interfaces/cli/app.py
+index eff6bfe..7457b86 100644
+--- a/src/bitroot/interfaces/cli/app.py
++++ b/src/bitroot/interfaces/cli/app.py
+@@ -564,0 +565,27 @@ def list_projects(as_json: JsonOption = False) -> None:
++@app.command("remove")
++def remove(
++    path: PathArgument = Path("."),
++    yes: Annotated[
++        bool, typer.Option("--yes", "-y", help="Do not ask for confirmation.")
++    ] = False,
++    as_json: JsonOption = False,
++) -> None:
++    """Unregister a project and delete everything Bitroot stored about it.
++
++    Deletes its index, memories, history and search data from Bitroot's data
++    folder. The repository itself is never touched."""
++    with open_core(as_json) as core:
++        project = core.projects.find_project(path)
++        if not yes and not as_json:
++            typer.confirm(
++                f"Delete all Bitroot data for '{project.name}' ({project.root_path})?",
++                abort=True,
++            )
++        core.projects.remove_project(path)
++
++        def render() -> None:
++            typer.echo(f"Removed project '{project.name}' ({project.root_path})")
++
++        emit(as_json, {"removed": project}, render)
++
++
+diff --git a/src/bitroot/services/projects.py b/src/bitroot/services/projects.py
+index d30d6d7..b152c99 100644
+--- a/src/bitroot/services/projects.py
++++ b/src/bitroot/services/projects.py
+@@ -84,0 +85,9 @@ class ProjectService:
++    def remove_project(self, path: Path) -> Project:
++        """Unregister the project containing ``path`` and delete all its stored data.
++
++        Never touches the repository itself.
++        """
++        project = self.find_project(path)
++        self._projects.delete(project.id)
++        return project
++
+diff --git a/src/bitroot/storage/projects.py b/src/bitroot/storage/projects.py
+index b418212..d711d05 100644
+--- a/src/bitroot/storage/projects.py
++++ b/src/bitroot/storage/projects.py
+@@ -57,0 +58,13 @@ class ProjectRepository:
++    def delete(self, project_id: str) -> None:
++        """Delete a project and everything stored for it.
++
++        Every table that holds project data cascades from ``projects``, except the
++        FTS5 ``search_index`` (no foreign keys), whose rows are removed first.
++        """
++        self._conn.execute(
++            "DELETE FROM search_index WHERE rowid IN "
++            "(SELECT rowid FROM search_docs WHERE project_id = ?)",
++            (project_id,),
++        )
++        self._conn.execute("DELETE FROM projects WHERE id = ?", (project_id,))
++

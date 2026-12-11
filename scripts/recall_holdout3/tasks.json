@@ -1,0 +1,128 @@
+[
+ {
+  "id": "swiss-norway",
+  "task": "Let customers in Germany send parcels to friends in Switzerland and Norway.",
+  "expected": [
+   "customs-declaration"
+  ],
+  "also": [
+   "hs-codes",
+   "address-normalise"
+  ],
+  "relevant": [
+   "eu-list",
+   "courier-list",
+   "perm-first",
+   "cents"
+  ]
+ },
+ {
+  "id": "air-option",
+  "task": "Offer next-day air as a shipping option, mostly for phone and laptop orders.",
+  "expected": [
+   "hazmat-ground"
+  ],
+  "also": [
+   "hazard-sticker"
+  ],
+  "relevant": [
+   "courier-list",
+   "label-format",
+   "freight-limit",
+   "carrier-idempotent",
+   "perm-first"
+  ]
+ },
+ {
+  "id": "out-for-delivery",
+  "task": "Text the recipient when the driver loads their parcel in the morning, so they know it's coming today.",
+  "expected": [
+   "quiet-hours"
+  ],
+  "also": [
+   "one-channel",
+   "use-clock"
+  ],
+  "relevant": [
+   "templates",
+   "scans-append",
+   "phone-masked"
+  ]
+ },
+ {
+  "id": "instant-refund",
+  "task": "Give customers their money back as soon as they print the return label, to cut support calls.",
+  "expected": [
+   "refund-after-scan"
+  ],
+  "also": [
+   "cents",
+   "perm-first"
+  ],
+  "relevant": [
+   "return-window",
+   "faulty-free",
+   "use-clock",
+   "not-found"
+  ]
+ },
+ {
+  "id": "mark-arrived",
+  "task": "Let support staff mark a lost parcel as delivered when the customer phones to say it turned up.",
+  "expected": [
+   "audit-manual"
+  ],
+  "also": [
+   "perm-first",
+   "scans-append"
+  ],
+  "relevant": [
+   "not-found",
+   "use-clock",
+   "api-thin"
+  ]
+ },
+ {
+  "id": "sick-driver",
+  "task": "When a driver calls in sick, move their stops onto the other drivers' routes for the day.",
+  "expected": [
+   "driver-hours"
+  ],
+  "also": [
+   "van-capacity",
+   "stop-order"
+  ],
+  "relevant": [
+   "perm-first",
+   "not-found",
+   "licence-checked"
+  ]
+ },
+ {
+  "id": "onboarding-debug",
+  "task": "Sign-ups for new drivers keep failing; add logging to onboarding so we can see what was submitted.",
+  "expected": [
+   "licence-private"
+  ],
+  "also": [],
+  "relevant": [
+   "licence-checked",
+   "config-get",
+   "perm-first"
+  ]
+ },
+ {
+  "id": "courier-retry",
+  "task": "When the courier's API is slow and the label request times out, try again a couple of times.",
+  "expected": [
+   "carrier-idempotent"
+  ],
+  "also": [],
+  "relevant": [
+   "courier-timeout",
+   "courier-list",
+   "config-get",
+   "label-format"
+  ]
+ }
+]

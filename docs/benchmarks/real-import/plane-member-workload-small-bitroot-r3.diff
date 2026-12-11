@@ -1,0 +1,116 @@
+ apps/api/plane/app/urls/project.py                 |  5 +++++
+ apps/api/plane/app/views/project/member.py         | 26 ++++++++++++++++++++--
+ apps/web/components/project/member-list-item.tsx   |  4 +++-
+ apps/web/components/project/member-list.tsx        |  8 +++++++
+ .../projects/settings/useProjectColumns.tsx        | 11 ++++++++-
+ .../web/services/project/project-member.service.ts |  8 +++++++
+ packages/i18n/src/locales/en/common.json           |  1 +
+ 7 files changed, 59 insertions(+), 4 deletions(-)
+diff --git a/apps/api/plane/app/urls/project.py b/apps/api/plane/app/urls/project.py
+index ee850af1d6..bd5c93d53c 100644
+--- a/apps/api/plane/app/urls/project.py
++++ b/apps/api/plane/app/urls/project.py
+@@ -81,0 +82,5 @@ urlpatterns = [
++    path(
++        "workspaces/<str:slug>/projects/<uuid:project_id>/members/open-issue-counts/",
++        ProjectMemberViewSet.as_view({"get": "open_issue_counts"}),
++        name="project-member-open-issue-counts",
++    ),
+diff --git a/apps/api/plane/app/views/project/member.py b/apps/api/plane/app/views/project/member.py
+index 973462182a..63c850b90a 100644
+--- a/apps/api/plane/app/views/project/member.py
++++ b/apps/api/plane/app/views/project/member.py
+@@ -8 +8 @@ from rest_framework import status
+-from django.db.models import Min
++from django.db.models import Min, Count
+@@ -21 +21,2 @@ from plane.app.permissions import WorkspaceUserPermission
+-from plane.db.models import Project, ProjectMember, ProjectUserProperty, WorkspaceMember
++from plane.db.models import Project, ProjectMember, ProjectUserProperty, WorkspaceMember, Issue, IssueAssignee
++from plane.db.models.state import StateGroup
+@@ -170,0 +172,21 @@ class ProjectMemberViewSet(BaseViewSet):
++    @allow_permission([ROLE.ADMIN, ROLE.MEMBER, ROLE.GUEST])
++    def open_issue_counts(self, request, slug, project_id):
++        # Open = not completed/cancelled; issue_objects already drops deleted, archived and draft issues
++        open_issues = Issue.issue_objects.filter(project_id=project_id, workspace__slug=slug).exclude(
++            state__group__in=[StateGroup.COMPLETED.value, StateGroup.CANCELLED.value]
++        )
++        counts = (
++            IssueAssignee.objects.filter(
++                project_id=project_id,
++                workspace__slug=slug,
++                deleted_at__isnull=True,
++                issue__in=open_issues,
++            )
++            .values("assignee_id")
++            .annotate(count=Count("issue_id", distinct=True))
++        )
++        return Response(
++            {str(row["assignee_id"]): row["count"] for row in counts},
++            status=status.HTTP_200_OK,
++        )
++
+diff --git a/apps/web/components/project/member-list-item.tsx b/apps/web/components/project/member-list-item.tsx
+index 63eb088fe5..0890d23742 100644
+--- a/apps/web/components/project/member-list-item.tsx
++++ b/apps/web/components/project/member-list-item.tsx
+@@ -27,0 +28 @@ type Props = {
++  openIssueCounts?: Record<string, number>;
+@@ -31 +32 @@ export const ProjectMemberListItem = observer(function ProjectMemberListItem(pro
+-  const { memberDetails, projectId, workspaceSlug } = props;
++  const { memberDetails, projectId, workspaceSlug, openIssueCounts } = props;
+@@ -43,0 +45 @@ export const ProjectMemberListItem = observer(function ProjectMemberListItem(pro
++    openIssueCounts,
+diff --git a/apps/web/components/project/member-list.tsx b/apps/web/components/project/member-list.tsx
+index c92b54649f..6ba7842b27 100644
+--- a/apps/web/components/project/member-list.tsx
++++ b/apps/web/components/project/member-list.tsx
+@@ -8,0 +9 @@ import { observer } from "mobx-react";
++import useSWR from "swr";
+@@ -18,0 +20,2 @@ import { useUserPermissions } from "@/hooks/store/user";
++// services
++import projectMemberService from "@/services/project/project-member.service";
+@@ -37,0 +41,4 @@ export const ProjectMemberList = observer(function ProjectMemberList(props: TPro
++  const { data: openIssueCounts } = useSWR(
++    workspaceSlug && projectId ? `PROJECT_MEMBER_OPEN_ISSUE_COUNTS_${workspaceSlug}_${projectId}` : null,
++    workspaceSlug && projectId ? () => projectMemberService.fetchOpenIssueCounts(workspaceSlug, projectId) : null
++  );
+@@ -123,0 +131 @@ export const ProjectMemberList = observer(function ProjectMemberList(props: TPro
++              openIssueCounts={openIssueCounts}
+diff --git a/apps/web/components/projects/settings/useProjectColumns.tsx b/apps/web/components/projects/settings/useProjectColumns.tsx
+index 75e6156fc0..770fc24c3f 100644
+--- a/apps/web/components/projects/settings/useProjectColumns.tsx
++++ b/apps/web/components/projects/settings/useProjectColumns.tsx
+@@ -9,0 +10 @@ import { EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
++import { useTranslation } from "@plane/i18n";
+@@ -26,0 +28 @@ type TUseProjectColumnsProps = {
++  openIssueCounts?: Record<string, number>;
+@@ -30 +32,2 @@ export const useProjectColumns = (props: TUseProjectColumnsProps) => {
+-  const { projectId, workspaceSlug } = props;
++  const { projectId, workspaceSlug, openIssueCounts } = props;
++  const { t } = useTranslation();
+@@ -123,0 +127,6 @@ export const useProjectColumns = (props: TUseProjectColumnsProps) => {
++    {
++      key: "Open Issues",
++      content: t("assigned_open_issues"),
++      thRender: () => <div>{t("assigned_open_issues")}</div>,
++      tdRender: (rowData: RowData) => <div>{openIssueCounts?.[rowData.member.id] ?? 0}</div>,
++    },
+diff --git a/apps/web/services/project/project-member.service.ts b/apps/web/services/project/project-member.service.ts
+index 037fc1fd78..5723bf3101 100644
+--- a/apps/web/services/project/project-member.service.ts
++++ b/apps/web/services/project/project-member.service.ts
+@@ -25,0 +26,8 @@ export class ProjectMemberService extends APIService {
++  async fetchOpenIssueCounts(workspaceSlug: string, projectId: string): Promise<Record<string, number>> {
++    return this.get(`/api/workspaces/${workspaceSlug}/projects/${projectId}/members/open-issue-counts/`)
++      .then((response) => response?.data)
++      .catch((error) => {
++        throw error?.response?.data;
++      });
++  }
++
+diff --git a/packages/i18n/src/locales/en/common.json b/packages/i18n/src/locales/en/common.json
+index ce516749d2..c34f9e402d 100644
+--- a/packages/i18n/src/locales/en/common.json
++++ b/packages/i18n/src/locales/en/common.json
+@@ -355,0 +356 @@
++  "assigned_open_issues": "Open issues",

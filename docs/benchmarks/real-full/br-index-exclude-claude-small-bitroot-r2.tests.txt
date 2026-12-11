@@ -1,0 +1,51 @@
+........................................................................ [ 19%]
+................FF...................................................... [ 39%]
+........................................................................ [ 59%]
+........................................................................ [ 78%]
+........................................................................ [ 98%]
+.....                                                                    [100%]
+=================================== FAILURES ===================================
+_____________ test_excluded_folder_is_skipped_and_remembered[True] _____________
+
+core = <bitroot.core.Core object at 0x10dbe6d00>
+project = PosixPath('/private/var/folders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-387/test_excluded_folder_is_skippe0/sample-repo')
+bitroot_home = PosixPath('/private/var/folders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-387/test_excluded_folder_is_skippe0/bitroot-home')
+use_git = True
+
+    @pytest.mark.parametrize("use_git", [True, False])
+    def test_excluded_folder_is_skipped_and_remembered(
+        core: Core, project: Path, bitroot_home: Path, use_git: bool
+    ) -> None:
+        options = ScanOptions(use_git=use_git)
+        first = core.index.index_project(project, options)
+>       assert first.changes is not None and first.changes.total == 2
+E       AssertionError: assert (FileChanges(added=1, modified=0, deleted=0, unchanged=0) is not None and 1 == 2)
+E        +  where FileChanges(added=1, modified=0, deleted=0, unchanged=0) = IndexRun(id='d7f6271bca69443d830fbbb81c0dfec1', project_id='ed6ee703b39247bcb3ab4c21b1d318fd', status=<IndexRunStatus....nchanged=0), parsing=ParseStats(parsed=1, partial=0, failed=0), skipped={}, error=None, revision=None, owner_pid=16113).changes
+E        +  and   1 = FileChanges(added=1, modified=0, deleted=0, unchanged=0).total
+E        +    where FileChanges(added=1, modified=0, deleted=0, unchanged=0) = IndexRun(id='d7f6271bca69443d830fbbb81c0dfec1', project_id='ed6ee703b39247bcb3ab4c21b1d318fd', status=<IndexRunStatus....nchanged=0), parsing=ParseStats(parsed=1, partial=0, failed=0), skipped={}, error=None, revision=None, owner_pid=16113).changes
+
+tests/test_excluded_folders.py:27: AssertionError
+____________ test_excluded_folder_is_skipped_and_remembered[False] _____________
+
+core = <bitroot.core.Core object at 0x10dbe4c80>
+project = PosixPath('/private/var/folders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-387/test_excluded_folder_is_skippe1/sample-repo')
+bitroot_home = PosixPath('/private/var/folders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-387/test_excluded_folder_is_skippe1/bitroot-home')
+use_git = False
+
+    @pytest.mark.parametrize("use_git", [True, False])
+    def test_excluded_folder_is_skipped_and_remembered(
+        core: Core, project: Path, bitroot_home: Path, use_git: bool
+    ) -> None:
+        options = ScanOptions(use_git=use_git)
+        first = core.index.index_project(project, options)
+>       assert first.changes is not None and first.changes.total == 2
+E       AssertionError: assert (FileChanges(added=1, modified=0, deleted=0, unchanged=0) is not None and 1 == 2)
+E        +  where FileChanges(added=1, modified=0, deleted=0, unchanged=0) = IndexRun(id='6256c736feeb4c1994f193a25c423a7f', project_id='54861d9bf4cc443e9e2942831af94759', status=<IndexRunStatus....nchanged=0), parsing=ParseStats(parsed=1, partial=0, failed=0), skipped={}, error=None, revision=None, owner_pid=16113).changes
+E        +  and   1 = FileChanges(added=1, modified=0, deleted=0, unchanged=0).total
+E        +    where FileChanges(added=1, modified=0, deleted=0, unchanged=0) = IndexRun(id='6256c736feeb4c1994f193a25c423a7f', project_id='54861d9bf4cc443e9e2942831af94759', status=<IndexRunStatus....nchanged=0), parsing=ParseStats(parsed=1, partial=0, failed=0), skipped={}, error=None, revision=None, owner_pid=16113).changes
+
+tests/test_excluded_folders.py:27: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_excluded_folders.py::test_excluded_folder_is_skipped_and_remembered[True]
+FAILED tests/test_excluded_folders.py::test_excluded_folder_is_skipped_and_remembered[False]
+2 failed, 363 passed in 34.90s

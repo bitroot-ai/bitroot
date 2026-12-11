@@ -1,0 +1,180 @@
+ docs/adr/0037-memory-expiry.md                     | 26 +++++++++++++++
+ src/bitroot/domain/memory.py                       |  4 +++
+ src/bitroot/interfaces/cli/memory.py               | 21 ++++++++++++
+ src/bitroot/services/memory.py                     |  7 ++++
+ src/bitroot/services/search.py                     |  5 ++-
+ src/bitroot/storage/memory.py                      | 11 ++++--
+ .../storage/migrations/0014_memory_expiry.sql      |  3 ++
+ tests/test_search.py                               | 39 ++++++++++++++++++++++
+ 8 files changed, 113 insertions(+), 3 deletions(-)
+diff --git a/docs/adr/0037-memory-expiry.md b/docs/adr/0037-memory-expiry.md
+new file mode 100644
+index 0000000..27af4f4
+--- /dev/null
++++ b/docs/adr/0037-memory-expiry.md
+@@ -0,0 +1,26 @@
++# ADR 0037: Memory expiry
++
++- **Status:** Accepted
++- **Date:** 2026-12-06
++
++## Context
++
++Some knowledge is only true for a while (a freeze, a temporary workaround). Stale
++memories of that kind mislead agents if they keep appearing in briefings.
++
++## Decision
++
++A memory may have an `expires_at` (timezone-aware UTC, must be in the future when
++recorded). It is set with `bitroot memory add --expires DATE` or `NewMemory.expires_at`.
++Migration `0014_memory_expiry.sql` adds the nullable column.
++
++Once the time has passed, the memory is left out of search results and briefings. The
++check happens when reading (against the service clock), not by changing the status or
++reindexing, so expiry takes effect without any background job. Expired memories remain
++stored and visible in `memory list`/`show` and exports; they are not deleted.
++
++## Consequences
++
++- Expiry is evaluated per read, using `utc_now()`.
++- The search index still holds expired memories; hits are filtered when ranked.
++- Changing an expiry after creation is not supported; supersede the memory instead.
+diff --git a/src/bitroot/domain/memory.py b/src/bitroot/domain/memory.py
+index bcb37b3..23bd28d 100644
+--- a/src/bitroot/domain/memory.py
++++ b/src/bitroot/domain/memory.py
+@@ -135,0 +136,4 @@ class Memory:
++    expires_at: datetime | None = None  # aware UTC; after this it is not surfaced
++
++    def is_expired(self, now: datetime) -> bool:
++        return self.expires_at is not None and self.expires_at <= now
+diff --git a/src/bitroot/interfaces/cli/memory.py b/src/bitroot/interfaces/cli/memory.py
+index b2a9be5..9528ef7 100644
+--- a/src/bitroot/interfaces/cli/memory.py
++++ b/src/bitroot/interfaces/cli/memory.py
+@@ -8,0 +9 @@ import sys
++from datetime import UTC, datetime
+@@ -61,0 +63,10 @@ def _anchor_specs(files: list[Path], symbols: list[str]) -> list[AnchorSpec]:
++def _parse_expiry(value: str | None) -> datetime | None:
++    if value is None:
++        return None
++    try:
++        parsed = datetime.fromisoformat(value)
++    except ValueError:
++        raise InvalidInputError(f"--expires must be a date or ISO time, got '{value}'") from None
++    return parsed if parsed.tzinfo else parsed.replace(tzinfo=UTC)
++
++
+@@ -90,0 +102,2 @@ def _print_full(memory: Memory) -> None:
++    if memory.expires_at:
++        typer.echo(f"  expires:     {when(memory.expires_at)}")
+@@ -133,0 +147,6 @@ def add(
++    expires: Annotated[
++        str | None,
++        typer.Option(
++            help="Stop surfacing this memory after this date (YYYY-MM-DD, or ISO time; UTC)."
++        ),
++    ] = None,
+@@ -137,0 +157 @@ def add(
++    expires_at = _parse_expiry(expires)
+@@ -149,0 +170 @@ def add(
++                expires_at=expires_at,
+diff --git a/src/bitroot/services/memory.py b/src/bitroot/services/memory.py
+index 9a9464f..075c840 100644
+--- a/src/bitroot/services/memory.py
++++ b/src/bitroot/services/memory.py
+@@ -74,0 +75 @@ class NewMemory:
++    expires_at: datetime | None = None  # timezone-aware; must be in the future
+@@ -117,0 +119,5 @@ class MemoryService:
++        if new.expires_at is not None:
++            if new.expires_at.tzinfo is None:
++                raise InvalidInputError("An expiry needs a time zone (use UTC, e.g. 2027-01-31Z)")
++            if new.expires_at <= now:
++                raise InvalidInputError("An expiry must be in the future")
+@@ -118,0 +125 @@ class MemoryService:
++            expires_at=new.expires_at,
+diff --git a/src/bitroot/services/search.py b/src/bitroot/services/search.py
+index 9d6d91e..c1b0ebe 100644
+--- a/src/bitroot/services/search.py
++++ b/src/bitroot/services/search.py
+@@ -301 +301,2 @@ class SearchService:
+-            for memory in self._memories.query(project.id, MemoryFilter(path=path)):
++            for memory in self._memories.query(project.id, MemoryFilter(path=path, not_expired_at=self._clock())
++            ):
+@@ -541,0 +543,2 @@ class SearchService:
++            if memory.is_expired(self._clock()):
++                return None  # expiry passes with time, not with a reindex
+diff --git a/src/bitroot/storage/memory.py b/src/bitroot/storage/memory.py
+index c3d081a..d1dd4cf 100644
+--- a/src/bitroot/storage/memory.py
++++ b/src/bitroot/storage/memory.py
+@@ -24 +24 @@ _COLUMNS = (
+-    "source_ref, created_at, updated_at, last_verified_at, superseded_by"
++    "source_ref, created_at, updated_at, last_verified_at, superseded_by, expires_at"
+@@ -33,0 +34 @@ class MemoryFilter:
++    not_expired_at: datetime | None = None  # drop memories whose expiry is at or before this
+@@ -49 +50 @@ class MemoryRepository:
+-            f"INSERT INTO memories ({_COLUMNS}) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
++            f"INSERT INTO memories ({_COLUMNS}) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+@@ -55,0 +57 @@ class MemoryRepository:
++                memory.expires_at.isoformat() if memory.expires_at else None,
+@@ -135,0 +138,4 @@ class MemoryRepository:
++        if filters.not_expired_at is not None:
++            # Stored as isoformat of aware UTC datetimes, which sort chronologically.
++            clauses.append("(m.expires_at IS NULL OR m.expires_at > ?)")
++            params.append(filters.not_expired_at.isoformat())
+@@ -210,0 +217 @@ class MemoryRepository:
++                expires_at=_dt(r["expires_at"]),
+diff --git a/src/bitroot/storage/migrations/0014_memory_expiry.sql b/src/bitroot/storage/migrations/0014_memory_expiry.sql
+new file mode 100644
+index 0000000..9f10c78
+--- /dev/null
++++ b/src/bitroot/storage/migrations/0014_memory_expiry.sql
+@@ -0,0 +1,3 @@
++-- A memory may carry an expiry time (ISO 8601, UTC). Once it has passed, the memory is
++-- left out of briefings and search results; it stays stored and listable (ADR 0037).
++ALTER TABLE memories ADD COLUMN expires_at TEXT;
+diff --git a/tests/test_search.py b/tests/test_search.py
+index 6e63035..09f8286 100644
+--- a/tests/test_search.py
++++ b/tests/test_search.py
+@@ -267,0 +268,39 @@ def test_retracted_and_superseded_memories_leave_search(core: Core, shop: Path)
++def test_expired_memories_leave_search_and_briefings(core: Core, shop: Path) -> None:
++    from datetime import timedelta
++
++    from bitroot.domain.models import utc_now
++
++    now = utc_now()
++    payments = shop / "billing" / "payments.py"
++    add_memory(
++        core, shop, "Gateway retries charges",
++        expires_at=now + timedelta(days=1), anchors=[AnchorSpec(payments)],
++    )  # fmt: skip
++    kept = add_memory(core, shop, "Gateway retries refunds")
++
++    def refs() -> list[str]:
++        return [h.ref for h in core.search.search(shop, "gateway retries", kinds=[ResultKind.MEMORY]).hits]
++
++    def briefed() -> list[str]:
++        package = core.search.context(shop, "change payments gateway retries")
++        return [m.memory.title for m in package.memories]
++
++    assert len(refs()) == 2
++    assert "Gateway retries charges" in briefed()
++
++    core.search._clock = lambda: now + timedelta(days=2)
++    assert refs() == [kept]
++    assert "Gateway retries charges" not in briefed()
++
++
++def test_expiry_must_be_future_and_timezone_aware(core: Core, shop: Path) -> None:
++    from datetime import UTC, datetime
++
++    from bitroot.domain.errors import InvalidInputError
++
++    with pytest.raises(InvalidInputError):
++        add_memory(core, shop, "Old", expires_at=datetime(2000, 1, 1, tzinfo=UTC))
++    with pytest.raises(InvalidInputError):
++        add_memory(core, shop, "Naive", expires_at=datetime(2999, 1, 1))
++
++

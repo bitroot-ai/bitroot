@@ -1,0 +1,66 @@
+ src/bitroot/core.py               |  6 +++++-
+ src/bitroot/interfaces/cli/app.py | 19 +++++++++++++++++++
+ src/bitroot/storage/database.py   | 21 +++++++++++++++++++++
+ 3 files changed, 45 insertions(+), 1 deletion(-)
+diff --git a/src/bitroot/core.py b/src/bitroot/core.py
+index 0a14923..b6cc85f 100644
+--- a/src/bitroot/core.py
++++ b/src/bitroot/core.py
+@@ -37 +37 @@ from bitroot.services.structure import StructureService
+-from bitroot.storage.database import connect
++from bitroot.storage.database import backup_to, connect
+@@ -145,0 +146,4 @@ class Core:
++    def backup(self, target: Path) -> Path:
++        """Save a copy of the whole database to ``target``."""
++        return backup_to(self._conn, target)
++
+diff --git a/src/bitroot/interfaces/cli/app.py b/src/bitroot/interfaces/cli/app.py
+index eff6bfe..e35d2b9 100644
+--- a/src/bitroot/interfaces/cli/app.py
++++ b/src/bitroot/interfaces/cli/app.py
+@@ -564,0 +565,19 @@ def list_projects(as_json: JsonOption = False) -> None:
++@app.command("backup")
++def backup(
++    destination: Annotated[Path, typer.Argument(help="New file to write the copy to.")],
++    as_json: JsonOption = False,
++) -> None:
++    """Save a copy of Bitroot's whole database (all projects and memories) to DESTINATION.
++
++    Refuses to overwrite an existing file. To restore, stop Bitroot and replace the
++    database file with the copy.
++    """
++    with open_core(as_json) as core:
++        written = core.backup(destination)
++        emit(
++            as_json,
++            {"backup": str(written)},
++            lambda: typer.echo(f"Backed up the database to {written}"),
++        )
++
++
+diff --git a/src/bitroot/storage/database.py b/src/bitroot/storage/database.py
+index 053be52..defdab5 100644
+--- a/src/bitroot/storage/database.py
++++ b/src/bitroot/storage/database.py
+@@ -136,0 +137,21 @@ def migrate(conn: sqlite3.Connection) -> int:
++def backup_to(conn: sqlite3.Connection, target: Path) -> Path:
++    """Write a consistent copy of the database to ``target`` (a standalone, restorable file).
++
++    Refuses to overwrite an existing file. To restore, replace the database file with the
++    copy while Bitroot is not running."""
++    target = target.expanduser().resolve()
++    row = conn.execute("PRAGMA database_list").fetchone()
++    if row is not None and row[2] and Path(row[2]).resolve() == target:
++        raise StorageError("The backup file cannot be the live database itself.")
++    if target.exists():
++        raise StorageError(f"{target} already exists; choose a new file name.")
++    try:
++        target.parent.mkdir(parents=True, exist_ok=True)
++        conn.execute("VACUUM INTO ?", (str(target),))
++    except (OSError, sqlite3.Error) as exc:
++        with suppress(OSError):
++            target.unlink(missing_ok=True)
++        raise StorageError(f"Could not back up the database to {target}: {exc}") from exc
++    return target
++
++

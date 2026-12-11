@@ -1,0 +1,60 @@
+........................................................................ [ 19%]
+........................................................................ [ 39%]
+...........................F............................................ [ 59%]
+........................................................................ [ 79%]
+........................................................................ [ 99%]
+...                                                                      [100%]
+=================================== FAILURES ===================================
+_____________ test_merge_combines_anchors_and_retracts_the_second ______________
+
+core = <bitroot.core.Core object at 0x10b483ad0>
+project = PosixPath('/private/var/folders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-579/test_merge_combines_anchors_an0/shop')
+
+    def test_merge_combines_anchors_and_retracts_the_second(core: Core, project: Path) -> None:
+        service = project / "billing" / "service.py"
+>       first = core.memory.add(project, new("A", anchors=[AnchorSpec(service, "charge")]))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_memory.py:308: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/bitroot/services/memory.py:116: in add
+    anchors = self._dedupe([self._anchor(project, spec) for spec in new.anchors])
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <bitroot.services.memory.MemoryService object at 0x10a74bd50>
+project = Project(id='83b770c31df844fb99fb9a802cb7ffbe', name='shop', root_path=PosixPath('/private/var/folders/yn/d_m8vfj50cv__...info=datetime.timezone.utc), updated_at=datetime.datetime(2026, 12, 8, 4, 3, 43, 242820, tzinfo=datetime.timezone.utc))
+spec = AnchorSpec(path=PosixPath('/private/var/folders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-579/test_merge_combines_anchors_an0/shop/billing/service.py'), symbol='charge')
+
+    def _anchor(self, project: Project, spec: AnchorSpec) -> Anchor:
+        target = spec.path.expanduser().resolve()
+        if not project.contains(target):
+            raise InvalidInputError(f"{spec.path} is outside project '{project.name}'")
+        relative = target.relative_to(project.root_path).as_posix()
+        state = self._structure.parse_state(project.id, relative)
+        if state is None:
+            raise InvalidInputError(
+                f"{relative} is not in the index. Anchors must point at indexed files — "
+                "run `bitroot index` (or check it isn't excluded)."
+            )
+        if spec.symbol is None:
+            return Anchor(relative, None, state.content_hash, None)
+        if state.status is None:
+            raise InvalidInputError(
+                f"{relative} is not parsed (language {state.language or 'unknown'} has no "
+                "parser), so it cannot be anchored to a symbol. Anchor to the file instead."
+            )
+        if state.is_stale:
+            raise InvalidInputError(f"{relative} changed since it was parsed; run `bitroot index`")
+        hashes = self._structure.symbol_hashes(project.id, relative, spec.symbol)
+        if not hashes:
+>           raise InvalidInputError(
+                f"No symbol '{spec.symbol}' in {relative}. "
+                f"See `bitroot outline {relative}` for available names."
+            )
+E           bitroot.domain.errors.InvalidInputError: No symbol 'charge' in billing/service.py. See `bitroot outline billing/service.py` for available names.
+
+src/bitroot/services/memory.py:379: InvalidInputError
+=========================== short test summary info ============================
+FAILED tests/test_memory.py::test_merge_combines_anchors_and_retracts_the_second
+1 failed, 362 passed in 18.81s

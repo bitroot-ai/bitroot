@@ -1,0 +1,184 @@
+ docs/adr/0037-memory-owner.md                      | 24 ++++++++++++++++++++++
+ src/bitroot/domain/memory.py                       |  2 ++
+ src/bitroot/interfaces/api/app.py                  |  2 ++
+ src/bitroot/interfaces/briefing.py                 |  5 ++++-
+ src/bitroot/interfaces/cli/memory.py               |  6 ++++++
+ src/bitroot/interfaces/mcp/server.py               |  9 ++++++--
+ src/bitroot/services/memory.py                     |  2 ++
+ src/bitroot/services/memory_review.py              |  2 ++
+ src/bitroot/services/memory_transfer.py            | 11 +++++++++-
+ src/bitroot/services/search.py                     |  4 +++-
+ src/bitroot/storage/memory.py                      |  7 ++++---
+ .../storage/migrations/0014_memory_owner.sql       |  4 ++++
+ src/bitroot/storage/suggestions.py                 |  7 ++++---
+ 13 files changed, 74 insertions(+), 11 deletions(-)
+diff --git a/docs/adr/0037-memory-owner.md b/docs/adr/0037-memory-owner.md
+new file mode 100644
+index 0000000..c94f5bf
+--- /dev/null
++++ b/docs/adr/0037-memory-owner.md
+@@ -0,0 +1,24 @@
++# 0037. A memory can name the team that owns it
++
++## Context
++
++A briefing hands an agent or a person a rule, but not who to ask when the rule is
++unclear or needs to change. Teams that share a repository have no way to say which
++team a rule belongs to.
++
++## Decision
++
++A memory has an optional `owner`: a short free-text team name (at most 100
++characters, whitespace normalised). It is set when the memory is recorded
++(`bitroot memory add --owner`, the HTTP API's `owner` field, the MCP
++`record_engineering_memory` tool) and is kept on suggestions, so approving one keeps
++it. It is part of the memory export and import. Briefings (hook briefing, rules on
++tool results, `retrieve_context` markdown) show `(owner: <team>)` after the title
++when one is set. Stored in `memories.owner` and `memory_suggestions.owner`
++(migration 0014); existing memories have none.
++
++## Consequences
++
++- Ownership is a label, not access control, and is not checked against any team list.
++- Changing an owner means superseding the memory, like any other correction.
++- Owner is not searched or ranked.
+diff --git a/src/bitroot/domain/memory.py b/src/bitroot/domain/memory.py
+index bcb37b3..561dc64 100644
+--- a/src/bitroot/domain/memory.py
++++ b/src/bitroot/domain/memory.py
+@@ -134,0 +135 @@ class Memory:
++    owner: str | None = None  # the team that owns this memory
+@@ -204,0 +206 @@ class MemorySuggestion:
++    owner: str | None = None
+diff --git a/src/bitroot/interfaces/api/app.py b/src/bitroot/interfaces/api/app.py
+index 4d80f18..3fb0acd 100644
+--- a/src/bitroot/interfaces/api/app.py
++++ b/src/bitroot/interfaces/api/app.py
+@@ -124,0 +125 @@ class MemoryIn(BaseModel):
++    owner: str | None = Field(default=None, max_length=100, description="Owning team.")
+@@ -577,0 +579 @@ def build_app(
++                owner=body.owner,
+diff --git a/src/bitroot/interfaces/briefing.py b/src/bitroot/interfaces/briefing.py
+index 2086e7e..c73ac73 100644
+--- a/src/bitroot/interfaces/briefing.py
++++ b/src/bitroot/interfaces/briefing.py
+@@ -116 +116,4 @@ def _rule_line(memory: Memory, with_body: bool = True) -> str:
+-    return f"- {memory.kind.value}: {memory.title}{review}" + (f" — {body}" if body else "")
++    owner = f" (owner: {memory.owner})" if memory.owner else ""
++    return f"- {memory.kind.value}: {memory.title}{owner}{review}" + (
++        f" — {body}" if body else ""
++    )
+diff --git a/src/bitroot/interfaces/cli/memory.py b/src/bitroot/interfaces/cli/memory.py
+index b2a9be5..775fac7 100644
+--- a/src/bitroot/interfaces/cli/memory.py
++++ b/src/bitroot/interfaces/cli/memory.py
+@@ -85,0 +86,2 @@ def _print_full(memory: Memory) -> None:
++    if memory.owner:
++        typer.echo(f"  owner:       {memory.owner}")
+@@ -133,0 +136,3 @@ def add(
++    owner: Annotated[
++        str | None, typer.Option(help="Team that owns this memory; shown in briefings.")
++    ] = None,
+@@ -149,0 +155 @@ def add(
++                owner=owner,
+diff --git a/src/bitroot/interfaces/mcp/server.py b/src/bitroot/interfaces/mcp/server.py
+index 1370b97..8e963a4 100644
+--- a/src/bitroot/interfaces/mcp/server.py
++++ b/src/bitroot/interfaces/mcp/server.py
+@@ -172 +172,2 @@ def _rules_note(memories: list[Memory], shown: set[str]) -> str:
+-        lines.append(f"- {m.kind.value}: {m.title}{stale}" + (f" — {body}" if body else ""))
++        owner = f" (owner: {m.owner})" if m.owner else ""
++        lines.append(f"- {m.kind.value}: {m.title}{owner}{stale}" + (f" — {body}" if body else ""))
+@@ -545,0 +547,3 @@ def build_server(
++        owner: Annotated[
++            str | None, Field(max_length=100, description="Team that owns this memory.")
++        ] = None,
+@@ -572,0 +577 @@ def build_server(
++                owner=owner,
+@@ -574 +579 @@ def build_server(
+-            done = core.memory_review.submit(base(project), new, supersedes=supersedes)
++            done =core.memory_review.submit(base(project), new, supersedes=supersedes)
+diff --git a/src/bitroot/services/memory.py b/src/bitroot/services/memory.py
+index 9a9464f..cf839bd 100644
+--- a/src/bitroot/services/memory.py
++++ b/src/bitroot/services/memory.py
+@@ -74,0 +75 @@ class NewMemory:
++    owner: str | None = None  # the team that owns it
+@@ -132,0 +134 @@ class MemoryService:
++            owner=" ".join(new.owner.split()) or None if new.owner else None,
+diff --git a/src/bitroot/services/memory_review.py b/src/bitroot/services/memory_review.py
+index a8c0dce..0eb6f32 100644
+--- a/src/bitroot/services/memory_review.py
++++ b/src/bitroot/services/memory_review.py
+@@ -150,0 +151 @@ class MemoryReviewService:
++            owner=" ".join(new.owner.split()) or None if new.owner else None,
+@@ -190,0 +192 @@ class MemoryReviewService:
++            owner=suggestion.owner,
+diff --git a/src/bitroot/services/memory_transfer.py b/src/bitroot/services/memory_transfer.py
+index 6bb9e54..c0dbf20 100644
+--- a/src/bitroot/services/memory_transfer.py
++++ b/src/bitroot/services/memory_transfer.py
+@@ -70,0 +71 @@ def _memory_json(memory: Memory) -> dict[str, Any]:
++        "owner": memory.owner,
+@@ -135 +136,8 @@ class MemoryTransferService:
+-                new.kind, new.title, new.body, new.provenance, new.confidence, new.tags, kept
++                new.kind,
++                new.title,
++                new.body,
++                new.provenance,
++                new.confidence,
++                new.tags,
++                kept,
++                new.owner,
+@@ -174,0 +183 @@ class MemoryTransferService:
++            owner=str(entry["owner"]) if entry.get("owner") else None,
+diff --git a/src/bitroot/services/search.py b/src/bitroot/services/search.py
+index 9d6d91e..9b6bad7 100644
+--- a/src/bitroot/services/search.py
++++ b/src/bitroot/services/search.py
+@@ -619,0 +620 @@ def render_markdown(package: ContextPackage) -> str:
++        owner = f", owner: {m.owner}" if m.owner else ""
+@@ -621 +622,2 @@ def render_markdown(package: ContextPackage) -> str:
+-            f"- **{m.title}** — {m.kind.value}, {m.confidence.value}, `{m.id[:8]}` ({item.reason})"
++            f"- **{m.title}** — {m.kind.value}, {m.confidence.value}{owner}, `{m.id[:8]}` "
++            f"({item.reason})"
+diff --git a/src/bitroot/storage/memory.py b/src/bitroot/storage/memory.py
+index c3d081a..fa1bc13 100644
+--- a/src/bitroot/storage/memory.py
++++ b/src/bitroot/storage/memory.py
+@@ -24 +24 @@ _COLUMNS = (
+-    "source_ref, created_at, updated_at, last_verified_at, superseded_by"
++    "source_ref, created_at, updated_at, last_verified_at, superseded_by, owner"
+@@ -49 +49 @@ class MemoryRepository:
+-            f"INSERT INTO memories ({_COLUMNS}) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
++            f"INSERT INTO memories ({_COLUMNS}) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+@@ -55 +55 @@ class MemoryRepository:
+-                memory.superseded_by,
++                memory.superseded_by, memory.owner,
+@@ -210,0 +211 @@ class MemoryRepository:
++                owner=r["owner"],
+diff --git a/src/bitroot/storage/migrations/0014_memory_owner.sql b/src/bitroot/storage/migrations/0014_memory_owner.sql
+new file mode 100644
+index 0000000..8db20e7
+--- /dev/null
++++ b/src/bitroot/storage/migrations/0014_memory_owner.sql
+@@ -0,0 +1,4 @@
++-- The team that owns a memory, so whoever reads a briefing knows who to ask about a
++-- rule. Optional free text (e.g. "payments"); existing memories have no owner.
++ALTER TABLE memories ADD COLUMN owner TEXT;
++ALTER TABLE memory_suggestions ADD COLUMN owner TEXT;
+diff --git a/src/bitroot/storage/suggestions.py b/src/bitroot/storage/suggestions.py
+index eb5439a..e5639b5 100644
+--- a/src/bitroot/storage/suggestions.py
++++ b/src/bitroot/storage/suggestions.py
+@@ -25 +25 @@ _COLUMNS = (
+-    "memory_id"
++    "memory_id, owner"
+@@ -43 +43 @@ class SuggestionRepository:
+-            "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
++            "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+@@ -48 +48 @@ class SuggestionRepository:
+-                s.suggested_at.isoformat(), None, None, None, None,
++                s.suggested_at.isoformat(), None, None, None, None, s.owner,
+@@ -118,0 +119 @@ class SuggestionRepository:
++            owner=r["owner"],
