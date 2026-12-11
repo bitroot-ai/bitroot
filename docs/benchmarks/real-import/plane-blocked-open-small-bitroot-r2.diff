@@ -1,0 +1,45 @@
+ apps/api/plane/app/urls/issue.py           |  5 +++++
+ apps/api/plane/app/views/issue/relation.py | 26 +++++++++++++++++++++++++-
+ 2 files changed, 30 insertions(+), 1 deletion(-)
+diff --git a/apps/api/plane/app/urls/issue.py b/apps/api/plane/app/urls/issue.py
+index 436d227705..11a2ec377a 100644
+--- a/apps/api/plane/app/urls/issue.py
++++ b/apps/api/plane/app/urls/issue.py
+@@ -234,0 +235,5 @@ urlpatterns = [
++    path(
++        "workspaces/<str:slug>/projects/<uuid:project_id>/blocked-issues/",
++        IssueRelationViewSet.as_view({"get": "blocked_open_issues"}),
++        name="blocked-open-issues",
++    ),
+diff --git a/apps/api/plane/app/views/issue/relation.py b/apps/api/plane/app/views/issue/relation.py
+index 5fe44e55f2..ea793f13cf 100644
+--- a/apps/api/plane/app/views/issue/relation.py
++++ b/apps/api/plane/app/views/issue/relation.py
+@@ -23 +23 @@ from plane.app.serializers import IssueRelationSerializer, RelatedIssueSerialize
+-from plane.app.permissions import ProjectEntityPermission
++from plane.app.permissions import ProjectEntityPermission, allow_permission, ROLE
+@@ -41,0 +42,24 @@ class IssueRelationViewSet(BaseViewSet):
++    @allow_permission([ROLE.ADMIN, ROLE.MEMBER, ROLE.GUEST])
++    def blocked_open_issues(self, request, slug, project_id):
++        """Open issues of the project that are blocked by another still-open issue."""
++        closed_groups = ["completed", "cancelled"]
++        open_blockers = Issue.issue_objects.filter(
++            workspace__slug=slug, project_id=project_id
++        ).exclude(state__group__in=closed_groups)
++
++        # A "blocked_by" row means `issue` is blocked by `related_issue`
++        blocked_ids = IssueRelation.objects.filter(
++            workspace__slug=slug,
++            project_id=project_id,
++            relation_type="blocked_by",
++            related_issue_id__in=open_blockers.values("id"),
++        ).values("issue_id")
++
++        issues = (
++            Issue.issue_objects.filter(workspace__slug=slug, project_id=project_id, id__in=blocked_ids)
++            .exclude(state__group__in=closed_groups)
++            .order_by("-created_at")
++            .values("id", "name", "sequence_id", "state_id", "priority", "project_id")
++        )
++        return Response(list(issues), status=status.HTTP_200_OK)
++

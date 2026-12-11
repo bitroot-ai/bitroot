@@ -1,0 +1,55 @@
+ apps/api/plane/app/urls/cycle.py        |  6 ++++++
+ apps/api/plane/app/views/__init__.py    |  2 +-
+ apps/api/plane/app/views/cycle/issue.py | 26 +++++++++++++++++++++++++-
+ 3 files changed, 32 insertions(+), 2 deletions(-)
+diff --git a/apps/api/plane/app/urls/cycle.py b/apps/api/plane/app/urls/cycle.py
+index 2560a3edb5..6561094bce 100644
+--- a/apps/api/plane/app/urls/cycle.py
++++ b/apps/api/plane/app/urls/cycle.py
+@@ -10,0 +11 @@ from plane.app.views import (
++    CycleOverdueIssuesMoveEndpoint,
+@@ -21,0 +23,5 @@ urlpatterns = [
++    path(
++        "workspaces/<str:slug>/projects/<uuid:project_id>/cycles/<uuid:cycle_id>/move-overdue-issues/",
++        CycleOverdueIssuesMoveEndpoint.as_view(),
++        name="cycle-move-overdue-issues",
++    ),
+diff --git a/apps/api/plane/app/views/__init__.py b/apps/api/plane/app/views/__init__.py
+index 84f7872ec8..c6e3f96ee6 100644
+--- a/apps/api/plane/app/views/__init__.py
++++ b/apps/api/plane/app/views/__init__.py
+@@ -102 +102 @@ from .cycle.base import (
+-from .cycle.issue import CycleIssueViewSet
++from .cycle.issue import CycleIssueViewSet, CycleOverdueIssuesMoveEndpoint
+diff --git a/apps/api/plane/app/views/cycle/issue.py b/apps/api/plane/app/views/cycle/issue.py
+index e4fb00ca2a..602a0e1dd8 100644
+--- a/apps/api/plane/app/views/cycle/issue.py
++++ b/apps/api/plane/app/views/cycle/issue.py
+@@ -22 +22 @@ from rest_framework.response import Response
+-from .. import BaseViewSet
++from .. import BaseViewSet, BaseAPIView
+@@ -344,0 +345,24 @@ class CycleIssueViewSet(BaseViewSet):
++
++
++class CycleOverdueIssuesMoveEndpoint(BaseAPIView):
++    """Set target date of overdue open issues in a cycle to the cycle's end date."""
++
++    @allow_permission([ROLE.ADMIN, ROLE.MEMBER])
++    def post(self, request, slug, project_id, cycle_id):
++        cycle = Cycle.objects.filter(workspace__slug=slug, project_id=project_id, pk=cycle_id).first()
++        if cycle is None:
++            return Response({"error": "Cycle not found"}, status=status.HTTP_404_NOT_FOUND)
++        if not cycle.end_date:
++            return Response({"error": "Cycle does not have an end date"}, status=status.HTTP_400_BAD_REQUEST)
++
++        end_date = cycle.end_date.date()
++        issues = Issue.issue_objects.filter(
++            workspace__slug=slug,
++            project_id=project_id,
++            issue_cycle__cycle_id=cycle_id,
++            issue_cycle__deleted_at__isnull=True,
++            target_date__lt=timezone.now().date(),
++        ).exclude(state__group__in=["completed", "cancelled"])
++
++        updated = issues.update(target_date=end_date, updated_at=timezone.now())
++        return Response({"updated_issues": updated, "target_date": end_date}, status=status.HTTP_200_OK)

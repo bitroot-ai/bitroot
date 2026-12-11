@@ -1,0 +1,108 @@
+ src/bitroot/core.py               |  6 +++++-
+ src/bitroot/interfaces/cli/app.py | 19 +++++++++++++++++++
+ src/bitroot/storage/database.py   | 30 ++++++++++++++++++++++++++++++
+ tests/test_storage.py             | 27 +++++++++++++++++++++++++++
+ 4 files changed, 81 insertions(+), 1 deletion(-)
+diff --git a/src/bitroot/core.py b/src/bitroot/core.py
+index 0a14923..3fa0c3a 100644
+--- a/src/bitroot/core.py
++++ b/src/bitroot/core.py
+@@ -37 +37 @@ from bitroot.services.structure import StructureService
+-from bitroot.storage.database import connect
++from bitroot.storage.database import backup_to, connect
+@@ -145,0 +146,4 @@ class Core:
++    def backup(self, target: Path, overwrite: bool = False) -> Path:
++        """Save a copy of the whole database to ``target``."""
++        return backup_to(self._conn, target, overwrite)
++
+diff --git a/src/bitroot/interfaces/cli/app.py b/src/bitroot/interfaces/cli/app.py
+index eff6bfe..92c9015 100644
+--- a/src/bitroot/interfaces/cli/app.py
++++ b/src/bitroot/interfaces/cli/app.py
+@@ -549,0 +550,19 @@ def serve(
++@app.command("backup")
++def backup(
++    file: Annotated[Path, typer.Argument(help="Where to save the database copy.")],
++    force: Annotated[bool, typer.Option("--force", help="Overwrite FILE if it exists.")] = False,
++    as_json: JsonOption = False,
++) -> None:
++    """Save a copy of Bitroot's whole database (all projects) to FILE.
++
++    To restore, stop Bitroot and copy FILE over the database file. The copy holds
++    everything your team recorded: treat it like the source code."""
++    with open_core(as_json) as core:
++        target = core.backup(file, overwrite=force)
++        emit(
++            as_json,
++            {"backup": str(target), "bytes": target.stat().st_size},
++            lambda: typer.echo(f"Backed up the database to {target}"),
++        )
++
++
+diff --git a/src/bitroot/storage/database.py b/src/bitroot/storage/database.py
+index 053be52..61c2532 100644
+--- a/src/bitroot/storage/database.py
++++ b/src/bitroot/storage/database.py
+@@ -136,0 +137,30 @@ def migrate(conn: sqlite3.Connection) -> int:
++def backup_to(conn: sqlite3.Connection, target: Path, overwrite: bool = False) -> Path:
++    """Write a consistent, self-contained copy of the database to ``target``.
++
++    The copy is a normal Bitroot database: restore it by putting it back at the
++    database path while Bitroot is not running. Never replaces an existing file
++    unless ``overwrite``."""
++    row = conn.execute("PRAGMA database_list").fetchone()
++    if row is None or not row[2]:
++        raise StorageError("This database is in memory; there is nothing to back up.")
++    target = target.expanduser().absolute()
++    if target.is_dir():
++        raise StorageError(f"{target} is a directory; give a file name.")
++    if target.exists() and not overwrite:
++        raise StorageError(f"{target} exists; use --force to overwrite it.")
++    if target.resolve() == Path(row[2]).resolve():
++        raise StorageError("The backup file cannot be the live database itself.")
++    # Write beside the target, then move into place, so a failure never leaves a
++    # half-written file where a good backup used to be.
++    partial = target.with_name(f".{target.name}.{uuid.uuid4().hex[:8]}.partial")
++    try:
++        conn.execute("VACUUM INTO ?", (str(partial),))
++        partial.chmod(0o600)  # it holds everything people recorded
++        partial.replace(target)
++    except (OSError, sqlite3.Error) as exc:
++        with suppress(OSError):
++            partial.unlink()
++        raise StorageError(f"Could not back up the database to {target}: {exc}") from exc
++    return target
++
++
+diff --git a/tests/test_storage.py b/tests/test_storage.py
+index b556f6b..ca6cb12 100644
+--- a/tests/test_storage.py
++++ b/tests/test_storage.py
+@@ -218,0 +219,27 @@ def test_only_the_last_backups_are_kept(tmp_path: Path) -> None:
++def test_backup_to_saves_a_restorable_copy(tmp_path: Path) -> None:
++    from bitroot.domain.errors import StorageError
++    from bitroot.storage.database import backup_to
++
++    conn = connect(tmp_path / "bitroot.db")
++    conn.execute(
++        "INSERT INTO projects (id, name, root_path, created_at, updated_at) "
++        "VALUES ('p', 'kept', '/x', 't', 't')"
++    )
++    conn.commit()
++    target = tmp_path / "out" / "copy.db"
++    target.parent.mkdir()
++    backup_to(conn, target)
++    copy = connect(target)
++    assert copy.execute("SELECT name FROM projects").fetchone()[0] == "kept"
++    copy.close()
++    with pytest.raises(StorageError, match="--force"):
++        backup_to(conn, target)
++    backup_to(conn, target, overwrite=True)
++    with pytest.raises(StorageError, match="directory"):
++        backup_to(conn, tmp_path)
++    with pytest.raises(StorageError, match="live database"):
++        backup_to(conn, tmp_path / "bitroot.db", overwrite=True)
++    assert not list(target.parent.glob("*.partial"))
++    conn.close()
++
++

@@ -1,0 +1,64 @@
+ .../components/cycles/list/cycles-list-item.tsx    | 45 ++++++++++++++--------
+ packages/i18n/src/locales/en/project.json          |  1 +
+ 2 files changed, 30 insertions(+), 16 deletions(-)
+diff --git a/apps/web/components/cycles/list/cycles-list-item.tsx b/apps/web/components/cycles/list/cycles-list-item.tsx
+index 0b42e3002e..eef35ad68a 100644
+--- a/apps/web/components/cycles/list/cycles-list-item.tsx
++++ b/apps/web/components/cycles/list/cycles-list-item.tsx
+@@ -12,0 +13,2 @@ import { TickOutline } from "@makeplane/propel/icons";
++import { Tooltip } from "@makeplane/propel/components/tooltip";
++import { isEmpty } from "lodash-es";
+@@ -13,0 +16 @@ import { TickOutline } from "@makeplane/propel/icons";
++import { useTranslation } from "@plane/i18n";
+@@ -48,0 +52 @@ export const CyclesListItem = observer(function CyclesListItem(props: TCyclesLis
++  const { t } = useTranslation();
+@@ -80,0 +85,4 @@ export const CyclesListItem = observer(function CyclesListItem(props: TCyclesLis
++  // Same source as calculateCycleProgress so the tooltip matches the percentage.
++  const countSource = isEmpty(cycleDetails.progress_snapshot) ? cycleDetails : cycleDetails.progress_snapshot;
++  const completedIssues = countSource?.completed_issues ?? 0;
++  const totalIssues = countSource?.total_issues ?? 0;
+@@ -89,8 +97,20 @@ export const CyclesListItem = observer(function CyclesListItem(props: TCyclesLis
+-        <div className="relative size-[30px]">
+-          <div className="absolute inset-0 flex scale-150 items-center justify-center">
+-            <CircularProgress
+-              value={progress}
+-              size="md"
+-              variant={progress === 100 ? "success" : "brand"}
+-              aria-label="Cycle progress"
+-            />
++        <Tooltip
++          label={t("project_cycles.issues_done", { completed: completedIssues, total: totalIssues })}
++          disabled={isMobile}
++        >
++          <div className="relative size-[30px]">
++            <div className="absolute inset-0 flex scale-150 items-center justify-center">
++              <CircularProgress
++                value={progress}
++                size="md"
++                variant={progress === 100 ? "success" : "brand"}
++                aria-label="Cycle progress"
++              />
++            </div>
++            <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
++              {progress === 100 ? (
++                <TickOutline className="h-3 w-3" />
++              ) : (
++                <span className="text-9 text-primary">{`${progress}%`}</span>
++              )}
++            </div>
+@@ -98,8 +118 @@ export const CyclesListItem = observer(function CyclesListItem(props: TCyclesLis
+-          <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+-            {progress === 100 ? (
+-              <TickOutline className="h-3 w-3" />
+-            ) : (
+-              <span className="text-9 text-primary">{`${progress}%`}</span>
+-            )}
+-          </div>
+-        </div>
++        </Tooltip>
+diff --git a/packages/i18n/src/locales/en/project.json b/packages/i18n/src/locales/en/project.json
+index fa6be606e2..b10b57e559 100644
+--- a/packages/i18n/src/locales/en/project.json
++++ b/packages/i18n/src/locales/en/project.json
+@@ -21,0 +22 @@
++    "issues_done": "{completed} of {total} work items done",

@@ -1,0 +1,169 @@
+ docs/adr/0037-per-project-review-interval.md       | 14 ++++++++++
+ src/bitroot/domain/models.py                       |  1 +
+ src/bitroot/interfaces/cli/app.py                  | 31 ++++++++++++++++++++++
+ src/bitroot/services/memory.py                     |  7 ++++-
+ src/bitroot/services/projects.py                   | 16 ++++++++++-
+ .../migrations/0014_project_review_interval.sql    |  4 +++
+ src/bitroot/storage/projects.py                    | 12 +++++++--
+ tests/test_memory.py                               | 27 +++++++++++++++++++
+ 8 files changed, 108 insertions(+), 4 deletions(-)
+diff --git a/docs/adr/0037-per-project-review-interval.md b/docs/adr/0037-per-project-review-interval.md
+new file mode 100644
+index 0000000..0f22ff3
+--- /dev/null
++++ b/docs/adr/0037-per-project-review-interval.md
+@@ -0,0 +1,14 @@
++# 0037. Per-project review interval
++
++## Context
++A memory was flagged "needs review" after a fixed 180 days without verification. Projects
++move at different speeds, so one interval fits few of them.
++
++## Decision
++A project may store its own `review_after_days` (migration 0014, nullable). When unset, the
++180-day default applies. `bitroot review-interval [DAYS] [--reset] [--json]` shows or sets it.
++Values below 1 are rejected with `InvalidInputError`.
++
++## Consequences
++- Existing projects keep today's behaviour (NULL column).
++- Changing the interval changes which memories are flagged immediately; nothing is rewritten.
+diff --git a/src/bitroot/domain/models.py b/src/bitroot/domain/models.py
+index bb774c5..e8ba979 100644
+--- a/src/bitroot/domain/models.py
++++ b/src/bitroot/domain/models.py
+@@ -39,0 +40 @@ class Project:
++    review_after_days: int | None = None  # None → the built-in default
+diff --git a/src/bitroot/interfaces/cli/app.py b/src/bitroot/interfaces/cli/app.py
+index eff6bfe..4cfcbaa 100644
+--- a/src/bitroot/interfaces/cli/app.py
++++ b/src/bitroot/interfaces/cli/app.py
+@@ -33,0 +34 @@ from bitroot.interfaces.cli.setup import claude, setup
++from bitroot.services.memory import DEFAULT_REVIEW_AFTER
+@@ -564,0 +566,30 @@ def list_projects(as_json: JsonOption = False) -> None:
++@app.command("review-interval")
++def review_interval(
++    days: Annotated[
++        int | None,
++        typer.Argument(min=1, help="Days after which a memory needs review again."),
++    ] = None,
++    reset: Annotated[bool, typer.Option("--reset", help="Go back to the default.")] = False,
++    path: Annotated[Path, typer.Option("--path", help="Any path inside the project.")] = Path("."),
++    as_json: JsonOption = False,
++) -> None:
++    """Show or set how many days pass before a memory needs review again."""
++    with open_core(as_json) as core:
++        if days is not None or reset:
++            project = core.projects.set_review_interval(path, None if reset else days)
++        else:
++            project = core.projects.find_project(path)
++        effective = project.review_after_days or DEFAULT_REVIEW_AFTER.days
++
++        def render() -> None:
++            custom = "" if project.review_after_days else " (default)"
++            typer.echo(f"Memories in '{project.name}' need review after {effective} days{custom}.")
++
++        emit(
++            as_json,
++            {"project": project.name, "review_after_days": effective,
++             "is_default": project.review_after_days is None},
++            render,
++        )
++
++
+diff --git a/src/bitroot/services/memory.py b/src/bitroot/services/memory.py
+index 9a9464f..7046156 100644
+--- a/src/bitroot/services/memory.py
++++ b/src/bitroot/services/memory.py
+@@ -292 +292,6 @@ class MemoryService:
+-        if now - reference > self._review_after:
++        review_after = (
++            timedelta(days=project.review_after_days)
++            if project.review_after_days
++            else self._review_after
++        )
++        if now - reference > review_after:
+diff --git a/src/bitroot/services/projects.py b/src/bitroot/services/projects.py
+index d30d6d7..bbc0a53 100644
+--- a/src/bitroot/services/projects.py
++++ b/src/bitroot/services/projects.py
+@@ -9 +9,6 @@ from pathlib import Path
+-from bitroot.domain.errors import InvalidPathError, ProjectConflictError, ProjectNotFoundError
++from bitroot.domain.errors import (
++    InvalidInputError,
++    InvalidPathError,
++    ProjectConflictError,
++    ProjectNotFoundError,
++)
+@@ -84,0 +90,9 @@ class ProjectService:
++    def set_review_interval(self, path: Path, days: int | None) -> Project:
++        """Set after how many days the project's memories need review again.
++        ``None`` restores the default."""
++        if days is not None and days < 1:
++            raise InvalidInputError("The review interval must be at least 1 day")
++        project = self.find_project(path)
++        self._projects.set_review_after_days(project.id, days, self._clock())
++        return self.get_project(project.id)
++
+diff --git a/src/bitroot/storage/migrations/0014_project_review_interval.sql b/src/bitroot/storage/migrations/0014_project_review_interval.sql
+new file mode 100644
+index 0000000..7924e6c
+--- /dev/null
++++ b/src/bitroot/storage/migrations/0014_project_review_interval.sql
+@@ -0,0 +1,4 @@
++-- Per-project review interval: days after which an unverified memory needs review.
++-- NULL means the built-in default.
++ALTER TABLE projects ADD COLUMN review_after_days INTEGER
++    CHECK (review_after_days IS NULL OR review_after_days > 0);
+diff --git a/src/bitroot/storage/projects.py b/src/bitroot/storage/projects.py
+index b418212..8ef2fe1 100644
+--- a/src/bitroot/storage/projects.py
++++ b/src/bitroot/storage/projects.py
+@@ -12 +12 @@ from bitroot.domain.models import Project
+-_COLUMNS = "id, name, root_path, created_at, updated_at"
++_COLUMNS = "id, name, root_path, created_at, updated_at, review_after_days"
+@@ -21,0 +22 @@ def _row_to_project(row: sqlite3.Row) -> Project:
++        review_after_days=row["review_after_days"],
+@@ -32 +33 @@ class ProjectRepository:
+-                f"INSERT INTO projects ({_COLUMNS}) VALUES (?, ?, ?, ?, ?)",
++                f"INSERT INTO projects ({_COLUMNS}) VALUES (?, ?, ?, ?, ?, ?)",
+@@ -38,0 +40 @@ class ProjectRepository:
++                    project.review_after_days,
+@@ -45,0 +48,6 @@ class ProjectRepository:
++    def set_review_after_days(self, project_id: str, days: int | None, now: datetime) -> None:
++        self._conn.execute(
++            "UPDATE projects SET review_after_days = ?, updated_at = ? WHERE id = ?",
++            (days, now.isoformat(), project_id),
++        )
++
+diff --git a/tests/test_memory.py b/tests/test_memory.py
+index 74a1014..8745255 100644
+--- a/tests/test_memory.py
++++ b/tests/test_memory.py
+@@ -216,0 +217,27 @@ def test_memories_age_without_verification(bitroot_home: Path, project: Path) ->
++def test_project_review_interval(bitroot_home: Path, project: Path) -> None:
++    clock = [datetime(2026, 1, 1, tzinfo=UTC)]
++    with Core.open(Settings(home=bitroot_home)) as core:
++        core.memory._clock = lambda: clock[0]
++        memory = core.memory.add(project, new())
++        core.projects.set_review_interval(project, 30)
++        clock[0] += timedelta(days=31)
++        assert issues(core, project, memory.id) == [FreshnessIssue.AGED]
++        core.projects.set_review_interval(project, 365)
++        assert issues(core, project, memory.id) == []
++        core.projects.set_review_interval(project, None)
++        assert issues(core, project, memory.id) == []
++        with pytest.raises(InvalidInputError):
++            core.projects.set_review_interval(project, 0)
++
++
++def test_review_interval_command(core: Core, project: Path) -> None:
++    runner = CliRunner()
++    result = runner.invoke(
++        app, ["review-interval", "45", "--path", str(project), "--json"]
++    )
++    assert result.exit_code == 0, result.output
++    assert json.loads(result.output)["review_after_days"] == 45
++    result = runner.invoke(app, ["review-interval", "--reset", "--path", str(project), "--json"])
++    assert json.loads(result.output)["is_default"] is True
++
++

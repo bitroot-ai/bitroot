@@ -1,0 +1,154 @@
+ apps/api/plane/app/views/issue/base.py             | 12 +++++++++-
+ apps/api/plane/db/models/issue.py                  |  1 +
+ apps/api/plane/utils/grouper.py                    |  4 ++++
+ .../issue-layouts/spreadsheet/columns/index.ts     |  1 +
+ .../spreadsheet/columns/last-comment-on-column.tsx | 27 ++++++++++++++++++++++
+ apps/web/components/issues/issue-layouts/utils.tsx |  3 +++
+ packages/constants/src/issue/common.ts             | 14 +++++++++++
+ packages/i18n/src/locales/en/work-item.json        |  1 +
+ packages/types/src/issues/issue.ts                 |  1 +
+ packages/types/src/view-props.ts                   |  5 +++-
+ packages/types/src/workspace.ts                    |  1 +
+ packages/utils/src/work-item/base.ts               |  1 +
+ 12 files changed, 69 insertions(+), 2 deletions(-)
+diff --git a/apps/api/plane/app/views/issue/base.py b/apps/api/plane/app/views/issue/base.py
+index 3b8b05a6a2..3781c58cbe 100644
+--- a/apps/api/plane/app/views/issue/base.py
++++ b/apps/api/plane/app/views/issue/base.py
+@@ -52,0 +53 @@ from plane.db.models import (
++    IssueComment,
+@@ -259,0 +261,8 @@ class IssueViewSet(BaseViewSet):
++            .annotate(
++                last_comment_at=Subquery(
++                    # IssueComment.objects excludes soft-deleted comments
++                    IssueComment.objects.filter(issue_id=OuterRef("id"))
++                    .order_by("-created_at")
++                    .values("created_at")[:1]
++                )
++            )
+@@ -463,0 +473 @@ class IssueViewSet(BaseViewSet):
++                    "last_comment_at",
+@@ -470 +480 @@ class IssueViewSet(BaseViewSet):
+-            datetime_fields = ["created_at", "updated_at"]
++            datetime_fields = ["created_at", "updated_at", "last_comment_at"]
+diff --git a/apps/api/plane/db/models/issue.py b/apps/api/plane/db/models/issue.py
+index fe23ee681d..1ee2a9eee5 100644
+--- a/apps/api/plane/db/models/issue.py
++++ b/apps/api/plane/db/models/issue.py
+@@ -40,0 +41 @@ def get_default_properties():
++        "last_comment_on": True,
+diff --git a/apps/api/plane/utils/grouper.py b/apps/api/plane/utils/grouper.py
+index ab00879671..cf860fd071 100644
+--- a/apps/api/plane/utils/grouper.py
++++ b/apps/api/plane/utils/grouper.py
+@@ -139,0 +140,4 @@ def issue_on_results(
++    # Only some views annotate last_comment_at; values() would fail on the rest
++    if "last_comment_at" in issues.query.annotations:
++        required_fields.append("last_comment_at")
++
+diff --git a/apps/web/components/issues/issue-layouts/spreadsheet/columns/index.ts b/apps/web/components/issues/issue-layouts/spreadsheet/columns/index.ts
+index e02316d514..c99cd90088 100644
+--- a/apps/web/components/issues/issue-layouts/spreadsheet/columns/index.ts
++++ b/apps/web/components/issues/issue-layouts/spreadsheet/columns/index.ts
+@@ -8,0 +9 @@ export * from "./attachment-column";
++export * from "./last-comment-on-column";
+diff --git a/apps/web/components/issues/issue-layouts/spreadsheet/columns/last-comment-on-column.tsx b/apps/web/components/issues/issue-layouts/spreadsheet/columns/last-comment-on-column.tsx
+new file mode 100644
+index 0000000000..969ca6a131
+--- /dev/null
++++ b/apps/web/components/issues/issue-layouts/spreadsheet/columns/last-comment-on-column.tsx
+@@ -0,0 +1,27 @@
++/**
++ * Copyright (c) 2023-present Plane Software, Inc. and contributors
++ * SPDX-License-Identifier: AGPL-3.0-only
++ * See the LICENSE file for details.
++ */
++
++import React from "react";
++import { observer } from "mobx-react";
++// types
++import type { TIssue } from "@plane/types";
++// helpers
++import { Row } from "@plane/blocks/layout";
++import { renderFormattedDate } from "@plane/utils";
++
++type Props = {
++  issue: TIssue;
++};
++
++export const SpreadsheetLastCommentOnColumn = observer(function SpreadsheetLastCommentOnColumn(props: Props) {
++  const { issue } = props;
++
++  return (
++    <Row className="flex h-11 w-full items-center border-b-[0.5px] border-subtle-1 text-11 group-[.selected-issue-row]:bg-accent-primary/5 hover:bg-layer-1 group-[.selected-issue-row]:hover:bg-accent-primary/10">
++      {issue.last_comment_at ? renderFormattedDate(issue.last_comment_at) : "-"}
++    </Row>
++  );
++});
+diff --git a/apps/web/components/issues/issue-layouts/utils.tsx b/apps/web/components/issues/issue-layouts/utils.tsx
+index 35d3f92e56..7554fac762 100644
+--- a/apps/web/components/issues/issue-layouts/utils.tsx
++++ b/apps/web/components/issues/issue-layouts/utils.tsx
+@@ -62,0 +63 @@ import {
++  SpreadsheetLastCommentOnColumn,
+@@ -694,0 +696 @@ export function getApproximateCardHeight(displayProperties: IIssueDisplayPropert
++    "last_comment_on",
+@@ -878,0 +881 @@ export const SPREADSHEET_COLUMNS: { [key in keyof IIssueDisplayProperties]: TSpr
++  last_comment_on: SpreadsheetLastCommentOnColumn,
+diff --git a/packages/constants/src/issue/common.ts b/packages/constants/src/issue/common.ts
+index fe56c44f81..5c61b32de2 100644
+--- a/packages/constants/src/issue/common.ts
++++ b/packages/constants/src/issue/common.ts
+@@ -152,0 +153 @@ export const ISSUE_DISPLAY_PROPERTIES_KEYS: (keyof IIssueDisplayProperties)[] =
++  "last_comment_on",
+@@ -204,0 +206,4 @@ export const ISSUE_DISPLAY_PROPERTIES: {
++  {
++    key: "last_comment_on",
++    titleTranslationKey: "issue.display.properties.last_comment_on",
++  },
+@@ -227,0 +233 @@ export const SPREADSHEET_PROPERTY_LIST: (keyof IIssueDisplayProperties)[] = [
++  "last_comment_on",
+@@ -351,0 +358,8 @@ export const SPREADSHEET_PROPERTY_DETAILS: {
++  last_comment_on: {
++    i18n_title: "issue.display.properties.last_comment_on",
++    ascendingOrderKey: "-last_comment_at",
++    ascendingOrderTitle: "New",
++    descendingOrderKey: "last_comment_at",
++    descendingOrderTitle: "Old",
++    icon: "CalendarDays",
++  },
+diff --git a/packages/i18n/src/locales/en/work-item.json b/packages/i18n/src/locales/en/work-item.json
+index 6acb243984..ec67cdf5be 100644
+--- a/packages/i18n/src/locales/en/work-item.json
++++ b/packages/i18n/src/locales/en/work-item.json
+@@ -61,0 +62 @@
++        "last_comment_on": "Last comment",
+diff --git a/packages/types/src/issues/issue.ts b/packages/types/src/issues/issue.ts
+index 8054b4c44c..48f79f0f38 100644
+--- a/packages/types/src/issues/issue.ts
++++ b/packages/types/src/issues/issue.ts
+@@ -59,0 +60 @@ export type TBaseIssue = {
++  last_comment_at?: string | null;
+diff --git a/packages/types/src/view-props.ts b/packages/types/src/view-props.ts
+index 638afa0fd1..ca5f254466 100644
+--- a/packages/types/src/view-props.ts
++++ b/packages/types/src/view-props.ts
+@@ -57 +57,3 @@ export type TIssueOrderByOptions =
+-  | "-sub_issues_count";
++  | "-sub_issues_count"
++  | "last_comment_at"
++  | "-last_comment_at";
+@@ -171,0 +174 @@ export interface IIssueDisplayProperties {
++  last_comment_on?: boolean;
+diff --git a/packages/types/src/workspace.ts b/packages/types/src/workspace.ts
+index fe2a410f61..22932746c7 100644
+--- a/packages/types/src/workspace.ts
++++ b/packages/types/src/workspace.ts
+@@ -76,0 +77 @@ export type Properties = {
++  last_comment_on?: boolean;
+diff --git a/packages/utils/src/work-item/base.ts b/packages/utils/src/work-item/base.ts
+index c79b805cfa..31146332a3 100644
+--- a/packages/utils/src/work-item/base.ts
++++ b/packages/utils/src/work-item/base.ts
+@@ -304,0 +305 @@ export const getComputedDisplayProperties = (
++  last_comment_on: displayProperties?.last_comment_on ?? true,

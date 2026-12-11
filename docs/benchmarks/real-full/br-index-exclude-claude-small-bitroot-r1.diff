@@ -1,0 +1,139 @@
+ src/bitroot/interfaces/cli/app.py                  | 18 +++++++++++-
+ src/bitroot/scanner/scanner.py                     |  4 +++
+ src/bitroot/services/indexing.py                   | 11 ++++++++
+ src/bitroot/services/projects.py                   | 32 ++++++++++++++++++++++
+ .../storage/migrations/0014_project_excludes.sql   |  9 ++++++
+ src/bitroot/storage/projects.py                    | 21 ++++++++++++++
+ 6 files changed, 94 insertions(+), 1 deletion(-)
+diff --git a/src/bitroot/interfaces/cli/app.py b/src/bitroot/interfaces/cli/app.py
+index eff6bfe..0e6a90c 100644
+--- a/src/bitroot/interfaces/cli/app.py
++++ b/src/bitroot/interfaces/cli/app.py
+@@ -92,0 +93,8 @@ def index(
++    exclude: Annotated[
++        list[str] | None,
++        typer.Option("--exclude", help="Folder to skip from now on (repeatable); remembered."),
++    ] = None,
++    include: Annotated[
++        list[str] | None,
++        typer.Option("--include", help="Stop skipping a previously excluded folder (repeatable)."),
++    ] = None,
+@@ -95 +103,5 @@ def index(
+-    """Scan and parse the project containing PATH, updating its stored index."""
++    """Scan and parse the project containing PATH, updating its stored index.
++
++    Folders given with --exclude are remembered and skipped by every later run
++    (including `bitroot watch` and the hooks). Already-indexed files in them are removed.
++    """
+@@ -96,0 +109,4 @@ def index(
++        for folder in exclude or []:
++            core.projects.add_exclude(path, folder)
++        for folder in include or []:
++            core.projects.remove_exclude(path, folder)
+diff --git a/src/bitroot/scanner/scanner.py b/src/bitroot/scanner/scanner.py
+index 7fd5480..2334dfd 100644
+--- a/src/bitroot/scanner/scanner.py
++++ b/src/bitroot/scanner/scanner.py
+@@ -60,0 +61 @@ class ScanOptions:
++    exclude: tuple[str, ...] = ()  # project-relative folders to skip entirely
+@@ -93,0 +95,3 @@ def scan_repository(
++    if options.exclude:
++        prefixes = tuple(f"{e.strip('/')}/" for e in options.exclude if e.strip("/"))
++        candidates = [c for c in candidates if not c.startswith(prefixes)]
+diff --git a/src/bitroot/services/indexing.py b/src/bitroot/services/indexing.py
+index 9b1b5e2..054030f 100644
+--- a/src/bitroot/services/indexing.py
++++ b/src/bitroot/services/indexing.py
+@@ -206,0 +207 @@ class IndexService:
++        options = self._with_excludes(project, options)
+@@ -224,0 +226 @@ class IndexService:
++        options = self._with_excludes(project, options)
+@@ -248,0 +251,9 @@ class IndexService:
++    def _with_excludes(self, project: Project, options: ScanOptions | None) -> ScanOptions:
++        """Add the project's remembered excluded folders to the scan options."""
++        stored = self._projects.excludes(project.root_path)
++        options = options or ScanOptions()
++        if not stored:
++            return options
++        merged = tuple(dict.fromkeys((*options.exclude, *stored)))
++        return dataclasses.replace(options, exclude=merged)
++
+diff --git a/src/bitroot/services/projects.py b/src/bitroot/services/projects.py
+index d30d6d7..ac76eaf 100644
+--- a/src/bitroot/services/projects.py
++++ b/src/bitroot/services/projects.py
+@@ -29,0 +30,16 @@ def _resolve_directory(path: Path) -> Path:
++def normalize_exclude(root: Path, folder: str) -> str:
++    """Project-relative POSIX form of ``folder``; rejects the root and outside paths."""
++    candidate = Path(folder).expanduser()
++    if candidate.is_absolute():
++        try:
++            candidate = candidate.relative_to(root)
++        except ValueError:
++            raise InvalidPathError(f"{folder} is outside the project {root}") from None
++    parts = [p for p in candidate.as_posix().split("/") if p not in ("", ".")]
++    if ".." in parts:
++        raise InvalidPathError(f"{folder} must stay inside the project")
++    if not parts:
++        raise InvalidPathError("Cannot exclude the whole project")
++    return "/".join(parts)
++
++
+@@ -78,0 +95,16 @@ class ProjectService:
++    def excludes(self, path: Path) -> list[str]:
++        """Folders skipped when indexing the project containing ``path``."""
++        return self._projects.excludes(self.find_project(path).id)
++
++    def add_exclude(self, path: Path, folder: str) -> tuple[Project, str, bool]:
++        """Skip ``folder`` (project-relative, or absolute inside the project) from now on.
++        Returns the project, the normalized folder and whether it was newly added."""
++        project = self.find_project(path)
++        rel = normalize_exclude(project.root_path, folder)
++        return project, rel, self._projects.add_exclude(project.id, rel, self._clock())
++
++    def remove_exclude(self, path: Path, folder: str) -> tuple[Project, str, bool]:
++        project = self.find_project(path)
++        rel = normalize_exclude(project.root_path, folder)
++        return project, rel, self._projects.remove_exclude(project.id, rel)
++
+diff --git a/src/bitroot/storage/migrations/0014_project_excludes.sql b/src/bitroot/storage/migrations/0014_project_excludes.sql
+new file mode 100644
+index 0000000..e9b686b
+--- /dev/null
++++ b/src/bitroot/storage/migrations/0014_project_excludes.sql
+@@ -0,0 +1,9 @@
++-- Folders a user told Bitroot to skip when indexing a project. Paths are
++-- project-relative, POSIX style, without leading or trailing slashes.
++
++CREATE TABLE project_excludes (
++    project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
++    path       TEXT NOT NULL,
++    created_at TEXT NOT NULL,
++    PRIMARY KEY (project_id, path)
++) STRICT;
+diff --git a/src/bitroot/storage/projects.py b/src/bitroot/storage/projects.py
+index b418212..2ce9f86 100644
+--- a/src/bitroot/storage/projects.py
++++ b/src/bitroot/storage/projects.py
+@@ -57,0 +58,21 @@ class ProjectRepository:
++    def excludes(self, project_id: str) -> list[str]:
++        rows = self._conn.execute(
++            "SELECT path FROM project_excludes WHERE project_id = ? ORDER BY path", (project_id,)
++        )
++        return [r["path"] for r in rows]
++
++    def add_exclude(self, project_id: str, path: str, created_at: datetime) -> bool:
++        """Store an excluded folder. False if it was already stored."""
++        cur = self._conn.execute(
++            "INSERT OR IGNORE INTO project_excludes (project_id, path, created_at) "
++            "VALUES (?, ?, ?)",
++            (project_id, path, created_at.isoformat()),
++        )
++        return cur.rowcount > 0
++
++    def remove_exclude(self, project_id: str, path: str) -> bool:
++        cur = self._conn.execute(
++            "DELETE FROM project_excludes WHERE project_id = ? AND path = ?", (project_id, path)
++        )
++        return cur.rowcount > 0
++

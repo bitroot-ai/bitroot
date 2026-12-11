@@ -1,0 +1,155 @@
+ docs/adr/0037-csv-memory-export.md      | 24 ++++++++++++++
+ src/bitroot/interfaces/cli/memory.py    | 25 ++++++++++++---
+ src/bitroot/services/memory_transfer.py | 55 +++++++++++++++++++++++++++++++++
+ tests/test_memory_transfer.py           | 19 ++++++++++++
+ 4 files changed, 119 insertions(+), 4 deletions(-)
+diff --git a/docs/adr/0037-csv-memory-export.md b/docs/adr/0037-csv-memory-export.md
+new file mode 100644
+index 0000000..4a4b3cd
+--- /dev/null
++++ b/docs/adr/0037-csv-memory-export.md
+@@ -0,0 +1,24 @@
++# ADR 0037: Memory export can write CSV
++
++- **Status:** Accepted
++- **Date:** 2026-12-08
++
++## Context
++
++A team wants to review its memories in a spreadsheet. The JSON export (R4) is a
++backup format, awkward to read in bulk.
++
++## Decision
++
++`bitroot memory export --format csv` writes one row per memory (id, kind, title, body,
++status, confidence, source_type, author, source_ref, tags, anchors, timestamps,
++superseded_by). Tags and anchors are joined with `;`. The format defaults to CSV when
++`--output` ends in `.csv`, otherwise JSON. Cells starting with `=`, `+`, `-`, `@`,
++tab or CR are prefixed with `'` so a spreadsheet never runs memory text as a formula.
++The file is still written owner-only and never overwritten without `--force`.
++
++## Consequences
++
++- CSV is for reading only; `memory load` accepts JSON. Edits made in a spreadsheet
++  are not imported.
++- The `'` prefix slightly alters cells that legitimately start with those characters.
+diff --git a/src/bitroot/interfaces/cli/memory.py b/src/bitroot/interfaces/cli/memory.py
+index b2a9be5..50e8af3 100644
+--- a/src/bitroot/interfaces/cli/memory.py
++++ b/src/bitroot/interfaces/cli/memory.py
+@@ -27,0 +28 @@ from bitroot.services.memory import AnchorSpec, NewMemory
++from bitroot.services.memory_transfer import memories_to_csv
+@@ -327,0 +329,7 @@ def export_command(
++    fmt: Annotated[
++        str | None,
++        typer.Option(
++            "--format",
++            help="json or csv (default: csv if --output ends in .csv, else json).",
++        ),
++    ] = None,
+@@ -330 +338 @@ def export_command(
+-    """Export the project's memories as JSON, with who recorded each one and how.
++    """Export the project's memories as JSON or CSV, with who recorded each one and how.
+@@ -332,2 +340,3 @@ def export_command(
+-    Keep it as a backup, or load it on another machine or a teammate's with
+-    `bitroot memory load`. The export can contain anything your team wrote down:
++    Keep JSON as a backup, or load it on another machine or a teammate's with
++    `bitroot memory load`. CSV opens in a spreadsheet for review; it cannot be
++    loaded back. The export can contain anything your team wrote down:
+@@ -334,0 +344,5 @@ def export_command(
++    if fmt is None:
++        fmt = "csv" if output is not None and output.suffix.lower() == ".csv" else "json"
++    fmt = fmt.lower()
++    if fmt not in ("json", "csv"):
++        raise InvalidInputError(f"Unknown format {fmt!r}; use json or csv")
+@@ -339 +353,4 @@ def export_command(
+-    text = json.dumps(document, indent=2, ensure_ascii=False) + "\n"
++    if fmt == "csv":
++        text = memories_to_csv(document)
++    else:
++        text = json.dumps(document, indent=2, ensure_ascii=False) + "\n"
+diff --git a/src/bitroot/services/memory_transfer.py b/src/bitroot/services/memory_transfer.py
+index 6bb9e54..cb9caff 100644
+--- a/src/bitroot/services/memory_transfer.py
++++ b/src/bitroot/services/memory_transfer.py
+@@ -17,0 +18,2 @@ from __future__ import annotations
++import csv
++import io
+@@ -73,0 +76,53 @@ def _memory_json(memory: Memory) -> dict[str, Any]:
++CSV_COLUMNS = (
++    "id",
++    "kind",
++    "title",
++    "body",
++    "status",
++    "confidence",
++    "source_type",
++    "author",
++    "source_ref",
++    "tags",
++    "anchors",
++    "created_at",
++    "last_verified_at",
++    "superseded_by",
++)
++
++
++def _spreadsheet_safe(value: str) -> str:
++    """Stop a spreadsheet from running a cell as a formula (CSV injection)."""
++    return "'" + value if value[:1] in ("=", "+", "-", "@", "\t", "\r") else value
++
++
++def memories_to_csv(document: dict[str, Any]) -> str:
++    """Render an export document as CSV, one row per memory, for review in a spreadsheet.
++    Tags are joined with ``;`` and anchors are ``path`` or ``path::symbol`` joined with ``;``.
++    CSV is for reading: it is not loadable with ``memory load``."""
++    out = io.StringIO()
++    writer = csv.writer(out, lineterminator="\n")
++    writer.writerow(CSV_COLUMNS)
++    for m in document["memories"]:
++        p = m["provenance"]
++        anchors = [a["path"] + (f"::{a['symbol']}" if a["symbol"] else "") for a in m["anchors"]]
++        row = [
++            m["id"],
++            m["kind"],
++            m["title"],
++            m["body"],
++            m["status"],
++            m["confidence"],
++            p["source_type"],
++            p["author"],
++            p["source_ref"] or "",
++            ";".join(m["tags"]),
++            ";".join(anchors),
++            m["created_at"],
++            m["last_verified_at"] or "",
++            m["superseded_by"] or "",
++        ]
++        writer.writerow(_spreadsheet_safe(str(cell)) for cell in row)
++    return out.getvalue()
++
++
+diff --git a/tests/test_memory_transfer.py b/tests/test_memory_transfer.py
+index e19cac3..e71a6db 100644
+--- a/tests/test_memory_transfer.py
++++ b/tests/test_memory_transfer.py
+@@ -103,0 +104,19 @@ def test_load_rejects_other_files(core: Core, tmp_path: Path) -> None:
++def test_cli_export_csv(core: Core, tmp_path: Path) -> None:
++    import csv
++
++    first = make_project(core, tmp_path / "a")
++    core.memory.add(first, NewMemory(MemoryKind.DECISION, "Use cents", "=1+1, \"x\"", HUMAN))
++    runner = CliRunner()
++    out = tmp_path / "memories.csv"
++    result = runner.invoke(app, ["memory", "export", "-p", str(first), "-o", str(out)])
++    assert result.exit_code == 0, result.output
++    rows = list(csv.DictReader(out.open(encoding="utf-8", newline="")))
++    assert [r["title"] for r in rows] == ["Use cents"]
++    assert rows[0]["body"] == "'=1+1, \"x\""  # not a live formula
++    assert out.stat().st_mode & 0o077 == 0
++    printed = runner.invoke(app, ["memory", "export", "-p", str(first), "--format", "csv"])
++    assert printed.output.startswith("id,kind,title")
++    bad = runner.invoke(app, ["memory", "export", "-p", str(first), "--format", "xml"])
++    assert bad.exit_code != 0
++
++

@@ -1,0 +1,110 @@
+ src/bitroot/core.py               |  6 +++++-
+ src/bitroot/interfaces/cli/app.py | 21 +++++++++++++++++++++
+ src/bitroot/storage/database.py   | 21 +++++++++++++++++++++
+ tests/test_backup.py              | 35 +++++++++++++++++++++++++++++++++++
+ 4 files changed, 82 insertions(+), 1 deletion(-)
+diff --git a/src/bitroot/core.py b/src/bitroot/core.py
+index 0a14923..96c6fd4 100644
+--- a/src/bitroot/core.py
++++ b/src/bitroot/core.py
+@@ -37 +37 @@ from bitroot.services.structure import StructureService
+-from bitroot.storage.database import connect
++from bitroot.storage.database import backup_to, connect
+@@ -145,0 +146,4 @@ class Core:
++    def backup(self, target: Path, overwrite: bool = False) -> Path:
++        """Save a copy of the whole database to ``target`` (restore by copying it back)."""
++        return backup_to(self._conn, target, overwrite)
++
+diff --git a/src/bitroot/interfaces/cli/app.py b/src/bitroot/interfaces/cli/app.py
+index eff6bfe..5f9205c 100644
+--- a/src/bitroot/interfaces/cli/app.py
++++ b/src/bitroot/interfaces/cli/app.py
+@@ -564,0 +565,21 @@ def list_projects(as_json: JsonOption = False) -> None:
++@app.command("backup")
++def backup(
++    output: Annotated[Path, typer.Argument(help="File to write the database copy to.")],
++    force: Annotated[bool, typer.Option("--force", help="Overwrite OUTPUT if it exists.")] = False,
++    as_json: JsonOption = False,
++) -> None:
++    """Save a copy of Bitroot's whole database (all projects) to OUTPUT.
++
++    To restore, stop Bitroot's watchers and servers, then copy the file over the
++    database (see `bitroot status`). The copy holds your team's memories: treat it
++    like the source code."""
++    with open_core(as_json) as core:
++        written = core.backup(output, overwrite=force)
++        size = written.stat().st_size
++
++        def render() -> None:
++            typer.echo(f"Backed up the database to {written} ({size:,} bytes)")
++
++        emit(as_json, {"path": str(written), "bytes": size}, render)
++
++
+diff --git a/src/bitroot/storage/database.py b/src/bitroot/storage/database.py
+index 053be52..7a1aed4 100644
+--- a/src/bitroot/storage/database.py
++++ b/src/bitroot/storage/database.py
+@@ -136,0 +137,21 @@ def migrate(conn: sqlite3.Connection) -> int:
++def backup_to(conn: sqlite3.Connection, target: Path, overwrite: bool = False) -> Path:
++    """Write a consistent, self-contained copy of the database to ``target``.
++
++    Uses ``VACUUM INTO``, so it is safe while other connections write. The copy is
++    readable by its owner only, and restoring is copying it over the database file."""
++    if target.is_dir():
++        raise StorageError(f"{target} is a directory; give a file name")
++    if target.exists() and not overwrite:
++        raise StorageError(f"{target} exists; use --force to overwrite it")
++    temp = target.with_name(f".{target.name}.{uuid.uuid4().hex[:8]}.tmp")
++    try:
++        conn.execute("VACUUM INTO ?", (str(temp),))
++        temp.chmod(0o600)
++        temp.replace(target)
++    except (OSError, sqlite3.Error) as exc:
++        with suppress(OSError):
++            temp.unlink()
++        raise StorageError(f"Could not back up the database to {target}: {exc}") from exc
++    return target
++
++
+diff --git a/tests/test_backup.py b/tests/test_backup.py
+new file mode 100644
+index 0000000..49503cd
+--- /dev/null
++++ b/tests/test_backup.py
+@@ -0,0 +1,35 @@
++"""`bitroot backup` saves a restorable copy of the database."""
++
++from __future__ import annotations
++
++import sqlite3
++from pathlib import Path
++
++from typer.testing import CliRunner
++
++from bitroot.core import Core
++from bitroot.interfaces.cli.app import app
++from bitroot.storage.database import latest_schema_version
++
++
++def test_backup_writes_a_restorable_copy(core: Core, tmp_path: Path) -> None:
++    root = tmp_path / "proj"
++    root.mkdir()
++    core.projects.init_project(root)
++    out = tmp_path / "copy.db"
++    result = CliRunner().invoke(app, ["backup", str(out)])
++    assert result.exit_code == 0, result.output
++    assert out.stat().st_mode & 0o077 == 0
++    copy = sqlite3.connect(out)
++    assert copy.execute("PRAGMA user_version").fetchone()[0] == latest_schema_version()
++    assert copy.execute("SELECT COUNT(*) FROM projects").fetchone()[0] == 1
++    copy.close()
++
++
++def test_backup_refuses_to_overwrite_without_force(core: Core, tmp_path: Path) -> None:
++    out = tmp_path / "copy.db"
++    out.write_text("keep me")
++    runner = CliRunner()
++    refused = runner.invoke(app, ["backup", str(out)])
++    assert refused.exit_code != 0 and out.read_text() == "keep me"
++    assert runner.invoke(app, ["backup", str(out), "--force"]).exit_code == 0

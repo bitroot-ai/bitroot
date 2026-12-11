@@ -1,0 +1,174 @@
+ src/bitroot/interfaces/cli/app.py |  8 ++++
+ src/bitroot/update_check.py       | 93 +++++++++++++++++++++++++++++++++++++++
+ tests/conftest.py                 |  6 +++
+ tests/test_update_check.py        | 38 ++++++++++++++++
+ 4 files changed, 145 insertions(+)
+diff --git a/src/bitroot/interfaces/cli/app.py b/src/bitroot/interfaces/cli/app.py
+index eff6bfe..a522c5a 100644
+--- a/src/bitroot/interfaces/cli/app.py
++++ b/src/bitroot/interfaces/cli/app.py
+@@ -34,0 +35 @@ from bitroot.services.search import render_markdown
++from bitroot.update_check import available_update
+@@ -127,0 +129 @@ def status(path: PathArgument = Path("."), as_json: JsonOption = False) -> None:
++        newer = None if as_json else available_update(core.settings.home, __version__)
+@@ -129,0 +132,6 @@ def status(path: PathArgument = Path("."), as_json: JsonOption = False) -> None:
++            if newer:
++                typer.secho(
++                    f"Update available: bitroot {newer} (you have {__version__}). "
++                    "Upgrade with `pip install -U bitroot`.",
++                    fg=typer.colors.YELLOW,
++                )
+diff --git a/src/bitroot/update_check.py b/src/bitroot/update_check.py
+new file mode 100644
+index 0000000..bf677c9
+--- /dev/null
++++ b/src/bitroot/update_check.py
+@@ -0,0 +1,93 @@
++"""Check whether a newer Bitroot release is available.
++
++Used by `bitroot status`. The latest version is looked up on PyPI at most once a day
++and cached in ``$BITROOT_HOME/update-check.json``. The check never raises and never
++blocks for long: offline, slow or malformed responses simply mean "no news".
++``BITROOT_UPDATE_CHECK=off`` disables it (no network access at all).
++"""
++
++from __future__ import annotations
++
++import json
++import os
++import re
++import time
++import urllib.request
++from pathlib import Path
++
++UPDATE_ENV_VAR = "BITROOT_UPDATE_CHECK"
++LATEST_URL = "https://pypi.org/pypi/bitroot/json"
++CACHE_NAME = "update-check.json"
++CACHE_TTL_SECONDS = 24 * 60 * 60
++TIMEOUT_SECONDS = 1.5
++
++
++def is_update_check_enabled() -> bool:
++    return os.environ.get(UPDATE_ENV_VAR, "").lower() not in ("off", "0", "false", "no")
++
++
++def _parse(version: str) -> tuple[int, ...] | None:
++    """Release segment of a version as ints; None for pre-releases or unparseable text."""
++    m = re.fullmatch(r"v?(\d+(?:\.\d+)*)", version.strip())
++    if not m:
++        return None
++    parts = [int(p) for p in m.group(1).split(".")]
++    while len(parts) > 1 and parts[-1] == 0:
++        parts.pop()
++    return tuple(parts)
++
++
++def is_newer(latest: str, current: str) -> bool:
++    """True when ``latest`` is a final release above ``current`` (dev builds count as older)."""
++    new = _parse(latest)
++    if new is None:
++        return False
++    cur = re.match(r"v?(\d+(?:\.\d+)*)", current.strip())
++    if not cur:
++        return False
++    old = _parse(cur.group(1))
++    if old is None:
++        return False
++    if new == old:
++        # 0.1.0.dev0 is older than the final 0.1.0
++        return current.strip() != cur.group(0) and bool(
++            re.search(r"(dev|a|b|rc)\d*", current[len(cur.group(0)) :])
++        )
++    return new > old
++
++
++def _fetch_latest() -> str | None:
++    try:
++        req = urllib.request.Request(LATEST_URL, headers={"User-Agent": "bitroot-update-check"})
++        with urllib.request.urlopen(req, timeout=TIMEOUT_SECONDS) as resp:  # noqa: S310
++            version = json.load(resp)["info"]["version"]
++        return version if isinstance(version, str) else None
++    except Exception:
++        return None
++
++
++def latest_version(home: Path) -> str | None:
++    """The latest released version, from the daily cache or PyPI; None if unknown."""
++    cache = home / CACHE_NAME
++    try:
++        data = json.loads(cache.read_text())
++        if time.time() - float(data["checked_at"]) < CACHE_TTL_SECONDS:
++            version = data.get("latest")
++            return version if isinstance(version, str) else None
++    except Exception:
++        pass
++    latest = _fetch_latest()
++    try:  # cache failures too, so an offline machine does not retry on every command
++        home.mkdir(parents=True, exist_ok=True)
++        cache.write_text(json.dumps({"checked_at": time.time(), "latest": latest}))
++    except OSError:
++        pass
++    return latest
++
++
++def available_update(home: Path, current: str) -> str | None:
++    """The newer version to tell the user about, or None."""
++    if not is_update_check_enabled():
++        return None
++    latest = latest_version(home)
++    return latest if latest and is_newer(latest, current) else None
+diff --git a/tests/conftest.py b/tests/conftest.py
+index 7a43886..a1f624e 100644
+--- a/tests/conftest.py
++++ b/tests/conftest.py
+@@ -46,0 +47,6 @@ def isolated_agent_config(
++@pytest.fixture(autouse=True)
++def no_update_check(monkeypatch: pytest.MonkeyPatch) -> None:
++    """Tests never reach the network to look for a new release."""
++    monkeypatch.setenv("BITROOT_UPDATE_CHECK", "off")
++
++
+diff --git a/tests/test_update_check.py b/tests/test_update_check.py
+new file mode 100644
+index 0000000..e141bba
+--- /dev/null
++++ b/tests/test_update_check.py
+@@ -0,0 +1,38 @@
++from __future__ import annotations
++
++from pathlib import Path
++
++import pytest
++
++from bitroot import update_check
++from bitroot.update_check import available_update, is_newer
++
++
++def test_is_newer() -> None:
++    assert is_newer("0.2.0", "0.1.0")
++    assert is_newer("0.1.0", "0.1.0.dev0")
++    assert not is_newer("0.1.0", "0.1.0")
++    assert not is_newer("0.1.0", "0.2.0")
++    assert not is_newer("0.2.0rc1", "0.1.0")
++    assert not is_newer("garbage", "0.1.0")
++
++
++def test_available_update_uses_cache(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
++    monkeypatch.setenv("BITROOT_UPDATE_CHECK", "on")
++    calls = []
++
++    def fetch() -> str:
++        calls.append(1)
++        return "9.0.0"
++
++    monkeypatch.setattr(update_check, "_fetch_latest", fetch)
++    assert available_update(tmp_path, "0.1.0") == "9.0.0"
++    assert available_update(tmp_path, "0.1.0") == "9.0.0"
++    assert len(calls) == 1
++    assert available_update(tmp_path, "9.0.0") is None
++
++
++def test_disabled_makes_no_request(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
++    monkeypatch.setenv("BITROOT_UPDATE_CHECK", "off")
++    monkeypatch.setattr(update_check, "_fetch_latest", lambda: pytest.fail("network used"))
++    assert available_update(tmp_path, "0.1.0") is None

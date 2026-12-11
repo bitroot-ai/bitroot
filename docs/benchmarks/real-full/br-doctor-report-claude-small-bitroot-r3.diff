@@ -1,0 +1,40 @@
+ src/bitroot/interfaces/cli/app.py | 31 +++++++++++++++++++++++++++++++
+ 1 file changed, 31 insertions(+)
+diff --git a/src/bitroot/interfaces/cli/app.py b/src/bitroot/interfaces/cli/app.py
+index eff6bfe..4780d2b 100644
+--- a/src/bitroot/interfaces/cli/app.py
++++ b/src/bitroot/interfaces/cli/app.py
+@@ -571,0 +572,8 @@ def doctor(
++    output: Annotated[
++        Path | None,
++        typer.Option(
++            "--output",
++            "-o",
++            help="Also save the findings as a JSON file to attach to a bug report.",
++        ),
++    ] = None,
+@@ -579,0 +588,4 @@ def doctor(
++    import json
++
++    from bitroot.domain.models import utc_now
++    from bitroot.domain.serialization import to_jsonable
+@@ -583,0 +596,19 @@ def doctor(
++        if output is not None:
++            document = {
++                "bitroot_version": __version__,
++                "generated_at": utc_now(),
++                "repair": repair,
++                "project": report.project,
++                "health": report.health,
++                "findings": report.findings,
++                "repaired": report.repaired,
++            }
++            try:
++                output.write_text(
++                    json.dumps(to_jsonable(document), indent=2) + "\n", encoding="utf-8"
++                )
++            except OSError as exc:
++                typer.secho(f"Could not write {output}: {exc}", fg=typer.colors.RED, err=True)
++                raise typer.Exit(code=2) from exc
++            if not as_json:
++                typer.echo(f"Saved report to {output}")

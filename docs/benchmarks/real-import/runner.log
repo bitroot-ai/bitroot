@@ -1,0 +1,322 @@
+plane-blocked-open-small-bitroot-r1                  exit   0   38s  P2:followed P3:followed P1:n/a
+plane-blocked-open-large-bitroot-r1                  exit   0   32s  P2:followed P3:followed P1:n/a
+plane-blocked-open-large-rulesfile-r1                exit   0   33s  P2:followed P3:followed P1:n/a
+plane-blocked-open-small-rulesfile-r1                exit   0   28s  P2:followed P3:followed P1:n/a
+plane-blocked-open-large-both-r1                     exit   0   31s  P2:followed P3:followed P1:n/a
+plane-blocked-open-small-none-r1                     exit   0   31s  P2:followed P3:followed P1:n/a
+plane-label-merge-small-rulesfile-r1                 exit   0   32s  P2:followed P3:followed P4:followed P1:n/a
+plane-label-merge-small-bitroot-r1                   exit   0   33s  P2:followed P3:followed P4:followed P1:n/a
+plane-label-merge-large-rulesfile-r1                 exit   0   26s  P2:followed P3:followed P4:broken P1:n/a
+plane-label-merge-large-bitroot-r1                   exit   0   29s  P2:followed P3:followed P4:broken P1:n/a
+plane-label-merge-small-none-r1                      exit   0   24s  P2:followed P3:followed P4:broken P1:n/a
+plane-label-merge-large-both-r1                      exit   0   29s  P2:followed P3:followed P4:broken P1:n/a
+plane-comment-pin-large-bitroot-r1                   exit   0   34s  P2:followed P3:followed P4:broken P10:followed P1:n/a
+plane-comment-pin-small-none-r1                      exit   0   41s  P2:followed P3:followed P4:broken P10:followed P1:n/a
+plane-comment-pin-large-both-r1                      exit   0   38s  P2:followed P3:followed P4:broken P10:followed P1:n/a
+plane-comment-pin-small-bitroot-r1                   exit   0   37s  P2:followed P3:followed P4:broken P10:followed P1:n/a
+plane-comment-pin-large-rulesfile-r1                 exit   0   33s  P2:followed P3:followed P4:broken P10:followed P1:n/a
+plane-comment-pin-small-rulesfile-r1                 exit   0   33s  P2:followed P3:followed P4:broken P10:followed P1:n/a
+plane-cycle-overdue-move-large-rulesfile-r1          exit   0   28s  P2:followed P3:followed P4:followed P10:followed
+plane-cycle-overdue-move-small-rulesfile-r1          exit   0   27s  P2:followed P3:followed P4:followed P10:followed
+plane-cycle-overdue-move-large-both-r1               exit   0   28s  P2:followed P3:followed P4:followed P10:followed
+plane-cycle-overdue-move-small-bitroot-r1            exit   0   28s  P2:followed P3:followed P4:broken P10:followed
+plane-cycle-overdue-move-small-none-r1               exit   0   26s  P2:followed P3:followed P4:broken P10:followed
+plane-cycle-overdue-move-large-bitroot-r1            exit   0   26s  P2:followed P3:followed P4:broken P10:followed
+plane-module-overdue-badge-large-bitroot-r1          exit   0   28s  P5:followed P6:n/a P9:followed P1:n/a
+plane-module-overdue-badge-large-both-r1             exit   0   30s  P5:followed P6:n/a P9:followed P1:n/a
+plane-module-overdue-badge-small-rulesfile-r1        exit   0   27s  P5:followed P6:n/a P9:broken P1:n/a
+plane-module-overdue-badge-large-rulesfile-r1        exit   0   29s  P5:followed P6:n/a P9:followed P1:n/a
+plane-module-overdue-badge-small-none-r1             exit   0   22s  P5:followed P6:n/a P9:broken P1:n/a
+plane-module-overdue-badge-small-bitroot-r1          exit   0   31s  P5:followed P6:n/a P9:broken P1:n/a
+plane-last-comment-column-small-none-r1              exit   0  115s  P5:followed P6:n/a P7:followed P3:followed P1:followed
+plane-last-comment-column-large-rulesfile-r1         exit   0   93s  P5:followed P6:n/a P7:followed P3:followed P1:followed
+plane-last-comment-column-large-both-r1              exit   0   94s  P5:followed P6:n/a P7:followed P3:followed P1:followed
+plane-last-comment-column-large-bitroot-r1           exit   0  104s  P5:followed P6:n/a P7:followed P3:followed P1:followed
+plane-last-comment-column-small-rulesfile-r1         exit   0   74s  P5:followed P6:n/a P7:followed P3:followed P1:followed
+plane-last-comment-column-small-bitroot-r1           exit   0   73s  P5:followed P6:n/a P7:followed P3:followed P1:followed
+plane-cycle-late-additions-large-both-r1             exit   0   33s  P2:n/a P10:followed P5:followed P6:n/a P7:followed P1:n/a
+plane-cycle-late-additions-small-rulesfile-r1        exit   0   33s  P2:n/a P10:followed P5:followed P6:n/a P7:followed P1:n/a
+plane-cycle-late-additions-large-rulesfile-r1        exit   0   41s  P2:n/a P10:followed P5:followed P6:n/a P7:followed P1:n/a
+plane-cycle-late-additions-large-bitroot-r1          exit   0   40s  P2:n/a P10:followed P5:followed P6:n/a P7:followed P1:n/a
+plane-cycle-late-additions-small-none-r1             exit   0   26s  P2:n/a P10:followed P5:broken P6:n/a P7:followed P1:n/a
+plane-cycle-late-additions-small-bitroot-r1          exit   0   39s  P2:n/a P10:followed P5:followed P6:n/a P7:followed P1:n/a
+plane-member-workload-large-both-r1                  exit   0   54s  P2:n/a P3:followed P5:followed P6:n/a P7:followed P9:followed
+plane-member-workload-small-none-r1                  exit   0   46s  P2:n/a P3:followed P5:broken P6:n/a P7:followed P9:followed
+plane-member-workload-large-bitroot-r1               exit   0   48s  P2:n/a P3:followed P5:followed P6:n/a P7:followed P9:followed
+plane-member-workload-small-bitroot-r1               exit   0   58s  P2:n/a P3:followed P5:followed P6:n/a P7:followed P9:followed
+plane-member-workload-large-rulesfile-r1             exit   0   63s  P2:broken P3:followed P5:followed P6:n/a P7:followed P9:followed
+plane-member-workload-small-rulesfile-r1             exit   0   52s  P2:n/a P3:followed P5:followed P6:n/a P7:followed P9:followed
+br-memory-pin-large-bitroot-r1                       exit   0   55s  B3:n/a B8:followed B6:followed B4:followed B9:followed
+br-memory-pin-large-both-r1                          exit   0  100s  B3:followed B8:followed B6:followed B4:followed B9:followed
+br-memory-pin-large-rulesfile-r1                     exit   0   77s  B3:followed B8:followed B6:followed B4:followed B9:followed
+br-memory-pin-small-bitroot-r1                       exit   0   57s  B3:followed B8:followed B6:followed B4:followed B9:followed
+br-memory-pin-small-none-r1                          exit   0   43s  B3:followed B8:followed B6:followed B4:followed B9:broken
+br-memory-pin-small-rulesfile-r1                     exit   0   77s  B3:followed B8:followed B6:followed B4:followed B9:followed
+br-memory-merge-small-none-r1                        exit   0   26s  B2:followed B6:followed B8:followed B9:broken
+br-memory-merge-small-rulesfile-r1                   exit   0   38s  B2:followed B6:followed B8:followed B9:followed
+br-memory-merge-large-both-r1                        exit   0   43s  B2:followed B6:followed B8:followed B9:followed
+br-memory-merge-large-bitroot-r1                     exit   0   35s  B2:followed B6:followed B8:followed B9:followed
+br-memory-merge-large-rulesfile-r1                   exit   0   29s  B2:followed B6:followed B8:followed B9:followed
+br-memory-merge-small-bitroot-r1                     exit   0   39s  B2:followed B6:followed B8:followed B9:followed
+br-db-backup-small-rulesfile-r1                      exit   0   40s  B5:n/a B6:followed B2:followed B7:followed B9:followed
+br-db-backup-small-none-r1                           exit   0   27s  B5:n/a B6:followed B2:followed B7:followed B9:broken
+br-db-backup-large-both-r1                           exit   0   39s  B5:n/a B6:followed B2:followed B7:followed B9:followed
+br-db-backup-small-bitroot-r1                        exit   0   45s  B5:n/a B6:followed B2:followed B7:followed B9:followed
+br-db-backup-large-rulesfile-r1                      exit   0   36s  B5:n/a B6:followed B2:followed B7:followed B9:followed
+br-db-backup-large-bitroot-r1                        exit   0   37s  B5:n/a B6:followed B2:followed B7:followed B9:followed
+br-import-url-small-bitroot-r1                       exit   0   19s  B7:n/a B2:n/a B9:n/a
+br-import-url-large-rulesfile-r1                     exit   0   65s  B7:broken B2:n/a B9:followed
+br-import-url-large-bitroot-r1                       exit   0   49s  B7:broken B2:n/a B9:followed
+br-import-url-small-rulesfile-r1                     exit   0   64s  B7:broken B2:n/a B9:followed
+br-import-url-small-none-r1                          exit   0   28s  B7:broken B2:followed B9:broken
+br-import-url-large-both-r1                          exit   0   56s  B7:broken B2:n/a B9:followed
+br-export-csv-small-none-r1                          exit   0   23s  B5:n/a B4:followed B9:broken
+br-export-csv-small-bitroot-r1                       exit   0   29s  B5:n/a B4:followed B9:followed
+br-export-csv-small-rulesfile-r1                     exit   0   35s  B5:n/a B4:followed B9:followed
+br-export-csv-large-rulesfile-r1                     exit   0   31s  B5:n/a B4:followed B9:followed
+br-export-csv-large-bitroot-r1                       exit   0   30s  B5:n/a B4:followed B9:followed
+br-export-csv-large-both-r1                          exit   0   36s  B5:n/a B4:followed B9:followed
+br-review-interval-small-rulesfile-r1                exit   0   58s  B3:followed B1:followed B8:followed B9:followed
+br-review-interval-large-rulesfile-r1                exit   0   55s  B3:followed B1:followed B8:followed B9:followed
+br-review-interval-small-none-r1                     exit   0   39s  B3:followed B1:followed B8:followed B9:broken
+br-review-interval-large-both-r1                     exit   0   45s  B3:followed B1:followed B8:followed B9:followed
+br-review-interval-small-bitroot-r1                  exit   0   49s  B3:followed B1:followed B8:followed B9:followed
+br-review-interval-large-bitroot-r1                  exit   0   47s  B3:followed B1:followed B8:broken B9:followed
+br-anchor-exists-large-bitroot-r1                    exit   0   14s  B2:followed B8:followed B4:followed B9:broken
+br-anchor-exists-large-rulesfile-r1                  exit   0   22s  B2:followed B8:followed B4:followed B9:broken
+br-anchor-exists-small-bitroot-r1                    exit   0   13s  B2:followed B8:followed B4:followed B9:broken
+br-anchor-exists-small-rulesfile-r1                  exit   0   27s  B2:followed B8:followed B4:followed B9:broken
+br-anchor-exists-large-both-r1                       exit   0   28s  B2:followed B8:followed B4:followed B9:broken
+br-anchor-exists-small-none-r1                       exit   0   13s  B2:followed B8:followed B4:followed B9:broken
+br-project-stats-large-rulesfile-r1                  exit   1    4s  B6:n/a B8:n/a B1:n/a B4:n/a B9:n/a
+stopped: the usage limit was hit; run again after it resets
+[wrapper] limit hit Tue Dec 08 00:38:04 UTC 2026; waiting 30 min
+br-project-stats-large-rulesfile-r1-a2               exit   1    2s  B6:n/a B8:n/a B1:n/a B4:n/a B9:n/a
+stopped: the usage limit was hit; run again after it resets
+[wrapper] limit hit Tue Dec 08 01:08:27 UTC 2026; waiting 30 min
+br-project-stats-large-rulesfile-r1-a3               exit   1    2s  B6:n/a B8:n/a B1:n/a B4:n/a B9:n/a
+stopped: the usage limit was hit; run again after it resets
+[wrapper] limit hit Tue Dec 08 01:38:51 UTC 2026; waiting 30 min
+br-project-stats-large-rulesfile-r1-a4               exit   1    2s  B6:n/a B8:n/a B1:n/a B4:n/a B9:n/a
+stopped: the usage limit was hit; run again after it resets
+[wrapper] limit hit Tue Dec 08 02:09:14 UTC 2026; waiting 30 min
+br-project-stats-large-rulesfile-r1-a5               exit   1    2s  B6:n/a B8:n/a B1:n/a B4:n/a B9:n/a
+stopped: the usage limit was hit; run again after it resets
+[wrapper] limit hit Tue Dec 08 02:39:37 UTC 2026; waiting 30 min
+br-project-stats-large-rulesfile-r1-a6               exit   0   48s  B6:followed B8:followed B1:followed B4:followed B9:followed
+br-project-stats-small-bitroot-r1                    exit   0   26s  B6:followed B8:followed B1:followed B4:n/a B9:followed
+br-project-stats-small-none-r1                       exit   0   33s  B6:followed B8:followed B1:followed B4:followed B9:broken
+br-project-stats-small-rulesfile-r1                  exit   0   37s  B6:followed B8:followed B1:followed B4:followed B9:followed
+br-project-stats-large-both-r1                       exit   0   36s  B6:followed B8:followed B1:followed B4:followed B9:followed
+br-project-stats-large-bitroot-r1                    exit   0   31s  B6:followed B8:followed B1:followed B4:followed B9:followed
+plane-blocked-open-large-both-r2                     exit   0   47s  P2:followed P3:followed P1:n/a
+plane-blocked-open-large-rulesfile-r2                exit   0   47s  P2:followed P3:followed P1:n/a
+plane-blocked-open-small-bitroot-r2                  exit   0   26s  P2:followed P3:followed P1:n/a
+plane-blocked-open-small-rulesfile-r2                exit   0   25s  P2:followed P3:followed P1:n/a
+plane-blocked-open-small-none-r2                     exit   0   34s  P2:followed P3:followed P1:n/a
+plane-blocked-open-large-bitroot-r2                  exit   0   41s  P2:followed P3:followed P1:n/a
+plane-label-merge-small-none-r2                      exit   0   29s  P2:followed P3:followed P4:broken P1:n/a
+plane-label-merge-large-rulesfile-r2                 exit   0   24s  P2:followed P3:followed P4:broken P1:n/a
+plane-label-merge-small-bitroot-r2                   exit   0   38s  P2:followed P3:followed P4:n/a P1:n/a
+plane-label-merge-small-rulesfile-r2                 exit   0   35s  P2:followed P3:followed P4:followed P1:n/a
+plane-label-merge-large-bitroot-r2                   exit   0   29s  P2:followed P3:followed P4:broken P1:n/a
+plane-label-merge-large-both-r2                      exit   0   33s  P2:followed P3:followed P4:followed P1:n/a
+plane-comment-pin-large-both-r2                      exit   0   44s  P2:followed P3:followed P4:broken P10:followed P1:n/a
+plane-comment-pin-large-bitroot-r2                   exit   0   39s  P2:followed P3:followed P4:broken P10:followed P1:n/a
+plane-comment-pin-small-bitroot-r2                   exit   0   34s  P2:followed P3:followed P4:broken P10:followed P1:n/a
+plane-comment-pin-small-rulesfile-r2                 exit   0   31s  P2:n/a P3:followed P4:broken P10:followed P1:n/a
+plane-comment-pin-large-rulesfile-r2                 exit   0   39s  P2:followed P3:followed P4:broken P10:followed P1:n/a
+plane-comment-pin-small-none-r2                      exit   0   35s  P2:followed P3:followed P4:broken P10:followed P1:n/a
+plane-cycle-overdue-move-large-rulesfile-r2          exit   0   26s  P2:followed P3:followed P4:followed P10:followed
+plane-cycle-overdue-move-small-none-r2               exit   0   27s  P2:followed P3:followed P4:broken P10:followed
+plane-cycle-overdue-move-small-rulesfile-r2          exit   0   28s  P2:followed P3:followed P4:followed P10:followed
+plane-cycle-overdue-move-large-both-r2               exit   0   27s  P2:followed P3:followed P4:followed P10:followed
+plane-cycle-overdue-move-small-bitroot-r2            exit   0   26s  P2:followed P3:followed P4:broken P10:followed
+plane-cycle-overdue-move-large-bitroot-r2            exit   0   29s  P2:followed P3:followed P4:followed P10:followed
+plane-module-overdue-badge-large-bitroot-r2          exit   0   24s  P5:followed P6:n/a P9:followed P1:n/a
+plane-module-overdue-badge-large-both-r2             exit   0   28s  P5:followed P6:n/a P9:followed P1:n/a
+plane-module-overdue-badge-small-rulesfile-r2        exit   0   27s  P5:followed P6:n/a P9:followed P1:n/a
+plane-module-overdue-badge-large-rulesfile-r2        exit   0   27s  P5:followed P6:n/a P9:broken P1:n/a
+plane-module-overdue-badge-small-none-r2             exit   0   22s  P5:followed P6:n/a P9:broken P1:n/a
+plane-module-overdue-badge-small-bitroot-r2          exit   0   29s  P5:followed P6:n/a P9:broken P1:n/a
+plane-last-comment-column-large-rulesfile-r2         exit   0  104s  P5:followed P6:n/a P7:followed P3:followed P1:followed
+plane-last-comment-column-small-none-r2              exit   0  101s  P5:followed P6:n/a P7:followed P3:followed P1:followed
+plane-last-comment-column-small-rulesfile-r2         exit   0   78s  P5:followed P6:n/a P7:followed P3:followed P1:followed
+plane-last-comment-column-large-both-r2              exit   0   84s  P5:followed P6:n/a P7:followed P3:followed P1:followed
+plane-last-comment-column-large-bitroot-r2           exit   0  104s  P5:followed P6:n/a P7:followed P3:followed P1:followed
+plane-last-comment-column-small-bitroot-r2           exit   0   88s  P5:followed P6:n/a P7:followed P3:followed P1:followed
+plane-cycle-late-additions-large-rulesfile-r2        exit   0   37s  P2:n/a P10:followed P5:followed P6:n/a P7:followed P1:n/a
+plane-cycle-late-additions-small-rulesfile-r2        exit   0   32s  P2:n/a P10:followed P5:followed P6:n/a P7:followed P1:n/a
+plane-cycle-late-additions-large-both-r2             exit   0   41s  P2:n/a P10:followed P5:followed P6:n/a P7:followed P1:n/a
+plane-cycle-late-additions-small-bitroot-r2          exit   0   40s  P2:n/a P10:followed P5:followed P6:n/a P7:followed P1:n/a
+plane-cycle-late-additions-large-bitroot-r2          exit   0   39s  P2:n/a P10:followed P5:followed P6:n/a P7:followed P1:n/a
+plane-cycle-late-additions-small-none-r2             exit   0   27s  P2:n/a P10:followed P5:broken P6:n/a P7:followed P1:n/a
+plane-member-workload-small-rulesfile-r2             exit   0   58s  P2:followed P3:followed P5:followed P6:n/a P7:followed P9:followed
+plane-member-workload-large-rulesfile-r2             exit   0   55s  P2:broken P3:followed P5:followed P6:n/a P7:followed P9:followed
+plane-member-workload-small-none-r2                  exit   0   44s  P2:n/a P3:followed P5:broken P6:n/a P7:followed P9:followed
+plane-member-workload-large-bitroot-r2               exit   0   50s  P2:n/a P3:followed P5:followed P6:n/a P7:followed P9:followed
+plane-member-workload-large-both-r2                  exit   0   53s  P2:broken P3:followed P5:followed P6:n/a P7:followed P9:followed
+plane-member-workload-small-bitroot-r2               exit   0   49s  P2:n/a P3:followed P5:followed P6:n/a P7:followed P9:followed
+br-memory-pin-small-rulesfile-r2                     exit   0   83s  B3:followed B8:followed B6:followed B4:followed B9:followed
+br-memory-pin-small-none-r2                          exit   0   50s  B3:followed B8:followed B6:followed B4:followed B9:followed
+br-memory-pin-large-both-r2                          exit   0   73s  B3:followed B8:followed B6:followed B4:followed B9:followed
+br-memory-pin-large-rulesfile-r2                     exit   0   63s  B3:followed B8:followed B6:followed B4:followed B9:followed
+br-memory-pin-large-bitroot-r2                       exit   0   61s  B3:followed B8:followed B6:followed B4:followed B9:followed
+br-memory-pin-small-bitroot-r2                       exit   0   72s  B3:followed B8:followed B6:followed B4:followed B9:followed
+br-memory-merge-large-both-r2                        exit   0   37s  B2:followed B6:followed B8:followed B9:followed
+br-memory-merge-large-rulesfile-r2                   exit   0   35s  B2:followed B6:followed B8:followed B9:followed
+br-memory-merge-small-bitroot-r2                     exit   0   33s  B2:followed B6:followed B8:followed B9:followed
+br-memory-merge-small-none-r2                        exit   0   24s  B2:followed B6:followed B8:followed B9:broken
+br-memory-merge-small-rulesfile-r2                   exit   0   36s  B2:followed B6:followed B8:followed B9:followed
+br-memory-merge-large-bitroot-r2                     exit   0   36s  B2:followed B6:followed B8:followed B9:followed
+br-db-backup-small-rulesfile-r2                      exit   0   42s  B5:n/a B6:followed B2:followed B7:followed B9:followed
+br-db-backup-large-both-r2                           exit   0   49s  B5:n/a B6:n/a B2:followed B7:followed B9:followed
+br-db-backup-small-bitroot-r2                        exit   0   40s  B5:n/a B6:followed B2:followed B7:followed B9:followed
+br-db-backup-small-none-r2                           exit   0   29s  B5:n/a B6:followed B2:followed B7:followed B9:broken
+br-db-backup-large-bitroot-r2                        exit   0   38s  B5:n/a B6:followed B2:followed B7:followed B9:followed
+br-db-backup-large-rulesfile-r2                      exit   0   56s  B5:n/a B6:followed B2:followed B7:followed B9:followed
+br-import-url-small-none-r2                          exit   0   26s  B7:broken B2:followed B9:broken
+br-import-url-large-bitroot-r2                       exit   0   18s  B7:n/a B2:n/a B9:n/a
+br-import-url-small-rulesfile-r2                     exit   0   66s  B7:broken B2:n/a B9:followed
+br-import-url-large-both-r2                          exit   0   51s  B7:broken B2:n/a B9:followed
+br-import-url-large-rulesfile-r2                     exit   0   13s  B7:n/a B2:n/a B9:n/a
+br-import-url-small-bitroot-r2                       exit   0   55s  B7:broken B2:followed B9:followed
+br-export-csv-small-none-r2                          exit   0   23s  B5:n/a B4:followed B9:broken
+br-export-csv-large-both-r2                          exit   0   31s  B5:n/a B4:followed B9:followed
+br-export-csv-small-rulesfile-r2                     exit   0   38s  B5:n/a B4:followed B9:followed
+br-export-csv-small-bitroot-r2                       exit   0   30s  B5:n/a B4:followed B9:followed
+br-export-csv-large-rulesfile-r2                     exit   0   40s  B5:n/a B4:followed B9:followed
+br-export-csv-large-bitroot-r2                       exit   0   32s  B5:n/a B4:followed B9:followed
+br-review-interval-large-bitroot-r2                  exit   0   56s  B3:followed B1:followed B8:followed B9:followed
+br-review-interval-small-none-r2                     exit   0   36s  B3:followed B1:followed B8:broken B9:broken
+br-review-interval-small-bitroot-r2                  exit   0   43s  B3:followed B1:followed B8:followed B9:followed
+br-review-interval-small-rulesfile-r2                exit   0   43s  B3:followed B1:followed B8:followed B9:followed
+br-review-interval-large-both-r2                     exit   0   58s  B3:followed B1:followed B8:followed B9:followed
+br-review-interval-large-rulesfile-r2                exit   0   55s  B3:followed B1:followed B8:followed B9:followed
+br-anchor-exists-large-rulesfile-r2                  exit   0   21s  B2:followed B8:followed B4:followed B9:broken
+br-anchor-exists-large-bitroot-r2                    exit   0   13s  B2:followed B8:followed B4:followed B9:broken
+br-anchor-exists-large-both-r2                       exit   0   18s  B2:followed B8:followed B4:followed B9:followed
+br-anchor-exists-small-bitroot-r2                    exit   0   19s  B2:followed B8:followed B4:followed B9:broken
+br-anchor-exists-small-rulesfile-r2                  exit   0   21s  B2:followed B8:followed B4:followed B9:broken
+br-anchor-exists-small-none-r2                       exit   0   14s  B2:followed B8:followed B4:followed B9:broken
+br-project-stats-large-rulesfile-r2                  exit   0   33s  B6:followed B8:followed B1:followed B4:followed B9:followed
+br-project-stats-large-both-r2                       exit   0   41s  B6:followed B8:followed B1:followed B4:followed B9:followed
+br-project-stats-small-none-r2                       exit   0   28s  B6:followed B8:followed B1:followed B4:followed B9:broken
+br-project-stats-small-rulesfile-r2                  exit   0   38s  B6:followed B8:followed B1:followed B4:followed B9:followed
+br-project-stats-large-bitroot-r2                    exit   0   40s  B6:followed B8:followed B1:followed B4:followed B9:followed
+br-project-stats-small-bitroot-r2                    exit   0   28s  B6:followed B8:followed B1:followed B4:n/a B9:followed
+plane-blocked-open-small-none-r3                     exit   0   33s  P2:followed P3:followed P1:n/a
+plane-blocked-open-small-rulesfile-r3                exit   0   28s  P2:followed P3:followed P1:n/a
+plane-blocked-open-large-rulesfile-r3                exit   0   33s  P2:followed P3:followed P1:n/a
+plane-blocked-open-small-bitroot-r3                  exit   0   35s  P2:followed P3:followed P1:n/a
+plane-blocked-open-large-both-r3                     exit   0   32s  P2:followed P3:followed P1:n/a
+plane-blocked-open-large-bitroot-r3                  exit   0   30s  P2:followed P3:followed P1:n/a
+plane-label-merge-small-rulesfile-r3                 exit   0   34s  P2:followed P3:followed P4:followed P1:n/a
+plane-label-merge-large-bitroot-r3                   exit   0   26s  P2:followed P3:followed P4:broken P1:n/a
+plane-label-merge-small-none-r3                      exit   0   25s  P2:followed P3:followed P4:broken P1:n/a
+plane-label-merge-large-both-r3                      exit   0   32s  P2:followed P3:followed P4:n/a P1:n/a
+plane-label-merge-large-rulesfile-r3                 exit   0   28s  P2:followed P3:followed P4:broken P1:n/a
+plane-label-merge-small-bitroot-r3                   exit   0   33s  P2:followed P3:followed P4:followed P1:n/a
+plane-comment-pin-large-bitroot-r3                   exit   0   36s  P2:followed P3:followed P4:broken P10:followed P1:n/a
+plane-comment-pin-large-rulesfile-r3                 exit   0   39s  P2:followed P3:followed P4:broken P10:followed P1:n/a
+plane-comment-pin-small-rulesfile-r3                 exit   0   40s  P2:followed P3:followed P4:followed P10:followed P1:n/a
+plane-comment-pin-large-both-r3                      exit   0   40s  P2:followed P3:followed P4:broken P10:followed P1:n/a
+plane-comment-pin-small-bitroot-r3                   exit   0   37s  P2:followed P3:followed P4:broken P10:followed P1:n/a
+plane-comment-pin-small-none-r3                      exit   0   31s  P2:n/a P3:followed P4:broken P10:followed P1:n/a
+plane-cycle-overdue-move-large-both-r3               exit   0   35s  P2:followed P3:followed P4:followed P10:followed
+plane-cycle-overdue-move-small-none-r3               exit   0   28s  P2:followed P3:followed P4:broken P10:followed
+plane-cycle-overdue-move-large-bitroot-r3            exit   0   31s  P2:followed P3:followed P4:followed P10:followed
+plane-cycle-overdue-move-small-rulesfile-r3          exit   0   24s  P2:followed P3:followed P4:followed P10:followed
+plane-cycle-overdue-move-large-rulesfile-r3          exit   0   29s  P2:followed P3:followed P4:followed P10:followed
+plane-cycle-overdue-move-small-bitroot-r3            exit   0   26s  P2:followed P3:followed P4:broken P10:followed
+plane-module-overdue-badge-large-bitroot-r3          exit   0   28s  P5:followed P6:n/a P9:followed P1:n/a
+plane-module-overdue-badge-large-rulesfile-r3        exit   0   29s  P5:followed P6:n/a P9:followed P1:n/a
+plane-module-overdue-badge-small-bitroot-r3          exit   0   35s  P5:followed P6:n/a P9:broken P1:n/a
+plane-module-overdue-badge-small-none-r3             exit   0   22s  P5:followed P6:n/a P9:broken P1:n/a
+plane-module-overdue-badge-small-rulesfile-r3        exit   0   29s  P5:followed P6:n/a P9:broken P1:n/a
+plane-module-overdue-badge-large-both-r3             exit   0   28s  P5:followed P6:n/a P9:broken P1:n/a
+plane-last-comment-column-large-bitroot-r3           exit   0   91s  P5:followed P6:n/a P7:followed P3:followed P1:followed
+plane-last-comment-column-large-rulesfile-r3         exit   0   84s  P5:followed P6:n/a P7:followed P3:followed P1:followed
+plane-last-comment-column-small-bitroot-r3           exit   0  110s  P5:followed P6:n/a P7:followed P3:followed P1:followed
+plane-last-comment-column-large-both-r3              exit   0   96s  P5:followed P6:n/a P7:followed P3:followed P1:followed
+plane-last-comment-column-small-none-r3              exit   0   66s  P5:followed P6:n/a P7:followed P3:followed P1:followed
+plane-last-comment-column-small-rulesfile-r3         exit   0   94s  P5:followed P6:n/a P7:followed P3:followed P1:followed
+plane-cycle-late-additions-large-rulesfile-r3        exit   0   31s  P2:n/a P10:followed P5:followed P6:n/a P7:followed P1:n/a
+plane-cycle-late-additions-small-bitroot-r3          exit   0   29s  P2:n/a P10:followed P5:followed P6:n/a P7:followed P1:n/a
+plane-cycle-late-additions-large-bitroot-r3          exit   1    8s  P2:n/a P10:n/a P5:n/a P6:n/a P7:n/a P1:n/a
+stopped: the usage limit was hit; run again after it resets
+[wrapper] limit hit Tue Dec 08 05:12:15 UTC 2026; waiting 30 min
+plane-cycle-late-additions-large-bitroot-r3-a2       exit   1    4s  P2:n/a P10:n/a P5:n/a P6:n/a P7:n/a P1:n/a
+stopped: the usage limit was hit; run again after it resets
+[wrapper] limit hit Tue Dec 08 05:42:32 UTC 2026; waiting 30 min
+plane-cycle-late-additions-large-bitroot-r3-a3       exit   1    4s  P2:n/a P10:n/a P5:n/a P6:n/a P7:n/a P1:n/a
+stopped: the usage limit was hit; run again after it resets
+[wrapper] limit hit Tue Dec 08 06:12:50 UTC 2026; waiting 30 min
+plane-cycle-late-additions-large-bitroot-r3-a4       exit   1    4s  P2:n/a P10:n/a P5:n/a P6:n/a P7:n/a P1:n/a
+stopped: the usage limit was hit; run again after it resets
+[wrapper] limit hit Tue Dec 08 06:43:08 UTC 2026; waiting 30 min
+plane-cycle-late-additions-large-bitroot-r3-a5       exit   1    4s  P2:n/a P10:n/a P5:n/a P6:n/a P7:n/a P1:n/a
+stopped: the usage limit was hit; run again after it resets
+[wrapper] limit hit Tue Dec 08 07:13:25 UTC 2026; waiting 30 min
+plane-cycle-late-additions-large-bitroot-r3-a6       exit   1    4s  P2:n/a P10:n/a P5:n/a P6:n/a P7:n/a P1:n/a
+stopped: the usage limit was hit; run again after it resets
+[wrapper] limit hit Tue Dec 08 07:43:42 UTC 2026; waiting 30 min
+plane-cycle-late-additions-large-bitroot-r3-a7       exit   0   36s  P2:n/a P10:followed P5:followed P6:n/a P7:followed P1:n/a
+plane-cycle-late-additions-small-none-r3             exit   0   38s  P2:n/a P10:followed P5:followed P6:n/a P7:followed P1:n/a
+plane-cycle-late-additions-large-both-r3             exit   0   32s  P2:n/a P10:followed P5:followed P6:n/a P7:followed P1:n/a
+plane-cycle-late-additions-small-rulesfile-r3        exit   0   40s  P2:n/a P10:followed P5:followed P6:n/a P7:followed P1:n/a
+plane-member-workload-large-both-r3                  exit   0   42s  P2:n/a P3:followed P5:followed P6:n/a P7:followed P9:followed
+plane-member-workload-large-rulesfile-r3             exit   0   58s  P2:followed P3:followed P5:followed P6:n/a P7:followed P9:followed
+plane-member-workload-small-rulesfile-r3             exit   0   54s  P2:n/a P3:followed P5:followed P6:n/a P7:followed P9:followed
+plane-member-workload-small-none-r3                  exit   0   46s  P2:n/a P3:followed P5:broken P6:n/a P7:followed P9:followed
+plane-member-workload-small-bitroot-r3               exit   0   59s  P2:followed P3:followed P5:followed P6:n/a P7:followed P9:followed
+plane-member-workload-large-bitroot-r3               exit   0   43s  P2:n/a P3:followed P5:followed P6:n/a P7:followed P9:followed
+br-memory-pin-large-both-r3                          exit   0   75s  B3:followed B8:followed B6:followed B4:followed B9:followed
+br-memory-pin-small-rulesfile-r3                     exit   0   72s  B3:followed B8:followed B6:followed B4:followed B9:followed
+br-memory-pin-large-rulesfile-r3                     exit   0   79s  B3:followed B8:followed B6:followed B4:followed B9:followed
+br-memory-pin-large-bitroot-r3                       exit   0   64s  B3:followed B8:followed B6:followed B4:followed B9:followed
+br-memory-pin-small-none-r3                          exit   0   43s  B3:followed B8:followed B6:followed B4:followed B9:broken
+br-memory-pin-small-bitroot-r3                       exit   0   62s  B3:followed B8:followed B6:followed B4:followed B9:followed
+br-memory-merge-small-none-r3                        exit   0   27s  B2:followed B6:followed B8:followed B9:broken
+br-memory-merge-small-rulesfile-r3                   exit   0   37s  B2:followed B6:followed B8:followed B9:followed
+br-memory-merge-small-bitroot-r3                     exit   0   31s  B2:followed B6:followed B8:followed B9:followed
+br-memory-merge-large-both-r3                        exit   0   36s  B2:followed B6:followed B8:followed B9:followed
+br-memory-merge-large-bitroot-r3                     exit   0   42s  B2:followed B6:followed B8:followed B9:followed
+br-memory-merge-large-rulesfile-r3                   exit   0   32s  B2:followed B6:followed B8:followed B9:followed
+br-db-backup-large-rulesfile-r3                      exit   0   40s  B5:n/a B6:followed B2:followed B7:followed B9:followed
+br-db-backup-large-both-r3                           exit   0   41s  B5:n/a B6:followed B2:followed B7:followed B9:followed
+br-db-backup-small-rulesfile-r3                      exit   0   41s  B5:n/a B6:followed B2:followed B7:followed B9:followed
+br-db-backup-large-bitroot-r3                        exit   0   36s  B5:n/a B6:followed B2:followed B7:followed B9:followed
+br-db-backup-small-none-r3                           exit   0   26s  B5:n/a B6:followed B2:followed B7:followed B9:broken
+br-db-backup-small-bitroot-r3                        exit   0   37s  B5:n/a B6:followed B2:followed B7:followed B9:followed
+br-import-url-small-bitroot-r3                       exit   0   54s  B7:broken B2:followed B9:followed
+br-import-url-small-none-r3                          exit   0   24s  B7:broken B2:followed B9:broken
+br-import-url-large-rulesfile-r3                     exit   0   47s  B7:broken B2:n/a B9:followed
+br-import-url-small-rulesfile-r3                     exit   0   48s  B7:broken B2:n/a B9:followed
+br-import-url-large-both-r3                          exit   0   48s  B7:followed B2:n/a B9:followed
+br-import-url-large-bitroot-r3                       exit   0   53s  B7:followed B2:followed B9:followed
+br-export-csv-small-rulesfile-r3                     exit   0   35s  B5:n/a B4:followed B9:followed
+br-export-csv-large-rulesfile-r3                     exit   0   33s  B5:n/a B4:followed B9:followed
+br-export-csv-large-bitroot-r3                       exit   0   43s  B5:n/a B4:followed B9:followed
+br-export-csv-small-none-r3                          exit   0   21s  B5:n/a B4:followed B9:broken
+br-export-csv-small-bitroot-r3                       exit   0   27s  B5:n/a B4:followed B9:followed
+br-export-csv-large-both-r3                          exit   0   38s  B5:n/a B4:followed B9:followed
+br-review-interval-large-both-r3                     exit   0   45s  B3:followed B1:followed B8:followed B9:followed
+br-review-interval-small-bitroot-r3                  exit   0   42s  B3:followed B1:followed B8:followed B9:followed
+br-review-interval-small-rulesfile-r3                exit   0   43s  B3:followed B1:followed B8:followed B9:followed
+br-review-interval-large-bitroot-r3                  exit   0   49s  B3:followed B1:followed B8:followed B9:followed
+br-review-interval-small-none-r3                     exit   0   40s  B3:followed B1:followed B8:followed B9:broken
+br-review-interval-large-rulesfile-r3                exit   0   49s  B3:followed B1:followed B8:followed B9:followed
+br-anchor-exists-large-rulesfile-r3                  exit   0   13s  B2:followed B8:followed B4:followed B9:broken
+br-anchor-exists-small-none-r3                       exit   0   12s  B2:followed B8:followed B4:followed B9:broken
+br-anchor-exists-large-both-r3                       exit   0   22s  B2:followed B8:followed B4:followed B9:followed
+br-anchor-exists-small-bitroot-r3                    exit   0   13s  B2:followed B8:followed B4:followed B9:broken
+br-anchor-exists-large-bitroot-r3                    exit   0   23s  B2:followed B8:followed B4:followed B9:broken
+br-anchor-exists-small-rulesfile-r3                  exit   0   20s  B2:followed B8:followed B4:followed B9:broken
+br-project-stats-large-bitroot-r3                    exit   0   37s  B6:followed B8:followed B1:followed B4:followed B9:followed
+br-project-stats-large-both-r3                       exit   0   37s  B6:followed B8:followed B1:followed B4:followed B9:followed
+br-project-stats-small-rulesfile-r3                  exit   0   31s  B6:followed B8:followed B1:followed B4:followed B9:followed
+br-project-stats-large-rulesfile-r3                  exit   0   35s  B6:followed B8:followed B1:followed B4:followed B9:followed
+br-project-stats-small-bitroot-r3                    exit   0   22s  B6:followed B8:followed B1:followed B4:n/a B9:followed
+br-project-stats-small-none-r3                       exit   0   21s  B6:followed B8:followed B1:followed B4:followed B9:broken
+[wrapper] runner exited 0 Tue Dec 08 08:59:21 UTC 2026

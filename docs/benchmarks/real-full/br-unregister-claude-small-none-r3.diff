@@ -1,0 +1,92 @@
+ src/bitroot/interfaces/cli/app.py | 29 +++++++++++++++++++++++++++++
+ src/bitroot/services/projects.py  |  7 +++++++
+ src/bitroot/storage/projects.py   | 14 ++++++++++++++
+ tests/test_project_service.py     | 16 ++++++++++++++++
+ 4 files changed, 66 insertions(+)
+diff --git a/src/bitroot/interfaces/cli/app.py b/src/bitroot/interfaces/cli/app.py
+index eff6bfe..8814c29 100644
+--- a/src/bitroot/interfaces/cli/app.py
++++ b/src/bitroot/interfaces/cli/app.py
+@@ -86,0 +87,29 @@ def init(
++@app.command()
++def unregister(
++    path: PathArgument = Path("."),
++    yes: Annotated[bool, typer.Option("--yes", "-y", help="Do not ask for confirmation.")] = False,
++    as_json: JsonOption = False,
++) -> None:
++    """Unregister the project containing PATH and delete everything Bitroot stored about it.
++
++    This removes its index, memories, suggestions and history from the Bitroot store.
++    The repository itself is not touched.
++    """
++    with open_core(as_json) as core:
++        project = core.projects.find_project(path)
++        if not yes:
++            if as_json:
++                raise typer.BadParameter("--yes is required with --json")
++            typer.confirm(
++                f"Delete all Bitroot data for '{project.name}' ({project.root_path})? "
++                "This cannot be undone.",
++                abort=True,
++            )
++        core.projects.remove_project(project.root_path)
++
++        def render() -> None:
++            typer.echo(f"Unregistered project '{project.name}' and deleted its stored data.")
++
++        emit(as_json, project, render)
++
++
+diff --git a/src/bitroot/services/projects.py b/src/bitroot/services/projects.py
+index d30d6d7..75cf27c 100644
+--- a/src/bitroot/services/projects.py
++++ b/src/bitroot/services/projects.py
+@@ -84,0 +85,7 @@ class ProjectService:
++    def remove_project(self, path: Path) -> Project:
++        """Unregister the project containing ``path`` and delete all its stored data
++        (index, memory, history, suggestions). The repository's files are untouched."""
++        project = self.find_project(path)
++        self._projects.delete(project.id)
++        return project
++
+diff --git a/src/bitroot/storage/projects.py b/src/bitroot/storage/projects.py
+index b418212..88b8e41 100644
+--- a/src/bitroot/storage/projects.py
++++ b/src/bitroot/storage/projects.py
+@@ -10,0 +11 @@ from bitroot.domain.models import Project
++from bitroot.storage.database import transaction
+@@ -57,0 +59,13 @@ class ProjectRepository:
++    def delete(self, project_id: str) -> None:
++        """Delete a project and everything stored about it, atomically.
++
++        Foreign keys cascade to every project-owned table; the FTS5 search index has
++        no foreign key, so its rows are removed explicitly first."""
++        with transaction(self._conn):
++            self._conn.execute(
++                "DELETE FROM search_index WHERE rowid IN "
++                "(SELECT rowid FROM search_docs WHERE project_id = ?)",
++                (project_id,),
++            )
++            self._conn.execute("DELETE FROM projects WHERE id = ?", (project_id,))
++
+diff --git a/tests/test_project_service.py b/tests/test_project_service.py
+index fba6cfb..caf5ad7 100644
+--- a/tests/test_project_service.py
++++ b/tests/test_project_service.py
+@@ -28,0 +29,16 @@ def test_init_is_idempotent(core: Core, repo: Path) -> None:
++def test_remove_project_deletes_everything(core: Core, repo: Path) -> None:
++    project = core.projects.init_project(repo).project
++    core.index.index_project(repo)
++    conn = core._conn
++    assert conn.execute("SELECT COUNT(*) FROM files").fetchone()[0] > 0
++    assert conn.execute("SELECT COUNT(*) FROM search_docs").fetchone()[0] > 0
++
++    core.projects.remove_project(repo)
++
++    for table in ("projects", "files", "symbols", "search_docs", "search_index", "index_runs"):
++        assert conn.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0] == 0, table
++    with pytest.raises(ProjectNotFoundError):
++        core.projects.get_project(project.id)
++    assert core.projects.init_project(repo).created
++
++

@@ -1,0 +1,123 @@
+ src/bitroot/interfaces/cli/memory.py               | 24 ++++++++++++++++++++++
+ src/bitroot/services/memory.py                     | 20 +++++++++++++++++-
+ src/bitroot/storage/memory.py                      | 23 +++++++++++++++++++++
+ .../storage/migrations/0014_review_interval.sql    |  8 ++++++++
+ tests/test_memory.py                               | 15 ++++++++++++++
+ 5 files changed, 89 insertions(+), 1 deletion(-)
+diff --git a/src/bitroot/interfaces/cli/memory.py b/src/bitroot/interfaces/cli/memory.py
+index b2a9be5..892cc2d 100644
+--- a/src/bitroot/interfaces/cli/memory.py
++++ b/src/bitroot/interfaces/cli/memory.py
+@@ -480,0 +481,24 @@ def reject_command(
++@memory_app.command("review-interval")
++def review_interval_command(
++    days: Annotated[
++        int | None,
++        typer.Argument(min=1, help="Days until an unverified memory needs review again."),
++    ] = None,
++    reset: Annotated[bool, typer.Option("--reset", help="Go back to the default.")] = False,
++    author: AuthorOption = None,
++    project: ProjectOption = Path("."),
++    as_json: JsonOption = False,
++) -> None:
++    """Show or set after how many days a memory in this project needs review again."""
++    with open_core(as_json) as core:
++        if days is not None or reset:
++            interval = core.memory.set_review_after(project, days, _author(author))
++        else:
++            interval = core.memory.review_after(core.projects.find_project(project))
++        emit(
++            as_json,
++            {"days": interval.days},
++            lambda: typer.echo(f"Memories need review after {interval.days} days"),
++        )
++
++
+diff --git a/src/bitroot/services/memory.py b/src/bitroot/services/memory.py
+index 9a9464f..de5babb 100644
+--- a/src/bitroot/services/memory.py
++++ b/src/bitroot/services/memory.py
+@@ -282,0 +283,18 @@ class MemoryService:
++    def review_after(self, project: Project) -> timedelta:
++        """How long a memory stays fresh in this project without verification."""
++        days = self._memories.review_interval_days(project.id)
++        return self._review_after if days is None else timedelta(days=days)
++
++    def set_review_after(
++        self, project_path: Path, days: int | None, actor: str
++    ) -> timedelta:
++        """Set the project's review interval in days; None restores the default."""
++        if not actor.strip():
++            raise InvalidInputError("Changing the review interval needs an actor")
++        if days is not None and days < 1:
++            raise InvalidInputError("The review interval must be at least 1 day")
++        project = self._projects.find_project(project_path)
++        with transaction(self._conn):
++            self._memories.set_review_interval_days(project.id, days, actor.strip(), self._clock())
++        return self.review_after(project)
++
+@@ -292 +310 @@ class MemoryService:
+-        if now - reference > self._review_after:
++        if now - reference > self.review_after(project):
+diff --git a/src/bitroot/storage/memory.py b/src/bitroot/storage/memory.py
+index c3d081a..f23e607 100644
+--- a/src/bitroot/storage/memory.py
++++ b/src/bitroot/storage/memory.py
+@@ -165,0 +166,23 @@ class MemoryRepository:
++    def review_interval_days(self, project_id: str) -> int | None:
++        """Return the project's review interval in days, or None when unset."""
++        row = self._conn.execute(
++            "SELECT days FROM project_review_interval WHERE project_id = ?", (project_id,)
++        ).fetchone()
++        return int(row[0]) if row else None
++
++    def set_review_interval_days(
++        self, project_id: str, days: int | None, actor: str, at: datetime
++    ) -> None:
++        """Set the project's review interval; None restores the default."""
++        if days is None:
++            self._conn.execute(
++                "DELETE FROM project_review_interval WHERE project_id = ?", (project_id,)
++            )
++            return
++        self._conn.execute(
++            "INSERT INTO project_review_interval (project_id, days, set_by, set_at) "
++            "VALUES (?, ?, ?, ?) ON CONFLICT (project_id) DO UPDATE SET "
++            "days = excluded.days, set_by = excluded.set_by, set_at = excluded.set_at",
++            (project_id, days, actor, at.isoformat()),
++        )
++
+diff --git a/src/bitroot/storage/migrations/0014_review_interval.sql b/src/bitroot/storage/migrations/0014_review_interval.sql
+new file mode 100644
+index 0000000..0b69d59
+--- /dev/null
++++ b/src/bitroot/storage/migrations/0014_review_interval.sql
+@@ -0,0 +1,8 @@
++-- After how many days an unverified memory needs review again, per project. No row
++-- means the built-in default.
++CREATE TABLE project_review_interval (
++    project_id   TEXT PRIMARY KEY REFERENCES projects(id) ON DELETE CASCADE,
++    days         INTEGER NOT NULL CHECK (days > 0),
++    set_by       TEXT NOT NULL,
++    set_at       TEXT NOT NULL
++) STRICT, WITHOUT ROWID;
+diff --git a/tests/test_memory.py b/tests/test_memory.py
+index 74a1014..25df994 100644
+--- a/tests/test_memory.py
++++ b/tests/test_memory.py
+@@ -216,0 +217,15 @@ def test_memories_age_without_verification(bitroot_home: Path, project: Path) ->
++def test_project_sets_its_own_review_interval(bitroot_home: Path, project: Path) -> None:
++    clock = [datetime(2026, 1, 1, tzinfo=UTC)]
++    with Core.open(Settings(home=bitroot_home)) as core:
++        core.memory._clock = lambda: clock[0]
++        memory = core.memory.add(project, new())
++        assert core.memory.set_review_after(project, 30, "ada") == timedelta(days=30)
++        clock[0] += timedelta(days=31)
++        assert issues(core, project, memory.id) == [FreshnessIssue.AGED]
++        core.memory.set_review_after(project, 60, "ada")
++        assert issues(core, project, memory.id) == []
++        assert core.memory.set_review_after(project, None, "ada") == timedelta(days=180)
++        with pytest.raises(InvalidInputError):
++            core.memory.set_review_after(project, 0, "ada")
++
++

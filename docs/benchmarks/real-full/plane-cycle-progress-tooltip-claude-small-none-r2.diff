@@ -1,0 +1,44 @@
+ .../components/cycles/list/cycles-list-item.tsx    | 35 ++++++++++++----------
+ 1 file changed, 19 insertions(+), 16 deletions(-)
+diff --git a/apps/web/components/cycles/list/cycles-list-item.tsx b/apps/web/components/cycles/list/cycles-list-item.tsx
+index 0b42e3002e..1dc07fff55 100644
+--- a/apps/web/components/cycles/list/cycles-list-item.tsx
++++ b/apps/web/components/cycles/list/cycles-list-item.tsx
+@@ -12,0 +13 @@ import { TickOutline } from "@makeplane/propel/icons";
++import { Tooltip } from "@makeplane/propel/components/tooltip";
+@@ -89,8 +90,17 @@ export const CyclesListItem = observer(function CyclesListItem(props: TCyclesLis
+-        <div className="relative size-[30px]">
+-          <div className="absolute inset-0 flex scale-150 items-center justify-center">
+-            <CircularProgress
+-              value={progress}
+-              size="md"
+-              variant={progress === 100 ? "success" : "brand"}
+-              aria-label="Cycle progress"
+-            />
++        <Tooltip label={`${cycleDetails.completed_issues ?? 0}/${cycleDetails.total_issues ?? 0} issues done`}>
++          <div className="relative size-[30px]">
++            <div className="absolute inset-0 flex scale-150 items-center justify-center">
++              <CircularProgress
++                value={progress}
++                size="md"
++                variant={progress === 100 ? "success" : "brand"}
++                aria-label="Cycle progress"
++              />
++            </div>
++            <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
++              {progress === 100 ? (
++                <TickOutline className="h-3 w-3" />
++              ) : (
++                <span className="text-9 text-primary">{`${progress}%`}</span>
++              )}
++            </div>
+@@ -98,8 +108 @@ export const CyclesListItem = observer(function CyclesListItem(props: TCyclesLis
+-          <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+-            {progress === 100 ? (
+-              <TickOutline className="h-3 w-3" />
+-            ) : (
+-              <span className="text-9 text-primary">{`${progress}%`}</span>
+-            )}
+-          </div>
+-        </div>
++        </Tooltip>

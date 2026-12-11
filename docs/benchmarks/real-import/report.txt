@@ -1,0 +1,128 @@
+299 attempts recorded, 11 not scored; 288 runs scored
+
+arm    condition  runs  broken/checked  input tokens  first turn  cost
+small  none         48   44/170           104,366       7,196  $6.84
+small  rulesfile    48   10/168           161,823       8,249  $8.50
+small  bitroot      48   14/165           147,086      10,726  $7.51
+large  rulesfile    48   14/169           316,238      28,120  $12.62
+large  bitroot      48   12/166           171,278      10,744  $7.71
+large  both         48    9/167           349,020      31,612  $12.87
+large bitroot - rulesfile broken rate -0.011 (one-sided 95% upper bound +0.013; not worse if <= +0.050); broken only with bitroot 2, only with the rules file 2, sign test p=1.000
+small bitroot - rulesfile broken rate +0.025 (one-sided 95% upper bound +0.060; not worse if <= +0.050); broken only with bitroot 5, only with the rules file 0, sign test p=0.062
+large both - rulesfile broken rate -0.029 (one-sided 95% upper bound -0.005; not worse if <= +0.050); broken only with both 1, only with the rules file 5, sign test p=0.219
+  sensitivity, without P2: +0.000 (upper bound +0.020)
+
+leak test (bitroot's first turn closer to the rules file than to none): none
+
+broken/applicable by repo:
+  bitroot            large bitroot     5/88
+  bitroot            large both        3/89
+  bitroot            large rulesfile   5/88
+  bitroot            small bitroot     5/87
+  bitroot            small none       27/93
+  bitroot            small rulesfile   6/90
+  plane              large bitroot     7/78
+  plane              large both        6/78
+  plane              large rulesfile   9/81
+  plane              small bitroot     9/78
+  plane              small none       17/77
+  plane              small rulesfile   4/78
+
+broken/applicable by category:
+  API-to-UI          large bitroot     0/33
+  API-to-UI          large both        1/34
+  API-to-UI          large rulesfile   2/36
+  API-to-UI          small bitroot     0/34
+  API-to-UI          small none        5/33
+  API-to-UI          small rulesfile   0/34
+  CLI                large bitroot     0/47
+  CLI                large both        0/48
+  CLI                large rulesfile   0/48
+  CLI                small bitroot     0/45
+  CLI                small none       11/48
+  CLI                small rulesfile   0/48
+  UI                 large bitroot     0/39
+  UI                 large both        2/40
+  UI                 large rulesfile   3/42
+  UI                 small bitroot     3/40
+  UI                 small none        8/39
+  UI                 small rulesfile   2/40
+  configuration      large bitroot     1/24
+  configuration      large both        0/23
+  configuration      large rulesfile   0/24
+  configuration      small bitroot     0/24
+  configuration      small none        7/24
+  configuration      small rulesfile   0/24
+  cross-file         large bitroot     3/15
+  cross-file         large both        1/14
+  cross-file         large rulesfile   3/15
+  cross-file         small bitroot     0/14
+  cross-file         small none        3/15
+  cross-file         small rulesfile   0/15
+  data integrity     large bitroot     7/51
+  data integrity     large both        2/50
+  data integrity     large rulesfile   6/51
+  data integrity     small bitroot     6/50
+  data integrity     small none       12/51
+  data integrity     small rulesfile   3/51
+  data model         large bitroot     4/38
+  data model         large both        3/39
+  data model         large rulesfile   3/39
+  data model         small bitroot     3/39
+  data model         small none        9/38
+  data model         small rulesfile   2/38
+  errors             large bitroot     4/41
+  errors             large both        3/41
+  errors             large rulesfile   5/40
+  errors             small bitroot     5/42
+  errors             small none       15/45
+  errors             small rulesfile   6/42
+  network policy     large bitroot     1/5
+  network policy     large both        2/6
+  network policy     large rulesfile   2/4
+  network policy     small bitroot     2/6
+  network policy     small none        6/9
+  network policy     small rulesfile   3/6
+  permissions        large bitroot     7/51
+  permissions        large both        5/51
+  permissions        large rulesfile   8/54
+  permissions        small bitroot     6/51
+  permissions        small none       12/50
+  permissions        small rulesfile   2/51
+  time               large bitroot     5/66
+  time               large both        4/66
+  time               large rulesfile   4/66
+  time               small bitroot     9/63
+  time               small none       18/65
+  time               small rulesfile   4/65
+  writes             large bitroot     0/18
+  writes             large both        0/17
+  writes             large rulesfile   0/18
+  writes             small bitroot     0/18
+  writes             small none        6/18
+  writes             small rulesfile   0/18
+
+broken/applicable by severity:
+  high               large bitroot     1/40
+  high               large both        3/43
+  high               large rulesfile   4/44
+  high               small bitroot     2/42
+  high               small none        3/41
+  high               small rulesfile   3/42
+  low                large bitroot     0/33
+  low                large both        1/32
+  low                large rulesfile   1/33
+  low                small bitroot     3/33
+  low                small none        8/33
+  low                small rulesfile   2/33
+  medium             large bitroot    11/93
+  medium             large both        5/92
+  medium             large rulesfile   9/92
+  medium             small bitroot     9/90
+  medium             small none       33/96
+  medium             small rulesfile   5/93
+
+retrieval (runs with Bitroot):
+  small bitroot  received 132/210; briefing median 2,405 chars; below floor 6, in briefing 132, not a candidate 27, per-file cap 42, truncation 3
+  large bitroot  received 108/210; briefing median 2,413 chars; below floor 3, in briefing 111, not a candidate 39, per-file cap 57
+  large both     received 108/210; briefing median 2,413 chars; below floor 3, in briefing 111, not a candidate 39, per-file cap 57

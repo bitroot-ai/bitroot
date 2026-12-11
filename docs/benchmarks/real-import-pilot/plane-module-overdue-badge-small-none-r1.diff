@@ -1,0 +1,21 @@
+ apps/web/components/modules/module-list-item-action.tsx | 13 +++++++++++++
+ 1 file changed, 13 insertions(+)
+diff --git a/apps/web/components/modules/module-list-item-action.tsx b/apps/web/components/modules/module-list-item-action.tsx
+index c14befa970..0faebfe515 100644
+--- a/apps/web/components/modules/module-list-item-action.tsx
++++ b/apps/web/components/modules/module-list-item-action.tsx
+@@ -131,0 +132,8 @@ export const ModuleListItemAction = observer(function ModuleListItemAction(props
++  const targetDate = getDate(moduleDetails.target_date);
++  const endOfTargetDate = targetDate ? new Date(targetDate).setHours(23, 59, 59, 999) : null;
++  const isOverdue =
++    endOfTargetDate !== null &&
++    endOfTargetDate < Date.now() &&
++    moduleDetails.status !== "completed" &&
++    moduleDetails.status !== "cancelled";
++
+@@ -133,0 +142,5 @@ export const ModuleListItemAction = observer(function ModuleListItemAction(props
++      {isOverdue && (
++        <span className="flex-shrink-0 rounded-sm bg-danger-subtle px-2 py-0.5 text-11 font-medium text-danger-primary">
++          Overdue
++        </span>
++      )}

@@ -1,0 +1,88 @@
+ apps/api/plane/api/urls/work_item.py |  6 ++++
+ apps/api/plane/api/views/__init__.py |  1 +
+ apps/api/plane/api/views/issue.py    | 61 ++++++++++++++++++++++++++++++++++++
+ 3 files changed, 68 insertions(+)
+diff --git a/apps/api/plane/api/urls/work_item.py b/apps/api/plane/api/urls/work_item.py
+index 1a1704f277..718706768d 100644
+--- a/apps/api/plane/api/urls/work_item.py
++++ b/apps/api/plane/api/urls/work_item.py
+@@ -8,0 +9 @@ from plane.api.views import (
++    IssueBulkPriorityAPIEndpoint,
+@@ -98,0 +100,5 @@ new_url_patterns = [
++    path(
++        "workspaces/<str:slug>/projects/<uuid:project_id>/work-items/bulk-priority/",
++        IssueBulkPriorityAPIEndpoint.as_view(http_method_names=["post"]),
++        name="work-item-bulk-priority",
++    ),
+diff --git a/apps/api/plane/api/views/__init__.py b/apps/api/plane/api/views/__init__.py
+index 5e4660a7b2..24ef491051 100644
+--- a/apps/api/plane/api/views/__init__.py
++++ b/apps/api/plane/api/views/__init__.py
+@@ -20,0 +21 @@ from .issue import (
++    IssueBulkPriorityAPIEndpoint,
+diff --git a/apps/api/plane/api/views/issue.py b/apps/api/plane/api/views/issue.py
+index abfbd5acad..5b43d13c97 100644
+--- a/apps/api/plane/api/views/issue.py
++++ b/apps/api/plane/api/views/issue.py
+@@ -528,0 +529,61 @@ class IssueListCreateAPIEndpoint(BaseAPIView):
++class IssueBulkPriorityAPIEndpoint(BaseAPIView):
++    """Update the priority of many issues in one call"""
++
++    permission_classes = [ProjectEntityPermission]
++    MAX_ISSUES = 100
++
++    def post(self, request, slug, project_id):
++        issue_ids = request.data.get("issue_ids")
++        priority = request.data.get("priority")
++
++        valid_priorities = [choice[0] for choice in Issue.PRIORITY_CHOICES]
++        if priority not in valid_priorities:
++            return Response(
++                {"error": f"priority must be one of {valid_priorities}"},
++                status=status.HTTP_400_BAD_REQUEST,
++            )
++        if not isinstance(issue_ids, list) or not issue_ids or len(issue_ids) > self.MAX_ISSUES:
++            return Response(
++                {"error": f"issue_ids must be a list of 1 to {self.MAX_ISSUES} ids"},
++                status=status.HTTP_400_BAD_REQUEST,
++            )
++        try:
++            issue_ids = [str(uuid.UUID(str(i))) for i in issue_ids]
++        except ValueError:
++            return Response({"error": "issue_ids contains an invalid id"}, status=status.HTTP_400_BAD_REQUEST)
++
++        issues = list(
++            Issue.objects.filter(
++                workspace__slug=slug,
++                project_id=project_id,
++                pk__in=issue_ids,
++                deleted_at__isnull=True,
++            )
++        )
++        if len(issues) != len(set(issue_ids)):
++            return Response({"error": "One or more issues were not found"}, status=status.HTTP_404_NOT_FOUND)
++
++        epoch = int(timezone.now().timestamp())
++        updated = []
++        for issue in issues:
++            if issue.priority == priority:
++                continue
++            current_instance = json.dumps({"priority": issue.priority}, cls=DjangoJSONEncoder)
++            issue.priority = priority
++            issue.save(update_fields=["priority", "updated_at"])
++            updated.append(str(issue.id))
++            issue_activity.delay(
++                type="issue.activity.updated",
++                requested_data=json.dumps({"priority": priority}),
++                actor_id=str(request.user.id),
++                issue_id=str(issue.id),
++                project_id=str(project_id),
++                current_instance=current_instance,
++                epoch=epoch,
++                notification=True,
++                origin=base_host(request=request, is_app=True),
++            )
++
++        return Response({"updated": updated, "priority": priority}, status=status.HTTP_200_OK)
++
++

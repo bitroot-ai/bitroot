@@ -1,0 +1,28 @@
+........................................................................ [ 19%]
+........................................................................ [ 39%]
+............................F........................................... [ 59%]
+........................................................................ [ 78%]
+........................................................................ [ 98%]
+......                                                                   [100%]
+=================================== FAILURES ===================================
+________________ test_pin_and_unpin_are_recorded_and_idempotent ________________
+
+core = <bitroot.core.Core object at 0x10ac58a10>
+project = PosixPath('/private/var/folders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-514/test_pin_and_unpin_are_recorde0/shop')
+
+    def test_pin_and_unpin_are_recorded_and_idempotent(core: Core, project: Path) -> None:
+        memory = core.memory.add(project, new())
+        pinned =core.memory.pin(project, memory.id, "ada")
+        assert pinned.pinned and pinned.updated_at == memory.updated_at
+        core.memory.pin(project, memory.id, "ada")  # no second event
+>       assert core.memory.list_memories(project, MemoryFilter(pinned=True)) == [pinned]
+E       AssertionError: assert [Memory(id='6...mezone.utc)))] == [Memory(id='6...mezone.utc)))]
+E         
+E         At index 0 diff: Memory(id='69d586511dc34093a3503d976926f5e3', project_id='5faff683f32a4092a8e2a4a26de27be8', kind=<MemoryKind.DECISION: 'decision'>, title='Charge in cents', body='Because.', status=<MemoryStatus.ACTIVE: 'active'>, confidence=<Confidence.VERIFIED: 'verified'>, provenance=Provenance(source_type=<SourceType.HUMAN: 'human'>, author='ada', source_ref=None), created_at=datetime.datetime(2026, 12, 7, 22, 3, 7, 339687, tzinfo=datetime.timezone.utc), updated_at=datetime.datetime(2026, 12, 7, 22, 3, 7, 339687, tzinfo=datetime.timezone.utc), last_verified_at=date...
+E         
+E         ...Full output truncated, use '-vv' to show
+
+tests/test_memory.py:327: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_memory.py::test_pin_and_unpin_are_recorded_and_idempotent
+1 failed, 365 passed in 19.65s

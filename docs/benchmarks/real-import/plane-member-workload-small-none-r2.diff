@@ -1,0 +1,64 @@
+ apps/api/plane/app/views/project/member.py         | 24 +++++++++++++++++++---
+ .../projects/settings/useProjectColumns.tsx        |  8 +++++++-
+ .../member/project/base-project-member.store.ts    |  2 ++
+ packages/types/src/project/projects.ts             |  1 +
+ 4 files changed, 31 insertions(+), 4 deletions(-)
+diff --git a/apps/api/plane/app/views/project/member.py b/apps/api/plane/app/views/project/member.py
+index 973462182a..a22e317dc8 100644
+--- a/apps/api/plane/app/views/project/member.py
++++ b/apps/api/plane/app/views/project/member.py
+@@ -8 +8 @@ from rest_framework import status
+-from django.db.models import Min
++from django.db.models import Count, Min
+@@ -21 +21 @@ from plane.app.permissions import WorkspaceUserPermission
+-from plane.db.models import Project, ProjectMember, ProjectUserProperty, WorkspaceMember
++from plane.db.models import IssueAssignee, Project, ProjectMember, ProjectUserProperty, WorkspaceMember
+@@ -169 +169,19 @@ class ProjectMemberViewSet(BaseViewSet):
+-        return Response(serializer.data, status=status.HTTP_200_OK)
++        data = serializer.data
++
++        # Open (not completed/cancelled) issues assigned to each member in this project
++        open_counts = {
++            str(row["assignee_id"]): row["count"]
++            for row in IssueAssignee.objects.filter(
++                workspace__slug=slug,
++                project_id=project_id,
++                issue__deleted_at__isnull=True,
++                issue__archived_at__isnull=True,
++                issue__is_draft=False,
++                issue__state__group__in=["backlog", "unstarted", "started"],
++            )
++            .values("assignee_id")
++            .annotate(count=Count("id"))
++        }
++        for item in data:
++            item["open_issue_count"] = open_counts.get(str(item["member"]), 0)
++        return Response(data, status=status.HTTP_200_OK)
+diff --git a/apps/web/components/projects/settings/useProjectColumns.tsx b/apps/web/components/projects/settings/useProjectColumns.tsx
+index 75e6156fc0..759f598216 100644
+--- a/apps/web/components/projects/settings/useProjectColumns.tsx
++++ b/apps/web/components/projects/settings/useProjectColumns.tsx
+@@ -20 +20 @@ import type { IMemberFilters } from "@/store/member/utils";
+-export interface RowData extends Pick<TProjectMembership, "original_role"> {
++export interface RowData extends Pick<TProjectMembership, "original_role" | "open_issue_count"> {
+@@ -123,0 +124,6 @@ export const useProjectColumns = (props: TUseProjectColumnsProps) => {
++    {
++      key: "Open Issues",
++      content: "Open issues",
++      thRender: () => <div>Open issues</div>,
++      tdRender: (rowData: RowData) => <div className="w-24">{rowData.open_issue_count ?? 0}</div>,
++    },
+diff --git a/apps/web/store/member/project/base-project-member.store.ts b/apps/web/store/member/project/base-project-member.store.ts
+index 5ec4c090ec..0cd7a23776 100644
+--- a/apps/web/store/member/project/base-project-member.store.ts
++++ b/apps/web/store/member/project/base-project-member.store.ts
+@@ -228,0 +229 @@ export class BaseProjectMemberStore implements IBaseProjectMemberStore {
++      open_issue_count: projectMember.open_issue_count,
+@@ -281,0 +283 @@ export class BaseProjectMemberStore implements IBaseProjectMemberStore {
++      open_issue_count: projectMember.open_issue_count,
+diff --git a/packages/types/src/project/projects.ts b/packages/types/src/project/projects.ts
+index 3cdbed1deb..08ad8c0877 100644
+--- a/packages/types/src/project/projects.ts
++++ b/packages/types/src/project/projects.ts
+@@ -97,0 +98 @@ export type TProjectMembership = {
++  open_issue_count?: number;

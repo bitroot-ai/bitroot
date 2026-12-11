@@ -1,0 +1,26 @@
+........................................................................ [ 19%]
+................F....................................................... [ 39%]
+........................................................................ [ 59%]
+........................................................................ [ 79%]
+........................................................................ [ 99%]
+..                                                                       [100%]
+=================================== FAILURES ===================================
+_____________ test_history_is_read_at_index_time_and_never_written _____________
+
+core = <bitroot.core.Core object at 0x10c3c7380>
+repo = PosixPath('/private/var/folders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-416/test_history_is_read_at_index_0/shop')
+
+    def test_history_is_read_at_index_time_and_never_written(core: Core, repo: Path) -> None:
+        before = digest(repo)
+        core.projects.init_project(repo)
+        core.index.index_project(repo)
+>       assert digest(repo) == before
+E       AssertionError: assert '94f54f96c9be...1e889e48979ba' == 'd45a3f8084aa...ef9ef08edfcc8'
+E         
+E         - d45a3f8084aa07f75f62ec95698283c82ffba336cd20c741542ef9ef08edfcc8
+E         + 94f54f96c9be429586d9484cfb6a91577bf34566343c1f4111c1e889e48979ba
+
+tests/test_git_history.py:73: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_git_history.py::test_history_is_read_at_index_time_and_never_written
+1 failed, 361 passed in 31.53s

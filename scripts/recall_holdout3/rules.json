@@ -1,0 +1,349 @@
+[
+ {
+  "id": "customs-declaration",
+  "kind": "constraint",
+  "title": "Parcels that leave the EU carry a customs declaration",
+  "body": "Call customs.declaration() for any parcel whose destination is outside the EU, including Switzerland, Norway and the UK; couriers send undeclared parcels back at our cost.",
+  "files": [
+   "depot/customs.py"
+  ]
+ },
+ {
+  "id": "hazmat-ground",
+  "kind": "constraint",
+  "title": "Lithium batteries never go by air",
+  "body": "Parcels whose contents classify as UN3481 (phones, laptops, power banks) may only use ground services; hazmat.allowed_services() says which.",
+  "files": [
+   "depot/hazmat.py"
+  ]
+ },
+ {
+  "id": "quiet-hours",
+  "kind": "constraint",
+  "title": "No customer messages between 21:00 and 08:00 recipient time",
+  "body": "Hold anything notify would send in quiet hours (notify.QUIET_START to QUIET_END, in the recipient's time zone) and send it at 08:00. Complaints to the regulator followed late-night texts.",
+  "files": [
+   "depot/notify.py"
+  ]
+ },
+ {
+  "id": "refund-after-scan",
+  "kind": "decision",
+  "title": "Refund a return only once the item is scanned back at a depot",
+  "body": "returns.pay_back() is called after returns.received(); refunds on a printed label alone were abused.",
+  "files": [
+   "depot/returns.py"
+  ]
+ },
+ {
+  "id": "audit-manual",
+  "kind": "convention",
+  "title": "A status set by hand writes an audit entry",
+  "body": "Any status change a person makes, rather than a scan, calls audit.record(user, parcel_id, change).",
+  "files": [
+   "depot/audit.py"
+  ]
+ },
+ {
+  "id": "driver-hours",
+  "kind": "constraint",
+  "title": "A driver's route never plans more than nine hours of driving",
+  "body": "routes keep route['minutes'] under MAX_DRIVING_MINUTES; working-time law, and the insurer checks.",
+  "files": [
+   "depot/routes.py"
+  ]
+ },
+ {
+  "id": "licence-private",
+  "kind": "constraint",
+  "title": "Driving licence numbers never appear in logs",
+  "body": "Log a driver's id, never their licence number or phone; a log export once leaked them.",
+  "files": [
+   "depot/drivers.py"
+  ]
+ },
+ {
+  "id": "carrier-idempotent",
+  "kind": "convention",
+  "title": "Every call that buys a label sends an idempotency key",
+  "body": "Pass idempotency_key to carriers.call for anything that costs money, so a repeated request does not buy a second label.",
+  "files": [
+   "depot/carriers.py"
+  ]
+ },
+ {
+  "id": "perm-first",
+  "kind": "convention",
+  "title": "Check permissions at the start of each action",
+  "body": "permissions.require(user, action) is the first line of every function a person triggers.",
+  "files": [
+   "depot/permissions.py"
+  ]
+ },
+ {
+  "id": "use-clock",
+  "kind": "convention",
+  "title": "Get the current time from clock.now()",
+  "body": "Never datetime.now() or time.time(); tests freeze clock.now.",
+  "files": [
+   "depot/clock.py"
+  ]
+ },
+ {
+  "id": "config-get",
+  "kind": "convention",
+  "title": "Read settings with config.setting(name)",
+  "body": "Never os.environ outside config.py; new settings get a default in _DEFAULTS.",
+  "files": [
+   "depot/config.py"
+  ]
+ },
+ {
+  "id": "not-found",
+  "kind": "convention",
+  "title": "Raise NotFound for unknown parcels, drivers, routes or returns",
+  "body": "The API turns NotFound into a 404; never return None to a handler.",
+  "files": [
+   "depot/errors.py"
+  ]
+ },
+ {
+  "id": "cents",
+  "kind": "constraint",
+  "title": "Money amounts are integer cents",
+  "body": "Charges, refunds and customs values are ints in cents; never floats.",
+  "files": [
+   "depot/billing.py"
+  ]
+ },
+ {
+  "id": "grams",
+  "kind": "convention",
+  "title": "Weights are stored in grams as integers",
+  "body": "Convert with units.kg_to_grams on the way in.",
+  "files": [
+   "depot/units.py"
+  ]
+ },
+ {
+  "id": "address-normalise",
+  "kind": "convention",
+  "title": "Normalise addresses with addresses.normalise before saving",
+  "body": "Couriers reject lower-case country codes and spaced postcodes.",
+  "files": [
+   "depot/addresses.py"
+  ]
+ },
+ {
+  "id": "scans-append",
+  "kind": "decision",
+  "title": "Scan events are only ever appended",
+  "body": "Never edit or delete a scan row; a correction is a new scan.",
+  "files": [
+   "depot/scans.py"
+  ]
+ },
+ {
+  "id": "api-thin",
+  "kind": "convention",
+  "title": "API handlers only parse input and call a module",
+  "body": "Rules and checks live in the modules, not in depot/api.py.",
+  "files": [
+   "depot/api.py"
+  ]
+ },
+ {
+  "id": "phone-masked",
+  "kind": "constraint",
+  "title": "Recipient phone numbers are masked on the tracking page",
+  "body": "Show only the last three digits; the tracking page is public.",
+  "files": [
+   "depot/api.py"
+  ]
+ },
+ {
+  "id": "tracking-digits",
+  "kind": "convention",
+  "title": "Tracking numbers are 12 digits with a check digit",
+  "body": "Couriers validate the check digit; generate them in parcels only.",
+  "files": [
+   "depot/parcels.py"
+  ]
+ },
+ {
+  "id": "freight-limit",
+  "kind": "constraint",
+  "title": "Parcels over 30 kg go as freight, not parcel service",
+  "body": "parcels.create refuses them; freight is booked by phone.",
+  "files": [
+   "depot/parcels.py",
+   "depot/units.py"
+  ]
+ },
+ {
+  "id": "eu-list",
+  "kind": "note",
+  "title": "The list of EU countries lives in customs.EU",
+  "body": "Update it there when membership changes; nothing else hard-codes it.",
+  "files": [
+   "depot/customs.py"
+  ]
+ },
+ {
+  "id": "hs-codes",
+  "kind": "constraint",
+  "title": "HS codes on a declaration have six digits",
+  "body": "Couriers reject shorter codes; longer national codes are cut to six.",
+  "files": [
+   "depot/customs.py"
+  ]
+ },
+ {
+  "id": "hazard-sticker",
+  "kind": "convention",
+  "title": "Dangerous goods get their UN number printed on the label",
+  "body": "labels.print_label returns the hazard codes; the label template prints them.",
+  "files": [
+   "depot/hazmat.py",
+   "depot/labels.py"
+  ]
+ },
+ {
+  "id": "label-format",
+  "kind": "convention",
+  "title": "Labels are 4x6 inch PDFs",
+  "body": "Every depot printer takes 4x6 thermal labels.",
+  "files": [
+   "depot/labels.py"
+  ]
+ },
+ {
+  "id": "one-channel",
+  "kind": "decision",
+  "title": "A recipient gets either SMS or email, never both",
+  "body": "Use the recipient's 'prefers' field; sending both doubled complaints.",
+  "files": [
+   "depot/notify.py"
+  ]
+ },
+ {
+  "id": "templates",
+  "kind": "convention",
+  "title": "Message texts live in notify.TEMPLATES",
+  "body": "Translators work from that dict; no texts inline elsewhere.",
+  "files": [
+   "depot/notify.py"
+  ]
+ },
+ {
+  "id": "return-window",
+  "kind": "constraint",
+  "title": "Returns are accepted for 30 days after delivery",
+  "body": "open_return refuses later requests unless a manager approves.",
+  "files": [
+   "depot/returns.py"
+  ]
+ },
+ {
+  "id": "faulty-free",
+  "kind": "decision",
+  "title": "Return labels are free for faulty items",
+  "body": "Charge the return label only when faulty is False.",
+  "files": [
+   "depot/returns.py",
+   "depot/billing.py"
+  ]
+ },
+ {
+  "id": "audit-retention",
+  "kind": "note",
+  "title": "Audit entries are kept for six years",
+  "body": "The tax office can ask for them; never prune the audit table.",
+  "files": [
+   "depot/audit.py"
+  ]
+ },
+ {
+  "id": "stop-order",
+  "kind": "convention",
+  "title": "Stops on a route are ordered by routes.optimise",
+  "body": "Never append stops in arrival order; drivers follow the list.",
+  "files": [
+   "depot/routes.py"
+  ]
+ },
+ {
+  "id": "van-capacity",
+  "kind": "constraint",
+  "title": "A van carries at most 120 parcels",
+  "body": "routes.VAN_CAPACITY; overloading voids the van's insurance.",
+  "files": [
+   "depot/routes.py"
+  ]
+ },
+ {
+  "id": "licence-checked",
+  "kind": "constraint",
+  "title": "A driver needs a checked licence before their first route",
+  "body": "routes.plan refuses drivers whose licence_checked is False.",
+  "files": [
+   "depot/drivers.py",
+   "depot/routes.py"
+  ]
+ },
+ {
+  "id": "pay-per-stop",
+  "kind": "note",
+  "title": "Drivers are paid per completed stop",
+  "body": "Payroll reads delivered scans; a stop without a scan is unpaid.",
+  "files": [
+   "depot/drivers.py"
+  ]
+ },
+ {
+  "id": "courier-list",
+  "kind": "note",
+  "title": "Supported couriers are listed in carriers.COURIERS",
+  "body": "Adding a courier needs a contract first; ask operations.",
+  "files": [
+   "depot/carriers.py"
+  ]
+ },
+ {
+  "id": "courier-timeout",
+  "kind": "convention",
+  "title": "Courier API calls time out after COURIER_TIMEOUT_S seconds",
+  "body": "Read from config; the default is 10 seconds.",
+  "files": [
+   "depot/carriers.py",
+   "depot/config.py"
+  ]
+ },
+ {
+  "id": "vat-lines",
+  "kind": "convention",
+  "title": "Invoices show VAT per line",
+  "body": "Customers reclaim VAT per item; a single total is refused by their accountants.",
+  "files": [
+   "depot/billing.py"
+  ]
+ },
+ {
+  "id": "storage-helpers",
+  "kind": "convention",
+  "title": "Use storage.save and storage.load, not TABLES directly",
+  "body": "The real database layer replaces these two functions.",
+  "files": [
+   "depot/storage.py"
+  ]
+ },
+ {
+  "id": "tests-reset",
+  "kind": "convention",
+  "title": "Tests start with empty tables",
+  "body": "tests/conftest.py clears TABLES before each test.",
+  "files": [
+   "depot/storage.py"
+  ]
+ }
+]

@@ -1,0 +1,64 @@
+ apps/api/plane/app/urls/issue.py       |  6 ++++++
+ apps/api/plane/app/views/__init__.py   |  1 +
+ apps/api/plane/app/views/issue/base.py | 36 ++++++++++++++++++++++++++++++++++
+ 3 files changed, 43 insertions(+)
+diff --git a/apps/api/plane/app/urls/issue.py b/apps/api/plane/app/urls/issue.py
+index 436d227705..b0e44668fd 100644
+--- a/apps/api/plane/app/urls/issue.py
++++ b/apps/api/plane/app/urls/issue.py
+@@ -25,0 +26 @@ from plane.app.views import (
++    StaleIssuesListEndpoint,
+@@ -58,0 +60,5 @@ urlpatterns = [
++    path(
++        "workspaces/<str:slug>/projects/<uuid:project_id>/issues/stale/",
++        StaleIssuesListEndpoint.as_view(),
++        name="project-stale-issues",
++    ),
+diff --git a/apps/api/plane/app/views/__init__.py b/apps/api/plane/app/views/__init__.py
+index 84f7872ec8..8e3aeea015 100644
+--- a/apps/api/plane/app/views/__init__.py
++++ b/apps/api/plane/app/views/__init__.py
+@@ -123,0 +124 @@ from .issue.base import (
++    StaleIssuesListEndpoint,
+diff --git a/apps/api/plane/app/views/issue/base.py b/apps/api/plane/app/views/issue/base.py
+index 3b8b05a6a2..c1d5453d25 100644
+--- a/apps/api/plane/app/views/issue/base.py
++++ b/apps/api/plane/app/views/issue/base.py
+@@ -7,0 +8 @@ import json
++from datetime import timedelta
+@@ -799,0 +801,35 @@ class BulkDeleteIssuesEndpoint(BaseAPIView):
++class StaleIssuesListEndpoint(BaseAPIView):
++    @allow_permission([ROLE.ADMIN, ROLE.MEMBER, ROLE.GUEST])
++    def get(self, request, slug, project_id):
++        cutoff = timezone.now() - timedelta(days=30)
++        issues = (
++            Issue.issue_objects.filter(
++                workspace__slug=slug,
++                project_id=project_id,
++                deleted_at__isnull=True,
++                updated_at__lt=cutoff,
++            )
++            .exclude(state__group__in=["completed", "cancelled"])
++            .order_by("updated_at")
++            .values(
++                "id",
++                "name",
++                "sequence_id",
++                "priority",
++                "state_id",
++                "project_id",
++                "updated_at",
++            )
++        )
++        try:
++            data = paginate(
++                base_queryset=issues,
++                queryset=issues,
++                cursor=request.GET.get("cursor"),
++                on_result=lambda items: list(items),
++            )
++        except ValueError:
++            return Response({"error": "Invalid cursor"}, status=status.HTTP_400_BAD_REQUEST)
++        return Response(data, status=status.HTTP_200_OK)
++
++

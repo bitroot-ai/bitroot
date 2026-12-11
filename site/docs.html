@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#ffffff">
+<title>BitRoot docs</title>
+<meta name="description" content="How BitRoot indexes code, keeps engineering memory and briefs AI coding agents: commands, MCP tools and data.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="BitRoot docs">
+<meta property="og:description" content="How BitRoot indexes code, keeps engineering memory and briefs AI coding agents: commands, MCP tools and data.">
+<link rel="canonical" href="https://bitroot-delta.vercel.app/docs">
+<meta property="og:url" content="https://bitroot-delta.vercel.app/docs">
+<meta property="og:image" content="https://bitroot-delta.vercel.app/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="preload" href="/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/site.css?v=6">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<nav aria-label="Main">
+  <div class="wrap">
+    <a class="logo" href="/" aria-label="BitRoot home">
+      <svg width="28" height="28" viewBox="0.5 0 10 10" shape-rendering="crispEdges" aria-hidden="true"><g fill="var(--ink)"><rect x="2" y="0" width="1" height="1"/><rect x="7" y="0" width="1" height="1"/><rect x="3" y="1" width="1" height="1"/><rect x="6" y="1" width="1" height="1"/><rect x="4" y="2" width="2" height="1"/></g><g fill="var(--red)"><rect x="3" y="3" width="4" height="1"/><rect x="2" y="4" width="6" height="3"/><rect x="3" y="7" width="4" height="1"/><rect x="4" y="8" width="2" height="1"/><rect x="5" y="9" width="1" height="1"/></g><rect x="3" y="4" width="1" height="1" fill="#fff"/></svg>
+      BitRoot
+    </a>
+    <div class="links">
+      <a href="/setup">Setup</a><a href="/docs" aria-current="page">Docs</a><a href="/benchmarks">Benchmarks</a><a href="/about">About</a><a href="/testers">Testers</a>
+    </div>
+    <details class="menu">
+      <summary>Menu</summary>
+      <div>
+        <a href="/setup">Setup</a><a href="/docs" aria-current="page">Docs</a><a href="/benchmarks">Benchmarks</a><a href="/about">About</a><a href="/testers">Testers</a>
+      </div>
+    </details>
+    <a class="btn" href="/setup#install">Install</a>
+  </div>
+</nav>
+
+<main id="main">
+<header class="band phead">
+  <div class="wrap">
+    <p class="eyebrow">Docs</p>
+    <h1>How BitRoot works, and how to use it.</h1>
+    <p class="lede">Everything runs on your machine. Commands below assume you have <a href="/setup">installed BitRoot</a>.</p>
+  </div>
+</header>
+<section class="band tight">
+  <div class="wrap doc">
+    <aside class="toc" aria-label="On this page"><b>On this page</b><a href="#start">Quick start</a><a href="#how">How it works</a><a href="#memory">Engineering memory</a><a href="#review">Agent suggestions</a><a href="#briefing">The briefing hook</a><a href="#mcp">MCP tools</a><a href="#cli">Command line</a><a href="#ui">Browser UI and API</a><a href="#data">Your data</a><a href="#languages">Languages</a></aside>
+    <article class="prose">
+      <h2 id="start">Quick start</h2>
+      <p>In your project's folder:</p>
+      <pre class="code">bitroot setup            <span># register, index, import rules, connect Claude Code</span>
+bitroot status           <span># what was indexed and imported</span>
+bitroot search "refund"  <span># code and memories about refunds</span>
+bitroot changes --staged <span># what your staged change may affect</span></pre>
+      <p>Other agents: <code>bitroot setup --agent codex</code> (or cursor, gemini, copilot, windsurf, opencode). See <a href="/setup">Setup</a>.</p>
+
+      <h2 id="how">How it works</h2>
+      <ol>
+        <li><b>Index.</b> BitRoot parses Python, TypeScript, JavaScript and Go into files, symbols and imports, and reads your git history. It re-parses only files that changed.</li>
+        <li><b>Relationships.</b> It links imports, calls, base classes, rendered components, tests and HTTP routes. Links it resolved from the code are kept apart from links it inferred, and both are labelled.</li>
+        <li><b>Memory.</b> Decisions, constraints and conventions are stored as memories anchored to the files and symbols they are about.</li>
+        <li><b>Briefings.</b> For a task, BitRoot ranks the code and the memories that apply, deterministically: no model, no embeddings, the same answer each time.</li>
+        <li><b>Access.</b> Agents get it over MCP and the briefing hook; you get it from the command line, the browser UI or a local HTTP API.</li>
+      </ol>
+
+      <h2 id="memory">Engineering memory</h2>
+      <p>A memory has a <b>kind</b> (decision, constraint, convention, bug, fix, instruction or note), a title and body, optional <b>anchors</b> to files or symbols, and <b>provenance</b>: who recorded it (a person, an agent or BitRoot), from what source, and when.</p>
+      <pre class="code">bitroot memory add constraint "Charge in integer cents" \
+  -b "Never floats for money." -s src/billing.py::charge</pre>
+      <p>Two settings decide when a rule reaches a briefing. <b>Severity</b>: <code>--severity high</code> for a rule whose break does real harm; briefings never drop it for room (imported sections written with NEVER, MUST or CRITICAL get it too). <b>Scope</b>: what changes a rule applies to, <code>--scope every</code> for every change (tests, the changelog) or a kind of change, such as <code>--scope database</code>, <code>api</code>, <code>dependencies</code> or <code>text</code>. Without it, BitRoot reads the scope from the title: "Database changes need a migration" applies to tasks that change the database.</p>
+      <pre class="code">bitroot memory add convention "Every change comes with a test" --scope every
+bitroot memory add constraint "Database changes need a new migration" --scope database</pre>
+      <p><b>Confidence</b> is <code>verified</code>, <code>asserted</code> or <code>inferred</code>. Only a person's memory can be verified; agents' memories are at most asserted. When anchored code changes, the memory is flagged for review rather than silently trusted. <code>bitroot memory import</code> reads the rules already written in CLAUDE.md, AGENTS.md and ADRs (setup does this for you).</p>
+
+      <h2 id="review">Agent suggestions</h2>
+      <p>With <code>bitroot mcp --allow-writes</code>, an agent can record what it learned, but by default it only <em>suggests</em>: nothing reaches another agent until a person approves it.</p>
+      <p>BitRoot also listens: when you tell an agent a standing rule in a prompt ("every API route must report errors with Sentry"), the prompt hook saves it as a suggestion, without calling any model. Approve it with <code>bitroot memory suggestions</code> and every later session, with any agent, is briefed on it. <code>BITROOT_CAPTURE=off</code> turns this off.</p>
+      <pre class="code">bitroot memory suggestions            <span># waiting for you</span>
+bitroot memory approve 3f2a [--verify]
+bitroot memory reject 3f2a --reason "we allow decimals"
+bitroot memory policy record --kind bug <span># let agents record bugs directly</span></pre>
+
+      <h2 id="briefing">The briefing hook</h2>
+      <p>Agents that support prompt hooks (Claude Code, Codex, Gemini CLI) run <code>bitroot hook</code> on every new prompt. It adds a short briefing: the team rules that apply and the code to read first. It does nothing outside BitRoot projects. <code>BITROOT_HOOK=off</code> turns it off; <code>bitroot hook uninstall</code> removes it.</p>
+
+      <h2 id="mcp">MCP tools</h2>
+      <p><code>bitroot mcp</code> serves the project containing the folder it starts in, read-only by default.</p>
+      <div class="tablewrap stack"><table><thead><tr><th>Tool</th><th>What it answers</th></tr></thead><tbody><tr><td><code>retrieve_context</code></td><td>Briefing for a task: relevant code, tests and the team rules that apply.</td></tr><tr><td><code>retrieve_memory</code></td><td>Engineering memories with provenance, filtered by kind, path or text.</td></tr><tr><td><code>search_code</code></td><td>Ranked search over symbols, files and memories.</td></tr><tr><td><code>get_relationships</code></td><td>Code connected to a file or symbol, with the chain of links.</td></tr><tr><td><code>analyze_change_impact</code></td><td>Changed symbols of a git change and what they may affect.</td></tr><tr><td><code>get_file_outline</code></td><td>Symbols, line ranges, signatures and imports of a file.</td></tr><tr><td><code>get_file_history</code></td><td>Recent commits on a file and files changed with it.</td></tr><tr><td><code>get_architecture</code></td><td>Most depended-on files, external packages, import cycles.</td></tr><tr><td><code>get_project_structure</code></td><td>Index status, counts and directories.</td></tr><tr><td><code>list_http_routes</code></td><td>HTTP endpoints: method, path, handler, location.</td></tr><tr><td><code>rate_context</code></td><td>Say whether a briefing helped.</td></tr><tr><td><code>record_engineering_memory</code></td><td><em>With --allow-writes.</em> Suggest a memory; a person approves it.</td></tr><tr><td><code>refresh_index</code></td><td><em>With --allow-writes.</em> Re-scan changed files.</td></tr></tbody></table></div>
+
+      <h2 id="cli">Command line</h2>
+      <p>Every command takes <code>--help</code>, and most take <code>--json</code> for scripts.</p>
+      <div class="tablewrap stack"><table><thead><tr><th>Command</th><th>Does</th></tr></thead><tbody><tr><td><code>bitroot setup</code></td><td>Register, index, import written rules and connect your agent, in one step. Safe to run again.</td></tr><tr><td><code>bitroot claude</code></td><td>Set up the project and start Claude Code with BitRoot connected.</td></tr><tr><td><code>bitroot status</code></td><td>The project and the state of its index; waiting suggestions.</td></tr><tr><td><code>bitroot search</code></td><td>Search code structure and engineering memory, with why each result scored.</td></tr><tr><td><code>bitroot context</code></td><td>A context package for a task: relevant memories, symbols and files.</td></tr><tr><td><code>bitroot changes</code></td><td>Changed symbols, their dependents, affected code, related tests and memories to review.</td></tr><tr><td><code>bitroot graph</code></td><td>deps, dependents, tests, path, stats: how code connects.</td></tr><tr><td><code>bitroot outline</code></td><td>Symbols and imports extracted from a file.</td></tr><tr><td><code>bitroot log</code></td><td>Recent commits that touched a file, and files usually changed with it.</td></tr><tr><td><code>bitroot routes</code></td><td>HTTP endpoints declared in the code.</td></tr><tr><td><code>bitroot memory</code></td><td>add, list, show, verify, retract, import, export, load, overlaps, suggestions, approve, reject, policy.</td></tr><tr><td><code>bitroot hook</code></td><td>The briefing hook: run (what the agent calls), install, uninstall.</td></tr><tr><td><code>bitroot mcp</code></td><td>Serve the project to agents over MCP (stdio). <code>--allow-writes</code>, <code>--all-projects</code>.</td></tr><tr><td><code>bitroot serve</code></td><td>The browser UI and local HTTP API. <code>--open</code>, <code>--watch</code>.</td></tr><tr><td><code>bitroot watch</code></td><td>Re-index whenever files change.</td></tr><tr><td><code>bitroot index / init</code></td><td>Index a project / register it (setup does both).</td></tr><tr><td><code>bitroot history</code></td><td>Context packages, whether they helped, and agent sessions.</td></tr><tr><td><code>bitroot projects / doctor</code></td><td>List registered projects / check an index for consistency.</td></tr><tr><td><code>bitroot feedback</code></td><td>Where to report a problem or an idea, and the version lines to include. Sends nothing; <code>--open</code> opens the page.</td></tr><tr><td><code>bitroot report</code></td><td>A tester report for this project, counts only: no paths, names, prompts or code. Sends nothing; <code>--open</code> opens the <a href="/testers">tester form</a> with it filled in.</td></tr></tbody></table></div>
+
+      <h2 id="ui">Browser UI and API</h2>
+      <p><code>bitroot serve --open</code> opens a local UI for search, relationships, impact and memory, including the suggestions waiting for review. The same data is a versioned HTTP API on <code>127.0.0.1</code>, protected by a token (<code>bitroot serve --show-token</code>).</p>
+
+      <h2 id="data">Your data</h2>
+      <ul>
+        <li>Everything is in one SQLite file under <code>~/.bitroot</code>, or <code>$BITROOT_HOME</code>.</li>
+        <li>BitRoot never writes into the repositories it reads, and sends nothing anywhere.</li>
+        <li>Context packages and their ratings are recorded locally; <code>BITROOT_HISTORY=off</code> stops that.</li>
+        <li><code>BITROOT_AUTHOR</code> sets the name recorded on memories you add (default: your username).</li>
+      </ul>
+
+      <h2 id="languages">Languages</h2>
+      <p>Python, TypeScript, JavaScript (including JSX components) and Go are parsed. HTTP routes are recognised for FastAPI, Flask, Django, Express, Next.js and Go (net/http, Gin, Echo, Chi). Other files are tracked and searchable by path.</p>
+    </article>
+  </div>
+</section>
+</main>
+
+<footer class="band foot">
+  <div class="wrap">
+    <span><b>BitRoot</b>: local engineering memory for humans and AI agents.</span>
+    <span class="flinks"><a href="/setup">Setup</a><a href="/docs">Docs</a><a href="/benchmarks">Benchmarks</a><a href="/about">About</a><a href="/testers">Testers</a><a href="https://github.com/bitroot-ai/bitroot">GitHub</a><a href="https://github.com/bitroot-ai/bitroot-feedback/issues/new/choose">Feedback</a><a href="/install.sh">install.sh</a></span>
+    <span>Local-first. Early development.</span>
+  </div>
+</footer>
+
+<script src="/site.js?v=5" defer></script>
+</body>
+</html>

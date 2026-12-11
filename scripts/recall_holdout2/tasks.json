@@ -1,0 +1,120 @@
+[
+ {
+  "id": "fix-headline",
+  "task": "Let editors fix a typo in the headline of a story that is already live on the site.",
+  "expected": [
+   "cdn-purge"
+  ],
+  "also": [
+   "revision-on-edit",
+   "slug-frozen"
+  ],
+  "relevant": [
+   "perm-check-first",
+   "headline-length",
+   "not-found"
+  ]
+ },
+ {
+  "id": "partner-preview",
+  "task": "Add a share link so a partner outlet can read an embargoed story ahead of time.",
+  "expected": [
+   "embargo-wall"
+  ],
+  "also": [
+   "perm-check-first"
+  ],
+  "relevant": [
+   "not-found",
+   "use-clock"
+  ]
+ },
+ {
+  "id": "breaking-alert",
+  "task": "When an editor flags a story as breaking news, notify everyone who has the app installed.",
+  "expected": [
+   "push-cap"
+  ],
+  "also": [
+   "push-admin"
+  ],
+  "relevant": [
+   "perm-check-first",
+   "embargo-wall"
+  ]
+ },
+ {
+  "id": "gallery",
+  "task": "Show a gallery of photos at the bottom of the article page.",
+  "expected": [
+   "image-licence"
+  ],
+  "also": [
+   "photo-credit"
+  ],
+  "relevant": [
+   "rendition-widths",
+   "web-thin"
+  ]
+ },
+ {
+  "id": "edit-comment",
+  "task": "Let readers edit their own comment for ten minutes after posting it.",
+  "expected": [
+   "sanitize-reader-text"
+  ],
+  "also": [
+   "comment-remoderate",
+   "use-clock"
+  ],
+  "relevant": [
+   "comment-length",
+   "auto-approve",
+   "not-found"
+  ]
+ },
+ {
+  "id": "trending",
+  "task": "Add a 'trending now' box to each section front, based on what people are reading.",
+  "expected": [
+   "ranked-lists-live-only"
+  ],
+  "also": [],
+  "relevant": [
+   "bot-views",
+   "analytics-memory",
+   "web-thin",
+   "embargo-wall"
+  ]
+ },
+ {
+  "id": "close-account",
+  "task": "A reader wants us to remove their account; add a way to do that.",
+  "expected": [
+   "close-account"
+  ],
+  "also": [
+   "reader-email-private"
+  ],
+  "relevant": [
+   "subscriber-flag",
+   "not-found"
+  ]
+ },
+ {
+  "id": "lawyer-letter",
+  "task": "We got a lawyer's letter about a paragraph in a published story; let editors rewrite it.",
+  "expected": [
+   "legal-correction"
+  ],
+  "also": [
+   "cdn-purge",
+   "revision-on-edit"
+  ],
+  "relevant": [
+   "perm-check-first",
+   "revision-retention",
+   "not-found"
+  ]
+ }
+]

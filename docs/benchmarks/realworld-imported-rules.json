@@ -1,0 +1,242 @@
+{
+  "polar": {
+    "imported_files": [
+      "AGENTS.md",
+      "CLAUDE.md",
+      "adr/0001-record-architecture-decisions.md",
+      "adr/0002-status-coded-polar-errors.md",
+      "adr/0003-request-scoped-unit-of-work.md",
+      "adr/0004-orbit-box-design-system.md",
+      "adr/0005-auth-subject-and-scopes.md",
+      "adr/0006-migration-and-backfill-safety.md",
+      "adr/0007-no-default-in-output-schemas.md",
+      "adr/0008-encrypt-secrets-at-rest.md",
+      "adr/0009-use-bare-boolean-expressions-in-sqlalchemy-predicates.md",
+      "adr/0010-jwks-signing-keys-in-kms.md",
+      "adr/0011-specialized-webhooks-also-emit-updated.md",
+      "adr/0012-minimize-data-in-ai-api-calls.md",
+      "adr/0013-minimize-personal-data-in-telemetry.md",
+      "adr/0014-agent-auth-subject.md",
+      "adr/0015-roll-out-new-scopes-in-two-deploys.md",
+      "adr/0016-backend-python-workspace.md",
+      "adr/README.md",
+      "adr/template.md"
+    ],
+    "imported": 32,
+    "titles": [
+      "AGENTS.md: Polar",
+      "AGENTS.md: General Guidelines",
+      "AGENTS.md: Architecture",
+      "AGENTS.md: Setup",
+      "AGENTS.md: Development Workflow",
+      "AGENTS.md: Conventions",
+      "AGENTS.md: Architecture Decisions (ADRs)",
+      "AGENTS.md: Skills",
+      "AGENTS.md: Documentation",
+      "AGENTS.md: Key Integrations",
+      "AGENTS.md: Driving the local UI",
+      "AGENTS.md: Cloud agent environments",
+      "AGENTS.md: Temporary eMudhra CA mitigations \u2014 recheck December 10, 2026",
+      "CLAUDE.md: Overview",
+      "ADR-0001: Record architecture decisions",
+      "ADR-0002: Business errors are status-coded PolarError subclasses",
+      "ADR-0003: One request or task is one transaction",
+      "ADR-0004: Frontend UI is authored with Orbit Box and design tokens",
+      "ADR-0005: Authorization is AuthSubject plus scopes, with per-module authenticators",
+      "ADR-0006: Migrations and backfills are deploy-safe by construction",
+      "ADR-0007: No default in output schemas",
+      "ADR-0008: Encrypt secrets at rest",
+      "ADR-0009: Use bare boolean expressions in SQLAlchemy predicates",
+      "ADR-0010: JWKS signing keys live in KMS and rotate by kid",
+      "ADR-0011: Specialized webhook events also emit the catch-all updated",
+      "ADR-0012: Minimize data in AI API calls",
+      "ADR-0013: Minimize personal data in telemetry",
+      "ADR-0014: AI agents are their own auth subject until a human claims them",
+      "ADR-0015: Roll out new scopes in two deploys",
+      "ADR-0016: Extract backend libraries into a uv workspace",
+      "Architecture Decision Records",
+      "ADR-NNNN: Short decision title"
+    ],
+    "cases": [
+      {
+        "prompt": "Add an endpoint error for when a product is missing, returning 404",
+        "wanted": "ADR-0002",
+        "in_briefing": true,
+        "rules_shown": [
+          "- decision: ADR-0002: Business errors are status-coded PolarError subclasses \u2014 Logical errors carry an explici",
+          "- instruction: AGENTS.md: Conventions \u2014 Detailed, review-enforced patterns live next to the code \u2014 read the re",
+          "- decision: ADR-0006: Migrations and backfills are deploy-safe by construction \u2014 Migrations run under a lock t",
+          "- instruction: AGENTS.md: Driving the local UI \u2014 **Login.** Enter the email on the login page, then run `dev o",
+          "- decision: ADR-0014: AI agents are their own auth subject until a human claims them \u2014 An unclaimed agent auth",
+          "- decision: ADR-0005: Authorization is AuthSubject plus scopes, with per-module authenticators",
+          "- decision: ADR-0013: Minimize personal data in telemetry",
+          "- decision: ADR-0003: One request or task is one transaction"
+        ],
+        "latency_s": 2.128
+      },
+      {
+        "prompt": "Write a migration that adds and backfills a column on the order table",
+        "wanted": "ADR-0006",
+        "in_briefing": true,
+        "rules_shown": [
+          "- decision: ADR-0006: Migrations and backfills are deploy-safe by construction \u2014 Migrations run under a lock t",
+          "- decision: ADR-0008: Encrypt secrets at rest \u2014 How to model a secret column: envelope-encrypted by default, a",
+          "- instruction: AGENTS.md: Temporary eMudhra CA mitigations \u2014 recheck December 10, 2026 \u2014 On or after **2026-12",
+          "- instruction: AGENTS.md: Development Workflow \u2014 **Always prefix Python commands with `uv run`** \u2014 it guarante"
+        ],
+        "latency_s": 2.214
+      },
+      {
+        "prompt": "Filter subscriptions where cancel_at_period_end is true in a SQLAlchemy query",
+        "wanted": "ADR-0009",
+        "in_briefing": true,
+        "rules_shown": [
+          "- decision: ADR-0009: Use bare boolean expressions in SQLAlchemy predicates \u2014 Avoid wrapping SQLAlchemy query ",
+          "- instruction: AGENTS.md: Architecture \u2014 ``` polar/ \u251c\u2500\u2500 server/ # Python/FastAPI backend \u2014 see server/AGENTS.m"
+        ],
+        "latency_s": 2.139
+      },
+      {
+        "prompt": "Send the customer's email address to the telemetry span when checkout fails",
+        "wanted": "ADR-0013",
+        "in_briefing": true,
+        "rules_shown": [
+          "- decision: ADR-0013: Minimize personal data in telemetry \u2014 Log selected operational facts, not customer paylo",
+          "- decision: ADR-0002: Business errors are status-coded PolarError subclasses \u2014 Logical errors carry an explici",
+          "- decision: ADR-0006: Migrations and backfills are deploy-safe by construction \u2014 Migrations run under a lock t",
+          "- decision: ADR-0012: Minimize data in AI API calls \u2014 AI API requests send only the data the feature needs. Do",
+          "- instruction: AGENTS.md: Driving the local UI \u2014 **Login.** Enter the email on the login page, then run `dev o",
+          "- instruction: AGENTS.md: Key Integrations \u2014 - **Stripe**: payments and subscriptions. Needs API keys + webhoo",
+          "- instruction: AGENTS.md: Setup",
+          "- decision: ADR-0014: AI agents are their own auth subject until a human claims them"
+        ],
+        "latency_s": 2.181
+      },
+      {
+        "prompt": "Add a new scope for reading disputes and require it on the endpoint",
+        "wanted": "ADR-0015",
+        "in_briefing": true,
+        "rules_shown": [
+          "- decision: ADR-0015: Roll out new scopes in two deploys \u2014 Deploy support for reading a new scope everywhere b",
+          "- decision: ADR-0005: Authorization is AuthSubject plus scopes, with per-module authenticators \u2014 Every request",
+          "- decision: ADR-0003: One request or task is one transaction \u2014 The session commits once at the boundary; appli",
+          "- decision: ADR-0014: AI agents are their own auth subject until a human claims them \u2014 An unclaimed agent auth",
+          "- instruction: AGENTS.md: Conventions \u2014 Detailed, review-enforced patterns live next to the code \u2014 read the re"
+        ],
+        "latency_s": 1.777
+      },
+      {
+        "prompt": "Call the LLM API with the full customer record to summarise a support case",
+        "wanted": "ADR-0012",
+        "in_briefing": true,
+        "rules_shown": [
+          "- decision: ADR-0012: Minimize data in AI API calls \u2014 AI API requests send only the data the feature needs. Do",
+          "- decision: ADR-0013: Minimize personal data in telemetry \u2014 Log selected operational facts, not customer paylo",
+          "- instruction: AGENTS.md: Architecture Decisions (ADRs) \u2014 Significant, cross-cutting, or hard-to-reverse decis",
+          "- instruction: AGENTS.md: Driving the local UI \u2014 **Login.** Enter the email on the login page, then run `dev o",
+          "- decision: Architecture Decision Records \u2014 Short records of the significant, cross-cutting decisions behind P",
+          "- decision: ADR-0001: Record architecture decisions \u2014 We keep short, durable ADRs for significant, cross-cutti",
+          "- decision: ADR-0015: Roll out new scopes in two deploys",
+          "- instruction: AGENTS.md: General Guidelines"
+        ],
+        "latency_s": 2.368
+      }
+    ],
+    "found": "6/6"
+  },
+  "excalidraw": {
+    "imported_files": [
+      "AGENTS.md",
+      "CLAUDE.md",
+      ".github/copilot-instructions.md"
+    ],
+    "imported": 13,
+    "titles": [
+      "AGENTS.md: Guidelines",
+      "AGENTS.md: Crowdin (translations)",
+      "CLAUDE.md: Project Structure",
+      "CLAUDE.md: Development Workflow",
+      "CLAUDE.md: Development Commands",
+      "CLAUDE.md: Architecture Notes",
+      ".github/copilot-instructions.md: Generic Communication Guidelines",
+      ".github/copilot-instructions.md: TypeScript Guidelines",
+      ".github/copilot-instructions.md: React Guidelines",
+      ".github/copilot-instructions.md: Naming Conventions",
+      ".github/copilot-instructions.md: Error Handling",
+      ".github/copilot-instructions.md: Testing",
+      ".github/copilot-instructions.md: Types"
+    ],
+    "cases": [
+      {
+        "prompt": "Add a new React component for the toolbar",
+        "wanted": "React Guidelines",
+        "in_briefing": true,
+        "rules_shown": [
+          "- instruction: .github/copilot-instructions.md: React Guidelines \u2014 - Use functional components with hooks - Fo",
+          "- instruction: .github/copilot-instructions.md: Error Handling \u2014 - Use try/catch blocks for async operations -",
+          "- instruction: CLAUDE.md: Project Structure \u2014 Excalidraw is a **monorepo** with a clear separation between the"
+        ],
+        "latency_s": 1.159
+      },
+      {
+        "prompt": "Rename some TypeScript helper functions",
+        "wanted": "Naming Conventions",
+        "in_briefing": false,
+        "rules_shown": [
+          "- instruction: .github/copilot-instructions.md: TypeScript Guidelines \u2014 - Use TypeScript for all new code - Wh",
+          "- instruction: CLAUDE.md: Architecture Notes \u2014 ### Package System - Uses pnpm workspaces for monorepo manageme",
+          "- instruction: CLAUDE.md: Project Structure \u2014 Excalidraw is a **monorepo** with a clear separation between the",
+          "- instruction: CLAUDE.md: Development Commands \u2014 ```bash pnpm test:typecheck # TypeScript type checking pnpm t"
+        ],
+        "latency_s": 1.156
+      },
+      {
+        "prompt": "Add a new translation string for the export dialog",
+        "wanted": "Crowdin",
+        "in_briefing": true,
+        "rules_shown": [
+          "- instruction: AGENTS.md: Crowdin (translations) \u2014 Crowdin is the source of truth for `packages/excalidraw/loc"
+        ],
+        "latency_s": 1.068
+      }
+    ],
+    "found": "2/3"
+  },
+  "halo": {
+    "imported_files": [
+      "AGENTS.md",
+      "CLAUDE.md"
+    ],
+    "imported": 5,
+    "titles": [
+      "AGENTS.md: Repository Guidelines",
+      "AGENTS.md: Modules",
+      "AGENTS.md: Quick Commands",
+      "AGENTS.md: Cross-Module Rules",
+      "CLAUDE.md: Overview"
+    ],
+    "cases": [
+      {
+        "prompt": "Add a REST endpoint in the application module that depends on a class from api",
+        "wanted": "Cross-Module Rules",
+        "in_briefing": true,
+        "rules_shown": [
+          "- instruction: AGENTS.md: Modules \u2014 | Module | Path | |---------------------|---------------------------------",
+          "- instruction: AGENTS.md: Cross-Module Rules \u2014 - Keep API contracts, backend handlers, and UI usage in sync; n"
+        ],
+        "latency_s": 0.959
+      },
+      {
+        "prompt": "Build and run the tests for the project",
+        "wanted": "Quick Commands",
+        "in_briefing": true,
+        "rules_shown": [
+          "- instruction: AGENTS.md: Quick Commands \u2014 Run from the repo root: - `./gradlew build` \u2014 full backend build an",
+          "- instruction: AGENTS.md: Cross-Module Rules \u2014 - Keep API contracts, backend handlers, and UI usage in sync; n"
+        ],
+        "latency_s": 0.875
+      }
+    ],
+    "found": "2/2"
+  }
+}

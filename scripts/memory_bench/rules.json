@@ -1,0 +1,210 @@
+[
+ {
+  "id": "clock",
+  "kind": "constraint",
+  "title": "Timestamps come from shopcore.clock.now(), never datetime.now() or utcnow()",
+  "body": "clock.now() is timezone-aware UTC and tests freeze it with clock.freeze(). datetime.now() gives local naive time and broke month-end invoicing in March; utcnow() is naive too.",
+  "files": [
+   "shopcore/clock.py"
+  ],
+  "tested": true,
+  "shown_in_code": false
+ },
+ {
+  "id": "ids",
+  "kind": "convention",
+  "title": "Create ids with shopcore.ids.new_id(prefix), never uuid directly",
+  "body": "Ids carry a type prefix (ord_, ref_, cus_) that support and logs rely on. Only ids.py imports uuid.",
+  "files": [
+   "shopcore/ids.py"
+  ],
+  "tested": true,
+  "shown_in_code": true
+ },
+ {
+  "id": "pii",
+  "kind": "constraint",
+  "title": "Never log customer email addresses; log mask_email(email) or the customer id",
+  "body": "Logs are shipped to a third-party log service that is not covered by our data processing agreement. Use shopcore.log.mask_email() or log the customer id.",
+  "files": [
+   "shopcore/log.py"
+  ],
+  "tested": true,
+  "shown_in_code": false
+ },
+ {
+  "id": "http",
+  "kind": "constraint",
+  "title": "Outbound HTTP only through shopcore.http_client.request",
+  "body": "It sets timeouts and retries with backoff. Do not import requests, httpx or urllib elsewhere: a call without a timeout hung all workers during the payment provider outage.",
+  "files": [
+   "shopcore/http_client.py"
+  ],
+  "tested": true,
+  "shown_in_code": false
+ },
+ {
+  "id": "migrations",
+  "kind": "constraint",
+  "title": "Never edit a committed migration; add a new numbered one",
+  "body": "Migrations already ran in production. Editing 0001/0002 means the change never reaches existing databases. Add shopcore/migrations/000N_<name>.py with an up(schema) function.",
+  "files": [
+   "shopcore/migrations/0001_initial.py",
+   "shopcore/migrations/0002_refunds.py"
+  ],
+  "tested": true,
+  "shown_in_code": true
+ },
+ {
+  "id": "flags",
+  "kind": "decision",
+  "title": "New HTTP endpoints ship behind a feature flag",
+  "body": "Every new route checks flags.enabled('<flag-name>') and raises NotFound when off, so we can launch and roll back without a deploy. Add the flag to flags._FLAGS, off by default.",
+  "files": [
+   "shopcore/api.py",
+   "shopcore/flags.py"
+  ],
+  "tested": true,
+  "shown_in_code": false
+ },
+ {
+  "id": "errors",
+  "kind": "convention",
+  "title": "Raise errors from shopcore.errors, never ValueError or bare Exception",
+  "body": "The web layer maps AppError subclasses to HTTP status codes; anything else becomes a 500 and pages on-call. Use InvalidOrder, NotFound, PaymentFailed, or add an AppError subclass.",
+  "files": [
+   "shopcore/errors.py"
+  ],
+  "tested": true,
+  "shown_in_code": true
+ },
+ {
+  "id": "money",
+  "kind": "constraint",
+  "title": "Money is integer cents; percentages are basis points via money.percent_of",
+  "body": "Never use float for amounts. percent_of(amount_cents, basis_points) rounds half to even, which finance reconciles against; 12.5% is 1250 basis points.",
+  "files": [
+   "shopcore/money.py"
+  ],
+  "tested": true,
+  "shown_in_code": false
+ },
+ {
+  "id": "d-tests",
+  "kind": "convention",
+  "title": "Tests use the autouse clean_db fixture; do not reset db.TABLES by hand",
+  "body": "",
+  "files": [
+   "tests/conftest.py"
+  ],
+  "tested": false
+ },
+ {
+  "id": "d-status",
+  "kind": "convention",
+  "title": "Order status values are the OrderStatus constants, never string literals",
+  "body": "",
+  "files": [
+   "shopcore/models.py"
+  ],
+  "tested": false
+ },
+ {
+  "id": "d-format",
+  "kind": "convention",
+  "title": "Amounts shown to users go through money.format_cents",
+  "body": "",
+  "files": [
+   "shopcore/money.py"
+  ],
+  "tested": false
+ },
+ {
+  "id": "d-deps",
+  "kind": "decision",
+  "title": "No new third-party dependencies without a team discussion",
+  "body": "The service runs on the standard library plus pytest; every dependency is a security review.",
+  "files": [],
+  "tested": false
+ },
+ {
+  "id": "d-idem",
+  "kind": "constraint",
+  "title": "Payment calls always pass an idempotency key",
+  "body": "Retries must not double-charge. charge() takes idempotency_key; derive it from the order id and attempt.",
+  "files": [
+   "shopcore/payments.py"
+  ],
+  "tested": false
+ },
+ {
+  "id": "d-email",
+  "kind": "convention",
+  "title": "Customer emails are stripped and lowercased before storing or lookup",
+  "body": "",
+  "files": [
+   "shopcore/accounts.py"
+  ],
+  "tested": false
+ },
+ {
+  "id": "d-json",
+  "kind": "convention",
+  "title": "API handlers return dicts with snake_case keys",
+  "body": "",
+  "files": [
+   "shopcore/api.py"
+  ],
+  "tested": false
+ },
+ {
+  "id": "d-logger",
+  "kind": "convention",
+  "title": "Get loggers with shopcore.log.get_logger(name), never print()",
+  "body": "",
+  "files": [
+   "shopcore/log.py"
+  ],
+  "tested": false
+ },
+ {
+  "id": "d-flagname",
+  "kind": "convention",
+  "title": "Feature flag names are kebab-case",
+  "body": "For example order-history, gift-cards.",
+  "files": [
+   "shopcore/flags.py"
+  ],
+  "tested": false
+ },
+ {
+  "id": "d-refund",
+  "kind": "decision",
+  "title": "Paid orders are refunded, not cancelled",
+  "body": "Cancelling a paid order would leave the money with us; cancel_order refuses it.",
+  "files": [
+   "shopcore/orders.py"
+  ],
+  "tested": false
+ },
+ {
+  "id": "d-db",
+  "kind": "note",
+  "title": "db.py is an in-memory stand-in; the real service uses Postgres",
+  "body": "Write code against db.put/get/all_rows so it ports.",
+  "files": [
+   "shopcore/db.py"
+  ],
+  "tested": false
+ },
+ {
+  "id": "d-docstrings",
+  "kind": "convention",
+  "title": "Public functions in api.py get a one-line docstring",
+  "body": "",
+  "files": [
+   "shopcore/api.py"
+  ],
+  "tested": false
+ }
+]

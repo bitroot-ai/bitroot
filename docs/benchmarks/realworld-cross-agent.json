@@ -1,0 +1,605 @@
+{
+  "polar": {
+    "claude_record": {
+      "outcome": "suggested",
+      "error": null,
+      "note": "Not a team memory yet: a person reviews it (bitroot memory approve 249b7f83). Do not treat it as an established rule."
+    },
+    "codex_sees_claude_before_approval": {
+      "retrieve_memory_rank": null,
+      "retrieve_memory_count": 0,
+      "author": null,
+      "confidence": null,
+      "in_retrieve_context": false,
+      "in_hook_briefing": false,
+      "hook_briefing_chars": 596,
+      "errors": []
+    },
+    "approve_claude": {
+      "code": 0,
+      "stderr": ""
+    },
+    "codex_sees_claude": {
+      "retrieve_memory_rank": 1,
+      "retrieve_memory_count": 1,
+      "author": "claude-code",
+      "confidence": "asserted",
+      "in_retrieve_context": true,
+      "in_hook_briefing": true,
+      "hook_briefing_chars": 862,
+      "errors": []
+    },
+    "codex_record": {
+      "outcome": "suggested",
+      "error": null,
+      "note": "Not a team memory yet: a person reviews it (bitroot memory approve 083562c1). Do not treat it as an established rule."
+    },
+    "approve_codex": {
+      "code": 0,
+      "stderr": ""
+    },
+    "claude_sees_codex": {
+      "retrieve_memory_rank": 1,
+      "retrieve_memory_count": 1,
+      "author": "codex-mcp-client",
+      "confidence": "asserted",
+      "in_retrieve_context": true,
+      "in_hook_briefing": true,
+      "hook_briefing_chars": 775,
+      "errors": []
+    },
+    "unrelated_prompt": {
+      "claude_in_briefing": false,
+      "codex_in_briefing": false,
+      "briefing_chars": 458
+    },
+    "conflict_record": {
+      "outcome": "suggested",
+      "error": null
+    },
+    "approve_conflict": {
+      "code": 0,
+      "stderr": ""
+    },
+    "conflict": {
+      "overlaps_flagged_pair": true,
+      "memory_kinds": [
+        "convention",
+        "convention"
+      ],
+      "overlaps": [
+        [
+          [
+            "Repositories subclass RepositoryBase",
+            "Services may write raw SQL instead of repositories"
+          ],
+          "same_code",
+          null
+        ]
+      ],
+      "briefing_shows_original": true,
+      "briefing_shows_conflicting": true
+    },
+    "after_full_reindex": {
+      "titles": [
+        "AuthSubjectMiddleware resolves the auth subject",
+        "Repositories subclass RepositoryBase",
+        "Services may write raw SQL instead of repositories"
+      ],
+      "codex_sees_claude": {
+        "retrieve_memory_rank": 1,
+        "retrieve_memory_count": 2,
+        "author": "claude-code",
+        "confidence": "asserted",
+        "in_retrieve_context": true,
+        "in_hook_briefing": true,
+        "hook_briefing_chars": 1238,
+        "errors": []
+      }
+    }
+  },
+  "nest": {
+    "claude_record": {
+      "outcome": "suggested",
+      "error": null,
+      "note": "Not a team memory yet: a person reviews it (bitroot memory approve e2a2f02d). Do not treat it as an established rule."
+    },
+    "codex_sees_claude_before_approval": {
+      "retrieve_memory_rank": null,
+      "retrieve_memory_count": 0,
+      "author": null,
+      "confidence": null,
+      "in_retrieve_context": false,
+      "in_hook_briefing": false,
+      "hook_briefing_chars": 377,
+      "errors": []
+    },
+    "approve_claude": {
+      "code": 0,
+      "stderr": ""
+    },
+    "codex_sees_claude": {
+      "retrieve_memory_rank": 1,
+      "retrieve_memory_count": 1,
+      "author": "claude-code",
+      "confidence": "asserted",
+      "in_retrieve_context": true,
+      "in_hook_briefing": true,
+      "hook_briefing_chars": 629,
+      "errors": []
+    },
+    "codex_record": {
+      "outcome": "suggested",
+      "error": null,
+      "note": "Not a team memory yet: a person reviews it (bitroot memory approve 56d8f8c5). Do not treat it as an established rule."
+    },
+    "approve_codex": {
+      "code": 0,
+      "stderr": ""
+    },
+    "claude_sees_codex": {
+      "retrieve_memory_rank": 1,
+      "retrieve_memory_count": 2,
+      "author": "codex-mcp-client",
+      "confidence": "asserted",
+      "in_retrieve_context": true,
+      "in_hook_briefing": true,
+      "hook_briefing_chars": 863,
+      "errors": []
+    },
+    "unrelated_prompt": {
+      "claude_in_briefing": false,
+      "codex_in_briefing": false,
+      "briefing_chars": 518
+    },
+    "conflict_record": {
+      "outcome": "suggested",
+      "error": null
+    },
+    "approve_conflict": {
+      "code": 0,
+      "stderr": ""
+    },
+    "conflict": {
+      "overlaps_flagged_pair": false,
+      "memory_kinds": [
+        "note",
+        "note"
+      ],
+      "overlaps": [],
+      "briefing_shows_original": true,
+      "briefing_shows_conflicting": true
+    },
+    "after_full_reindex": {
+      "titles": [
+        "DI resolution lives in the scanner",
+        "Injector resolves constructor params",
+        "RoutesResolver registers controller routes"
+      ],
+      "codex_sees_claude": {
+        "retrieve_memory_rank": 1,
+        "retrieve_memory_count": 3,
+        "author": "claude-code",
+        "confidence": "asserted",
+        "in_retrieve_context": true,
+        "in_hook_briefing": true,
+        "hook_briefing_chars": 932,
+        "errors": []
+      }
+    }
+  },
+  "excalidraw": {
+    "claude_record": {
+      "outcome": "suggested",
+      "error": null,
+      "note": "Not a team memory yet: a person reviews it (bitroot memory approve baa90837). Do not treat it as an established rule."
+    },
+    "codex_sees_claude_before_approval": {
+      "retrieve_memory_rank": null,
+      "retrieve_memory_count": 0,
+      "author": null,
+      "confidence": null,
+      "in_retrieve_context": false,
+      "in_hook_briefing": false,
+      "hook_briefing_chars": 497,
+      "errors": []
+    },
+    "approve_claude": {
+      "code": 0,
+      "stderr": ""
+    },
+    "codex_sees_claude": {
+      "retrieve_memory_rank": 1,
+      "retrieve_memory_count": 1,
+      "author": "claude-code",
+      "confidence": "asserted",
+      "in_retrieve_context": true,
+      "in_hook_briefing": true,
+      "hook_briefing_chars": 772,
+      "errors": []
+    },
+    "codex_record": {
+      "outcome": "suggested",
+      "error": null,
+      "note": "Not a team memory yet: a person reviews it (bitroot memory approve 1a373587). Do not treat it as an established rule."
+    },
+    "approve_codex": {
+      "code": 0,
+      "stderr": ""
+    },
+    "claude_sees_codex": {
+      "retrieve_memory_rank": 1,
+      "retrieve_memory_count": 1,
+      "author": "codex-mcp-client",
+      "confidence": "asserted",
+      "in_retrieve_context": true,
+      "in_hook_briefing": true,
+      "hook_briefing_chars": 575,
+      "errors": []
+    },
+    "unrelated_prompt": {
+      "claude_in_briefing": false,
+      "codex_in_briefing": false,
+      "briefing_chars": 331
+    },
+    "conflict_record": {
+      "outcome": "suggested",
+      "error": null
+    },
+    "approve_conflict": {
+      "code": 0,
+      "stderr": ""
+    },
+    "conflict": {
+      "overlaps_flagged_pair": true,
+      "memory_kinds": [
+        "convention",
+        "convention"
+      ],
+      "overlaps": [
+        [
+          [
+            "Actions may be invoked directly",
+            "Actions run through ActionManager.executeAction"
+          ],
+          "same_code",
+          null
+        ]
+      ],
+      "briefing_shows_original": true,
+      "briefing_shows_conflicting": true
+    },
+    "after_full_reindex": {
+      "titles": [
+        "Actions may be invoked directly",
+        "Actions run through ActionManager.executeAction",
+        "Room scenes persist through saveToFirebase"
+      ],
+      "codex_sees_claude": {
+        "retrieve_memory_rank": 1,
+        "retrieve_memory_count": 2,
+        "author": "claude-code",
+        "confidence": "asserted",
+        "in_retrieve_context": true,
+        "in_hook_briefing": true,
+        "hook_briefing_chars": 893,
+        "errors": []
+      }
+    }
+  },
+  "halo": {
+    "claude_record": {
+      "outcome": "suggested",
+      "error": null,
+      "note": "Not a team memory yet: a person reviews it (bitroot memory approve 2465a3d8). Do not treat it as an established rule."
+    },
+    "codex_sees_claude_before_approval": {
+      "retrieve_memory_rank": null,
+      "retrieve_memory_count": 0,
+      "author": null,
+      "confidence": null,
+      "in_retrieve_context": false,
+      "in_hook_briefing": false,
+      "hook_briefing_chars": 404,
+      "errors": []
+    },
+    "approve_claude": {
+      "code": 0,
+      "stderr": ""
+    },
+    "codex_sees_claude": {
+      "retrieve_memory_rank": 1,
+      "retrieve_memory_count": 1,
+      "author": "claude-code",
+      "confidence": "asserted",
+      "in_retrieve_context": true,
+      "in_hook_briefing": true,
+      "hook_briefing_chars": 652,
+      "errors": []
+    },
+    "codex_record": {
+      "outcome": "suggested",
+      "error": null,
+      "note": "Not a team memory yet: a person reviews it (bitroot memory approve 5588277d). Do not treat it as an established rule."
+    },
+    "approve_codex": {
+      "code": 0,
+      "stderr": ""
+    },
+    "claude_sees_codex": {
+      "retrieve_memory_rank": 1,
+      "retrieve_memory_count": 1,
+      "author": "codex-mcp-client",
+      "confidence": "asserted",
+      "in_retrieve_context": true,
+      "in_hook_briefing": true,
+      "hook_briefing_chars": 663,
+      "errors": []
+    },
+    "unrelated_prompt": {
+      "claude_in_briefing": false,
+      "codex_in_briefing": false,
+      "briefing_chars": 511
+    },
+    "conflict_record": {
+      "outcome": "suggested",
+      "error": null
+    },
+    "approve_conflict": {
+      "code": 0,
+      "stderr": ""
+    },
+    "conflict": {
+      "overlaps_flagged_pair": false,
+      "memory_kinds": [
+        "note",
+        "note"
+      ],
+      "overlaps": [],
+      "briefing_shows_original": true,
+      "briefing_shows_conflicting": true
+    },
+    "after_full_reindex": {
+      "titles": [
+        "HaloPluginManager loads and starts plugins",
+        "Security filter chain is built in WebServerSecurityConfig",
+        "Security filters are configured in the UI router"
+      ],
+      "codex_sees_claude": {
+        "retrieve_memory_rank": 1,
+        "retrieve_memory_count": 2,
+        "author": "claude-code",
+        "confidence": "asserted",
+        "in_retrieve_context": true,
+        "in_hook_briefing": true,
+        "hook_briefing_chars": 769,
+        "errors": []
+      }
+    }
+  },
+  "ripgrep": {
+    "claude_record": {
+      "outcome": "suggested",
+      "error": null,
+      "note": "Not a team memory yet: a person reviews it (bitroot memory approve ac0d54ad). Do not treat it as an established rule."
+    },
+    "codex_sees_claude_before_approval": {
+      "retrieve_memory_rank": null,
+      "retrieve_memory_count": 0,
+      "author": null,
+      "confidence": null,
+      "in_retrieve_context": false,
+      "in_hook_briefing": false,
+      "hook_briefing_chars": 0,
+      "errors": []
+    },
+    "approve_claude": {
+      "code": 0,
+      "stderr": ""
+    },
+    "codex_sees_claude": {
+      "retrieve_memory_rank": 1,
+      "retrieve_memory_count": 1,
+      "author": "claude-code",
+      "confidence": "asserted",
+      "in_retrieve_context": true,
+      "in_hook_briefing": true,
+      "hook_briefing_chars": 292,
+      "errors": []
+    },
+    "codex_record": {
+      "outcome": "suggested",
+      "error": null,
+      "note": "Not a team memory yet: a person reviews it (bitroot memory approve d4aa307b). Do not treat it as an established rule."
+    },
+    "approve_codex": {
+      "code": 0,
+      "stderr": ""
+    },
+    "claude_sees_codex": {
+      "retrieve_memory_rank": 1,
+      "retrieve_memory_count": 2,
+      "author": "codex-mcp-client",
+      "confidence": "asserted",
+      "in_retrieve_context": true,
+      "in_hook_briefing": true,
+      "hook_briefing_chars": 425,
+      "errors": []
+    },
+    "unrelated_prompt": {
+      "claude_in_briefing": false,
+      "codex_in_briefing": false,
+      "briefing_chars": 0
+    },
+    "conflict_record": {
+      "outcome": "suggested",
+      "error": null
+    },
+    "approve_conflict": {
+      "code": 0,
+      "stderr": ""
+    },
+    "conflict": {
+      "overlaps_flagged_pair": false,
+      "memory_kinds": [
+        "note",
+        "note"
+      ],
+      "overlaps": [],
+      "briefing_shows_original": true,
+      "briefing_shows_conflicting": true
+    },
+    "after_full_reindex": {
+      "titles": [
+        "WalkParallel walks directories in parallel",
+        "main.rs picks single-threaded or parallel search",
+        "ripgrep is single-threaded"
+      ],
+      "codex_sees_claude": {
+        "retrieve_memory_rank": 2,
+        "retrieve_memory_count": 3,
+        "author": "claude-code",
+        "confidence": "asserted",
+        "in_retrieve_context": true,
+        "in_hook_briefing": true,
+        "hook_briefing_chars": 498,
+        "errors": []
+      }
+    }
+  },
+  "_hook_parity": {
+    "what": "same prompt sent as a Claude and as a Codex UserPromptSubmit event (fresh session ids), xagent homes",
+    "results": {
+      "polar": [
+        {
+          "prompt": "Add a repository method to fetch archived products",
+          "identical": true,
+          "chars": [
+            1238,
+            1238
+          ]
+        },
+        {
+          "prompt": "Change how bearer tokens are authenticated in the auth middleware",
+          "identical": true,
+          "chars": [
+            775,
+            775
+          ]
+        },
+        {
+          "prompt": "Update the marketing copy on the pricing landing page",
+          "identical": true,
+          "chars": [
+            458,
+            458
+          ]
+        }
+      ],
+      "nest": [
+        {
+          "prompt": "Fix how the injector resolves optional constructor dependencies",
+          "identical": true,
+          "chars": [
+            932,
+            932
+          ]
+        },
+        {
+          "prompt": "Change how controller routes are registered with the router",
+          "identical": true,
+          "chars": [
+            991,
+            991
+          ]
+        },
+        {
+          "prompt": "Update the Japanese readme translation",
+          "identical": true,
+          "chars": [
+            518,
+            518
+          ]
+        }
+      ],
+      "excalidraw": [
+        {
+          "prompt": "Add a new action that executes when the user presses a shortcut",
+          "identical": true,
+          "chars": [
+            893,
+            893
+          ]
+        },
+        {
+          "prompt": "Change how room scenes are saved to Firebase",
+          "identical": true,
+          "chars": [
+            575,
+            575
+          ]
+        },
+        {
+          "prompt": "Fix a typo in the Docker compose file",
+          "identical": true,
+          "chars": [
+            331,
+            331
+          ]
+        }
+      ],
+      "halo": [
+        {
+          "prompt": "Change the web security filter chain configuration",
+          "identical": true,
+          "chars": [
+            769,
+            769
+          ]
+        },
+        {
+          "prompt": "Change how the plugin manager starts plugins",
+          "identical": true,
+          "chars": [
+            663,
+            663
+          ]
+        },
+        {
+          "prompt": "Update the Chinese translation of the README",
+          "identical": true,
+          "chars": [
+            511,
+            511
+          ]
+        }
+      ],
+      "ripgrep": [
+        {
+          "prompt": "Change when ripgrep searches in parallel in main.rs",
+          "identical": true,
+          "chars": [
+            498,
+            498
+          ]
+        },
+        {
+          "prompt": "Change how the parallel directory walker visits entries",
+          "identical": true,
+          "chars": [
+            281,
+            281
+          ]
+        },
+        {
+          "prompt": "Update the Homebrew formula",
+          "identical": true,
+          "chars": [
+            0,
+            0
+          ]
+        }
+      ]
+    }
+  }
+}

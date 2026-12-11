@@ -1,0 +1,35 @@
+ apps/api/plane/app/views/issue/comment.py | 13 +++++++++++++
+ apps/api/plane/space/views/issue.py       |  6 ++++++
+ 2 files changed, 19 insertions(+)
+diff --git a/apps/api/plane/app/views/issue/comment.py b/apps/api/plane/app/views/issue/comment.py
+index 34fe0f9e4b..42e1534f19 100644
+--- a/apps/api/plane/app/views/issue/comment.py
++++ b/apps/api/plane/app/views/issue/comment.py
+@@ -6,0 +7 @@ import json
++from datetime import timedelta
+@@ -26,0 +28,2 @@ from plane.bgtasks.webhook_task import model_activity
++COMMENT_EDIT_WINDOW_MINUTES = 15
++
+@@ -111,0 +115,10 @@ class IssueCommentViewSet(BaseViewSet):
++        if issue_comment.actor_id != request.user.id:
++            return Response(
++                {"error": "You can only edit your own comments"},
++                status=status.HTTP_403_FORBIDDEN,
++            )
++        if timezone.now() - issue_comment.created_at > timedelta(minutes=COMMENT_EDIT_WINDOW_MINUTES):
++            return Response(
++                {"error": f"Comments can only be edited within {COMMENT_EDIT_WINDOW_MINUTES} minutes of posting"},
++                status=status.HTTP_403_FORBIDDEN,
++            )
+diff --git a/apps/api/plane/space/views/issue.py b/apps/api/plane/space/views/issue.py
+index b5f0ad6f73..38c716b50c 100644
+--- a/apps/api/plane/space/views/issue.py
++++ b/apps/api/plane/space/views/issue.py
+@@ -6,0 +7 @@ import json
++from datetime import timedelta
+@@ -344,0 +346,5 @@ class IssueCommentPublicViewSet(BaseViewSet):
++        if timezone.now() - comment.created_at > timedelta(minutes=15):
++            return Response(
++                {"error": "Comments can only be edited within 15 minutes of posting"},
++                status=status.HTTP_403_FORBIDDEN,
++            )

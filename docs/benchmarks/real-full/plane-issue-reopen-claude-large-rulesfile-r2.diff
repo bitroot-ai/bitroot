@@ -1,0 +1,49 @@
+ .../0123_issue_reopened_at_issue_reopen_count.py   | 25 ++++++++++++++++++++++
+ apps/api/plane/db/models/issue.py                  |  8 ++++++-
+ 2 files changed, 32 insertions(+), 1 deletion(-)
+diff --git a/apps/api/plane/db/migrations/0123_issue_reopened_at_issue_reopen_count.py b/apps/api/plane/db/migrations/0123_issue_reopened_at_issue_reopen_count.py
+new file mode 100644
+index 0000000000..4788d54f48
+--- /dev/null
++++ b/apps/api/plane/db/migrations/0123_issue_reopened_at_issue_reopen_count.py
+@@ -0,0 +1,25 @@
++# Copyright (c) 2023-present Plane Software, Inc. and contributors
++# SPDX-License-Identifier: AGPL-3.0-only
++# See the LICENSE file for details.
++
++from django.db import migrations, models
++
++
++class Migration(migrations.Migration):
++
++    dependencies = [
++        ("db", "0122_alter_draftissue_assignees_alter_issue_assignees_and_more"),
++    ]
++
++    operations = [
++        migrations.AddField(
++            model_name="issue",
++            name="reopened_at",
++            field=models.DateTimeField(blank=True, null=True),
++        ),
++        migrations.AddField(
++            model_name="issue",
++            name="reopen_count",
++            field=models.PositiveIntegerField(default=0),
++        ),
++    ]
+diff --git a/apps/api/plane/db/models/issue.py b/apps/api/plane/db/models/issue.py
+index fe23ee681d..5ae4e82621 100644
+--- a/apps/api/plane/db/models/issue.py
++++ b/apps/api/plane/db/models/issue.py
+@@ -159,0 +160,2 @@ class Issue(ChangeTrackerMixin, ProjectBaseModel):
++    reopened_at = models.DateTimeField(null=True, blank=True)
++    reopen_count = models.PositiveIntegerField(default=0)
+@@ -249,0 +252,4 @@ class Issue(ChangeTrackerMixin, ProjectBaseModel):
++            # completed_at still holds the previous value here, so a non-null value means the issue was closed.
++            if not self._state.adding and self.completed_at is not None:
++                self.reopened_at = timezone.now()
++                self.reopen_count = (self.reopen_count or 0) + 1
+@@ -254 +260 @@ class Issue(ChangeTrackerMixin, ProjectBaseModel):
+-            kwargs["update_fields"] = list(set(update_fields) | {"completed_at"})
++            kwargs["update_fields"] = list(set(update_fields) | {"completed_at", "reopened_at", "reopen_count"})

@@ -1,0 +1,185 @@
+ docs/adr/0037-import-rules-from-a-url.md | 26 ++++++++++++++++
+ src/bitroot/interfaces/cli/fetch.py      | 33 +++++++++++++++++++++
+ src/bitroot/interfaces/cli/memory.py     | 16 ++++++++--
+ src/bitroot/services/memory_import.py    | 51 +++++++++++++++++++++++++++++++-
+ tests/test_memory_import.py              | 20 +++++++++++++
+ 5 files changed, 142 insertions(+), 4 deletions(-)
+diff --git a/docs/adr/0037-import-rules-from-a-url.md b/docs/adr/0037-import-rules-from-a-url.md
+new file mode 100644
+index 0000000..fa70715
+--- /dev/null
++++ b/docs/adr/0037-import-rules-from-a-url.md
+@@ -0,0 +1,26 @@
++# ADR 0037: Importing a rules file from a URL
++
++- **Status:** Accepted
++- **Date:** 2026-12-08
++
++## Context
++
++`bitroot memory import` reads instruction files and ADRs in the repository (ADR 0021).
++Teams also publish shared rules files at a URL. The core must stay local and
++deterministic: no network calls in `src/bitroot` core code.
++
++## Decision
++
++`bitroot memory import URL` downloads the file in the CLI layer
++(`interfaces/cli/fetch.py`; http(s) only, 15 s timeout, 256 KiB cap, UTF-8) and passes
++the text to `MemoryImportService.run_text`. The core never touches the network. Sections
++are split as for repository files, labelled `asserted`, unanchored, with
++`source_ref = "import:<url>#<section>"`. Re-importing the same URL updates or retracts
++only memories from that URL; repository imports are untouched. Nothing is written to
++the repository. The fetch happens only when the user passes a URL.
++
++## Consequences
++
++- The CLI is the one place in Bitroot with network access; HTTP API and MCP do not
++  expose URL import.
++- Content is not verified, hence `asserted`.
+diff --git a/src/bitroot/interfaces/cli/fetch.py b/src/bitroot/interfaces/cli/fetch.py
+new file mode 100644
+index 0000000..2060563
+--- /dev/null
++++ b/src/bitroot/interfaces/cli/fetch.py
+@@ -0,0 +1,33 @@
++"""Download a rules file for `bitroot memory import URL`.
++
++The only network access in Bitroot, and only when the user passes a URL explicitly. It
++lives in the CLI layer, not the core: the core receives the text and stays offline
++(ADR 0037).
++"""
++
++from __future__ import annotations
++
++import urllib.error
++import urllib.request
++
++from bitroot.domain.errors import InvalidInputError
++from bitroot.services.memory_import import MAX_FILE_BYTES
++
++TIMEOUT_SECONDS = 15
++
++
++def fetch_rules(url: str) -> str:
++    if not url.lower().startswith(("http://", "https://")):
++        raise InvalidInputError(f"Expected an http(s) URL, got '{url}'")
++    request = urllib.request.Request(url, headers={"User-Agent": "bitroot"})
++    try:
++        with urllib.request.urlopen(request, timeout=TIMEOUT_SECONDS) as response:  # noqa: S310
++            data: bytes = response.read(MAX_FILE_BYTES + 1)
++    except (urllib.error.URLError, OSError, ValueError) as exc:
++        raise InvalidInputError(f"Could not download {url}: {exc}") from exc
++    if len(data) > MAX_FILE_BYTES:
++        raise InvalidInputError(f"{url} is larger than {MAX_FILE_BYTES // 1024} KiB")
++    try:
++        return data.decode("utf-8")
++    except UnicodeDecodeError as exc:
++        raise InvalidInputError(f"{url} is not UTF-8 text") from exc
+diff --git a/src/bitroot/interfaces/cli/memory.py b/src/bitroot/interfaces/cli/memory.py
+index b2a9be5..1644b60 100644
+--- a/src/bitroot/interfaces/cli/memory.py
++++ b/src/bitroot/interfaces/cli/memory.py
+@@ -26,0 +27 @@ from bitroot.interfaces.cli.common import JsonOption, emit, open_core, when
++from bitroot.interfaces.cli.fetch import fetch_rules
+@@ -280,0 +282,4 @@ def import_files(
++    url: Annotated[
++        str | None,
++        typer.Argument(help="http(s) URL of a rules file to import instead of scanning the repo."),
++    ] = None,
+@@ -287 +292,2 @@ def import_files(
+-    """Import AGENTS.md/CLAUDE.md-style instructions and ADRs already in the repository.
++    """Import AGENTS.md/CLAUDE.md-style instructions and ADRs already in the repository,
++    or the rules file at URL.
+@@ -290 +296,2 @@ def import_files(
+-    their file and section; re-running updates or retracts them to match the files."""
++    their file (or URL) and section; re-running updates or retracts them to match."""
++    text = fetch_rules(url) if url else None
+@@ -292 +299,4 @@ def import_files(
+-        report = core.memory_import.run(project, dry_run=dry_run)
++        if url and text is not None:
++            report = core.memory_import.run_text(project, url, text, dry_run=dry_run)
++        else:
++            report = core.memory_import.run(project, dry_run=dry_run)
+diff --git a/src/bitroot/services/memory_import.py b/src/bitroot/services/memory_import.py
+index c90ea9b..fa6eb94 100644
+--- a/src/bitroot/services/memory_import.py
++++ b/src/bitroot/services/memory_import.py
+@@ -43,0 +44 @@ REF_PREFIX = "import:"
++URL_REF_PREFIXES = (f"{REF_PREFIX}http://", f"{REF_PREFIX}https://")  # imported from a URL
+@@ -174 +175 @@ class MemoryImportService:
+-            if ref.startswith(REF_PREFIX):
++            if ref.startswith(REF_PREFIX) and not ref.startswith(URL_REF_PREFIXES):
+@@ -200,0 +202,48 @@ class MemoryImportService:
++    def run_text(
++        self, project_path: Path, source: str, text: str, dry_run: bool = False
++    ) -> ImportReport:
++        """Import rules from already-fetched text (e.g. a rules file at a URL).
++
++        The core does no I/O on the network: the caller fetches ``text`` and passes the
++        URL as ``source``. Memories are unanchored and only memories previously imported
++        from the same ``source`` are updated or retracted."""
++        project = self._projects.find_project(project_path)
++        root = project.root_path
++        report = ImportReport(dry_run=dry_run, files=[source])
++        if len(text.encode("utf-8")) > MAX_FILE_BYTES:
++            report.files = []
++            report.skipped.append(f"{source}: larger than {MAX_FILE_BYTES // 1024} KiB")
++            return report
++        wanted = {s.ref: s for s in split_sections(source, text)}
++        prefix = f"{REF_PREFIX}{source}#"
++        existing: dict[str, Memory] = {}
++        for m in self._memory.list_memories(root, MemoryFilter(tags=[TAG])):
++            ref = m.provenance.source_ref or ""
++            if ref.startswith(prefix):
++                existing[ref] = m
++        for ref, section in wanted.items():
++            old = existing.get(ref)
++            if old is not None and old.title == section.title and old.body == section.body:
++                report.unchanged += 1
++                continue
++            (report.updated if old else report.added).append(section.title)
++            if not dry_run:
++                self._memory.add(
++                    root,
++                    NewMemory(
++                        kind=section.kind,
++                        title=section.title,
++                        body=section.body,
++                        provenance=Provenance(SourceType.SYSTEM, AUTHOR, section.ref),
++                        confidence=Confidence.ASSERTED,
++                        tags=[TAG],
++                    ),
++                    supersedes=old.id if old else None,
++                )
++        for ref, old in existing.items():
++            if ref not in wanted:
++                report.retracted.append(old.title)
++                if not dry_run:
++                    self._memory.retract(root, old.id, AUTHOR, f"no longer in {source}")
++        return report
++
+diff --git a/tests/test_memory_import.py b/tests/test_memory_import.py
+index fb920cb..7b709e3 100644
+--- a/tests/test_memory_import.py
++++ b/tests/test_memory_import.py
+@@ -137,0 +138,20 @@ def test_imported_memories_reach_context_packages(core: Core, repo: Path) -> Non
++def test_import_text_from_url_is_scoped_to_that_source(core: Core, repo: Path) -> None:
++    url = "https://example.com/rules.md"
++    first = core.memory_import.run_text(repo, url, "## Money\n\nUse cents.\n\n## Dates\n\nUTC.\n")
++    assert len(first.added) == 2 and first.files == [url]
++    again = core.memory_import.run_text(repo, url, "## Money\n\nUse cents.\n")
++    assert again.unchanged == 1 and len(again.retracted) == 1
++    core.memory_import.run(repo)  # a repository import must not retract URL memories
++    found = core.memory.list_memories(repo, MemoryFilter(tags=["imported"]))
++    assert f"import:{url}#money" in [m.provenance.source_ref for m in found]
++
++
++def test_import_url_rejects_non_http(repo: Path, tmp_path: Path) -> None:
++    result = CliRunner().invoke(
++        app,
++        ["memory", "import", "file:///etc/passwd", "--project", str(repo)],
++        env={"BITROOT_HOME": str(tmp_path / "home")},
++    )
++    assert result.exit_code != 0
++
++

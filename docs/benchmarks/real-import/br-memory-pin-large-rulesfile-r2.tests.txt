@@ -1,0 +1,29 @@
+........................................................................ [ 19%]
+........................................................................ [ 39%]
+............................F........................................... [ 59%]
+........................................................................ [ 79%]
+........................................................................ [ 98%]
+....                                                                     [100%]
+=================================== FAILURES ===================================
+__________ test_pinned_memory_comes_first_in_briefings_until_unpinned __________
+
+core = <bitroot.core.Core object at 0x10ac98e20>
+project = PosixPath('/private/var/folders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-576/test_pinned_memory_comes_first0/shop')
+
+    def test_pinned_memory_comes_first_in_briefings_until_unpinned(core: Core, project: Path) -> None:
+        core.memory.add(project, new("Charge in cents", tags=["billing"]))
+        other = core.memory.add(project, new("Unrelated holiday calendar rule"))
+        assert core.memory.pin(project, other.id).pinned_at is not None
+        assert core.memory.pin(project, other.id).pinned_at == core.memory.get(
+            project, other.id
+        ).memory.pinned_at  # pinning twice keeps the original pin
+        package = core.search.context(project, "charge a payment in billing/service.py")
+        assert package.memories[0].memory.id == other.id
+>       assert package.memories[0].why_included == "pinned"
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'ContextMemory' object has no attribute 'why_included'
+
+tests/test_memory.py:328: AttributeError
+=========================== short test summary info ============================
+FAILED tests/test_memory.py::test_pinned_memory_comes_first_in_briefings_until_unpinned
+1 failed, 363 passed in 18.86s

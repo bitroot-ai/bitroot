@@ -1,0 +1,71 @@
+ apps/api/plane/app/urls/cycle.py       |  6 +++++
+ apps/api/plane/app/views/__init__.py   |  1 +
+ apps/api/plane/app/views/cycle/base.py | 44 ++++++++++++++++++++++++++++++++++
+ 3 files changed, 51 insertions(+)
+diff --git a/apps/api/plane/app/urls/cycle.py b/apps/api/plane/app/urls/cycle.py
+index 2560a3edb5..55faa84675 100644
+--- a/apps/api/plane/app/urls/cycle.py
++++ b/apps/api/plane/app/urls/cycle.py
+@@ -15,0 +16 @@ from plane.app.views import (
++    CycleOverdueIssuesMoveEndpoint,
+@@ -75,0 +77,5 @@ urlpatterns = [
++    path(
++        "workspaces/<str:slug>/projects/<uuid:project_id>/cycles/<uuid:cycle_id>/move-overdue-issues/",
++        CycleOverdueIssuesMoveEndpoint.as_view(),
++        name="cycle-move-overdue-issues",
++    ),
+diff --git a/apps/api/plane/app/views/__init__.py b/apps/api/plane/app/views/__init__.py
+index 84f7872ec8..c1ba0b4c25 100644
+--- a/apps/api/plane/app/views/__init__.py
++++ b/apps/api/plane/app/views/__init__.py
+@@ -97,0 +98 @@ from .cycle.base import (
++    CycleOverdueIssuesMoveEndpoint,
+diff --git a/apps/api/plane/app/views/cycle/base.py b/apps/api/plane/app/views/cycle/base.py
+index cb10c5d024..7d84be156b 100644
+--- a/apps/api/plane/app/views/cycle/base.py
++++ b/apps/api/plane/app/views/cycle/base.py
+@@ -624,0 +625,44 @@ class TransferCycleIssueEndpoint(BaseAPIView):
++class CycleOverdueIssuesMoveEndpoint(BaseAPIView):
++    @allow_permission([ROLE.ADMIN, ROLE.MEMBER])
++    def post(self, request, slug, project_id, cycle_id):
++        """Set the target date of overdue open issues in a cycle to the cycle's end date."""
++        cycle = Cycle.objects.filter(workspace__slug=slug, project_id=project_id, id=cycle_id).first()
++        if not cycle:
++            return Response({"error": "Cycle not found"}, status=status.HTTP_404_NOT_FOUND)
++        if not cycle.end_date:
++            return Response({"error": "Cycle has no end date"}, status=status.HTTP_400_BAD_REQUEST)
++
++        new_date = cycle.end_date.date()
++        # Overdue is judged against today's date, matching the date-only target_date field
++        today = timezone.now().date()
++        issues = list(
++            Issue.issue_objects.filter(
++                workspace__slug=slug,
++                project_id=project_id,
++                issue_cycle__cycle_id=cycle_id,
++                issue_cycle__deleted_at__isnull=True,
++                target_date__lt=today,
++            ).exclude(state__group__in=["completed", "cancelled"])
++        )
++
++        updated = []
++        for issue in issues:
++            old_date = issue.target_date
++            issue.target_date = new_date
++            updated.append((issue, old_date))
++        Issue.objects.bulk_update([i for i, _ in updated], ["target_date"])
++
++        for issue, old_date in updated:
++            issue_activity.delay(
++                type="issue.activity.updated",
++                requested_data=json.dumps({"target_date": str(new_date)}),
++                actor_id=str(request.user.id),
++                issue_id=str(issue.id),
++                project_id=str(project_id),
++                current_instance=json.dumps({"target_date": str(old_date)}),
++                epoch=int(timezone.now().timestamp()),
++            )
++
++        return Response({"updated_count": len(updated)}, status=status.HTTP_200_OK)
++
++

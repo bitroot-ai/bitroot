@@ -1,0 +1,72 @@
+ src/bitroot/config.py             | 17 ++++++++++++++++-
+ src/bitroot/core.py               |  1 +
+ src/bitroot/domain/errors.py      |  6 ++++++
+ src/bitroot/interfaces/api/app.py |  1 +
+ src/bitroot/services/indexing.py  | 10 +++++++++-
+ 5 files changed, 33 insertions(+), 2 deletions(-)
+diff --git a/src/bitroot/config.py b/src/bitroot/config.py
+index cb61303..483e079 100644
+--- a/src/bitroot/config.py
++++ b/src/bitroot/config.py
+@@ -14,0 +15,2 @@ from pathlib import Path
++from bitroot.domain.errors import InvalidInputError
++
+@@ -16,0 +19,2 @@ HISTORY_ENV_VAR = "BITROOT_HISTORY"  # "off" stops recording context queries and
++MAX_FILES_ENV_VAR = "BITROOT_MAX_FILES"  # refuse to index projects with more files than this
++DEFAULT_MAX_FILES = 50_000
+@@ -23,0 +28 @@ class Settings:
++    max_files: int = DEFAULT_MAX_FILES
+@@ -35 +40,11 @@ class Settings:
+-        return cls(home=home.resolve(), record_history=history)
++        raw_max = env.get(MAX_FILES_ENV_VAR, "").strip()
++        if raw_max:
++            try:
++                max_files = int(raw_max)
++            except ValueError:
++                max_files = 0
++            if max_files < 1:
++                raise InvalidInputError(f"{MAX_FILES_ENV_VAR} must be a positive integer")
++        else:
++            max_files = DEFAULT_MAX_FILES
++        return cls(home=home.resolve(), record_history=history, max_files=max_files)
+diff --git a/src/bitroot/core.py b/src/bitroot/core.py
+index 0a14923..6b7c6f0 100644
+--- a/src/bitroot/core.py
++++ b/src/bitroot/core.py
+@@ -85,0 +86 @@ class Core:
++            max_files=settings.max_files,
+diff --git a/src/bitroot/domain/errors.py b/src/bitroot/domain/errors.py
+index 08bd859..aae29ad 100644
+--- a/src/bitroot/domain/errors.py
++++ b/src/bitroot/domain/errors.py
+@@ -50,0 +51,6 @@ class InvalidStateError(BitrootError):
++class TooManyFilesError(BitrootError):
++    """The project has more indexable files than the configured limit."""
++
++    code = "too_many_files"
++
++
+diff --git a/src/bitroot/interfaces/api/app.py b/src/bitroot/interfaces/api/app.py
+index 4d80f18..e11e3a4 100644
+--- a/src/bitroot/interfaces/api/app.py
++++ b/src/bitroot/interfaces/api/app.py
+@@ -73,0 +74 @@ STATUS_FOR_CODE = {
++    "too_many_files": 422,
+diff --git a/src/bitroot/services/indexing.py b/src/bitroot/services/indexing.py
+index 9b1b5e2..e33316b 100644
+--- a/src/bitroot/services/indexing.py
++++ b/src/bitroot/services/indexing.py
+@@ -16 +16 @@ from pathlib import Path
+-from bitroot.domain.errors import InvalidInputError, InvalidPathError
++from bitroot.domain.errors import InvalidInputError, InvalidPathError, TooManyFilesError
+@@ -171,0 +172 @@ class IndexService:
++        max_files: int | None = None,
+@@ -172,0 +174 @@ class IndexService:
++        self._max_files = max_files
+@@ -249,0 +252,6 @@ class IndexService:
++        if self._max_files is not None and len(result.files) > self._max_files:
++            raise TooManyFilesError(
++                f"Project {project.root_path} has {len(result.files)} indexable files, "
++                f"more than the limit of {self._max_files}. Raise the limit with the "
++                "BITROOT_MAX_FILES environment variable, or register a smaller directory."
++            )

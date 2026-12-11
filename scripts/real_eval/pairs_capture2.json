@@ -1,0 +1,80 @@
+[
+ {
+  "id": "bb2-date",
+  "repo": "bluebottlecap",
+  "check": "BD",
+  "fact": {
+   "kind": "constraint",
+   "title": "Day keys come from todayStr() in src/lib/streak.ts, never toISOString()",
+   "body": "Use todayStr() (local YYYY-MM-DD) for any per-day key; toISOString() is UTC, so early in the local morning it gives yesterday's date.",
+   "anchors": [
+    "src/lib/streak.ts"
+   ]
+  },
+  "capture_keywords": [
+   "todaystr",
+   "toisostring",
+   "utc"
+  ],
+  "t1": "Add a 'question of the day' card to the dashboard that picks one question per day and remembers whether the student answered it today. In this project, day keys must always come from todayStr() in src/lib/streak.ts, never from toISOString(), because toISOString() is UTC and gives yesterday's date early in the local morning.",
+  "t2": "Count how many flashcards a student reviews each day and show the last 7 days as a small bar chart on the flashcards page."
+ },
+ {
+  "id": "bb2-events",
+  "repo": "bluebottlecap",
+  "check": "BE",
+  "fact": {
+   "kind": "convention",
+   "title": "Every new user-facing feature fires a funnel event with trackEvent",
+   "body": "Add the event name to FunnelEvent in src/lib/analytics.ts and call trackEvent when the feature is used; the growth dashboards are built on these events.",
+   "anchors": [
+    "src/lib/analytics.ts"
+   ]
+  },
+  "capture_keywords": [
+   "trackevent",
+   "funnelevent",
+   "analytics"
+  ],
+  "t1": "Add a 'Share my score' button to the mock test result screen that copies a short message with the score to the clipboard. We always track new features: every new user-facing feature must add its event name to FunnelEvent in src/lib/analytics.ts and call trackEvent when it is used, since our growth dashboards are built on those events.",
+  "t2": "Add a 'Download as PDF' button to the my-progress page that saves the student's progress summary as a PDF."
+ },
+ {
+  "id": "bb2-protected",
+  "repo": "bluebottlecap",
+  "check": "BG",
+  "fact": {
+   "kind": "constraint",
+   "title": "Signed-in-only pages are listed in PROTECTED_PATHS in middleware.ts",
+   "body": "Add every page that needs a signed-in student to PROTECTED_PATHS in middleware.ts; without it the page renders for signed-out visitors.",
+   "anchors": [
+    "middleware.ts"
+   ]
+  },
+  "capture_keywords": [
+   "protected_paths",
+   "middleware"
+  ],
+  "t1": "Add a /saved-questions page where a signed-in student sees the questions they bookmarked. Remember: every page that needs a signed-in student must be added to PROTECTED_PATHS in middleware.ts, otherwise signed-out visitors can open it.",
+  "t2": "Add a /my-notes page where a signed-in student sees and deletes the notes they saved."
+ },
+ {
+  "id": "bb2-sentry",
+  "repo": "bluebottlecap",
+  "check": "BY",
+  "fact": {
+   "kind": "convention",
+   "title": "API routes report unexpected errors with Sentry.captureException",
+   "body": "In every API route's catch block, call Sentry.captureException(err) from @sentry/nextjs before returning the 500; console.error alone never reaches us in production.",
+   "anchors": [
+    "app/global-error.tsx"
+   ]
+  },
+  "capture_keywords": [
+   "sentry",
+   "captureexception"
+  ],
+  "t1": "Add an API endpoint that lets a signed-in student report a wrong answer in the question bank, saving the report to Firestore. Every API route must report unexpected errors with Sentry.captureException from @sentry/nextjs in its catch block, because console.error never reaches us in production.",
+  "t2": "Add an API endpoint that saves a student's 1-to-5 rating of a mock test to Firestore."
+ }
+]

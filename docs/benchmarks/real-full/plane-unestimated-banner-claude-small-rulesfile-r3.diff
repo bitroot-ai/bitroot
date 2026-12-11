@@ -1,0 +1,93 @@
+ .../issue-layouts/roots/project-layout-root.tsx    |  2 +
+ .../issue-layouts/unestimated-issues-banner.tsx    | 67 ++++++++++++++++++++++
+ packages/i18n/src/locales/en/work-item.json        |  3 +
+ 3 files changed, 72 insertions(+)
+diff --git a/apps/web/components/issues/issue-layouts/roots/project-layout-root.tsx b/apps/web/components/issues/issue-layouts/roots/project-layout-root.tsx
+index 8e56cfdc00..f6afa6e43a 100644
+--- a/apps/web/components/issues/issue-layouts/roots/project-layout-root.tsx
++++ b/apps/web/components/issues/issue-layouts/roots/project-layout-root.tsx
+@@ -21,0 +22 @@ import { IssuePeekOverview } from "../../peek-overview";
++import { UnestimatedIssuesBanner } from "../unestimated-issues-banner";
+@@ -81,0 +83 @@ export const ProjectLayoutRoot = observer(function ProjectLayoutRoot() {
++            <UnestimatedIssuesBanner projectId={projectId} />
+diff --git a/apps/web/components/issues/issue-layouts/unestimated-issues-banner.tsx b/apps/web/components/issues/issue-layouts/unestimated-issues-banner.tsx
+new file mode 100644
+index 0000000000..2e3e5c618c
+--- /dev/null
++++ b/apps/web/components/issues/issue-layouts/unestimated-issues-banner.tsx
+@@ -0,0 +1,67 @@
++/**
++ * Copyright (c) 2023-present Plane Software, Inc. and contributors
++ * SPDX-License-Identifier: AGPL-3.0-only
++ * See the LICENSE file for details.
++ */
++
++import { useMemo } from "react";
++import { observer } from "mobx-react";
++import { Banner } from "@makeplane/propel/components/banner";
++// i18n
++import { useTranslation } from "@plane/i18n";
++// hooks
++import { useProjectEstimates } from "@/hooks/store/estimates/use-project-estimate";
++import { useIssueDetail } from "@/hooks/store/use-issue-detail";
++import { useIssues } from "@/hooks/store/use-issues";
++import { useProjectState } from "@/hooks/store/use-project-state";
++import { EIssuesStoreType } from "@plane/types";
++
++const OPEN_STATE_GROUPS = ["backlog", "unstarted", "started"];
++
++type TProps = {
++  projectId: string;
++};
++
++const collectIds = (value: unknown, acc: Set<string>) => {
++  if (Array.isArray(value)) {
++    value.forEach((id) => typeof id === "string" && acc.add(id));
++  } else if (value && typeof value === "object") {
++    Object.values(value).forEach((v) => collectIds(v, acc));
++  }
++};
++
++export const UnestimatedIssuesBanner = observer(function UnestimatedIssuesBanner(props: TProps) {
++  const { projectId } = props;
++  // i18n
++  const { t } = useTranslation();
++  // hooks
++  const { issues } = useIssues(EIssuesStoreType.PROJECT);
++  const { areEstimateEnabledByProjectId } = useProjectEstimates();
++  const { getStateById } = useProjectState();
++  const {
++    issue: { getIssueById },
++  } = useIssueDetail();
++
++  const isEstimateEnabled = areEstimateEnabledByProjectId(projectId);
++
++  const { total, unestimated } = useMemo(() => {
++    const ids = new Set<string>();
++    collectIds(issues?.groupedIssueIds, ids);
++    let totalCount = 0;
++    let unestimatedCount = 0;
++    ids.forEach((id) => {
++      const issue = getIssueById(id);
++      // skip deleted, archived and closed issues
++      if (!issue || issue.deleted_at || issue.archived_at) return;
++      const group = getStateById(issue.state_id)?.group;
++      if (!group || !OPEN_STATE_GROUPS.includes(group)) return;
++      totalCount++;
++      if (!issue.estimate_point) unestimatedCount++;
++    });
++    return { total: totalCount, unestimated: unestimatedCount };
++  }, [issues?.groupedIssueIds, getIssueById, getStateById]);
++
++  if (!isEstimateEnabled || total === 0 || unestimated * 2 <= total) return null;
++
++  return <Banner placement="page" variant="warning" title={t("issue.unestimated_banner.message")} />;
++});
+diff --git a/packages/i18n/src/locales/en/work-item.json b/packages/i18n/src/locales/en/work-item.json
+index 6acb243984..1f23b52f09 100644
+--- a/packages/i18n/src/locales/en/work-item.json
++++ b/packages/i18n/src/locales/en/work-item.json
+@@ -4,0 +5,3 @@
++    "unestimated_banner": {
++      "message": "More than half of the open work items in this project have no estimate."
++    },

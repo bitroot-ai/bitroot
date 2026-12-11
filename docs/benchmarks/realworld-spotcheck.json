@@ -1,0 +1,200 @@
+{
+  "excalidraw:excalidraw-app/collab/Collab.tsx": {
+    "bitroot": 7,
+    "bitroot_only": [
+      "Window"
+    ],
+    "language_status": [
+      "typescript",
+      "parsed"
+    ],
+    "regex": 12,
+    "regex_only": [
+      "OFFLINE_STATUS_DEBOUNCE_TIMEOUT",
+      "activeRoomLinkAtom",
+      "collabAPIAtom",
+      "isCollaboratingAtom",
+      "isOfflineAtom",
+      "userToFollowAtom"
+    ]
+  },
+  "excalidraw:packages/element/src/mutateElement.ts": {
+    "bitroot": 4,
+    "bitroot_only": [],
+    "language_status": [
+      "typescript",
+      "parsed"
+    ],
+    "regex": 4,
+    "regex_only": []
+  },
+  "excalidraw:packages/excalidraw/actions/actionDeleteSelected.tsx": {
+    "bitroot": 3,
+    "bitroot_only": [
+      "nextElements"
+    ],
+    "language_status": [
+      "typescript",
+      "parsed"
+    ],
+    "regex": 3,
+    "regex_only": [
+      "actionDeleteSelected"
+    ]
+  },
+  "excalidraw:packages/excalidraw/scene/Renderer.ts": {
+    "bitroot": 2,
+    "bitroot_only": [],
+    "language_status": [
+      "typescript",
+      "parsed"
+    ],
+    "regex": 2,
+    "regex_only": []
+  },
+  "halo:application/src/main/java/run/halo/app/core/user/service/DefaultRoleService.java": {
+    "bitroot": 0,
+    "bitroot_only": [],
+    "language_status": [
+      "java",
+      null
+    ],
+    "regex": 1,
+    "regex_only": [
+      "DefaultRoleService"
+    ]
+  },
+  "halo:ui/src/router/process-bar.ts": {
+    "bitroot": 1,
+    "bitroot_only": [],
+    "language_status": [
+      "typescript",
+      "parsed"
+    ],
+    "regex": 2,
+    "regex_only": [
+      "progressTimer"
+    ]
+  },
+  "halo:ui/src/stores/role.ts": {
+    "bitroot": 1,
+    "bitroot_only": [],
+    "language_status": [
+      "typescript",
+      "parsed"
+    ],
+    "regex": 1,
+    "regex_only": []
+  },
+  "nest:packages/common/decorators/core/injectable.decorator.ts": {
+    "bitroot": 3,
+    "bitroot_only": [],
+    "language_status": [
+      "typescript",
+      "parsed"
+    ],
+    "regex": 3,
+    "regex_only": []
+  },
+  "nest:packages/core/injector/injector.ts": {
+    "bitroot": 6,
+    "bitroot_only": [],
+    "language_status": [
+      "typescript",
+      "parsed"
+    ],
+    "regex": 7,
+    "regex_only": [
+      "failedInstances"
+    ]
+  },
+  "nest:packages/core/nest-factory.ts": {
+    "bitroot": 3,
+    "bitroot_only": [],
+    "language_status": [
+      "typescript",
+      "parsed"
+    ],
+    "regex": 4,
+    "regex_only": [
+      "NestFactory"
+    ]
+  },
+  "nest:packages/core/router/router-explorer.ts": {
+    "bitroot": 2,
+    "bitroot_only": [],
+    "language_status": [
+      "typescript",
+      "parsed"
+    ],
+    "regex": 2,
+    "regex_only": []
+  },
+  "polar:server/polar/app.py": {
+    "bitroot": 4,
+    "bitroot_only": [],
+    "language_status": [
+      "python",
+      "parsed"
+    ],
+    "regex": 4,
+    "regex_only": []
+  },
+  "polar:server/polar/auth/dependencies.py": {
+    "bitroot": 5,
+    "bitroot_only": [],
+    "language_status": [
+      "python",
+      "parsed"
+    ],
+    "regex": 5,
+    "regex_only": []
+  },
+  "polar:server/polar/checkout/service.py": {
+    "bitroot": 16,
+    "bitroot_only": [],
+    "language_status": [
+      "python",
+      "parsed"
+    ],
+    "regex": 16,
+    "regex_only": []
+  },
+  "polar:server/polar/subscription/repository.py": {
+    "bitroot": 5,
+    "bitroot_only": [],
+    "language_status": [
+      "python",
+      "parsed"
+    ],
+    "regex": 5,
+    "regex_only": []
+  },
+  "ripgrep:crates/core/main.rs": {
+    "bitroot": 0,
+    "bitroot_only": [],
+    "language_status": [
+      "rust",
+      null
+    ],
+    "regex": 16,
+    "regex_only": [
+      "ALLOC",
+      "eprint_nothing_searched",
+      "files",
+      "files_parallel",
+      "flags",
+      "generate",
+      "haystack",
+      "logger",
+      "main",
+      "messages",
+      "print_stats",
+      "run",
+      "search",
+      "search_parallel",
+      "special",
+      "types"
+    ]
+  }
+}

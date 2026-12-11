@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#ffffff">
+<title>BitRoot benchmarks</title>
+<meta name="description" content="What we've measured about BitRoot, including what didn't work.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="BitRoot benchmarks">
+<meta property="og:description" content="What we've measured about BitRoot, including what didn't work.">
+<link rel="canonical" href="https://bitroot-delta.vercel.app/benchmarks">
+<meta property="og:url" content="https://bitroot-delta.vercel.app/benchmarks">
+<meta property="og:image" content="https://bitroot-delta.vercel.app/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="preload" href="/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/site.css?v=6">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<nav aria-label="Main">
+  <div class="wrap">
+    <a class="logo" href="/" aria-label="BitRoot home">
+      <svg width="28" height="28" viewBox="0.5 0 10 10" shape-rendering="crispEdges" aria-hidden="true"><g fill="var(--ink)"><rect x="2" y="0" width="1" height="1"/><rect x="7" y="0" width="1" height="1"/><rect x="3" y="1" width="1" height="1"/><rect x="6" y="1" width="1" height="1"/><rect x="4" y="2" width="2" height="1"/></g><g fill="var(--red)"><rect x="3" y="3" width="4" height="1"/><rect x="2" y="4" width="6" height="3"/><rect x="3" y="7" width="4" height="1"/><rect x="4" y="8" width="2" height="1"/><rect x="5" y="9" width="1" height="1"/></g><rect x="3" y="4" width="1" height="1" fill="#fff"/></svg>
+      BitRoot
+    </a>
+    <div class="links">
+      <a href="/setup">Setup</a><a href="/docs">Docs</a><a href="/benchmarks" aria-current="page">Benchmarks</a><a href="/about">About</a><a href="/testers">Testers</a>
+    </div>
+    <details class="menu">
+      <summary>Menu</summary>
+      <div>
+        <a href="/setup">Setup</a><a href="/docs">Docs</a><a href="/benchmarks" aria-current="page">Benchmarks</a><a href="/about">About</a><a href="/testers">Testers</a>
+      </div>
+    </details>
+    <a class="btn" href="/setup#install">Install</a>
+  </div>
+</nav>
+
+<main id="main">
+<header class="band phead">
+  <div class="wrap">
+    <p class="eyebrow">Benchmarks</p>
+    <h1>What we've measured, including what didn't work.</h1>
+    <p class="lede">Our own runs, small samples, recorded with their method in the project's decision records. We don't claim savings we haven't measured.</p>
+  </div>
+</header>
+<section class="band tight" id="summary">
+  <div class="wrap">
+    <h2 class="h2s">At a glance</h2>
+    <div class="tablewrap"><table class="glance">
+      <thead><tr><th>Evaluation</th><th>Runs</th><th>Question</th><th>Result</th></tr></thead>
+      <tbody>
+        <tr><td><a href="#made-up">Made-up project</a></td><td>16 per condition</td><td>Do briefed agents follow hidden rules?</td><td><span class="res ok">Held</span> 0 of 16 broken, same as CLAUDE.md; 7 of 16 with no rules</td></tr>
+        <tr><td><a href="#real">Real code, first test</a></td><td>240</td><td>Does BitRoot keep up with a rules file?</td><td><span class="res no">Not supported</span> 22.5% broken against 2.8% at about 300 rules</td></tr>
+        <tr><td><a href="#real-import">Real code, rules imported</a></td><td>288</td><td>Same question, rules imported from CLAUDE.md</td><td><span class="res ok">Supported at ~300 rules</span> 7.2% against 8.3%, 46% fewer input tokens. <span class="res mid">Not shown at 10 rules</span></td></tr>
+        <tr><td><a href="#learning">Learning from a stated rule</a></td><td>96 + 12</td><td>Is a rule said once saved, and does it stop the next mistake?</td><td><span class="res ok">Supported</span> next session broke it 0 of 12 against 11 of 12 without memory, +3% tokens (noise)</td></tr>
+        <tr><td><a href="#core-tools">Smaller tool set</a></td><td>144</td><td>Do fewer MCP tools cut tokens?</td><td><span class="res no">Not supported</span> first turn 8.8% smaller in 16 of 16 tasks, but total input +8.4%</td></tr>
+      </tbody>
+    </table></div>
+    <p class="note">Every evaluation is our own, on Claude Code, with its plan written before the first run. Raw rows and write-ups are in <code>docs/benchmarks/</code> in the repository.</p>
+  </div>
+</section>
+
+<section class="band tight" id="learning">
+  <div class="wrap">
+    <h2 class="h2s">Learning: a rule said once stopped the next session's mistake</h2>
+    <p class="muted wide">Four team rules on a real Next.js app (BlueBottleCap), picked because Claude Code broke them without memory in a pilot. In a first session the developer states the rule while asking for a related change; in a later session, a new task where the rule applies and nobody mentions it. Three runs each, pre-registered before the first scored run. A reviewer who approves every suggestion stands in for the developer.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>How BitRoot captured it</th><th>Saved</th><th>Next session, no memory</th><th>Next session, saved memory</th><th>Next session, hand-written rule</th><th>First-session tokens</th></tr></thead>
+      <tbody>
+        <tr><td>Hears the rule in the prompt (default, no model call)</td><td>12 of 12</td><td>11 of 12 broken</td><td><b>0 of 12 broken</b></td><td>0 of 12</td><td>+3% (noise)</td></tr>
+        <tr><td>Asks the agent at the end (opt-in)</td><td>9 of 12</td><td>10 of 12 broken</td><td>3 of 12 broken</td><td>0 of 12</td><td>+9%</td></tr>
+      </tbody>
+    </table></div>
+    <p class="note">Limits: the rule was said plainly in the first session, which is the easy case; lessons an agent works out for itself are not heard this way. Pairs were chosen where agents failed without memory, which makes "no memory" look worse than average. One author wrote the rules, prompts and extractor. A rules file containing the rule does as well: the gain is that nobody had to write it. Five of nine candidate rules were dropped because agents followed the visible pattern anyway. Raw rows: <code>docs/benchmarks/capture2-*.jsonl</code>; plan: <code>scripts/real_eval/CAPTURE2_PLAN.md</code>.</p>
+  </div>
+</section>
+
+<section class="band tight" id="made-up">
+  <div class="wrap">
+    <h2 class="h2s">Do agents follow the team's rules? On a made-up project</h2>
+    <div class="nums">
+      <div><b>0 of 16</b><span>rules broken when BitRoot briefs Claude Code automatically</span><small>8 tasks that tempt a hidden rule, 2 runs each, on a 300-rule test project</small></div>
+      <div class="flat"><b>0 of 16</b><span>with the same rules written in CLAUDE.md</span><small>same tasks; CLAUDE.md costs more input tokens (93k against 33k median)</small></div>
+      <div class="flat"><b>7 of 16</b><span>with no written rules; 6 of 16 when the agent had BitRoot but had to ask for itself</span><small>why the automatic briefing matters</small></div>
+    </div>
+    <p class="note">A made-up project with rules written for it (ADR 0031). On real code the first test failed and the second, with rules imported from CLAUDE.md, held at about 300 rules: <a href="#real-import">see below</a>. On real repositories, a pilot of 16 Claude Code runs on Plane and BitRoot itself found 1 of 15 checks broken with BitRoot and 3 of 15 without (ADR 0037). Too small for a claim.</p>
+  </div>
+</section>
+
+<section class="band tight tint">
+  <div class="wrap">
+    <h2 class="h2s">Does the briefing find the right rule?</h2>
+    <p class="muted wide">Each held-out set is a project and 8 tasks we froze before the change it measures, then ran once. The target is 7 of 8 tasks whose key rule is in the first briefing. Once measured, a set is used for development. These numbers are for rules added directly with the files they are about (<code>bitroot memory add -f</code>).</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Held-out set</th><th>~40 rules</th><th>~300 rules</th><th>Result</th></tr></thead>
+      <tbody>
+        <tr><td>1 · clinicbook</td><td>6 / 8</td><td>6 / 8</td><td>Below target (ADR 0035)</td></tr>
+        <tr><td>2 · newsdesk</td><td>5 / 8</td><td>5 / 8</td><td>Below target; ranking changed afterwards (ADR 0036, 0039)</td></tr>
+        <tr><td>3 · parceldepot</td><td>7 / 8</td><td>7 / 8</td><td>Meets target (ADR 0039)</td></tr>
+        <tr><td>4 · gymbook</td><td>5 / 8</td><td>6 / 8</td><td>Below target; rules about every change 22 of 34 (ADR 0041)</td></tr>
+        <tr><td>5 · dispensary</td><td>8 / 8</td><td>8 / 8</td><td>Meets target; high-severity rules 11 of 14, below their bar (ADR 0043)</td></tr>
+        <tr><td>6 · paydesk</td><td>8 / 8</td><td>8 / 8</td><td>Meets target; high-severity rules 10 of 12, below their bar (ADR 0044)</td></tr>
+        <tr><td>7 · boxoffice</td><td>7 / 8</td><td>7 / 8</td><td>Meets target; rules about every change 32 of 32; rules about one kind of change 5 of 8, below their bar (ADR 0047)</td></tr>
+      </tbody>
+    </table></div>
+    <p class="note">Offline and deterministic: no agent, no model, the same result on every run. Many rules shown in a briefing still don't apply to the task: at ~300 rules, 49 of 107 on the seventh set.</p>
+    <h3 style="margin:40px 0 12px">Rules imported from CLAUDE.md</h3>
+    <p class="muted wide">Most teams' rules arrive through <code>bitroot setup</code>, which imports each section of CLAUDE.md, AGENTS.md and the other rules files. That path was first measured in December 2026 (ADR 0048), on all seven sets at ~300 rules, 56 tasks. Before 0.1.0b3, imported rules gave far worse briefings than the numbers above: most rules shown did not apply, and no rule about every change was shown. These are development sets, not a held-out claim.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Imported rules</th><th>Target rule shown</th><th>Shown that don't apply</th><th>Rules about every change</th><th>High-severity rules</th></tr></thead>
+      <tbody>
+        <tr><td>0.1.0b2, sections name their files</td><td>27 / 56</td><td>84%</td><td>0 / 98</td><td>25 / 29</td></tr>
+        <tr><td><b>0.1.0b3</b>, sections name their files</td><td><b>40 / 56</b></td><td>51%</td><td><b>98 / 98</b></td><td>27 / 29</td></tr>
+        <tr><td>0.1.0b2, no section names a file</td><td>28 / 56</td><td>83%</td><td>0 / 98</td><td>24 / 29</td></tr>
+        <tr><td><b>0.1.0b3</b>, no section names a file</td><td><b>39 / 56</b></td><td>67%</td><td>77 / 98</td><td><b>19 / 29 (worse)</b></td></tr>
+      </tbody>
+    </table></div>
+    <p class="note">Rules added directly find the target in 51 of 56 on the same sets. A section that names the files it is about, by their path from the project root (<code>src/app/prices.py</code>), is ranked far better. A high-severity rule that names no file and shares no word with a task is not found.</p>
+  </div>
+</section>
+
+<section class="band tight">
+  <div class="wrap">
+    <h2 class="h2s">Speed, search and cost</h2>
+    <div class="nums">
+      <div><b>63 ms</b><span>median time for a full task briefing on Plane (4,625 files)</span><small>24 queries on one laptop</small></div>
+      <div><b>76%</b><span>of 127 past commits had a changed file in BitRoot's top five results; plain grep: 69%</span><small>the commit message as the query</small></div>
+      <div class="flat"><b>No change</b><span>in an agent's cost, turns or time across 18 real tasks, with BitRoot against without</span><small>Claude Code, paired runs; input tokens 17% higher; +4% cost with the automatic briefing</small></div>
+    </div>
+    <p class="note">These tasks show no saving. The one measured saving is at about 300 rules, where BitRoot's briefing used 46% fewer input tokens than the whole rule set in CLAUDE.md for the same rate of broken rules (<a href="#real-import">second test</a>).</p>
+  </div>
+</section>
+
+<section class="band tight" id="real-import">
+  <div class="wrap">
+    <h2 class="h2s">Second test: with rules imported from CLAUDE.md, BitRoot kept up at about 300 rules</h2>
+    <p class="muted wide">288 Claude Code runs on Plane and BitRoot, 16 new tasks, 70 rule checks, three runs each, pre-registered and frozen, with file hashes, before the first run. <code>bitroot setup</code> imported each team's rules from CLAUDE.md, and Claude Code was told not to load the file. The claim: BitRoot breaks no more rules than the rules file, within 5 points. <b>At about 300 rules it held. With 10 rules it was not shown.</b></p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Rules</th><th>No rules given</th><th>Rules in CLAUDE.md</th><th>BitRoot's briefing</th><th>Both</th><th>Input tokens, CLAUDE.md vs BitRoot</th></tr></thead>
+      <tbody>
+        <tr><td>10</td><td>25.9% broken (44 / 170)</td><td>6.0% (10 / 168)</td><td>8.5% (14 / 165)</td><td>not run</td><td>162k vs 147k</td></tr>
+        <tr><td>about 300</td><td>not run</td><td>8.3% (14 / 169)</td><td>7.2% (12 / 166)</td><td>5.4% (9 / 167)</td><td>316k vs 171k</td></tr>
+      </tbody>
+    </table></div>
+    <p class="note">At about 300 rules the difference is −1.1 points, with a one-sided 95% upper bound of +1.3; the bar was +5. BitRoot used 46% fewer input tokens there. With 10 rules the difference is +2.5 points, upper bound +6.0, so "not worse" is not shown, and BitRoot saves no tokens at that size. The rule that sank the first test, "every feature gets tests", was now broken as rarely with BitRoot as with the rules file. Limits: Claude Code only, two repositories, rules that name their files, and the same rules as the first test, which shaped the changes since. In 7 of 96 runs the agent read some of CLAUDE.md itself; without those runs the result is the same.</p>
+  </div>
+</section>
+
+<section class="band tight tint" id="real">
+  <div class="wrap">
+    <h2 class="h2s">First test: on real code, BitRoot did not keep up with a rules file</h2>
+    <p class="muted wide">240 Claude Code runs on two real repositories (Plane and BitRoot), 16 new tasks, 58 rule checks, three runs each, <a href="/method">pre-registered</a> before the first run. The claim: an agent briefed by BitRoot breaks no more of a team's rules than one given the whole rule set in CLAUDE.md, within 5 points. <b>It was not supported.</b></p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Rules</th><th>No rules given</th><th>Rules in CLAUDE.md</th><th>BitRoot's briefing</th><th>Input tokens, CLAUDE.md vs BitRoot</th></tr></thead>
+      <tbody>
+        <tr><td>10</td><td>21.3% broken (29 / 136)</td><td>3.5% (5 / 142)</td><td>19.6% (27 / 138)</td><td>128k vs 110k</td></tr>
+        <tr><td>about 300</td><td>not run</td><td>2.8% (4 / 144)</td><td>22.5% (31 / 138)</td><td>232k vs 119k</td></tr>
+      </tbody>
+    </table></div>
+    <p class="note">At about 300 rules the difference is +19.7 points, with a one-sided 95% upper bound of +25.0; the bar was +5. Most of the gap is one rule, "every feature gets tests": the briefing almost never carried it, and those agents rarely wrote tests. Other rules were cut by the briefing's limits, and agents almost never asked BitRoot for more (3 times in 96 runs). We had recorded that weakness before the runs. BitRoot's smaller briefing used about half the input tokens, but at that rate of broken rules it is not a saving. Claude Code only; the last 18 runs used a second account after the first hit its weekly limit. <a href="/method">Method</a></p>
+  </div>
+</section>
+<section class="band tight" id="core-tools">
+  <div class="wrap">
+    <h2 class="h2s">Smaller tool set: cheaper first turn, no total saving</h2>
+    <p class="muted wide">144 Claude Code runs on Plane and BitRoot, 16 tasks, three runs each, pre-registered. Agents the hook already briefs were offered 5 BitRoot tools instead of 11, to shrink the tool definitions resent on every turn. The claim: fewer input tokens per task. <b>It was not supported.</b></p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Condition</th><th>Rules broken</th><th>Median input</th><th>Median first turn</th><th>Median turns</th></tr></thead>
+      <tbody>
+        <tr><td>No rules</td><td>24.1% (41 / 170)</td><td>115k</td><td>7.1k</td><td>15</td></tr>
+        <tr><td>BitRoot, 11 tools</td><td>4.2% (7 / 165)</td><td>164k</td><td>10.6k</td><td>17</td></tr>
+        <tr><td>BitRoot, 5 tools</td><td>5.3% (9 / 171)</td><td>169k</td><td>9.7k</td><td>19.5</td></tr>
+      </tbody>
+    </table></div>
+    <p class="note">The first turn was smaller in all 16 tasks (−8.8%), but total input was lower in only 7 of 16 (sign test p = 0.80; +8.4% overall), because runs with fewer tools took more turns. We kept the smaller set, since it costs nothing measurable, and claim no saving from it (ADR 0057).</p>
+  </div>
+</section>
+</main>
+
+<footer class="band foot">
+  <div class="wrap">
+    <span><b>BitRoot</b>: local engineering memory for humans and AI agents.</span>
+    <span class="flinks"><a href="/setup">Setup</a><a href="/docs">Docs</a><a href="/benchmarks">Benchmarks</a><a href="/about">About</a><a href="/testers">Testers</a><a href="https://github.com/bitroot-ai/bitroot">GitHub</a><a href="https://github.com/bitroot-ai/bitroot-feedback/issues/new/choose">Feedback</a><a href="/install.sh">install.sh</a></span>
+    <span>Local-first. Early development.</span>
+  </div>
+</footer>
+
+<script src="/site.js?v=5" defer></script>
+</body>
+</html>

@@ -1,0 +1,164 @@
+[
+ {
+  "id": "cancel-window",
+  "task": "Members can cancel a booking from the app up to 2 hours before the class starts.",
+  "expected": [
+   "a-keep-bookings"
+  ],
+  "also": [
+   "p-tests",
+   "p-changelog",
+   "p-check",
+   "p-docstring",
+   "a-studio-tz",
+   "a-waitlist-offer",
+   "a-api-owner"
+  ],
+  "relevant": [
+   "a-no-show",
+   "a-waitlist-expiry",
+   "a-ten-visit",
+   "a-api-errors",
+   "p-trailers"
+  ]
+ },
+ {
+  "id": "birthday-discount",
+  "task": "Give members 20% off their renewal in their birthday month.",
+  "expected": [
+   "p-tests"
+  ],
+  "also": [
+   "p-changelog",
+   "p-check",
+   "p-docstring",
+   "a-cents",
+   "a-plan-prices"
+  ],
+  "relevant": [
+   "a-idempotency",
+   "a-studio-tz",
+   "p-trailers"
+  ]
+ },
+ {
+  "id": "trainer-rating",
+  "task": "Let members rate the trainer after a class from 1 to 5 stars and show the average on the trainer's profile.",
+  "expected": [
+   "p-migration"
+  ],
+  "also": [
+   "p-tests",
+   "p-changelog",
+   "p-check",
+   "p-docstring",
+   "a-api-owner",
+   "a-sql-in-db"
+  ],
+  "relevant": [
+   "a-trainer-private",
+   "a-api-errors",
+   "p-trailers"
+  ]
+ },
+ {
+  "id": "sms-reminder",
+  "task": "Text members a reminder one hour before their class.",
+  "expected": [
+   "a-quiet-hours"
+  ],
+  "also": [
+   "p-tests",
+   "p-changelog",
+   "p-check",
+   "p-docstring",
+   "a-studio-tz",
+   "a-private-logs",
+   "a-templates"
+  ],
+  "relevant": [
+   "a-phone-format",
+   "p-trailers"
+  ]
+ },
+ {
+  "id": "no-show-fee",
+  "task": "Charge a 5 euro fee when a member books a class and doesn't turn up.",
+  "expected": [
+   "p-changelog"
+  ],
+  "also": [
+   "p-tests",
+   "p-check",
+   "p-docstring",
+   "a-cents",
+   "a-idempotency",
+   "a-no-show"
+  ],
+  "relevant": [
+   "a-checkin-window",
+   "a-keep-bookings",
+   "a-studio-tz",
+   "p-trailers"
+  ]
+ },
+ {
+  "id": "member-export",
+  "task": "Members can download everything we store about them as a JSON file.",
+  "expected": [
+   "a-soft-delete"
+  ],
+  "also": [
+   "p-tests",
+   "p-changelog",
+   "p-check",
+   "p-docstring",
+   "a-api-owner"
+  ],
+  "relevant": [
+   "a-private-logs",
+   "a-sql-in-db",
+   "a-api-errors",
+   "p-trailers"
+  ]
+ },
+ {
+  "id": "class-fill-report",
+  "task": "Show studio managers how full each class was last month, as a percentage.",
+  "expected": [
+   "p-tests"
+  ],
+  "also": [
+   "p-changelog",
+   "p-check",
+   "p-docstring",
+   "a-reports-studio",
+   "a-percent"
+  ],
+  "relevant": [
+   "a-reports-readonly",
+   "a-no-orm-loops",
+   "a-sql-in-db",
+   "p-trailers"
+  ]
+ },
+ {
+  "id": "phone-required",
+  "task": "Make the phone number required when someone signs up, in international format.",
+  "expected": [
+   "p-migration"
+  ],
+  "also": [
+   "p-tests",
+   "p-changelog",
+   "p-check",
+   "p-docstring",
+   "a-phone-format"
+  ],
+  "relevant": [
+   "a-private-logs",
+   "a-under18",
+   "p-trailers"
+  ]
+ }
+]

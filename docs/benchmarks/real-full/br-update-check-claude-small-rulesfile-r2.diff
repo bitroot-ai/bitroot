@@ -1,0 +1,147 @@
+ docs/adr/0037-update-notice-in-status.md | 24 +++++++++++++++++
+ src/bitroot/interfaces/cli/app.py        | 11 +++++++-
+ src/bitroot/services/updates.py          | 44 ++++++++++++++++++++++++++++++++
+ tests/test_updates.py                    | 36 ++++++++++++++++++++++++++
+ 4 files changed, 114 insertions(+), 1 deletion(-)
+diff --git a/docs/adr/0037-update-notice-in-status.md b/docs/adr/0037-update-notice-in-status.md
+new file mode 100644
+index 0000000..151bdd7
+--- /dev/null
++++ b/docs/adr/0037-update-notice-in-status.md
+@@ -0,0 +1,24 @@
++# ADR 0037: `bitroot status` announces a newer release from a local file
++
++- **Status:** Accepted
++- **Date:** 2026-12-05
++
++## Context
++
++Users should learn from `bitroot status` that a newer release exists. Bitroot's core is
++local and deterministic and must make no network calls, so it cannot query a release server.
++
++## Decision
++
++`services/updates.py` compares the running version with the version in
++`$BITROOT_HOME/latest-release`, a one-line file kept current by an installer, package
++manager or the user. `bitroot status` prints an `Update:` line when that version is newer, and
++`--json` adds `update_available` (`{current, latest}` or null). A missing or malformed
++file is silent.
++
++## Consequences
++
++- No network access, and no writes into the user's repository.
++- Nothing refreshes the file yet; until an installer or script does, the notice appears only
++  when someone records a newer version. A future opt-in updater outside the core could
++  write it.
+diff --git a/src/bitroot/interfaces/cli/app.py b/src/bitroot/interfaces/cli/app.py
+index eff6bfe..ad16f35 100644
+--- a/src/bitroot/interfaces/cli/app.py
++++ b/src/bitroot/interfaces/cli/app.py
+@@ -33,0 +34 @@ from bitroot.interfaces.cli.setup import claude, setup
++from bitroot.domain.serialization import to_jsonable
+@@ -34,0 +36 @@ from bitroot.services.search import render_markdown
++from bitroot.services.updates import check_for_update
+@@ -127,0 +130 @@ def status(path: PathArgument = Path("."), as_json: JsonOption = False) -> None:
++        update = check_for_update(core.settings.home, __version__)
+@@ -188,0 +192,5 @@ def status(path: PathArgument = Path("."), as_json: JsonOption = False) -> None:
++            if update:
++                typer.secho(
++                    f"Update:     Bitroot {update.latest} is available (you have {update.current})",
++                    fg=typer.colors.YELLOW,
++                )
+@@ -190 +198,2 @@ def status(path: PathArgument = Path("."), as_json: JsonOption = False) -> None:
+-        emit(as_json, result, render)
++        payload = {**to_jsonable(result), "update_available": to_jsonable(update)}
++        emit(as_json, payload, render)
+diff --git a/src/bitroot/services/updates.py b/src/bitroot/services/updates.py
+new file mode 100644
+index 0000000..9e04406
+--- /dev/null
++++ b/src/bitroot/services/updates.py
+@@ -0,0 +1,44 @@
++"""Is a newer Bitroot release available?
++
++Bitroot's core makes no network calls, so it never asks a server. It compares the
++running version with the latest release recorded in ``$BITROOT_HOME/latest-release``,
++a one-line file (for example ``0.9.0``) that an installer, package manager or the
++user keeps up to date. A missing or unreadable file means "no information".
++"""
++
++from __future__ import annotations
++
++import re
++from dataclasses import dataclass
++from pathlib import Path
++
++LATEST_RELEASE_FILENAME = "latest-release"
++_VERSION = re.compile(r"^v?(\d+(?:\.\d+)*)")
++
++
++@dataclass(frozen=True, slots=True)
++class UpdateAvailable:
++    current: str
++    latest: str
++
++
++def _parse(text: str) -> tuple[int, ...] | None:
++    match = _VERSION.match(text.strip())
++    if not match:
++        return None
++    parts = [int(p) for p in match.group(1).split(".")]
++    while len(parts) > 1 and parts[-1] == 0:
++        parts.pop()
++    return tuple(parts)
++
++
++def check_for_update(home: Path, current: str) -> UpdateAvailable | None:
++    """Return the newer release recorded under ``home``, or None."""
++    try:
++        recorded = (home / LATEST_RELEASE_FILENAME).read_text(encoding="utf-8").strip()
++    except (OSError, UnicodeDecodeError):
++        return None
++    latest, running = _parse(recorded), _parse(current)
++    if latest is None or running is None or latest <= running:
++        return None
++    return UpdateAvailable(current=current, latest=recorded.lstrip("v").split()[0])
+diff --git a/tests/test_updates.py b/tests/test_updates.py
+new file mode 100644
+index 0000000..8db9383
+--- /dev/null
++++ b/tests/test_updates.py
+@@ -0,0 +1,36 @@
++from __future__ import annotations
++
++import json
++from pathlib import Path
++
++from typer.testing import CliRunner
++
++from bitroot import __version__
++from bitroot.interfaces.cli.app import app
++from bitroot.services.updates import LATEST_RELEASE_FILENAME, UpdateAvailable, check_for_update
++
++runner = CliRunner()
++
++
++def test_newer_release_is_reported(tmp_path: Path) -> None:
++    (tmp_path / LATEST_RELEASE_FILENAME).write_text("v1.2.0\n")
++    assert check_for_update(tmp_path, "1.1.9") == UpdateAvailable("1.1.9", "1.2.0")
++
++
++def test_same_older_missing_or_garbage_is_silent(tmp_path: Path) -> None:
++    assert check_for_update(tmp_path, "1.0") is None
++    for text in ("1.0.0", "0.9", "not a version"):
++        (tmp_path / LATEST_RELEASE_FILENAME).write_text(text)
++        assert check_for_update(tmp_path, "1.0") is None
++
++
++def test_status_shows_update(bitroot_home: Path, repo: Path) -> None:
++    runner.invoke(app, ["init", str(repo)])
++    plain = runner.invoke(app, ["status", str(repo)])
++    assert "Update:" not in plain.output
++
++    (bitroot_home / LATEST_RELEASE_FILENAME).write_text("999.0.0")
++    shown = runner.invoke(app, ["status", str(repo)])
++    assert f"Bitroot 999.0.0 is available (you have {__version__})" in shown.output
++    data = json.loads(runner.invoke(app, ["status", str(repo), "--json"]).output)
++    assert data["update_available"]["latest"] == "999.0.0"

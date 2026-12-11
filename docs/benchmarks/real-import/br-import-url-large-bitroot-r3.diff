@@ -1,0 +1,110 @@
+ src/bitroot/interfaces/cli/memory.py  | 18 ++++++++++++-
+ src/bitroot/services/memory_import.py | 50 ++++++++++++++++++++++++++++++-----
+ tests/test_memory_import.py           | 15 +++++++++++
+ 3 files changed, 75 insertions(+), 8 deletions(-)
+diff --git a/src/bitroot/interfaces/cli/memory.py b/src/bitroot/interfaces/cli/memory.py
+index b2a9be5..3291d28 100644
+--- a/src/bitroot/interfaces/cli/memory.py
++++ b/src/bitroot/interfaces/cli/memory.py
+@@ -283,0 +284,9 @@ def import_files(
++    source_url: Annotated[
++        str | None,
++        typer.Option(
++            "--source-url",
++            help="Import a rules file from this URL instead. Bitroot makes no network "
++            "calls: pipe the file in, e.g. `curl -fsSL URL | bitroot memory import "
++            "--source-url URL`.",
++        ),
++    ] = None,
+@@ -292 +301,8 @@ def import_files(
+-        report = core.memory_import.run(project, dry_run=dry_run)
++        if source_url is not None:
++            try:
++                text = sys.stdin.buffer.read(512 * 1024 + 1).decode("utf-8")
++            except UnicodeDecodeError as exc:
++                raise InvalidInputError(f"Input from {source_url} is not UTF-8") from exc
++            report = core.memory_import.run_text(project, source_url, text, dry_run)
++        else:
++            report = core.memory_import.run(project, dry_run=dry_run)
+diff --git a/src/bitroot/services/memory_import.py b/src/bitroot/services/memory_import.py
+index c90ea9b..cca7da3 100644
+--- a/src/bitroot/services/memory_import.py
++++ b/src/bitroot/services/memory_import.py
+@@ -43,0 +44 @@ REF_PREFIX = "import:"
++REMOTE_PREFIXES = (f"{REF_PREFIX}http://", f"{REF_PREFIX}https://")
+@@ -139,0 +141,24 @@ class MemoryImportService:
++    def run_text(
++        self, project_path: Path, url: str, text: str, dry_run: bool = False
++    ) -> ImportReport:
++        """Import rules from ``text`` fetched from ``url`` by the caller (no network here).
++
++        Only memories from this same URL are updated or retracted."""
++        if not url.startswith(("http://", "https://")):
++            raise InvalidInputError(f"Not an http(s) URL: {url}")
++        project = self._projects.find_project(project_path)
++        report = ImportReport(dry_run=dry_run)
++        if len(text.encode("utf-8")) > MAX_FILE_BYTES:
++            report.skipped.append(f"{url}: larger than {MAX_FILE_BYTES // 1024} KiB")
++            return report
++        report.files.append(url)
++        wanted = {s.ref: s for s in split_sections(url, text)}
++        prefix = f"{REF_PREFIX}{url}#"
++        existing = {
++            m.provenance.source_ref: m
++            for m in self._memory.list_memories(project.root_path, MemoryFilter(tags=[TAG]))
++            if (m.provenance.source_ref or "").startswith(prefix)
++        }
++        self._apply(project.root_path, wanted, existing, report, dry_run, anchored=False)
++        return report
++
+@@ -174 +199 @@ class MemoryImportService:
+-            if ref.startswith(REF_PREFIX):
++            if ref.startswith(REF_PREFIX) and not ref.startswith(REMOTE_PREFIXES):
+@@ -176,0 +202,12 @@ class MemoryImportService:
++        self._apply(root, wanted, existing, report, dry_run)
++        return report
++
++    def _apply(
++        self,
++        root: Path,
++        wanted: dict[str, Section],
++        existing: dict[str, Memory],
++        report: ImportReport,
++        dry_run: bool,
++        anchored: bool = True,
++    ) -> None:
+@@ -185,2 +222,2 @@ class MemoryImportService:
+-                    project.root_path,
+-                    self._new(project.root_path, section),
++                    root,
++                    self._new(root, section, anchored),
+@@ -194 +231 @@ class MemoryImportService:
+-                        project.root_path,
++                        root,
+@@ -199 +235,0 @@ class MemoryImportService:
+-        return report
+@@ -201,2 +237,2 @@ class MemoryImportService:
+-    def _new(self, root: Path, section: Section) -> NewMemory:
+-        anchors: list[AnchorSpec] = [AnchorSpec(root / section.path)]
++    def _new(self, root: Path, section: Section, anchored: bool = True) -> NewMemory:
++        anchors: list[AnchorSpec] = [AnchorSpec(root / section.path)] if anchored else []
+diff --git a/tests/test_memory_import.py b/tests/test_memory_import.py
+index fb920cb..ef23fec 100644
+--- a/tests/test_memory_import.py
++++ b/tests/test_memory_import.py
+@@ -82,0 +83,15 @@ def test_split_sections_ignores_headings_inside_code_fences() -> None:
++def test_run_text_imports_url_rules_and_is_scoped_to_that_url(core: Core, repo: Path) -> None:
++    url = "https://example.com/rules.md"
++    core.memory_import.run(repo)
++    local = set(imported(core, repo))
++    report = core.memory_import.run_text(repo, url, AGENTS)
++    assert len(report.added) == 3
++    assert core.memory_import.run_text(repo, url, AGENTS).unchanged == 3
++    assert not core.memory_import.run(repo).retracted  # local re-import leaves URL rules alone
++    report = core.memory_import.run_text(repo, url, "## Only\n\nOne rule.\n")
++    assert len(report.retracted) == 3 and len(report.added) == 1
++    assert local <= set(imported(core, repo))  # local imports untouched
++    with pytest.raises(Exception):
++        core.memory_import.run_text(repo, "file:///etc/passwd", AGENTS)
++
++

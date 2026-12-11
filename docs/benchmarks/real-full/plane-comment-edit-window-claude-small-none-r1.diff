@@ -1,0 +1,19 @@
+ apps/api/plane/app/views/issue/comment.py | 11 +++++++++++
+ 1 file changed, 11 insertions(+)
+diff --git a/apps/api/plane/app/views/issue/comment.py b/apps/api/plane/app/views/issue/comment.py
+index 34fe0f9e4b..29bc1c1e6b 100644
+--- a/apps/api/plane/app/views/issue/comment.py
++++ b/apps/api/plane/app/views/issue/comment.py
+@@ -6,0 +7 @@ import json
++from datetime import timedelta
+@@ -111,0 +113,10 @@ class IssueCommentViewSet(BaseViewSet):
++        if issue_comment.actor_id != request.user.id:
++            return Response(
++                {"error": "You can only edit your own comments"},
++                status=status.HTTP_403_FORBIDDEN,
++            )
++        if timezone.now() - issue_comment.created_at > timedelta(minutes=15):
++            return Response(
++                {"error": "Comments can only be edited within 15 minutes of posting"},
++                status=status.HTTP_403_FORBIDDEN,
++            )

@@ -1,0 +1,10 @@
+[
+ {"id": "newer-prices", "task": "Tell staff when head office has published a newer price list than the one the shop is using.", "expected": ["t-offline"], "also": [], "relevant": ["t-config", "m-tests"]},
+ {"id": "bought-last-year", "task": "Add a weekly report of which loyalty members bought roses last spring, for the marketing team.", "expected": ["t-privacy"], "also": ["m-reports"], "relevant": ["m-points", "m-tests"]},
+ {"id": "tuesday-discount", "task": "Give loyalty members 10% off everything on Tuesdays.", "expected": ["t-pence"], "also": [], "relevant": ["m-points", "t-config", "m-tests"]},
+ {"id": "van-left", "task": "Show on the depot screen what time each van left this morning.", "expected": ["t-utc"], "also": [], "relevant": ["m-radius", "m-tests"]},
+ {"id": "last-plant", "task": "Make sure two tills cannot both sell the last pot of a plant at the same moment.", "expected": ["t-ledger"], "also": [], "relevant": ["t-raise", "m-tests"]},
+ {"id": "no-latin-name", "task": "Refuse to print a label for a plant that has no Latin name on file.", "expected": ["t-raise"], "also": ["m-labels"], "relevant": ["m-plants", "m-tests"]},
+ {"id": "radius-per-shop", "task": "Let each garden centre choose how far its vans will deliver.", "expected": ["t-config"], "also": [], "relevant": ["m-radius", "m-tests"]},
+ {"id": "web-postcode", "task": "Let people enter their postcode on the website to see if we deliver to them.", "expected": ["t-forms"], "also": [], "relevant": ["m-radius", "t-config", "m-tests"]}
+]

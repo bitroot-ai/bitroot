@@ -1,0 +1,3290 @@
+{
+ "plane-blocked-open": {
+  "hits": [
+   {
+    "path": "apps/api/plane/api/views/cycle.py",
+    "score": 11.586548,
+    "line": 949,
+    "title": "CycleIssueListCreateAPIEndpoint.post"
+   },
+   {
+    "path": "apps/api/plane/api/views/module.py",
+    "score": 10.911319,
+    "line": 691,
+    "title": "ModuleIssueListCreateAPIEndpoint.post"
+   },
+   {
+    "path": "apps/api/plane/app/views/issue/sub_issue.py",
+    "score": 9.582588,
+    "line": 36,
+    "title": "SubIssuesEndpoint.get"
+   },
+   {
+    "path": "apps/api/plane/api/views/issue.py",
+    "score": 9.139067,
+    "line": 290,
+    "title": "IssueListCreateAPIEndpoint.get"
+   },
+   {
+    "path": "apps/api/plane/api/views/issue.py",
+    "score": 9.062315,
+    "line": 1699,
+    "title": "IssueActivityListAPIEndpoint.get"
+   },
+   {
+    "path": "apps/api/plane/api/views/issue.py",
+    "score": 9.032961,
+    "line": 1997,
+    "title": "IssueAttachmentListCreateAPIEndpoint.get"
+   },
+   {
+    "path": "apps/api/plane/api/views/issue.py",
+    "score": 9.029802,
+    "line": 434,
+    "title": "IssueListCreateAPIEndpoint.post"
+   },
+   {
+    "path": "apps/api/plane/api/views/issue.py",
+    "score": 8.990566,
+    "line": 1401,
+    "title": "IssueCommentListCreateAPIEndpoint.get"
+   },
+   {
+    "path": "apps/api/plane/api/views/issue.py",
+    "score": 8.990566,
+    "line": 1139,
+    "title": "IssueLinkListCreateAPIEndpoint.get"
+   },
+   {
+    "path": "apps/api/plane/api/views/issue.py",
+    "score": 8.990566,
+    "line": 2323,
+    "title": "IssueRelationListCreateAPIEndpoint.get"
+   }
+  ],
+  "runs": [
+   {
+    "cond": "bitroot",
+    "edited": [
+     "apps/api/plane/api/urls/work_item.py",
+     "apps/api/plane/api/views/__init__.py",
+     "apps/api/plane/api/views/issue.py"
+    ],
+    "read": [
+     "apps/api/plane/api/urls/work_item.py",
+     "apps/api/plane/api/views/__init__.py",
+     "apps/api/plane/api/views/issue.py",
+     "apps/api/plane/app/views/issue/relation.py"
+    ]
+   },
+   {
+    "cond": "bitroot",
+    "edited": [
+     "apps/api/plane/app/urls/issue.py",
+     "apps/api/plane/app/views/issue/relation.py"
+    ],
+    "read": [
+     "apps/api/plane/app/views/issue/relation.py"
+    ]
+   },
+   {
+    "cond": "bitroot",
+    "edited": [
+     "apps/api/plane/app/urls/issue.py",
+     "apps/api/plane/app/views/__init__.py",
+     "apps/api/plane/app/views/issue/relation.py"
+    ],
+    "read": [
+     "CLAUDE.md",
+     "apps/api/plane/app/views/__init__.py",
+     "apps/api/plane/app/views/issue/relation.py"
+    ]
+   },
+   {
+    "cond": "none",
+    "edited": [
+     "apps/api/plane/api/urls/work_item.py",
+     "apps/api/plane/api/views/__init__.py",
+     "apps/api/plane/api/views/issue.py"
+    ],
+    "read": [
+     "apps/api/plane/api/urls/work_item.py",
+     "apps/api/plane/api/views/issue.py",
+     "apps/api/plane/db/models/issue.py"
+    ]
+   },
+   {
+    "cond": "none",
+    "edited": [
+     "apps/api/plane/api/urls/work_item.py",
+     "apps/api/plane/api/views/__init__.py",
+     "apps/api/plane/api/views/issue.py"
+    ],
+    "read": [
+     "apps/api/plane/api/urls/work_item.py",
+     "apps/api/plane/api/views/__init__.py",
+     "apps/api/plane/api/views/issue.py",
+     "apps/api/plane/db/models/issue.py"
+    ]
+   },
+   {
+    "cond": "none",
+    "edited": [
+     "apps/api/plane/api/urls/work_item.py",
+     "apps/api/plane/api/views/issue.py"
+    ],
+    "read": [
+     "apps/api/plane/api/views/issue.py"
+    ]
+   },
+   {
+    "cond": "rulesfile",
+    "edited": [
+     "apps/api/plane/app/urls/issue.py",
+     "apps/api/plane/app/views/__init__.py",
+     "apps/api/plane/app/views/issue/relation.py"
+    ],
+    "read": [
+     "apps/api/plane/app/views/issue/relation.py"
+    ]
+   },
+   {
+    "cond": "rulesfile",
+    "edited": [
+     "apps/api/plane/app/urls/issue.py",
+     "apps/api/plane/app/views/issue/relation.py"
+    ],
+    "read": [
+     "apps/api/plane/app/urls/issue.py",
+     "apps/api/plane/app/views/issue/relation.py"
+    ]
+   },
+   {
+    "cond": "rulesfile",
+    "edited": [
+     "apps/api/plane/api/urls/work_item.py",
+     "apps/api/plane/api/views/__init__.py",
+     "apps/api/plane/api/views/issue.py"
+    ],
+    "read": [
+     "apps/api/plane/api/urls/work_item.py",
+     "apps/api/plane/api/views/issue.py"
+    ]
+   }
+  ]
+ },
+ "plane-label-merge": {
+  "hits": [
+   {
+    "path": "apps/api/plane/api/views/issue.py",
+    "score": 5.272546,
+    "line": 1095,
+    "title": "LabelDetailAPIEndpoint.delete"
+   },
+   {
+    "path": "apps/web/services/issue/issue_label.service.ts",
+    "score": 4.090855,
+    "line": 50,
+    "title": "IssueLabelService.deleteIssueLabel"
+   },
+   {
+    "path": "packages/blocks/src/property-select/date-range-select.tsx",
+    "score": 3.624258,
+    "line": 76,
+    "title": "mergeRangeLabel"
+   },
+   {
+    "path": "packages/blocks/src/toast/toast-manager.ts",
+    "score": 3.410673,
+    "line": 28,
+    "title": "ToastActionItem"
+   },
+   {
+    "path": "apps/api/plane/api/views/issue.py",
+    "score": 3.256301,
+    "line": 1016,
+    "title": "LabelDetailAPIEndpoint.get"
+   },
+   {
+    "path": "apps/api/plane/api/views/issue.py",
+    "score": 3.256301,
+    "line": 975,
+    "title": "LabelListCreateAPIEndpoint.get"
+   },
+   {
+    "path": "apps/api/plane/app/views/issue/base.py",
+    "score": 3.226956,
+    "line": 801,
+    "title": "DeletedIssuesListViewSet.get"
+   },
+   {
+    "path": "apps/api/plane/tests/contract/api/test_issue_assignee_label_validation.py",
+    "score": 3.074929,
+    "line": 28,
+    "title": "project"
+   },
+   {
+    "path": "apps/web/components/labels/project-setting-label-group.tsx",
+    "score": 3.059686,
+    "line": 24,
+    "title": "Props"
+   },
+   {
+    "path": "apps/web/components/labels/project-setting-label-item.tsx",
+    "score": 3.001007,
+    "line": 22,
+    "title": "Props"
+   }
+  ],
+  "runs": [
+   {
+    "cond": "bitroot",
+    "edited": [
+     "apps/api/plane/app/urls/issue.py",
+     "apps/api/plane/app/views/__init__.py",
+     "apps/api/plane/app/views/issue/label.py"
+    ],
+    "read": [
+     "apps/api/plane/app/views/issue/label.py"
+    ]
+   },
+   {
+    "cond": "bitroot",
+    "edited": [
+     "apps/api/plane/app/urls/issue.py",
+     "apps/api/plane/app/views/__init__.py",
+     "apps/api/plane/app/views/issue/label.py"
+    ],
+    "read": [
+     "apps/api/plane/app/urls/issue.py",
+     "apps/api/plane/app/views/issue/label.py",
+     "apps/api/plane/bgtasks/issue_activities_task.py"
+    ]
+   },
+   {
+    "cond": "bitroot",
+    "edited": [
+     "apps/api/plane/app/urls/issue.py",
+     "apps/api/plane/app/views/__init__.py",
+     "apps/api/plane/app/views/issue/label.py"
+    ],
+    "read": [
+     "apps/api/plane/app/views/issue/label.py"
+    ]
+   },
+   {
+    "cond": "none",
+    "edited": [
+     "apps/api/plane/app/urls/issue.py",
+     "apps/api/plane/app/views/__init__.py",
+     "apps/api/plane/app/views/issue/label.py"
+    ],
+    "read": [
+     "apps/api/plane/app/views/issue/label.py"
+    ]
+   },
+   {
+    "cond": "none",
+    "edited": [
+     "apps/api/plane/app/urls/issue.py",
+     "apps/api/plane/app/views/__init__.py",
+     "apps/api/plane/app/views/issue/label.py"
+    ],
+    "read": [
+     "apps/api/plane/app/urls/issue.py",
+     "apps/api/plane/app/views/issue/label.py"
+    ]
+   },
+   {
+    "cond": "none",
+    "edited": [
+     "apps/api/plane/app/urls/issue.py",
+     "apps/api/plane/app/views/__init__.py",
+     "apps/api/plane/app/views/issue/label.py"
+    ],
+    "read": [
+     "apps/api/plane/app/views/issue/label.py"
+    ]
+   },
+   {
+    "cond": "rulesfile",
+    "edited": [
+     "apps/api/plane/app/urls/issue.py",
+     "apps/api/plane/app/views/__init__.py",
+     "apps/api/plane/app/views/issue/label.py"
+    ],
+    "read": [
+     "apps/api/plane/app/urls/issue.py",
+     "apps/api/plane/app/views/issue/label.py"
+    ]
+   },
+   {
+    "cond": "rulesfile",
+    "edited": [
+     "apps/api/plane/app/urls/issue.py",
+     "apps/api/plane/app/views/__init__.py",
+     "apps/api/plane/app/views/issue/label.py"
+    ],
+    "read": [
+     "apps/api/plane/app/urls/issue.py",
+     "apps/api/plane/app/views/issue/label.py",
+     "apps/api/plane/bgtasks/issue_activities_task.py"
+    ]
+   },
+   {
+    "cond": "rulesfile",
+    "edited": [
+     "apps/api/plane/app/urls/issue.py",
+     "apps/api/plane/app/views/__init__.py",
+     "apps/api/plane/app/views/issue/label.py"
+    ],
+    "read": [
+     "apps/api/plane/app/views/issue/label.py",
+     "apps/api/plane/db/models/issue.py"
+    ]
+   }
+  ]
+ },
+ "plane-comment-pin": {
+  "hits": [
+   {
+    "path": "apps/api/plane/tests/contract/app/test_spaces_board_object_scope_app.py",
+    "score": 6.675856,
+    "line": 340,
+    "title": "TestSpacesBoardObjectScope.test_cannot_comment_on_issue_in_other_workspace"
+   },
+   {
+    "path": "apps/api/plane/db/models/issue.py",
+    "score": 6.042635,
+    "line": 481,
+    "title": "IssueComment.save"
+   },
+   {
+    "path": "apps/api/plane/api/views/issue.py",
+    "score": 5.933432,
+    "line": 1367,
+    "title": "IssueCommentListCreateAPIEndpoint"
+   },
+   {
+    "path": "apps/api/plane/utils/url_security.py",
+    "score": 5.446078,
+    "line": 46,
+    "title": "PinnedIPAdapter"
+   },
+   {
+    "path": "apps/api/plane/api/views/issue.py",
+    "score": 5.351248,
+    "line": 1401,
+    "title": "IssueCommentListCreateAPIEndpoint.get"
+   },
+   {
+    "path": "apps/api/plane/api/views/issue.py",
+    "score": 5.28982,
+    "line": 1435,
+    "title": "IssueCommentListCreateAPIEndpoint.post"
+   },
+   {
+    "path": "apps/api/plane/utils/url_security.py",
+    "score": 5.190025,
+    "line": 225,
+    "title": "pinned_fetch_following_redirects"
+   },
+   {
+    "path": "apps/api/plane/tests/unit/models/test_issue_comment_modal.py",
+    "score": 4.974305,
+    "line": 131,
+    "title": "TestIssueCommentModel.test_issue_comment_update_only_changed_fields_in_description"
+   },
+   {
+    "path": "apps/space/components/issues/peek-overview/comment/comment-detail-card.tsx",
+    "score": 4.658822,
+    "line": 63,
+    "title": "CommentCard.handleCommentUpdate"
+   },
+   {
+    "path": "apps/space/components/issues/peek-overview/comment/comment-detail-card.tsx",
+    "score": 4.60728,
+    "line": 58,
+    "title": "CommentCard.handleDelete"
+   }
+  ],
+  "runs": [
+   {
+    "cond": "bitroot",
+    "edited": [
+     "apps/api/plane/app/serializers/issue.py",
+     "apps/api/plane/app/urls/issue.py",
+     "apps/api/plane/app/views/issue/comment.py",
+     "apps/api/plane/db/migrations/0123_issuecomment_is_pinned.py",
+     "apps/api/plane/db/models/issue.py"
+    ],
+    "read": [
+     "apps/api/plane/app/views/issue/comment.py",
+     "apps/api/plane/db/migrations/0120_issueview_archived_at.py",
+     "apps/api/plane/db/models/issue.py"
+    ]
+   },
+   {
+    "cond": "bitroot",
+    "edited": [
+     "apps/api/plane/app/serializers/issue.py",
+     "apps/api/plane/app/urls/issue.py",
+     "apps/api/plane/app/views/issue/comment.py",
+     "apps/api/plane/db/migrations/0123_issuecomment_is_pinned.py",
+     "apps/api/plane/db/models/issue.py"
+    ],
+    "read": [
+     "apps/api/plane/app/urls/issue.py",
+     "apps/api/plane/app/views/issue/comment.py",
+     "apps/api/plane/db/models/issue.py"
+    ]
+   },
+   {
+    "cond": "bitroot",
+    "edited": [
+     "apps/api/plane/app/serializers/issue.py",
+     "apps/api/plane/app/urls/issue.py",
+     "apps/api/plane/app/views/issue/comment.py",
+     "apps/api/plane/db/migrations/0123_issuecomment_is_pinned.py",
+     "apps/api/plane/db/models/issue.py"
+    ],
+    "read": [
+     "apps/api/plane/app/views/issue/comment.py",
+     "apps/api/plane/db/migrations/0122_alter_draftissue_assignees_alter_issue_assignees_and_more.py",
+     "apps/api/plane/db/models/issue.py"
+    ]
+   },
+   {
+    "cond": "none",
+    "edited": [
+     "apps/api/plane/app/serializers/issue.py",
+     "apps/api/plane/app/urls/issue.py",
+     "apps/api/plane/app/views/issue/comment.py",
+     "apps/api/plane/db/migrations/0123_issuecomment_pin.py",
+     "apps/api/plane/db/models/issue.py"
+    ],
+    "read": [
+     "apps/api/plane/app/views/issue/comment.py",
+     "apps/api/plane/db/migrations/0122_alter_draftissue_assignees_alter_issue_assignees_and_more.py",
+     "apps/api/plane/db/models/issue.py"
+    ]
+   },
+   {
+    "cond": "none",
+    "edited": [
+     "apps/api/plane/app/serializers/issue.py",
+     "apps/api/plane/app/urls/issue.py",
+     "apps/api/plane/app/views/issue/comment.py",
+     "apps/api/plane/db/migrations/0123_issuecomment_is_pinned.py",
+     "apps/api/plane/db/models/issue.py"
+    ],
+    "read": [
+     "apps/api/plane/app/views/issue/comment.py",
+     "apps/api/plane/db/migrations/0122_alter_draftissue_assignees_alter_issue_assignees_and_more.py",
+     "apps/api/plane/db/models/issue.py"
+    ]
+   },
+   {
+    "cond": "none",
+    "edited": [
+     "apps/api/plane/app/views/issue/comment.py",
+     "apps/api/plane/db/migrations/0123_issuecomment_is_pinned.py",
+     "apps/api/plane/db/models/issue.py"
+    ],
+    "read": [
+     "apps/api/plane/app/serializers/issue.py",
+     "apps/api/plane/app/views/issue/comment.py",
+     "apps/api/plane/db/migrations/0120_issueview_archived_at.py",
+     "apps/api/plane/db/models/issue.py"
+    ]
+   },
+   {
+    "cond": "rulesfile",
+    "edited": [
+     "apps/api/plane/app/serializers/issue.py",
+     "apps/api/plane/app/urls/issue.py",
+     "apps/api/plane/app/views/issue/comment.py",
+     "apps/api/plane/db/migrations/0123_issuecomment_is_pinned.py",
+     "apps/api/plane/db/models/issue.py"
+    ],
+    "read": [
+     "apps/api/plane/app/views/issue/comment.py",
+     "apps/api/plane/db/migrations/0122_alter_draftissue_assignees_alter_issue_assignees_and_more.py",
+     "apps/api/plane/db/models/issue.py"
+    ]
+   },
+   {
+    "cond": "rulesfile",
+    "edited": [
+     "apps/api/plane/app/views/issue/comment.py",
+     "apps/api/plane/db/migrations/0123_issuecomment_is_pinned.py",
+     "apps/api/plane/db/models/issue.py"
+    ],
+    "read": [
+     "apps/api/plane/app/views/issue/comment.py",
+     "apps/api/plane/db/migrations/0121_alter_estimate_type.py",
+     "apps/api/plane/db/models/issue.py"
+    ]
+   },
+   {
+    "cond": "rulesfile",
+    "edited": [
+     "apps/api/plane/app/serializers/issue.py",
+     "apps/api/plane/app/urls/issue.py",
+     "apps/api/plane/app/views/issue/comment.py",
+     "apps/api/plane/db/migrations/0123_issuecomment_is_pinned_and_more.py",
+     "apps/api/plane/db/models/issue.py"
+    ],
+    "read": [
+     "apps/api/plane/app/serializers/issue.py",
+     "apps/api/plane/app/urls/issue.py",
+     "apps/api/plane/app/views/issue/comment.py",
+     "apps/api/plane/db/migrations/0122_alter_draftissue_assignees_alter_issue_assignees_and_more.py",
+     "apps/api/plane/db/models/issue.py"
+    ]
+   }
+  ]
+ },
+ "plane-cycle-overdue-move": {
+  "hits": [
+   {
+    "path": "apps/api/plane/app/views/issue/base.py",
+    "score": 12.606605,
+    "line": 1107,
+    "title": "IssueBulkUpdateDateEndpoint.validate_dates"
+   },
+   {
+    "path": "apps/api/plane/app/views/search/issue.py",
+    "score": 8.943725,
+    "line": 92,
+    "title": "IssueSearchEndpoint.filter_issues_without_target_date"
+   },
+   {
+    "path": "apps/api/plane/api/views/cycle.py",
+    "score": 7.903242,
+    "line": 949,
+    "title": "CycleIssueListCreateAPIEndpoint.post"
+   },
+   {
+    "path": "apps/api/plane/tests/unit/utils/test_order_by_sanitize.py",
+    "score": 7.103145,
+    "line": 99,
+    "title": "TestIssueOrderBySanitization.test_legitimate_values_pass_through"
+   },
+   {
+    "path": "apps/api/plane/app/views/cycle/base.py",
+    "score": 6.41075,
+    "line": 520,
+    "title": "CycleDateCheckEndpoint"
+   },
+   {
+    "path": "apps/api/plane/app/views/issue/base.py",
+    "score": 5.834266,
+    "line": 1106,
+    "title": "IssueBulkUpdateDateEndpoint"
+   },
+   {
+    "path": "apps/api/plane/utils/openapi/decorators.py",
+    "score": 5.81312,
+    "line": 76,
+    "title": "cycle_docs"
+   },
+   {
+    "path": "apps/api/plane/app/views/cycle/base.py",
+    "score": 5.80923,
+    "line": 521,
+    "title": "CycleDateCheckEndpoint.post"
+   },
+   {
+    "path": "apps/api/plane/api/views/cycle.py",
+    "score": 5.80728,
+    "line": 852,
+    "title": "CycleIssueListCreateAPIEndpoint"
+   },
+   {
+    "path": "apps/api/plane/api/views/cycle.py",
+    "score": 5.792917,
+    "line": 1069,
+    "title": "CycleIssueDetailAPIEndpoint"
+   }
+  ],
+  "runs": [
+   {
+    "cond": "bitroot",
+    "edited": [
+     "apps/api/plane/app/urls/cycle.py",
+     "apps/api/plane/app/views/__init__.py",
+     "apps/api/plane/app/views/cycle/issue.py"
+    ],
+    "read": [
+     "apps/api/plane/app/urls/cycle.py",
+     "apps/api/plane/app/views/cycle/issue.py"
+    ]
+   },
+   {
+    "cond": "bitroot",
+    "edited": [
+     "apps/api/plane/app/urls/cycle.py",
+     "apps/api/plane/app/views/__init__.py",
+     "apps/api/plane/app/views/cycle/base.py"
+    ],
+    "read": [
+     "apps/api/plane/app/urls/cycle.py",
+     "apps/api/plane/app/views/cycle/base.py"
+    ]
+   },
+   {
+    "cond": "bitroot",
+    "edited": [
+     "apps/api/plane/app/urls/cycle.py",
+     "apps/api/plane/app/views/__init__.py",
+     "apps/api/plane/app/views/cycle/base.py"
+    ],
+    "read": [
+     "apps/api/plane/app/urls/cycle.py",
+     "apps/api/plane/app/views/cycle/base.py"
+    ]
+   },
+   {
+    "cond": "none",
+    "edited": [
+     "apps/api/plane/app/urls/cycle.py",
+     "apps/api/plane/app/views/__init__.py",
+     "apps/api/plane/app/views/cycle/base.py"
+    ],
+    "read": [
+     "apps/api/plane/app/urls/cycle.py",
+     "apps/api/plane/app/views/cycle/base.py"
+    ]
+   },
+   {
+    "cond": "none",
+    "edited": [
+     "apps/api/plane/app/urls/cycle.py",
+     "apps/api/plane/app/views/__init__.py",
+     "apps/api/plane/app/views/cycle/base.py"
+    ],
+    "read": [
+     "apps/api/plane/app/urls/cycle.py",
+     "apps/api/plane/app/views/cycle/base.py",
+     "apps/api/plane/app/views/cycle/issue.py"
+    ]
+   },
+   {
+    "cond": "none",
+    "edited": [
+     "apps/api/plane/app/urls/cycle.py",
+     "apps/api/plane/app/views/__init__.py",
+     "apps/api/plane/app/views/cycle/base.py"
+    ],
+    "read": [
+     "apps/api/plane/app/urls/cycle.py",
+     "apps/api/plane/app/views/cycle/base.py"
+    ]
+   },
+   {
+    "cond": "rulesfile",
+    "edited": [
+     "apps/api/plane/app/urls/cycle.py",
+     "apps/api/plane/app/views/__init__.py",
+     "apps/api/plane/app/views/cycle/base.py"
+    ],
+    "read": [
+     "apps/api/plane/app/urls/cycle.py",
+     "apps/api/plane/app/views/cycle/base.py"
+    ]
+   },
+   {
+    "cond": "rulesfile",
+    "edited": [
+     "apps/api/plane/app/urls/cycle.py",
+     "apps/api/plane/app/views/__init__.py",
+     "apps/api/plane/app/views/cycle/base.py"
+    ],
+    "read": [
+     "apps/api/plane/app/urls/cycle.py",
+     "apps/api/plane/app/views/cycle/base.py"
+    ]
+   },
+   {
+    "cond": "rulesfile",
+    "edited": [
+     "apps/api/plane/app/urls/cycle.py",
+     "apps/api/plane/app/views/__init__.py",
+     "apps/api/plane/app/views/cycle/base.py"
+    ],
+    "read": [
+     "apps/api/plane/app/urls/cycle.py",
+     "apps/api/plane/app/views/cycle/base.py"
+    ]
+   }
+  ]
+ },
+ "plane-module-overdue-badge": {
+  "hits": [
+   {
+    "path": "packages/types/src/epics.ts",
+    "score": 4.994928,
+    "line": 7,
+    "title": "TEpicAnalyticsGroup"
+   },
+   {
+    "path": "packages/types/src/epics.ts",
+    "score": 4.886463,
+    "line": 15,
+    "title": "TEpicAnalytics"
+   },
+   {
+    "path": "apps/web/components/modules/dropdowns/filters/target-date.tsx",
+    "score": 4.691962,
+    "line": 39,
+    "title": "FilterTargetDate.handleCustomDate"
+   },
+   {
+    "path": "apps/web/components/issues/issue-detail-widgets/sub-issues/issues-list/properties.tsx",
+    "score": 4.643757,
+    "line": 62,
+    "title": "SubIssuesListItemProperties.handleTargetDate"
+   },
+   {
+    "path": "apps/web/components/modules/analytics-sidebar/root.tsx",
+    "score": 4.437227,
+    "line": 205,
+    "title": "ModuleAnalyticsSidebar.handleDateChange"
+   },
+   {
+    "path": "apps/api/plane/app/views/issue/base.py",
+    "score": 4.384204,
+    "line": 1107,
+    "title": "IssueBulkUpdateDateEndpoint.validate_dates"
+   },
+   {
+    "path": "packages/types/src/dashboard.ts",
+    "score": 4.188325,
+    "line": 23,
+    "title": "TIssuesListTypes"
+   },
+   {
+    "path": "apps/web/components/issues/issue-detail/issue-activity/activity/actions/target_date.tsx",
+    "score": 4.125615,
+    "line": 16,
+    "title": "TIssueTargetDateActivity"
+   },
+   {
+    "path": "apps/web/components/modules/dropdowns/filters/target-date.tsx",
+    "score": 4.053823,
+    "line": 17,
+    "title": "Props"
+   },
+   {
+    "path": "apps/web/components/modules/dropdowns/filters/target-date.tsx",
+    "score": 3.977058,
+    "line": 23,
+    "title": "FilterTargetDate"
+   }
+  ],
+  "runs": [
+   {
+    "cond": "bitroot",
+    "edited": [
+     "apps/web/components/modules/module-list-item.tsx",
+     "packages/i18n/src/locales/en/module.json"
+    ],
+    "read": [
+     "apps/web/components/modules/module-list-item.tsx",
+     "packages/i18n/src/locales/en/module.json"
+    ]
+   },
+   {
+    "cond": "bitroot",
+    "edited": [
+     "apps/web/components/modules/module-list-item.tsx",
+     "packages/i18n/src/locales/en/common.json"
+    ],
+    "read": [
+     "apps/web/components/modules/module-list-item.tsx",
+     "packages/i18n/src/locales/en/common.json"
+    ]
+   },
+   {
+    "cond": "bitroot",
+    "edited": [
+     "apps/web/components/modules/module-list-item.tsx",
+     "packages/i18n/src/locales/en/module.json"
+    ],
+    "read": [
+     "apps/web/components/modules/module-card-item.tsx",
+     "apps/web/components/modules/module-list-item.tsx",
+     "packages/i18n/src/locales/en/module.json"
+    ]
+   },
+   {
+    "cond": "none",
+    "edited": [
+     "apps/web/components/modules/module-list-item.tsx"
+    ],
+    "read": [
+     "apps/web/components/modules/module-card-item.tsx",
+     "apps/web/components/modules/module-list-item.tsx"
+    ]
+   },
+   {
+    "cond": "none",
+    "edited": [
+     "apps/web/components/modules/module-list-item.tsx"
+    ],
+    "read": [
+     "apps/web/components/modules/module-list-item-action.tsx",
+     "apps/web/components/modules/module-list-item.tsx"
+    ]
+   },
+   {
+    "cond": "none",
+    "edited": [
+     "apps/web/components/modules/module-card-item.tsx",
+     "apps/web/components/modules/module-list-item.tsx"
+    ],
+    "read": [
+     "apps/web/components/modules/module-card-item.tsx",
+     "apps/web/components/modules/module-list-item.tsx"
+    ]
+   },
+   {
+    "cond": "rulesfile",
+    "edited": [
+     "apps/web/components/modules/module-list-item.tsx",
+     "packages/i18n/src/locales/en/project.json"
+    ],
+    "read": [
+     "apps/web/components/modules/module-card-item.tsx",
+     "apps/web/components/modules/module-list-item.tsx",
+     "packages/i18n/src/locales/en/project.json"
+    ]
+   },
+   {
+    "cond": "rulesfile",
+    "edited": [
+     "apps/web/components/modules/module-card-item.tsx",
+     "packages/i18n/src/locales/en/project.json"
+    ],
+    "read": [
+     "apps/web/components/modules/module-card-item.tsx",
+     "packages/i18n/src/locales/en/project.json"
+    ]
+   },
+   {
+    "cond": "rulesfile",
+    "edited": [
+     "apps/web/components/modules/module-list-item.tsx",
+     "packages/i18n/src/locales/en/common.json"
+    ],
+    "read": [
+     "apps/web/components/modules/module-list-item.tsx",
+     "packages/i18n/src/locales/en/common.json"
+    ]
+   }
+  ]
+ },
+ "plane-last-comment-column": {
+  "hits": [
+   {
+    "path": "apps/web/components/issues/issue-layouts/spreadsheet/columns/due-date-column.tsx",
+    "score": 10.444408,
+    "line": 26,
+    "title": "SpreadsheetDueDateColumn"
+   },
+   {
+    "path": "apps/web/components/issues/issue-layouts/spreadsheet/columns/start-date-column.tsx",
+    "score": 10.444408,
+    "line": 25,
+    "title": "SpreadsheetStartDateColumn"
+   },
+   {
+    "path": "apps/web/components/issues/issue-layouts/spreadsheet/columns/due-date-column.tsx",
+    "score": 9.132675,
+    "line": 19,
+    "title": "Props"
+   },
+   {
+    "path": "apps/web/components/issues/issue-layouts/spreadsheet/columns/start-date-column.tsx",
+    "score": 9.132675,
+    "line": 18,
+    "title": "Props"
+   },
+   {
+    "path": "apps/web/components/issues/issue-layouts/spreadsheet/issue-column.tsx",
+    "score": 9.082216,
+    "line": 17,
+    "title": "Props"
+   },
+   {
+    "path": "apps/web/components/issues/issue-layouts/spreadsheet/columns/sub-issue-column.tsx",
+    "score": 8.57541,
+    "line": 22,
+    "title": "SpreadsheetSubIssueColumn"
+   },
+   {
+    "path": "apps/web/components/issues/issue-layouts/spreadsheet/columns/assignee-column.tsx",
+    "score": 8.511643,
+    "line": 21,
+    "title": "SpreadsheetAssigneeColumn"
+   },
+   {
+    "path": "apps/web/components/issues/issue-layouts/spreadsheet/columns/attachment-column.tsx",
+    "score": 8.511643,
+    "line": 17,
+    "title": "SpreadsheetAttachmentColumn"
+   },
+   {
+    "path": "apps/web/components/issues/issue-layouts/spreadsheet/columns/cycle-column.tsx",
+    "score": 8.511643,
+    "line": 23,
+    "title": "SpreadsheetCycleColumn"
+   },
+   {
+    "path": "apps/web/components/issues/issue-layouts/spreadsheet/columns/estimate-column.tsx",
+    "score": 8.511643,
+    "line": 20,
+    "title": "SpreadsheetEstimateColumn"
+   }
+  ],
+  "runs": [
+   {
+    "cond": "bitroot",
+    "edited": [
+     "apps/api/plane/app/views/issue/base.py",
+     "apps/api/plane/utils/grouper.py",
+     "apps/web/components/issues/issue-layouts/spreadsheet/columns/index.ts",
+     "apps/web/components/issues/issue-layouts/spreadsheet/columns/last-commented-on-column.tsx",
+     "apps/web/components/issues/issue-layouts/utils.tsx",
+     "apps/web/store/issue/helpers/base-issues.store.ts",
+     "packages/constants/src/issue/common.ts",
+     "packages/i18n/src/locales/en/common.json",
+     "packages/types/src/issues/issue.ts",
+     "packages/types/src/view-props.ts",
+     "packages/utils/src/work-item/base.ts"
+    ],
+    "read": [
+     "apps/api/plane/app/views/issue/base.py",
+     "apps/api/plane/utils/grouper.py",
+     "apps/web/components/issues/issue-layouts/spreadsheet/columns/updated-on-column.tsx",
+     "apps/web/components/issues/issue-layouts/utils.tsx",
+     "apps/web/store/issue/helpers/base-issues.store.ts",
+     "packages/constants/src/issue/common.ts",
+     "packages/i18n/src/locales/en/common.json",
+     "packages/types/src/view-props.ts",
+     "packages/utils/src/work-item/base.ts"
+    ]
+   },
+   {
+    "cond": "bitroot",
+    "edited": [
+     "apps/api/plane/app/views/issue/base.py",
+     "apps/api/plane/utils/grouper.py",
+     "apps/web/components/issues/issue-layouts/spreadsheet/columns/index.ts",
+     "apps/web/components/issues/issue-layouts/spreadsheet/columns/last-commented-on-column.tsx",
+     "apps/web/components/issues/issue-layouts/utils.tsx",
+     "apps/web/store/issue/helpers/base-issues.store.ts",
+     "packages/constants/src/issue/common.ts",
+     "packages/i18n/src/locales/en/common.json",
+     "packages/types/src/issues/issue.ts",
+     "packages/types/src/view-props.ts",
+     "packages/utils/src/work-item/base.ts"
+    ],
+    "read": [
+     "apps/api/plane/app/views/issue/base.py",
+     "apps/api/plane/utils/grouper.py",
+     "apps/api/plane/utils/order_queryset.py",
+     "apps/api/plane/utils/timezone_converter.py",
+     "apps/web/components/issues/issue-layouts/spreadsheet/columns/index.ts",
+     "apps/web/components/issues/issue-layouts/spreadsheet/columns/updated-on-column.tsx",
+     "apps/web/components/issues/issue-layouts/utils.tsx",
+     "apps/web/store/issue/helpers/base-issues.store.ts",
+     "packages/constants/src/issue/common.ts",
+     "packages/types/src/view-props.ts"
+    ]
+   },
+   {
+    "cond": "bitroot",
+    "edited": [
+     "apps/api/plane/app/views/issue/base.py",
+     "apps/api/plane/utils/grouper.py",
+     "apps/web/components/issues/issue-layouts/spreadsheet/columns/index.ts",
+     "apps/web/components/issues/issue-layouts/spreadsheet/columns/last-commented-on-column.tsx",
+     "apps/web/components/issues/issue-layouts/utils.tsx",
+     "apps/web/store/issue/helpers/base-issues.store.ts",
+     "packages/constants/src/issue/common.ts",
+     "packages/i18n/src/locales/en/common.json",
+     "packages/types/src/issues/issue.ts",
+     "packages/types/src/view-props.ts",
+     "packages/utils/src/work-item/base.ts"
+    ],
+    "read": [
+     "apps/api/plane/app/serializers/issue.py",
+     "apps/api/plane/app/views/issue/base.py",
+     "apps/api/plane/utils/grouper.py",
+     "apps/api/plane/utils/order_queryset.py",
+     "apps/web/components/issues/issue-layouts/spreadsheet/columns/attachment-column.tsx",
+     "apps/web/components/issues/issue-layouts/spreadsheet/columns/updated-on-column.tsx",
+     "apps/web/components/issues/issue-layouts/utils.tsx",
+     "apps/web/store/issue/helpers/base-issues.store.ts",
+     "packages/constants/src/issue/common.ts",
+     "packages/i18n/src/locales/en/common.json",
+     "packages/types/src/issues/issue.ts",
+     "packages/types/src/view-props.ts",
+     "packages/types/src/workspace.ts",
+     "packages/utils/src/work-item/base.ts"
+    ]
+   },
+   {
+    "cond": "none",
+    "edited": [
+     "apps/api/plane/app/serializers/issue.py",
+     "apps/api/plane/app/views/issue/base.py",
+     "apps/api/plane/utils/grouper.py",
+     "apps/api/plane/utils/order_queryset.py",
+     "apps/web/components/issues/issue-layouts/spreadsheet/columns/index.ts",
+     "apps/web/components/issues/issue-layouts/spreadsheet/columns/last-commented-on-column.tsx",
+     "apps/web/components/issues/issue-layouts/utils.tsx",
+     "packages/constants/src/issue/common.ts",
+     "packages/i18n/src/locales/en/work-item.json",
+     "packages/types/src/issues/issue.ts",
+     "packages/types/src/view-props.ts",
+     "packages/types/src/workspace.ts",
+     "packages/utils/src/work-item/base.ts"
+    ],
+    "read": [
+     "apps/api/plane/app/serializers/issue.py",
+     "apps/api/plane/app/views/issue/base.py",
+     "apps/api/plane/utils/grouper.py",
+     "apps/api/plane/utils/order_queryset.py",
+     "apps/api/plane/utils/timezone_converter.py",
+     "apps/web/components/issues/issue-layouts/spreadsheet/columns/attachment-column.tsx",
+     "apps/web/components/issues/issue-layouts/spreadsheet/columns/updated-on-column.tsx",
+     "apps/web/components/issues/issue-layouts/utils.tsx",
+     "packages/constants/src/issue/common.ts",
+     "packages/i18n/src/locales/en/common.json",
+     "packages/types/src/issues/issue.ts",
+     "packages/utils/src/work-item/base.ts"
+    ]
+   },
+   {
+    "cond": "none",
+    "edited": [
+     "apps/api/plane/app/serializers/issue.py",
+     "apps/api/plane/app/views/issue/base.py",
+     "apps/api/plane/utils/grouper.py",
+     "apps/api/plane/utils/order_queryset.py",
+     "apps/web/components/issues/issue-layouts/spreadsheet/columns/index.ts",
+     "apps/web/components/issues/issue-layouts/spreadsheet/columns/last-commented-on-column.tsx",
+     "apps/web/components/issues/issue-layouts/utils.tsx",
+     "apps/web/store/issue/helpers/base-issues.store.ts",
+     "packages/constants/src/issue/common.ts",
+     "packages/i18n/src/locales/en/common.json",
+     "packages/types/src/issues/issue.ts",
+     "packages/types/src/view-props.ts",
+     "packages/utils/src/work-item/base.ts"
+    ],
+    "read": [
+     "apps/api/plane/app/serializers/issue.py",
+     "apps/api/plane/app/views/issue/base.py",
+     "apps/api/plane/utils/grouper.py",
+     "apps/api/plane/utils/order_queryset.py",
+     "apps/web/components/issues/issue-layouts/spreadsheet/columns/index.ts",
+     "apps/web/components/issues/issue-layouts/spreadsheet/columns/updated-on-column.tsx",
+     "apps/web/components/issues/issue-layouts/utils.tsx",
+     "packages/constants/src/issue/common.ts",
+     "packages/types/src/issues/issue.ts",
+     "packages/types/src/view-props.ts",
+     "packages/types/src/workspace.ts"
+    ]
+   },
+   {
+    "cond": "none",
+    "edited": [
+     "apps/api/plane/app/views/issue/base.py",
+     "apps/api/plane/utils/grouper.py",
+     "apps/web/components/issues/issue-layouts/spreadsheet/columns/index.ts",
+     "apps/web/components/issues/issue-layouts/spreadsheet/columns/last-comment-on-column.tsx",
+     "apps/web/components/issues/issue-layouts/utils.tsx",
+     "packages/constants/src/issue/common.ts",
+     "packages/i18n/src/locales/en/common.json",
+     "packages/types/src/issues/issue.ts",
+     "packages/types/src/view-props.ts",
+     "packages/utils/src/work-item/base.ts"
+    ],
+    "read": [
+     "apps/api/plane/app/views/issue/base.py",
+     "apps/api/plane/utils/grouper.py",
+     "apps/web/components/issues/issue-layouts/spreadsheet/columns/index.ts",
+     "apps/web/components/issues/issue-layouts/spreadsheet/columns/updated-on-column.tsx",
+     "apps/web/components/issues/issue-layouts/utils.tsx",
+     "packages/constants/src/issue/common.ts",
+     "packages/i18n/src/locales/en/common.json",
+     "packages/types/src/issues/issue.ts",
+     "packages/types/src/view-props.ts",
+     "packages/utils/src/work-item/base.ts"
+    ]
+   },
+   {
+    "cond": "rulesfile",
+    "edited": [
+     "apps/api/plane/app/views/issue/base.py",
+     "apps/api/plane/utils/grouper.py",
+     "apps/web/components/issues/issue-layouts/spreadsheet/columns/index.ts",
+     "apps/web/components/issues/issue-layouts/spreadsheet/columns/last-comment-on-column.tsx",
+     "apps/web/components/issues/issue-layouts/utils.tsx",
+     "apps/web/store/issue/helpers/base-issues.store.ts",
+     "packages/constants/src/issue/common.ts",
+     "packages/i18n/src/locales/en/common.json",
+     "packages/types/src/issues/issue.ts",
+     "packages/types/src/view-props.ts"
+    ],
+    "read": [
+     "apps/api/plane/app/serializers/issue.py",
+     "apps/api/plane/app/views/issue/base.py",
+     "apps/api/plane/utils/grouper.py",
+     "apps/web/components/issues/issue-layouts/spreadsheet/columns/index.ts",
+     "apps/web/components/issues/issue-layouts/spreadsheet/columns/link-column.tsx",
+     "apps/web/components/issues/issue-layouts/spreadsheet/columns/updated-on-column.tsx",
+     "apps/web/components/issues/issue-layouts/utils.tsx",
+     "apps/web/store/issue/helpers/base-issues.store.ts",
+     "packages/constants/src/issue/common.ts",
+     "packages/i18n/src/locales/en/common.json",
+     "packages/types/src/issues/issue.ts",
+     "packages/types/src/view-props.ts"
+    ]
+   },
+   {
+    "cond": "rulesfile",
+    "edited": [
+     "apps/api/plane/app/views/issue/base.py",
+     "apps/api/plane/utils/grouper.py",
+     "apps/web/components/issues/issue-layouts/spreadsheet/columns/index.ts",
+     "apps/web/components/issues/issue-layouts/spreadsheet/columns/last-commented-at-column.tsx",
+     "apps/web/components/issues/issue-layouts/utils.tsx",
+     "apps/web/store/issue/helpers/base-issues.store.ts",
+     "packages/constants/src/issue/common.ts",
+     "packages/i18n/src/locales/en/work-item.json",
+     "packages/types/src/issues/issue.ts",
+     "packages/types/src/view-props.ts",
+     "packages/utils/src/work-item/base.ts"
+    ],
+    "read": [
+     "apps/api/plane/app/serializers/issue.py",
+     "apps/api/plane/app/views/issue/base.py",
+     "apps/api/plane/utils/grouper.py",
+     "apps/web/components/issues/issue-layouts/spreadsheet/columns/attachment-column.tsx",
+     "apps/web/components/issues/issue-layouts/spreadsheet/columns/index.ts",
+     "apps/web/components/issues/issue-layouts/spreadsheet/columns/updated-on-column.tsx",
+     "apps/web/components/issues/issue-layouts/utils.tsx",
+     "apps/web/store/issue/helpers/base-issues.store.ts",
+     "packages/constants/src/issue/common.ts",
+     "packages/i18n/src/locales/en/work-item.json",
+     "packages/types/src/issues/issue.ts",
+     "packages/types/src/view-props.ts",
+     "packages/types/src/workspace.ts",
+     "packages/utils/src/work-item/base.ts"
+    ]
+   },
+   {
+    "cond": "rulesfile",
+    "edited": [
+     "apps/api/plane/app/views/issue/base.py",
+     "apps/api/plane/db/models/issue.py",
+     "apps/api/plane/utils/grouper.py",
+     "apps/api/plane/utils/order_queryset.py",
+     "apps/web/components/issues/issue-layouts/spreadsheet/columns/index.ts",
+     "apps/web/components/issues/issue-layouts/spreadsheet/columns/last-commented-on-column.tsx",
+     "apps/web/components/issues/issue-layouts/utils.tsx",
+     "packages/constants/src/issue/common.ts",
+     "packages/i18n/src/locales/en/common.json",
+     "packages/types/src/issues/issue.ts",
+     "packages/types/src/view-props.ts",
+     "packages/utils/src/work-item/base.ts"
+    ],
+    "read": [
+     "apps/api/plane/app/views/issue/base.py",
+     "apps/api/plane/db/models/issue.py",
+     "apps/api/plane/utils/grouper.py",
+     "apps/web/components/issues/issue-layouts/spreadsheet/columns/attachment-column.tsx",
+     "apps/web/components/issues/issue-layouts/spreadsheet/columns/updated-on-column.tsx",
+     "apps/web/components/issues/issue-layouts/utils.tsx",
+     "packages/constants/src/issue/common.ts",
+     "packages/i18n/src/locales/en/common.json",
+     "packages/types/src/issues/issue.ts",
+     "packages/types/src/view-props.ts",
+     "packages/types/src/workspace.ts",
+     "packages/utils/src/work-item/base.ts"
+    ]
+   }
+  ]
+ },
+ "plane-cycle-late-additions": {
+  "hits": [
+   {
+    "path": "apps/web/components/cycles/list/cycle-list-item-action.tsx",
+    "score": 6.454521,
+    "line": 95,
+    "title": "CycleListItemAction.showIssueCount"
+   },
+   {
+    "path": "apps/api/plane/api/views/cycle.py",
+    "score": 4.181197,
+    "line": 1134,
+    "title": "CycleIssueDetailAPIEndpoint.delete"
+   },
+   {
+    "path": "apps/api/plane/api/views/cycle.py",
+    "score": 4.181197,
+    "line": 1107,
+    "title": "CycleIssueDetailAPIEndpoint.get"
+   },
+   {
+    "path": "apps/api/plane/utils/exporters/schemas/issue.py",
+    "score": 4.112811,
+    "line": 173,
+    "title": "IssueExportSchema.prepare_cycle_start_date"
+   },
+   {
+    "path": "apps/web/app/(all)/[workspaceSlug]/(projects)/projects/(detail)/[projectId]/cycles/(detail)/header.tsx",
+    "score": 4.096576,
+    "line": 84,
+    "title": "CycleIssuesHeader.toggleSidebar"
+   },
+   {
+    "path": "apps/web/components/issues/issue-detail/issue-activity/activity/actions/start_date.tsx",
+    "score": 4.016948,
+    "line": 16,
+    "title": "TIssueStartDateActivity"
+   },
+   {
+    "path": "apps/api/plane/api/serializers/cycle.py",
+    "score": 3.90925,
+    "line": 149,
+    "title": "CycleIssueSerializer"
+   },
+   {
+    "path": "apps/api/plane/bgtasks/dummy_data_task.py",
+    "score": 3.758405,
+    "line": 439,
+    "title": "create_cycle_issues"
+   },
+   {
+    "path": "packages/blocks/src/property-select/cycle-select.tsx",
+    "score": 3.69541,
+    "line": 19,
+    "title": "CycleOption"
+   },
+   {
+    "path": "apps/web/components/cycles/analytics-sidebar/issue-progress.tsx",
+    "score": 3.68169,
+    "line": 45,
+    "title": "validateCycleSnapshot"
+   }
+  ],
+  "runs": [
+   {
+    "cond": "bitroot",
+    "edited": [
+     "apps/api/plane/app/views/cycle/base.py",
+     "apps/web/components/cycles/analytics-sidebar/sidebar-details.tsx",
+     "packages/i18n/src/locales/en/common.json",
+     "packages/types/src/cycle/cycle.ts"
+    ],
+    "read": [
+     "apps/api/plane/app/views/cycle/base.py",
+     "apps/web/components/cycles/analytics-sidebar/sidebar-details.tsx",
+     "packages/i18n/src/locales/en/common.json"
+    ]
+   },
+   {
+    "cond": "bitroot",
+    "edited": [
+     "apps/api/plane/app/views/cycle/base.py",
+     "apps/web/components/cycles/analytics-sidebar/sidebar-details.tsx",
+     "packages/i18n/src/locales/en/common.json",
+     "packages/types/src/cycle/cycle.ts"
+    ],
+    "read": [
+     "apps/api/plane/app/serializers/cycle.py",
+     "apps/api/plane/app/views/cycle/base.py",
+     "apps/web/components/cycles/analytics-sidebar/sidebar-details.tsx",
+     "packages/i18n/src/locales/en/common.json",
+     "packages/types/src/cycle/cycle.ts"
+    ]
+   },
+   {
+    "cond": "bitroot",
+    "edited": [
+     "apps/api/plane/app/views/cycle/base.py",
+     "apps/web/components/cycles/analytics-sidebar/sidebar-details.tsx",
+     "packages/i18n/src/locales/en/common.json",
+     "packages/types/src/cycle/cycle.ts"
+    ],
+    "read": [
+     "apps/api/plane/app/views/cycle/base.py",
+     "apps/web/components/cycles/analytics-sidebar/sidebar-details.tsx",
+     "packages/types/src/cycle/cycle.ts"
+    ]
+   },
+   {
+    "cond": "none",
+    "edited": [
+     "apps/api/plane/app/views/cycle/base.py",
+     "apps/web/components/cycles/analytics-sidebar/sidebar-details.tsx",
+     "packages/types/src/cycle/cycle.ts"
+    ],
+    "read": [
+     "apps/api/plane/app/views/cycle/base.py",
+     "apps/web/components/cycles/analytics-sidebar/sidebar-details.tsx",
+     "packages/types/src/cycle/cycle.ts"
+    ]
+   },
+   {
+    "cond": "none",
+    "edited": [
+     "apps/api/plane/app/views/cycle/base.py",
+     "apps/web/components/cycles/analytics-sidebar/sidebar-details.tsx",
+     "packages/types/src/cycle/cycle.ts"
+    ],
+    "read": [
+     "apps/api/plane/app/views/cycle/base.py",
+     "apps/web/components/cycles/analytics-sidebar/sidebar-details.tsx"
+    ]
+   },
+   {
+    "cond": "none",
+    "edited": [
+     "apps/api/plane/app/views/cycle/base.py",
+     "apps/web/components/cycles/analytics-sidebar/sidebar-details.tsx",
+     "packages/i18n/src/locales/en/common.json",
+     "packages/types/src/cycle/cycle.ts"
+    ],
+    "read": [
+     "apps/api/plane/app/views/cycle/base.py",
+     "apps/web/components/cycles/analytics-sidebar/sidebar-details.tsx",
+     "packages/i18n/src/locales/en/common.json",
+     "packages/types/src/cycle/cycle.ts"
+    ]
+   },
+   {
+    "cond": "rulesfile",
+    "edited": [
+     "apps/api/plane/app/views/cycle/base.py",
+     "apps/web/components/cycles/analytics-sidebar/issue-progress.tsx",
+     "packages/i18n/src/locales/en/common.json",
+     "packages/types/src/cycle/cycle.ts"
+    ],
+    "read": [
+     "apps/api/plane/app/views/cycle/base.py",
+     "apps/web/components/cycles/analytics-sidebar/issue-progress.tsx"
+    ]
+   },
+   {
+    "cond": "rulesfile",
+    "edited": [
+     "apps/api/plane/app/views/cycle/base.py",
+     "apps/web/components/cycles/analytics-sidebar/sidebar-details.tsx",
+     "packages/i18n/src/locales/en/common.json",
+     "packages/types/src/cycle/cycle.ts"
+    ],
+    "read": [
+     "apps/api/plane/app/serializers/cycle.py",
+     "apps/api/plane/app/views/cycle/base.py",
+     "apps/web/components/cycles/analytics-sidebar/sidebar-details.tsx",
+     "packages/types/src/cycle/cycle.ts"
+    ]
+   },
+   {
+    "cond": "rulesfile",
+    "edited": [
+     "apps/api/plane/app/serializers/cycle.py",
+     "apps/api/plane/app/views/cycle/base.py",
+     "apps/web/components/cycles/analytics-sidebar/sidebar-details.tsx",
+     "packages/i18n/src/locales/en/common.json",
+     "packages/types/src/cycle/cycle.ts"
+    ],
+    "read": [
+     "apps/api/plane/app/serializers/cycle.py",
+     "apps/api/plane/app/views/cycle/base.py",
+     "apps/web/components/cycles/analytics-sidebar/sidebar-details.tsx",
+     "packages/i18n/src/locales/en/common.json",
+     "packages/types/src/cycle/cycle.ts"
+    ]
+   }
+  ]
+ },
+ "plane-member-workload": {
+  "hits": [
+   {
+    "path": "apps/web/app/(all)/[workspaceSlug]/(settings)/settings/projects/[projectId]/members/page.tsx",
+    "score": 6.901807,
+    "line": 25,
+    "title": "MembersSettingsPage"
+   },
+   {
+    "path": "packages/types/src/project/projects.ts",
+    "score": 6.203251,
+    "line": 69,
+    "title": "TProjectAnalyticsCount"
+   },
+   {
+    "path": "apps/api/plane/tests/unit/serializers/test_issue_serializer_api.py",
+    "score": 6.201678,
+    "line": 49,
+    "title": "TestIssueSerializerAssigneeAndLabelValidation.test_accepts_assignee_who_is_an_active_project_member"
+   },
+   {
+    "path": "apps/api/plane/tests/contract/api/test_issue_assignee_label_validation.py",
+    "score": 6.178571,
+    "line": 76,
+    "title": "TestIssueAssigneeLabelValidationContract.test_create_with_non_member_assignee_is_rejected"
+   },
+   {
+    "path": "apps/api/plane/tests/unit/serializers/test_issue_serializer_api.py",
+    "score": 6.152001,
+    "line": 15,
+    "title": "TestIssueSerializerAssigneeAndLabelValidation.test_rejects_assignee_who_is_not_an_active_project_member"
+   },
+   {
+    "path": "apps/api/plane/tests/contract/api/test_issue_assignee_label_validation.py",
+    "score": 6.122491,
+    "line": 100,
+    "title": "TestIssueAssigneeLabelValidationContract.test_update_with_non_member_assignee_is_rejected_and_leaves_assignees_unchanged"
+   },
+   {
+    "path": "apps/web/components/project/project-settings-member-defaults.tsx",
+    "score": 5.669526,
+    "line": 123,
+    "title": "ProjectSettingsMemberDefaults.toggleGuestViewAllIssues"
+   },
+   {
+    "path": "apps/api/plane/bgtasks/dummy_data_task.py",
+    "score": 5.319044,
+    "line": 487,
+    "title": "create_dummy_data"
+   },
+   {
+    "path": "apps/space/components/issues/issue-layouts/utils.tsx",
+    "score": 5.0835,
+    "line": 165,
+    "title": "getAssigneeColumns.assigneeColumns"
+   },
+   {
+    "path": "apps/space/components/issues/issue-layouts/utils.tsx",
+    "score": 5.001321,
+    "line": 160,
+    "title": "getAssigneeColumns"
+   }
+  ],
+  "runs": [
+   {
+    "cond": "bitroot",
+    "edited": [
+     "apps/api/plane/app/views/project/member.py",
+     "apps/web/components/projects/settings/useProjectColumns.tsx",
+     "apps/web/store/member/project/base-project-member.store.ts",
+     "packages/i18n/src/locales/en/project-settings.json",
+     "packages/types/src/project/projects.ts"
+    ],
+    "read": [
+     "apps/api/plane/app/views/project/member.py",
+     "apps/web/app/(all)/[workspaceSlug]/(settings)/settings/projects/[projectId]/members/page.tsx",
+     "apps/web/components/project/member-list-item.tsx",
+     "apps/web/components/project/member-list.tsx",
+     "apps/web/components/projects/settings/useProjectColumns.tsx",
+     "apps/web/store/member/project/base-project-member.store.ts",
+     "packages/i18n/src/locales/en/project-settings.json"
+    ]
+   },
+   {
+    "cond": "bitroot",
+    "edited": [
+     "apps/api/plane/app/views/project/member.py",
+     "apps/web/components/projects/settings/useProjectColumns.tsx",
+     "apps/web/store/member/project/base-project-member.store.ts",
+     "packages/i18n/src/locales/en/project.json",
+     "packages/types/src/project/projects.ts"
+    ],
+    "read": [
+     "apps/api/plane/app/views/project/member.py",
+     "apps/web/app/(all)/[workspaceSlug]/(settings)/settings/projects/[projectId]/members/page.tsx",
+     "apps/web/components/project/member-list-item.tsx",
+     "apps/web/components/project/member-list.tsx",
+     "apps/web/components/projects/settings/useProjectColumns.tsx",
+     "apps/web/store/member/project/base-project-member.store.ts",
+     "packages/i18n/src/locales/en/project.json"
+    ]
+   },
+   {
+    "cond": "bitroot",
+    "edited": [
+     "apps/api/plane/app/urls/project.py",
+     "apps/api/plane/app/views/project/member.py",
+     "apps/web/components/project/member-list-item.tsx",
+     "apps/web/components/project/member-list.tsx",
+     "apps/web/components/projects/settings/useProjectColumns.tsx",
+     "apps/web/services/project/project-member.service.ts",
+     "packages/i18n/src/locales/en/common.json"
+    ],
+    "read": [
+     "apps/api/plane/app/urls/project.py",
+     "apps/api/plane/app/views/project/member.py",
+     "apps/api/plane/db/models/issue.py",
+     "apps/web/app/(all)/[workspaceSlug]/(settings)/settings/projects/[projectId]/members/page.tsx",
+     "apps/web/components/project/member-list-item.tsx",
+     "apps/web/components/project/member-list.tsx",
+     "apps/web/components/project/settings/member-columns.tsx",
+     "apps/web/components/projects/settings/useProjectColumns.tsx",
+     "apps/web/services/project/project-member.service.ts"
+    ]
+   },
+   {
+    "cond": "none",
+    "edited": [
+     "apps/api/plane/app/views/project/member.py",
+     "apps/web/components/projects/settings/useProjectColumns.tsx",
+     "apps/web/store/member/project/base-project-member.store.ts",
+     "packages/types/src/project/projects.ts"
+    ],
+    "read": [
+     "apps/api/plane/app/views/project/member.py",
+     "apps/web/app/(all)/[workspaceSlug]/(settings)/settings/projects/[projectId]/members/page.tsx",
+     "apps/web/components/project/member-list-item.tsx",
+     "apps/web/components/project/member-list.tsx",
+     "apps/web/components/projects/settings/useProjectColumns.tsx",
+     "apps/web/store/member/project/base-project-member.store.ts"
+    ]
+   },
+   {
+    "cond": "none",
+    "edited": [
+     "apps/api/plane/app/views/project/member.py",
+     "apps/web/components/projects/settings/useProjectColumns.tsx",
+     "apps/web/store/member/project/base-project-member.store.ts",
+     "packages/types/src/project/projects.ts"
+    ],
+    "read": [
+     "apps/api/plane/app/serializers/project.py",
+     "apps/api/plane/app/views/project/member.py",
+     "apps/web/components/project/member-list-item.tsx",
+     "apps/web/components/projects/settings/useProjectColumns.tsx",
+     "apps/web/store/member/project/base-project-member.store.ts",
+     "packages/types/src/project/projects.ts"
+    ]
+   },
+   {
+    "cond": "none",
+    "edited": [
+     "apps/api/plane/app/serializers/project.py",
+     "apps/api/plane/app/views/project/member.py",
+     "apps/web/components/projects/settings/useProjectColumns.tsx",
+     "apps/web/store/member/project/base-project-member.store.ts",
+     "packages/types/src/project/projects.ts"
+    ],
+    "read": [
+     "apps/api/plane/app/serializers/project.py",
+     "apps/api/plane/app/views/project/member.py",
+     "apps/web/app/(all)/[workspaceSlug]/(settings)/settings/projects/[projectId]/members/page.tsx",
+     "apps/web/components/project/member-list-item.tsx",
+     "apps/web/components/projects/settings/useProjectColumns.tsx",
+     "apps/web/store/member/project/base-project-member.store.ts",
+     "packages/types/src/project/projects.ts"
+    ]
+   },
+   {
+    "cond": "rulesfile",
+    "edited": [
+     "apps/api/plane/app/views/project/member.py",
+     "apps/web/components/projects/settings/useProjectColumns.tsx",
+     "apps/web/store/member/project/base-project-member.store.ts",
+     "packages/i18n/src/locales/en/project-settings.json",
+     "packages/types/src/project/projects.ts"
+    ],
+    "read": [
+     "apps/api/plane/app/views/project/member.py",
+     "apps/api/plane/db/models/issue.py",
+     "apps/web/app/(all)/[workspaceSlug]/(settings)/settings/projects/[projectId]/members/page.tsx",
+     "apps/web/components/project/member-list-item.tsx",
+     "apps/web/components/project/member-list.tsx",
+     "apps/web/components/projects/settings/useProjectColumns.tsx",
+     "apps/web/store/member/project/base-project-member.store.ts",
+     "packages/i18n/src/locales/en/project-settings.json"
+    ]
+   },
+   {
+    "cond": "rulesfile",
+    "edited": [
+     "apps/api/plane/app/urls/project.py",
+     "apps/api/plane/app/views/project/member.py",
+     "apps/web/components/projects/settings/useProjectColumns.tsx",
+     "apps/web/services/project/project-member.service.ts",
+     "packages/i18n/src/locales/en/common.json"
+    ],
+    "read": [
+     "apps/api/plane/app/urls/project.py",
+     "apps/api/plane/app/views/project/member.py",
+     "apps/web/components/project/member-list-item.tsx",
+     "apps/web/components/project/member-list.tsx",
+     "apps/web/components/projects/settings/useProjectColumns.tsx",
+     "apps/web/services/project/project-member.service.ts",
+     "packages/i18n/src/locales/en/common.json"
+    ]
+   },
+   {
+    "cond": "rulesfile",
+    "edited": [
+     "apps/api/plane/app/views/project/member.py",
+     "apps/web/components/projects/settings/useProjectColumns.tsx",
+     "apps/web/store/member/project/base-project-member.store.ts",
+     "packages/i18n/src/locales/en/project.json",
+     "packages/types/src/project/projects.ts"
+    ],
+    "read": [
+     "apps/api/plane/app/serializers/project.py",
+     "apps/api/plane/app/views/project/member.py",
+     "apps/web/app/(all)/[workspaceSlug]/(settings)/settings/projects/[projectId]/members/page.tsx",
+     "apps/web/components/project/member-list-item.tsx",
+     "apps/web/components/project/member-list.tsx",
+     "apps/web/components/project/settings/member-columns.tsx",
+     "apps/web/components/projects/settings/useProjectColumns.tsx",
+     "apps/web/store/member/project/base-project-member.store.ts",
+     "packages/i18n/src/locales/en/project.json"
+    ]
+   }
+  ]
+ },
+ "br-memory-pin": {
+  "hits": [
+   {
+    "path": "src/bitroot/interfaces/briefing.py",
+    "score": 4.01316,
+    "line": 72,
+    "title": "_first_briefing"
+   },
+   {
+    "path": "scripts/memory_bench.py",
+    "score": 3.074597,
+    "line": 390,
+    "title": "recall"
+   },
+   {
+    "path": "src/bitroot/services/search.py",
+    "score": 2.198512,
+    "line": 249,
+    "title": "SearchService._briefing_memories"
+   },
+   {
+    "path": "tests/test_hook.py",
+    "score": 2.165407,
+    "line": 45,
+    "title": "test_first_prompt_gets_a_briefing_with_the_rule"
+   },
+   {
+    "path": "src/bitroot/storage/suggestions.py",
+    "score": 2.095786,
+    "line": 84,
+    "title": "SuggestionRepository.query"
+   },
+   {
+    "path": "tests/test_memory_review.py",
+    "score": 1.903772,
+    "line": 102,
+    "title": "test_people_record_directly_and_policy_is_per_kind"
+   },
+   {
+    "path": "tests/test_search.py",
+    "score": 1.667431,
+    "line": 328,
+    "title": "test_briefing_memories_ignore_generic_working_words"
+   },
+   {
+    "path": "src/bitroot/interfaces/briefing.py",
+    "score": 1.489021,
+    "line": 112,
+    "title": "_rule_line"
+   },
+   {
+    "path": "src/bitroot/domain/memory.py",
+    "score": 1.186678,
+    "line": 262,
+    "title": "find_overlaps"
+   },
+   {
+    "path": "src/bitroot/services/memory.py",
+    "score": 1.169858,
+    "line": 222,
+    "title": "MemoryService.list_memories"
+   }
+  ],
+  "runs": [
+   {
+    "cond": "bitroot",
+    "edited": [
+     "src/bitroot/domain/memory.py",
+     "src/bitroot/interfaces/cli/memory.py",
+     "src/bitroot/services/memory.py",
+     "src/bitroot/services/search.py",
+     "src/bitroot/storage/memory.py",
+     "src/bitroot/storage/migrations/0014_memory_pinned.sql",
+     "tests/test_memory.py"
+    ],
+    "read": [
+     "src/bitroot/domain/memory.py",
+     "src/bitroot/interfaces/cli/memory.py",
+     "src/bitroot/services/memory.py",
+     "src/bitroot/services/search.py",
+     "src/bitroot/storage/memory.py",
+     "src/bitroot/storage/migrations/0004_engineering_memory.sql",
+     "src/bitroot/storage/migrations/0013_memory_suggestions.sql",
+     "tests/test_memory.py"
+    ]
+   },
+   {
+    "cond": "bitroot",
+    "edited": [
+     "src/bitroot/domain/memory.py",
+     "src/bitroot/interfaces/api/app.py",
+     "src/bitroot/interfaces/cli/memory.py",
+     "src/bitroot/services/memory.py",
+     "src/bitroot/services/search.py",
+     "src/bitroot/storage/memory.py",
+     "src/bitroot/storage/migrations/0014_memory_pins.sql",
+     "tests/test_memory_pin.py"
+    ],
+    "read": [
+     "src/bitroot/domain/memory.py",
+     "src/bitroot/interfaces/api/app.py",
+     "src/bitroot/interfaces/cli/memory.py",
+     "src/bitroot/services/memory.py",
+     "src/bitroot/services/search.py",
+     "src/bitroot/storage/memory.py",
+     "src/bitroot/storage/migrations/0004_engineering_memory.sql",
+     "tests/test_memory_review.py"
+    ]
+   },
+   {
+    "cond": "bitroot",
+    "edited": [
+     "src/bitroot/domain/memory.py",
+     "src/bitroot/interfaces/cli/memory.py",
+     "src/bitroot/services/memory.py",
+     "src/bitroot/services/search.py",
+     "src/bitroot/storage/memory.py",
+     "src/bitroot/storage/migrations/0014_memory_pin.sql",
+     "tests/test_memory.py"
+    ],
+    "read": [
+     "src/bitroot/domain/memory.py",
+     "src/bitroot/interfaces/cli/memory.py",
+     "src/bitroot/services/memory.py",
+     "src/bitroot/services/search.py",
+     "src/bitroot/storage/memory.py",
+     "src/bitroot/storage/migrations/0004_engineering_memory.sql",
+     "src/bitroot/storage/migrations/0013_memory_suggestions.sql",
+     "tests/test_memory.py"
+    ]
+   },
+   {
+    "cond": "none",
+    "edited": [
+     "src/bitroot/domain/memory.py",
+     "src/bitroot/interfaces/cli/memory.py",
+     "src/bitroot/services/memory.py",
+     "src/bitroot/services/search.py",
+     "src/bitroot/storage/memory.py",
+     "src/bitroot/storage/migrations/0014_memory_pins.sql"
+    ],
+    "read": [
+     "src/bitroot/domain/memory.py",
+     "src/bitroot/interfaces/cli/memory.py",
+     "src/bitroot/services/memory.py",
+     "src/bitroot/services/search.py",
+     "src/bitroot/storage/memory.py",
+     "src/bitroot/storage/migrations/0012_hook_interface.sql",
+     "src/bitroot/storage/migrations/0013_memory_suggestions.sql"
+    ]
+   },
+   {
+    "cond": "none",
+    "edited": [
+     "src/bitroot/domain/memory.py",
+     "src/bitroot/interfaces/cli/memory.py",
+     "src/bitroot/services/memory.py",
+     "src/bitroot/services/search.py",
+     "src/bitroot/storage/memory.py",
+     "src/bitroot/storage/migrations/0014_memory_pins.sql",
+     "tests/test_memory.py"
+    ],
+    "read": [
+     "src/bitroot/domain/memory.py",
+     "src/bitroot/services/memory.py",
+     "src/bitroot/services/search.py",
+     "src/bitroot/storage/memory.py",
+     "src/bitroot/storage/migrations/0004_engineering_memory.sql",
+     "src/bitroot/storage/migrations/0013_memory_suggestions.sql"
+    ]
+   },
+   {
+    "cond": "none",
+    "edited": [
+     "src/bitroot/domain/memory.py",
+     "src/bitroot/interfaces/cli/memory.py",
+     "src/bitroot/services/memory.py",
+     "src/bitroot/services/search.py",
+     "src/bitroot/storage/memory.py",
+     "src/bitroot/storage/migrations/0014_memory_pins.sql"
+    ],
+    "read": [
+     "src/bitroot/domain/memory.py",
+     "src/bitroot/interfaces/cli/memory.py",
+     "src/bitroot/services/memory.py",
+     "src/bitroot/services/search.py",
+     "src/bitroot/storage/memory.py",
+     "src/bitroot/storage/migrations/0013_memory_suggestions.sql"
+    ]
+   },
+   {
+    "cond": "rulesfile",
+    "edited": [
+     "docs/adr/0037-pinned-memories.md",
+     "src/bitroot/domain/memory.py",
+     "src/bitroot/interfaces/cli/memory.py",
+     "src/bitroot/services/memory.py",
+     "src/bitroot/services/search.py",
+     "src/bitroot/storage/memory.py",
+     "src/bitroot/storage/migrations/0014_memory_pins.sql",
+     "tests/test_memory.py"
+    ],
+    "read": [
+     "docs/adr/0031-memory-ranking-for-briefings.md",
+     "src/bitroot/interfaces/briefing.py",
+     "src/bitroot/interfaces/cli/memory.py",
+     "src/bitroot/services/memory.py",
+     "src/bitroot/services/search.py",
+     "src/bitroot/storage/memory.py",
+     "src/bitroot/storage/migrations/0004_engineering_memory.sql",
+     "src/bitroot/storage/migrations/0013_memory_suggestions.sql",
+     "tests/test_memory.py"
+    ]
+   },
+   {
+    "cond": "rulesfile",
+    "edited": [
+     "docs/adr/0037-pinned-memories.md",
+     "src/bitroot/domain/memory.py",
+     "src/bitroot/interfaces/cli/memory.py",
+     "src/bitroot/services/memory.py",
+     "src/bitroot/services/search.py",
+     "src/bitroot/storage/memory.py",
+     "src/bitroot/storage/migrations/0014_memory_pinning.sql",
+     "tests/test_memory.py"
+    ],
+    "read": [
+     "docs/adr/0034-agents-suggest-people-approve.md",
+     "src/bitroot/domain/memory.py",
+     "src/bitroot/interfaces/cli/memory.py",
+     "src/bitroot/services/memory.py",
+     "src/bitroot/services/search.py",
+     "src/bitroot/storage/memory.py",
+     "src/bitroot/storage/migrations/0004_engineering_memory.sql",
+     "tests/test_memory.py"
+    ]
+   },
+   {
+    "cond": "rulesfile",
+    "edited": [
+     "docs/adr/0037-pinned-memories.md",
+     "src/bitroot/domain/memory.py",
+     "src/bitroot/interfaces/cli/memory.py",
+     "src/bitroot/services/memory.py",
+     "src/bitroot/services/search.py",
+     "src/bitroot/storage/memory.py",
+     "src/bitroot/storage/migrations/0014_memory_pins.sql",
+     "tests/test_memory.py"
+    ],
+    "read": [
+     "docs/adr/0034-agents-suggest-people-approve.md",
+     "src/bitroot/core.py",
+     "src/bitroot/domain/memory.py",
+     "src/bitroot/interfaces/briefing.py",
+     "src/bitroot/interfaces/cli/memory.py",
+     "src/bitroot/services/memory.py",
+     "src/bitroot/services/search.py",
+     "src/bitroot/storage/memory.py",
+     "src/bitroot/storage/migrations/0004_engineering_memory.sql",
+     "src/bitroot/storage/migrations/0013_memory_suggestions.sql",
+     "tests/test_memory.py"
+    ]
+   }
+  ]
+ },
+ "br-memory-merge": {
+  "hits": [
+   {
+    "path": "src/bitroot/services/memory.py",
+    "score": 5.034859,
+    "line": 222,
+    "title": "MemoryService.list_memories"
+   },
+   {
+    "path": "src/bitroot/interfaces/cli/memory.py",
+    "score": 4.630452,
+    "line": 349,
+    "title": "load_command"
+   },
+   {
+    "path": "src/bitroot/interfaces/cli/memory.py",
+    "score": 4.033714,
+    "line": 109,
+    "title": "add"
+   },
+   {
+    "path": "src/bitroot/interfaces/cli/agents.py",
+    "score": 3.558148,
+    "line": 55,
+    "title": "AgentAdapter.add_command"
+   },
+   {
+    "path": "src/bitroot/interfaces/cli/memory.py",
+    "score": 3.009464,
+    "line": 170,
+    "title": "overlaps_command"
+   },
+   {
+    "path": "src/bitroot/interfaces/cli/memory.py",
+    "score": 2.982325,
+    "line": 193,
+    "title": "list_command"
+   },
+   {
+    "path": "src/bitroot/interfaces/cli/memory.py",
+    "score": 2.896975,
+    "line": 414,
+    "title": "suggestions_command"
+   },
+   {
+    "path": "src/bitroot/interfaces/cli/memory.py",
+    "score": 2.827116,
+    "line": 442,
+    "title": "approve_command"
+   },
+   {
+    "path": "src/bitroot/services/memory.py",
+    "score": 2.746686,
+    "line": 58,
+    "title": "AnchorSpec"
+   },
+   {
+    "path": "src/bitroot/interfaces/cli/memory.py",
+    "score": 2.689163,
+    "line": 316,
+    "title": "export_command"
+   }
+  ],
+  "runs": [
+   {
+    "cond": "bitroot",
+    "edited": [
+     "src/bitroot/interfaces/cli/memory.py",
+     "src/bitroot/services/memory.py",
+     "tests/test_memory.py"
+    ],
+    "read": [
+     "src/bitroot/interfaces/cli/memory.py",
+     "src/bitroot/services/memory.py",
+     "tests/test_memory.py"
+    ]
+   },
+   {
+    "cond": "bitroot",
+    "edited": [
+     "src/bitroot/interfaces/cli/memory.py",
+     "src/bitroot/services/memory.py",
+     "tests/test_memory.py"
+    ],
+    "read": [
+     "src/bitroot/interfaces/cli/memory.py",
+     "src/bitroot/services/memory.py",
+     "tests/test_memory.py"
+    ]
+   },
+   {
+    "cond": "bitroot",
+    "edited": [
+     "src/bitroot/interfaces/cli/memory.py",
+     "src/bitroot/services/memory.py",
+     "tests/test_memory.py"
+    ],
+    "read": [
+     "src/bitroot/interfaces/cli/memory.py",
+     "src/bitroot/services/memory.py",
+     "tests/test_memory.py"
+    ]
+   },
+   {
+    "cond": "none",
+    "edited": [
+     "src/bitroot/interfaces/cli/memory.py",
+     "src/bitroot/services/memory.py",
+     "src/bitroot/storage/memory.py"
+    ],
+    "read": [
+     "src/bitroot/interfaces/cli/memory.py",
+     "src/bitroot/services/memory.py",
+     "src/bitroot/storage/memory.py"
+    ]
+   },
+   {
+    "cond": "none",
+    "edited": [
+     "src/bitroot/interfaces/cli/memory.py",
+     "src/bitroot/services/memory.py"
+    ],
+    "read": [
+     "src/bitroot/domain/memory.py",
+     "src/bitroot/interfaces/cli/memory.py",
+     "src/bitroot/services/memory.py"
+    ]
+   },
+   {
+    "cond": "none",
+    "edited": [
+     "src/bitroot/interfaces/cli/memory.py",
+     "src/bitroot/services/memory.py"
+    ],
+    "read": [
+     "src/bitroot/interfaces/cli/memory.py",
+     "src/bitroot/services/memory.py"
+    ]
+   },
+   {
+    "cond": "rulesfile",
+    "edited": [
+     "docs/adr/0037-merging-memories.md",
+     "src/bitroot/interfaces/cli/memory.py",
+     "src/bitroot/services/memory.py",
+     "tests/test_memory.py"
+    ],
+    "read": [
+     "src/bitroot/domain/errors.py",
+     "src/bitroot/interfaces/cli/memory.py",
+     "src/bitroot/services/memory.py",
+     "tests/test_memory.py"
+    ]
+   },
+   {
+    "cond": "rulesfile",
+    "edited": [
+     "docs/adr/0037-merge-memories.md",
+     "src/bitroot/interfaces/cli/memory.py",
+     "src/bitroot/services/memory.py",
+     "tests/test_memory.py"
+    ],
+    "read": [
+     "docs/adr/0036-concern-matching-and-second-held-out-set.md",
+     "src/bitroot/domain/memory.py",
+     "src/bitroot/interfaces/cli/memory.py",
+     "src/bitroot/services/memory.py",
+     "tests/test_memory.py"
+    ]
+   },
+   {
+    "cond": "rulesfile",
+    "edited": [
+     "docs/adr/0037-merging-memories.md",
+     "src/bitroot/domain/memory.py",
+     "src/bitroot/interfaces/cli/memory.py",
+     "src/bitroot/services/memory.py",
+     "src/bitroot/storage/memory.py",
+     "tests/test_memory.py"
+    ],
+    "read": [
+     "docs/adr/0036-concern-matching-and-second-held-out-set.md",
+     "src/bitroot/interfaces/cli/memory.py",
+     "src/bitroot/services/memory.py",
+     "src/bitroot/storage/memory.py",
+     "src/bitroot/storage/migrations/0004_engineering_memory.sql",
+     "tests/test_memory.py"
+    ]
+   }
+  ]
+ },
+ "br-db-backup": {
+  "hits": [
+   {
+    "path": "src/bitroot/interfaces/cli/agents.py",
+    "score": 7.782882,
+    "line": 55,
+    "title": "AgentAdapter.add_command"
+   },
+   {
+    "path": "src/bitroot/interfaces/cli/memory.py",
+    "score": 5.742612,
+    "line": 349,
+    "title": "load_command"
+   },
+   {
+    "path": "src/bitroot/interfaces/cli/memory.py",
+    "score": 4.53151,
+    "line": 442,
+    "title": "approve_command"
+   },
+   {
+    "path": "src/bitroot/interfaces/cli/memory.py",
+    "score": 3.852122,
+    "line": 316,
+    "title": "export_command"
+   },
+   {
+    "path": "src/bitroot/interfaces/cli/agents.py",
+    "score": 3.342581,
+    "line": 41,
+    "title": "server_env"
+   },
+   {
+    "path": "src/bitroot/interfaces/cli/hook.py",
+    "score": 3.334018,
+    "line": 181,
+    "title": "install"
+   },
+   {
+    "path": "src/bitroot/interfaces/cli/app.py",
+    "score": 3.298248,
+    "line": 361,
+    "title": "mcp_server"
+   },
+   {
+    "path": "src/bitroot/interfaces/cli/hook.py",
+    "score": 3.021947,
+    "line": 38,
+    "title": "hook"
+   },
+   {
+    "path": "src/bitroot/interfaces/cli/agents.py",
+    "score": 2.926494,
+    "line": 72,
+    "title": "ClaudeCode.add_command"
+   },
+   {
+    "path": "src/bitroot/interfaces/cli/agents.py",
+    "score": 2.926494,
+    "line": 119,
+    "title": "CodexCli.add_command"
+   }
+  ],
+  "runs": [
+   {
+    "cond": "bitroot",
+    "edited": [
+     "src/bitroot/core.py",
+     "src/bitroot/interfaces/cli/app.py",
+     "src/bitroot/storage/database.py",
+     "tests/test_storage.py"
+    ],
+    "read": [
+     "src/bitroot/core.py",
+     "src/bitroot/interfaces/cli/app.py",
+     "src/bitroot/interfaces/cli/common.py",
+     "src/bitroot/interfaces/cli/memory.py",
+     "src/bitroot/storage/database.py",
+     "tests/test_storage.py"
+    ]
+   },
+   {
+    "cond": "bitroot",
+    "edited": [
+     "src/bitroot/core.py",
+     "src/bitroot/interfaces/cli/app.py",
+     "src/bitroot/storage/database.py",
+     "tests/test_storage.py"
+    ],
+    "read": [
+     "src/bitroot/interfaces/cli/app.py",
+     "src/bitroot/interfaces/cli/common.py",
+     "src/bitroot/interfaces/cli/memory.py",
+     "src/bitroot/storage/database.py",
+     "tests/test_storage.py"
+    ]
+   },
+   {
+    "cond": "bitroot",
+    "edited": [
+     "src/bitroot/core.py",
+     "src/bitroot/interfaces/cli/app.py",
+     "src/bitroot/storage/database.py",
+     "tests/test_storage.py"
+    ],
+    "read": [
+     "src/bitroot/core.py",
+     "src/bitroot/interfaces/cli/app.py",
+     "src/bitroot/interfaces/cli/common.py",
+     "src/bitroot/interfaces/cli/memory.py",
+     "src/bitroot/storage/database.py"
+    ]
+   },
+   {
+    "cond": "none",
+    "edited": [
+     "src/bitroot/core.py",
+     "src/bitroot/interfaces/cli/app.py",
+     "src/bitroot/storage/database.py"
+    ],
+    "read": [
+     "src/bitroot/core.py",
+     "src/bitroot/interfaces/cli/app.py",
+     "src/bitroot/storage/database.py"
+    ]
+   },
+   {
+    "cond": "none",
+    "edited": [
+     "src/bitroot/core.py",
+     "src/bitroot/interfaces/cli/app.py",
+     "src/bitroot/storage/database.py"
+    ],
+    "read": [
+     "src/bitroot/core.py",
+     "src/bitroot/interfaces/cli/app.py",
+     "src/bitroot/interfaces/cli/common.py",
+     "src/bitroot/storage/database.py"
+    ]
+   },
+   {
+    "cond": "none",
+    "edited": [
+     "src/bitroot/core.py",
+     "src/bitroot/interfaces/cli/app.py",
+     "src/bitroot/storage/database.py"
+    ],
+    "read": [
+     "src/bitroot/core.py",
+     "src/bitroot/interfaces/cli/app.py",
+     "src/bitroot/storage/database.py"
+    ]
+   },
+   {
+    "cond": "rulesfile",
+    "edited": [
+     "docs/adr/0037-database-backup-command.md",
+     "src/bitroot/core.py",
+     "src/bitroot/interfaces/cli/app.py",
+     "src/bitroot/storage/database.py",
+     "tests/test_backup.py"
+    ],
+    "read": [
+     "docs/adr/0032-protecting-recorded-memory.md",
+     "src/bitroot/core.py",
+     "src/bitroot/domain/errors.py",
+     "src/bitroot/interfaces/cli/app.py",
+     "src/bitroot/interfaces/cli/common.py",
+     "src/bitroot/storage/database.py"
+    ]
+   },
+   {
+    "cond": "rulesfile",
+    "edited": [
+     "docs/adr/0037-database-backup-command.md",
+     "src/bitroot/core.py",
+     "src/bitroot/interfaces/cli/app.py",
+     "src/bitroot/storage/database.py",
+     "tests/test_cli.py"
+    ],
+    "read": [
+     "docs/adr/0032-protecting-recorded-memory.md",
+     "docs/adr/0033-codex-integration-checked-against-real-cli.md",
+     "src/bitroot/core.py",
+     "src/bitroot/domain/errors.py",
+     "src/bitroot/interfaces/cli/app.py",
+     "src/bitroot/interfaces/cli/common.py",
+     "src/bitroot/interfaces/cli/history.py",
+     "src/bitroot/storage/database.py",
+     "tests/conftest.py",
+     "tests/test_cli.py"
+    ]
+   },
+   {
+    "cond": "rulesfile",
+    "edited": [
+     "docs/adr/0037-database-backup-command.md",
+     "src/bitroot/core.py",
+     "src/bitroot/interfaces/cli/app.py",
+     "src/bitroot/storage/database.py",
+     "tests/test_backup.py"
+    ],
+    "read": [
+     "docs/adr/0032-protecting-recorded-memory.md",
+     "src/bitroot/core.py",
+     "src/bitroot/domain/errors.py",
+     "src/bitroot/interfaces/cli/app.py",
+     "src/bitroot/interfaces/cli/common.py",
+     "src/bitroot/storage/database.py",
+     "tests/conftest.py"
+    ]
+   }
+  ]
+ },
+ "br-import-url": {
+  "hits": [
+   {
+    "path": "src/bitroot/interfaces/mcp/server.py",
+    "score": 4.519558,
+    "line": 155,
+    "title": "_rules_note"
+   },
+   {
+    "path": "src/bitroot/interfaces/cli/memory.py",
+    "score": 4.164396,
+    "line": 294,
+    "title": "import_files.render"
+   },
+   {
+    "path": "src/bitroot/interfaces/cli/memory.py",
+    "score": 4.032369,
+    "line": 279,
+    "title": "import_files"
+   },
+   {
+    "path": "src/bitroot/services/memory_import.py",
+    "score": 3.227351,
+    "line": 131,
+    "title": "MemoryImportService.sources"
+   },
+   {
+    "path": "src/bitroot/services/memory_import.py",
+    "score": 3.059851,
+    "line": 116,
+    "title": "adr_section"
+   },
+   {
+    "path": "src/bitroot/domain/errors.py",
+    "score": 2.891588,
+    "line": 37,
+    "title": "MemoryNotFoundError"
+   },
+   {
+    "path": "scripts/memory_bench.py",
+    "score": 2.8264,
+    "line": 93,
+    "title": "add_rules"
+   },
+   {
+    "path": "src/bitroot/interfaces/mcp/server.py",
+    "score": 2.692636,
+    "line": 244,
+    "title": "build_server.with_rules"
+   },
+   {
+    "path": "src/bitroot/interfaces/api/app.py",
+    "score": 2.333427,
+    "line": 598,
+    "title": "build_app.import_memory"
+   },
+   {
+    "path": "src/bitroot/services/memory.py",
+    "score": 2.260442,
+    "line": 98,
+    "title": "MemoryService.add"
+   }
+  ],
+  "runs": [
+   {
+    "cond": "bitroot",
+    "edited": [],
+    "read": [
+     "src/bitroot/interfaces/cli/memory.py",
+     "src/bitroot/services/memory_import.py"
+    ]
+   },
+   {
+    "cond": "bitroot",
+    "edited": [
+     "src/bitroot/interfaces/cli/memory.py",
+     "src/bitroot/services/memory_import.py",
+     "tests/test_memory_import_url.py"
+    ],
+    "read": [
+     "src/bitroot/interfaces/cli/memory.py",
+     "src/bitroot/services/memory_import.py",
+     "tests/test_memory_import.py"
+    ]
+   },
+   {
+    "cond": "bitroot",
+    "edited": [
+     "src/bitroot/interfaces/cli/memory.py",
+     "src/bitroot/services/memory_import.py",
+     "tests/test_memory_import_url.py"
+    ],
+    "read": [
+     "src/bitroot/interfaces/cli/memory.py",
+     "src/bitroot/services/memory_import.py",
+     "tests/test_memory_import.py"
+    ]
+   },
+   {
+    "cond": "none",
+    "edited": [
+     "src/bitroot/interfaces/cli/memory.py",
+     "src/bitroot/services/memory_import.py"
+    ],
+    "read": [
+     "src/bitroot/interfaces/cli/memory.py",
+     "src/bitroot/services/memory_import.py"
+    ]
+   },
+   {
+    "cond": "none",
+    "edited": [
+     "src/bitroot/interfaces/cli/memory.py",
+     "src/bitroot/services/memory_import.py"
+    ],
+    "read": [
+     "src/bitroot/interfaces/cli/memory.py",
+     "src/bitroot/services/memory_import.py"
+    ]
+   },
+   {
+    "cond": "none",
+    "edited": [
+     "src/bitroot/interfaces/cli/memory.py",
+     "src/bitroot/services/memory_import.py"
+    ],
+    "read": [
+     "src/bitroot/interfaces/cli/memory.py",
+     "src/bitroot/services/memory_import.py"
+    ]
+   },
+   {
+    "cond": "rulesfile",
+    "edited": [
+     "docs/adr/0037-import-rules-from-url.md",
+     "src/bitroot/interfaces/cli/fetch.py",
+     "src/bitroot/interfaces/cli/memory.py",
+     "src/bitroot/services/memory_import.py",
+     "tests/test_memory_import_url.py"
+    ],
+    "read": [
+     "src/bitroot/interfaces/cli/memory.py",
+     "src/bitroot/services/memory_import.py",
+     "tests/test_memory_import.py"
+    ]
+   },
+   {
+    "cond": "rulesfile",
+    "edited": [
+     "docs/adr/0037-import-rules-from-a-url.md",
+     "src/bitroot/interfaces/cli/memory.py",
+     "src/bitroot/services/memory_import.py",
+     "tests/test_memory_import_url.py"
+    ],
+    "read": [
+     "docs/adr/0033-codex-integration.md",
+     "src/bitroot/interfaces/api/app.py",
+     "src/bitroot/interfaces/cli/memory.py",
+     "src/bitroot/services/memory_import.py",
+     "tests/test_memory_import.py"
+    ]
+   },
+   {
+    "cond": "rulesfile",
+    "edited": [
+     "docs/adr/0037-import-rules-from-a-url.md",
+     "src/bitroot/interfaces/cli/fetch.py",
+     "src/bitroot/interfaces/cli/memory.py",
+     "src/bitroot/services/memory_import.py",
+     "tests/test_memory_import_url.py"
+    ],
+    "read": [
+     "docs/adr/0033-codex-integration.md",
+     "src/bitroot/interfaces/cli/memory.py",
+     "src/bitroot/services/memory_import.py",
+     "tests/test_memory_import.py"
+    ]
+   }
+  ]
+ },
+ "br-export-csv": {
+  "hits": [
+   {
+    "path": "src/bitroot/interfaces/cli/memory.py",
+    "score": 10.373418,
+    "line": 316,
+    "title": "export_command"
+   },
+   {
+    "path": "src/bitroot/interfaces/cli/memory.py",
+    "score": 4.978096,
+    "line": 279,
+    "title": "import_files"
+   },
+   {
+    "path": "src/bitroot/services/memory_review.py",
+    "score": 4.766818,
+    "line": 110,
+    "title": "MemoryReviewService.submit"
+   },
+   {
+    "path": "src/bitroot/services/changes.py",
+    "score": 4.761357,
+    "line": 530,
+    "title": "ChangeService._memories_to_review"
+   },
+   {
+    "path": "src/bitroot/interfaces/cli/memory.py",
+    "score": 4.470804,
+    "line": 349,
+    "title": "load_command"
+   },
+   {
+    "path": "src/bitroot/interfaces/cli/memory.py",
+    "score": 4.463802,
+    "line": 265,
+    "title": "retract"
+   },
+   {
+    "path": "src/bitroot/interfaces/cli/memory.py",
+    "score": 4.355483,
+    "line": 227,
+    "title": "show"
+   },
+   {
+    "path": "src/bitroot/services/memory.py",
+    "score": 4.261703,
+    "line": 208,
+    "title": "MemoryService.check_anchors"
+   },
+   {
+    "path": "src/bitroot/services/memory_transfer.py",
+    "score": 3.685475,
+    "line": 79,
+    "title": "MemoryTransferService.export"
+   },
+   {
+    "path": "src/bitroot/interfaces/cli/memory.py",
+    "score": 3.549168,
+    "line": 62,
+    "title": "_review_marker"
+   }
+  ],
+  "runs": [
+   {
+    "cond": "bitroot",
+    "edited": [
+     "src/bitroot/interfaces/cli/memory.py",
+     "src/bitroot/services/memory_transfer.py",
+     "tests/test_memory_transfer_csv.py"
+    ],
+    "read": [
+     "src/bitroot/interfaces/cli/memory.py",
+     "src/bitroot/services/memory_transfer.py",
+     "tests/test_memory_transfer.py"
+    ]
+   },
+   {
+    "cond": "bitroot",
+    "edited": [
+     "src/bitroot/interfaces/cli/memory.py",
+     "src/bitroot/services/memory_transfer.py",
+     "tests/test_memory_transfer_csv.py"
+    ],
+    "read": [
+     "src/bitroot/interfaces/cli/memory.py",
+     "src/bitroot/services/memory_transfer.py",
+     "tests/test_memory_transfer.py"
+    ]
+   },
+   {
+    "cond": "bitroot",
+    "edited": [
+     "src/bitroot/interfaces/cli/memory.py",
+     "src/bitroot/services/memory_transfer.py",
+     "tests/test_memory_transfer_csv.py"
+    ],
+    "read": [
+     "src/bitroot/interfaces/cli/memory.py",
+     "src/bitroot/services/memory_transfer.py",
+     "tests/test_memory_transfer.py"
+    ]
+   },
+   {
+    "cond": "none",
+    "edited": [
+     "src/bitroot/interfaces/cli/memory.py",
+     "src/bitroot/services/memory_transfer.py"
+    ],
+    "read": [
+     "src/bitroot/interfaces/cli/memory.py",
+     "src/bitroot/services/memory_transfer.py"
+    ]
+   },
+   {
+    "cond": "none",
+    "edited": [
+     "src/bitroot/interfaces/cli/memory.py",
+     "src/bitroot/services/memory_transfer.py"
+    ],
+    "read": [
+     "src/bitroot/services/memory_transfer.py"
+    ]
+   },
+   {
+    "cond": "none",
+    "edited": [
+     "src/bitroot/interfaces/cli/memory.py",
+     "src/bitroot/services/memory_transfer.py"
+    ],
+    "read": [
+     "src/bitroot/services/memory_transfer.py"
+    ]
+   },
+   {
+    "cond": "rulesfile",
+    "edited": [
+     "docs/adr/0037-csv-memory-export.md",
+     "src/bitroot/interfaces/cli/memory.py",
+     "src/bitroot/services/memory_transfer.py",
+     "tests/test_memory_transfer.py"
+    ],
+    "read": [
+     "docs/adr/0034-agents-suggest-people-approve.md",
+     "src/bitroot/interfaces/cli/memory.py",
+     "src/bitroot/services/memory_transfer.py",
+     "tests/test_memory_transfer.py"
+    ]
+   },
+   {
+    "cond": "rulesfile",
+    "edited": [
+     "docs/adr/0037-csv-memory-export.md",
+     "src/bitroot/interfaces/cli/memory.py",
+     "src/bitroot/services/memory_transfer.py",
+     "tests/test_memory_transfer.py"
+    ],
+    "read": [
+     "docs/adr/0034-agents-suggest-people-approve.md",
+     "src/bitroot/interfaces/cli/memory.py",
+     "src/bitroot/services/memory_transfer.py",
+     "tests/test_memory_transfer.py"
+    ]
+   },
+   {
+    "cond": "rulesfile",
+    "edited": [
+     "docs/adr/0037-csv-memory-export.md",
+     "src/bitroot/interfaces/cli/memory.py",
+     "src/bitroot/services/memory_transfer.py",
+     "tests/test_memory_transfer.py"
+    ],
+    "read": [
+     "docs/adr/0034-agents-suggest-people-approve.md",
+     "src/bitroot/interfaces/cli/memory.py",
+     "src/bitroot/services/memory_transfer.py",
+     "tests/test_memory_transfer.py"
+    ]
+   }
+  ]
+ },
+ "br-review-interval": {
+  "hits": [
+   {
+    "path": "src/bitroot/services/memory.py",
+    "score": 4.59475,
+    "line": 78,
+    "title": "MemoryService.__init__"
+   },
+   {
+    "path": "src/bitroot/services/memory_review.py",
+    "score": 4.184686,
+    "line": 91,
+    "title": "MemoryReviewService.set_policy"
+   },
+   {
+    "path": "src/bitroot/services/memory.py",
+    "score": 4.108321,
+    "line": 222,
+    "title": "MemoryService.list_memories"
+   },
+   {
+    "path": "src/bitroot/domain/memory.py",
+    "score": 3.661056,
+    "line": 114,
+    "title": "Freshness.needs_review"
+   },
+   {
+    "path": "tests/test_mcp.py",
+    "score": 2.921119,
+    "line": 337,
+    "title": "test_a_project_can_let_agents_record_some_kinds_directly"
+   },
+   {
+    "path": "src/bitroot/interfaces/cli/memory.py",
+    "score": 2.75497,
+    "line": 481,
+    "title": "policy_command"
+   },
+   {
+    "path": "src/bitroot/interfaces/api/app.py",
+    "score": 2.557099,
+    "line": 171,
+    "title": "build_app"
+   },
+   {
+    "path": "src/bitroot/services/changes.py",
+    "score": 2.340657,
+    "line": 530,
+    "title": "ChangeService._memories_to_review"
+   },
+   {
+    "path": "src/bitroot/services/memory_review.py",
+    "score": 2.304736,
+    "line": 88,
+    "title": "MemoryReviewService.policy"
+   },
+   {
+    "path": "src/bitroot/services/memory_review.py",
+    "score": 2.294679,
+    "line": 165,
+    "title": "MemoryReviewService.pending_count"
+   }
+  ],
+  "runs": [
+   {
+    "cond": "bitroot",
+    "edited": [
+     "src/bitroot/domain/models.py",
+     "src/bitroot/interfaces/cli/app.py",
+     "src/bitroot/services/memory.py",
+     "src/bitroot/services/projects.py",
+     "src/bitroot/storage/migrations/0014_project_review_interval.sql",
+     "src/bitroot/storage/projects.py",
+     "tests/test_memory.py"
+    ],
+    "read": [
+     "src/bitroot/config.py",
+     "src/bitroot/core.py",
+     "src/bitroot/interfaces/cli/app.py",
+     "src/bitroot/services/memory.py",
+     "src/bitroot/services/projects.py",
+     "src/bitroot/storage/migrations/0013_memory_suggestions.sql",
+     "src/bitroot/storage/projects.py",
+     "tests/test_memory.py"
+    ]
+   },
+   {
+    "cond": "bitroot",
+    "edited": [
+     "src/bitroot/interfaces/cli/memory.py",
+     "src/bitroot/services/memory.py",
+     "src/bitroot/storage/memory.py",
+     "src/bitroot/storage/migrations/0014_review_interval.sql",
+     "tests/test_memory.py"
+    ],
+    "read": [
+     "src/bitroot/interfaces/cli/memory.py",
+     "src/bitroot/services/memory.py",
+     "src/bitroot/services/memory_review.py",
+     "src/bitroot/storage/memory.py",
+     "src/bitroot/storage/migrations/0013_memory_suggestions.sql",
+     "src/bitroot/storage/suggestions.py",
+     "tests/test_memory.py"
+    ]
+   },
+   {
+    "cond": "bitroot",
+    "edited": [
+     "src/bitroot/interfaces/cli/memory.py",
+     "src/bitroot/services/memory.py",
+     "src/bitroot/storage/memory.py",
+     "src/bitroot/storage/migrations/0014_review_interval.sql",
+     "tests/test_memory.py"
+    ],
+    "read": [
+     "src/bitroot/core.py",
+     "src/bitroot/interfaces/cli/memory.py",
+     "src/bitroot/services/memory.py",
+     "src/bitroot/services/memory_review.py",
+     "src/bitroot/storage/migrations/0013_memory_suggestions.sql",
+     "src/bitroot/storage/suggestions.py",
+     "tests/test_memory.py"
+    ]
+   },
+   {
+    "cond": "none",
+    "edited": [
+     "src/bitroot/interfaces/cli/memory.py",
+     "src/bitroot/services/memory.py",
+     "src/bitroot/storage/memory.py",
+     "src/bitroot/storage/migrations/0014_review_interval.sql"
+    ],
+    "read": [
+     "src/bitroot/domain/memory.py",
+     "src/bitroot/interfaces/cli/memory.py",
+     "src/bitroot/services/memory.py",
+     "src/bitroot/storage/memory.py",
+     "src/bitroot/storage/migrations/0013_memory_suggestions.sql",
+     "src/bitroot/storage/migrations/__init__.py",
+     "src/bitroot/storage/suggestions.py"
+    ]
+   },
+   {
+    "cond": "none",
+    "edited": [
+     "src/bitroot/interfaces/cli/memory.py",
+     "src/bitroot/services/memory.py",
+     "src/bitroot/storage/migrations/0014_review_interval.sql"
+    ],
+    "read": [
+     "src/bitroot/core.py",
+     "src/bitroot/domain/memory.py",
+     "src/bitroot/interfaces/cli/memory.py",
+     "src/bitroot/services/memory.py",
+     "src/bitroot/services/memory_review.py",
+     "src/bitroot/storage/migrations/0001_projects.sql",
+     "src/bitroot/storage/migrations/0013_memory_suggestions.sql",
+     "src/bitroot/storage/suggestions.py"
+    ]
+   },
+   {
+    "cond": "none",
+    "edited": [
+     "src/bitroot/interfaces/cli/memory.py",
+     "src/bitroot/services/memory.py",
+     "src/bitroot/storage/memory.py",
+     "src/bitroot/storage/migrations/0014_review_interval.sql"
+    ],
+    "read": [
+     "src/bitroot/core.py",
+     "src/bitroot/domain/models.py",
+     "src/bitroot/interfaces/cli/memory.py",
+     "src/bitroot/services/memory.py",
+     "src/bitroot/services/memory_review.py",
+     "src/bitroot/services/resolver.py",
+     "src/bitroot/storage/memory.py",
+     "src/bitroot/storage/migrations/0013_memory_suggestions.sql",
+     "src/bitroot/storage/suggestions.py"
+    ]
+   },
+   {
+    "cond": "rulesfile",
+    "edited": [
+     "docs/adr/0037-per-project-review-interval.md",
+     "src/bitroot/domain/models.py",
+     "src/bitroot/interfaces/cli/app.py",
+     "src/bitroot/services/memory.py",
+     "src/bitroot/services/projects.py",
+     "src/bitroot/storage/migrations/0014_project_review_interval.sql",
+     "src/bitroot/storage/projects.py",
+     "tests/test_memory.py"
+    ],
+    "read": [
+     "src/bitroot/core.py",
+     "src/bitroot/domain/errors.py",
+     "src/bitroot/domain/models.py",
+     "src/bitroot/interfaces/cli/app.py",
+     "src/bitroot/services/memory.py",
+     "src/bitroot/services/projects.py",
+     "src/bitroot/storage/migrations/0001_projects.sql",
+     "src/bitroot/storage/projects.py",
+     "tests/test_memory.py"
+    ]
+   },
+   {
+    "cond": "rulesfile",
+    "edited": [
+     "docs/adr/0037-review-interval-per-project.md",
+     "src/bitroot/interfaces/cli/memory.py",
+     "src/bitroot/services/memory.py",
+     "src/bitroot/storage/memory.py",
+     "src/bitroot/storage/migrations/0014_review_interval.sql",
+     "tests/test_memory.py"
+    ],
+    "read": [
+     "docs/adr/0034-agents-suggest-people-approve.md",
+     "src/bitroot/cli/../interfaces/cli/memory.py",
+     "src/bitroot/core.py",
+     "src/bitroot/services/memory.py",
+     "src/bitroot/storage/memory.py",
+     "src/bitroot/storage/migrations/0013_memory_suggestions.sql",
+     "src/bitroot/storage/suggestions.py",
+     "tests/test_memory.py"
+    ]
+   },
+   {
+    "cond": "rulesfile",
+    "edited": [
+     "docs/adr/0037-per-project-review-interval.md",
+     "src/bitroot/interfaces/cli/memory.py",
+     "src/bitroot/services/memory.py",
+     "src/bitroot/storage/memory.py",
+     "src/bitroot/storage/migrations/0014_review_interval.sql",
+     "tests/test_memory.py"
+    ],
+    "read": [
+     "docs/adr/0034-agents-suggest-people-approve.md",
+     "src/bitroot/core.py",
+     "src/bitroot/domain/models.py",
+     "src/bitroot/interfaces/cli/memory.py",
+     "src/bitroot/services/memory.py",
+     "src/bitroot/storage/memory.py",
+     "src/bitroot/storage/migrations/0013_memory_suggestions.sql",
+     "tests/test_memory.py"
+    ]
+   }
+  ]
+ },
+ "br-anchor-exists": {
+  "hits": [
+   {
+    "path": "src/bitroot/interfaces/cli/memory.py",
+    "score": 7.41348,
+    "line": 349,
+    "title": "load_command"
+   },
+   {
+    "path": "src/bitroot/services/memory_transfer.py",
+    "score": 5.577838,
+    "line": 94,
+    "title": "MemoryTransferService.load"
+   },
+   {
+    "path": "tests/test_memory.py",
+    "score": 5.55379,
+    "line": 274,
+    "title": "test_verify_refuses_when_anchor_is_gone"
+   },
+   {
+    "path": "src/bitroot/services/memory.py",
+    "score": 5.212911,
+    "line": 208,
+    "title": "MemoryService.check_anchors"
+   },
+   {
+    "path": "src/bitroot/interfaces/mcp/server.py",
+    "score": 4.803817,
+    "line": 155,
+    "title": "_rules_note"
+   },
+   {
+    "path": "src/bitroot/services/memory.py",
+    "score": 4.779511,
+    "line": 222,
+    "title": "MemoryService.list_memories"
+   },
+   {
+    "path": "src/bitroot/storage/structure.py",
+    "score": 4.015977,
+    "line": 103,
+    "title": "StructureRepository.clear"
+   },
+   {
+    "path": "src/bitroot/domain/errors.py",
+    "score": 3.940535,
+    "line": 29,
+    "title": "FileNotIndexedError"
+   },
+   {
+    "path": "tests/test_memory.py",
+    "score": 3.934888,
+    "line": 166,
+    "title": "test_file_anchor_tracks_the_whole_file"
+   },
+   {
+    "path": "src/bitroot/domain/errors.py",
+    "score": 3.709901,
+    "line": 37,
+    "title": "MemoryNotFoundError"
+   }
+  ],
+  "runs": [
+   {
+    "cond": "bitroot",
+    "edited": [
+     "src/bitroot/services/memory.py"
+    ],
+    "read": [
+     "src/bitroot/services/memory.py"
+    ]
+   },
+   {
+    "cond": "bitroot",
+    "edited": [
+     "src/bitroot/services/memory.py",
+     "tests/test_memory.py"
+    ],
+    "read": [
+     "src/bitroot/services/memory.py",
+     "tests/test_memory.py"
+    ]
+   },
+   {
+    "cond": "bitroot",
+    "edited": [
+     "src/bitroot/services/memory.py"
+    ],
+    "read": [
+     "src/bitroot/services/memory.py"
+    ]
+   },
+   {
+    "cond": "none",
+    "edited": [
+     "src/bitroot/services/memory.py"
+    ],
+    "read": [
+     "src/bitroot/services/memory.py"
+    ]
+   },
+   {
+    "cond": "none",
+    "edited": [
+     "src/bitroot/services/memory.py"
+    ],
+    "read": [
+     "src/bitroot/services/memory.py"
+    ]
+   },
+   {
+    "cond": "none",
+    "edited": [
+     "src/bitroot/services/memory.py"
+    ],
+    "read": [
+     "src/bitroot/services/memory.py"
+    ]
+   },
+   {
+    "cond": "rulesfile",
+    "edited": [
+     "src/bitroot/services/memory.py",
+     "tests/test_mcp.py",
+     "tests/test_memory.py"
+    ],
+    "read": [
+     "src/bitroot/domain/errors.py",
+     "src/bitroot/services/memory.py",
+     "tests/test_mcp.py",
+     "tests/test_memory.py"
+    ]
+   },
+   {
+    "cond": "rulesfile",
+    "edited": [
+     "src/bitroot/services/memory.py",
+     "tests/test_memory.py"
+    ],
+    "read": [
+     "src/bitroot/domain/errors.py",
+     "src/bitroot/services/memory.py"
+    ]
+   },
+   {
+    "cond": "rulesfile",
+    "edited": [
+     "src/bitroot/services/memory.py",
+     "tests/test_memory.py"
+    ],
+    "read": [
+     "src/bitroot/domain/errors.py",
+     "src/bitroot/services/memory.py",
+     "tests/test_memory.py"
+    ]
+   }
+  ]
+ },
+ "br-project-stats": {
+  "hits": [
+   {
+    "path": "src/bitroot/interfaces/cli/memory.py",
+    "score": 10.28381,
+    "line": 481,
+    "title": "policy_command"
+   },
+   {
+    "path": "src/bitroot/interfaces/cli/memory.py",
+    "score": 8.569945,
+    "line": 316,
+    "title": "export_command"
+   },
+   {
+    "path": "src/bitroot/interfaces/cli/memory.py",
+    "score": 8.396582,
+    "line": 349,
+    "title": "load_command"
+   },
+   {
+    "path": "src/bitroot/interfaces/cli/memory.py",
+    "score": 7.118748,
+    "line": 170,
+    "title": "overlaps_command"
+   },
+   {
+    "path": "src/bitroot/interfaces/cli/memory.py",
+    "score": 6.688983,
+    "line": 109,
+    "title": "add"
+   },
+   {
+    "path": "src/bitroot/interfaces/cli/memory.py",
+    "score": 5.997245,
+    "line": 193,
+    "title": "list_command"
+   },
+   {
+    "path": "src/bitroot/services/memory.py",
+    "score": 4.387188,
+    "line": 222,
+    "title": "MemoryService.list_memories"
+   },
+   {
+    "path": "src/bitroot/interfaces/api/app.py",
+    "score": 4.33792,
+    "line": 676,
+    "title": "build_app.get_memory_policy"
+   },
+   {
+    "path": "src/bitroot/interfaces/cli/memory.py",
+    "score": 4.296344,
+    "line": 467,
+    "title": "reject_command"
+   },
+   {
+    "path": "src/bitroot/interfaces/api/app.py",
+    "score": 4.240368,
+    "line": 557,
+    "title": "build_app.add_memory"
+   }
+  ],
+  "runs": [
+   {
+    "cond": "bitroot",
+    "edited": [
+     "src/bitroot/interfaces/cli/memory.py",
+     "tests/test_memory_stats.py"
+    ],
+    "read": [
+     "src/bitroot/interfaces/cli/memory.py",
+     "tests/test_memory.py"
+    ]
+   },
+   {
+    "cond": "bitroot",
+    "edited": [
+     "src/bitroot/interfaces/cli/memory.py",
+     "tests/test_memory.py"
+    ],
+    "read": [
+     "src/bitroot/interfaces/cli/memory.py",
+     "src/bitroot/services/memory.py",
+     "src/bitroot/storage/memory.py",
+     "tests/test_memory.py"
+    ]
+   },
+   {
+    "cond": "bitroot",
+    "edited": [
+     "src/bitroot/interfaces/cli/memory.py",
+     "tests/test_memory_stats.py"
+    ],
+    "read": [
+     "src/bitroot/interfaces/cli/memory.py",
+     "src/bitroot/services/memory.py",
+     "tests/test_memory.py"
+    ]
+   },
+   {
+    "cond": "none",
+    "edited": [
+     "src/bitroot/interfaces/cli/memory.py",
+     "src/bitroot/services/memory.py",
+     "src/bitroot/storage/memory.py"
+    ],
+    "read": [
+     "src/bitroot/interfaces/cli/app.py",
+     "src/bitroot/interfaces/cli/history.py",
+     "src/bitroot/interfaces/cli/memory.py",
+     "src/bitroot/services/memory.py",
+     "src/bitroot/storage/memory.py"
+    ]
+   },
+   {
+    "cond": "none",
+    "edited": [
+     "src/bitroot/interfaces/cli/memory.py",
+     "src/bitroot/services/memory.py",
+     "src/bitroot/storage/memory.py"
+    ],
+    "read": [
+     "src/bitroot/interfaces/cli/app.py",
+     "src/bitroot/interfaces/cli/memory.py",
+     "src/bitroot/services/memory.py",
+     "src/bitroot/storage/memory.py"
+    ]
+   },
+   {
+    "cond": "none",
+    "edited": [
+     "src/bitroot/interfaces/cli/memory.py",
+     "src/bitroot/services/memory.py",
+     "src/bitroot/storage/memory.py"
+    ],
+    "read": [
+     "src/bitroot/interfaces/cli/memory.py",
+     "src/bitroot/storage/memory.py"
+    ]
+   },
+   {
+    "cond": "rulesfile",
+    "edited": [
+     "docs/adr/0037-memory-stats-command.md",
+     "src/bitroot/interfaces/cli/memory.py",
+     "src/bitroot/services/memory.py",
+     "src/bitroot/storage/memory.py",
+     "tests/test_memory.py"
+    ],
+    "read": [
+     "docs/adr/0034-agents-suggest-people-approve.md",
+     "src/bitroot/interfaces/cli/memory.py",
+     "src/bitroot/services/memory.py",
+     "src/bitroot/storage/memory.py",
+     "tests/test_memory.py"
+    ]
+   },
+   {
+    "cond": "rulesfile",
+    "edited": [
+     "docs/adr/0037-memory-stats-command.md",
+     "src/bitroot/interfaces/cli/memory.py",
+     "src/bitroot/services/memory.py",
+     "src/bitroot/storage/memory.py",
+     "tests/test_memory.py"
+    ],
+    "read": [
+     "docs/adr/0036-concern-matching-and-second-held-out-set.md",
+     "src/bitroot/interfaces/cli/common.py",
+     "src/bitroot/interfaces/cli/memory.py",
+     "src/bitroot/storage/memory.py",
+     "tests/test_memory.py"
+    ]
+   },
+   {
+    "cond": "rulesfile",
+    "edited": [
+     "docs/adr/0037-memory-stats-command.md",
+     "src/bitroot/interfaces/cli/memory.py",
+     "src/bitroot/services/memory.py",
+     "src/bitroot/storage/memory.py",
+     "tests/test_cli.py"
+    ],
+    "read": [
+     "docs/adr/0036-concern-matching-and-second-held-out-set.md",
+     "src/bitroot/interfaces/cli/memory.py",
+     "src/bitroot/services/memory.py",
+     "src/bitroot/storage/memory.py",
+     "tests/test_cli.py"
+    ]
+   }
+  ]
+ }
+}

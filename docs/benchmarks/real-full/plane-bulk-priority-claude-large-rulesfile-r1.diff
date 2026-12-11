@@ -1,0 +1,101 @@
+ apps/api/plane/api/urls/work_item.py |  6 +++
+ apps/api/plane/api/views/__init__.py |  1 +
+ apps/api/plane/api/views/issue.py    | 74 ++++++++++++++++++++++++++++++++++++
+ 3 files changed, 81 insertions(+)
+diff --git a/apps/api/plane/api/urls/work_item.py b/apps/api/plane/api/urls/work_item.py
+index 1a1704f277..53161c4c23 100644
+--- a/apps/api/plane/api/urls/work_item.py
++++ b/apps/api/plane/api/urls/work_item.py
+@@ -20,0 +21 @@ from plane.api.views import (
++    IssueBulkPriorityAPIEndpoint,
+@@ -103,0 +105,5 @@ new_url_patterns = [
++    path(
++        "workspaces/<str:slug>/projects/<uuid:project_id>/work-items/bulk-priority/",
++        IssueBulkPriorityAPIEndpoint.as_view(http_method_names=["post"]),
++        name="work-item-bulk-priority",
++    ),
+diff --git a/apps/api/plane/api/views/__init__.py b/apps/api/plane/api/views/__init__.py
+index 5e4660a7b2..fb4e0d018e 100644
+--- a/apps/api/plane/api/views/__init__.py
++++ b/apps/api/plane/api/views/__init__.py
+@@ -33,0 +34 @@ from .issue import (
++    IssueBulkPriorityAPIEndpoint,
+diff --git a/apps/api/plane/api/views/issue.py b/apps/api/plane/api/views/issue.py
+index abfbd5acad..fa05b5b241 100644
+--- a/apps/api/plane/api/views/issue.py
++++ b/apps/api/plane/api/views/issue.py
+@@ -2314,0 +2315,74 @@ class IssueSearchEndpoint(BaseAPIView):
++BULK_PRIORITY_MAX_ISSUES = 100
++VALID_PRIORITIES = [choice[0] for choice in Issue.PRIORITY_CHOICES]
++
++
++class IssueBulkPriorityAPIEndpoint(BaseAPIView):
++    """Update the priority of many work items in one request"""
++
++    model = Issue
++    permission_classes = [ProjectEntityPermission]
++
++    def _validate_payload(self, data) -> str | None:
++        """Return an error message for an invalid payload, else None."""
++        issue_ids = data.get("issue_ids")
++        if not isinstance(issue_ids, list) or not issue_ids:
++            return "issue_ids must be a non-empty list"
++        if len(issue_ids) > BULK_PRIORITY_MAX_ISSUES:
++            return f"At most {BULK_PRIORITY_MAX_ISSUES} issues can be updated at once"
++        if data.get("priority") not in VALID_PRIORITIES:
++            return f"priority must be one of {', '.join(VALID_PRIORITIES)}"
++        try:
++            [uuid.UUID(str(i)) for i in issue_ids]
++        except ValueError:
++            return "issue_ids must contain valid UUIDs"
++        return None
++
++    def _record_activity(self, request, project_id, issue, old_priority, priority) -> None:
++        """Queue the activity entry for a single priority change."""
++        issue_activity.delay(
++            type="issue.activity.updated",
++            requested_data=json.dumps({"priority": priority}),
++            actor_id=str(request.user.id),
++            issue_id=str(issue.id),
++            project_id=str(project_id),
++            current_instance=json.dumps({"priority": old_priority}),
++            epoch=int(timezone.now().timestamp()),
++            notification=True,
++            origin=base_host(request=request, is_app=True),
++        )
++
++    def post(self, request, slug, project_id):
++        """Bulk update work item priority
++
++        Set the same priority on all the given work items of a project.
++        """
++        error = self._validate_payload(request.data)
++        if error:
++            return Response({"error": error}, status=status.HTTP_400_BAD_REQUEST)
++
++        priority = request.data["priority"]
++        issues = list(
++            Issue.issue_objects.filter(
++                workspace__slug=slug,
++                project_id=project_id,
++                pk__in=request.data["issue_ids"],
++                deleted_at__isnull=True,
++            )
++        )
++        if len(issues) != len(set(str(i) for i in request.data["issue_ids"])):
++            return Response(
++                {"error": "One or more issues were not found in this project"},
++                status=status.HTTP_404_NOT_FOUND,
++            )
++
++        old_priorities = {issue.id: issue.priority for issue in issues}
++        to_update = [issue for issue in issues if issue.priority != priority]
++        for issue in to_update:
++            issue.priority = priority
++        Issue.objects.bulk_update(to_update, ["priority"], batch_size=100)
++
++        for issue in to_update:
++            self._record_activity(request, project_id, issue, old_priorities[issue.id], priority)
++        return Response({"updated": len(to_update)}, status=status.HTTP_200_OK)
++
++

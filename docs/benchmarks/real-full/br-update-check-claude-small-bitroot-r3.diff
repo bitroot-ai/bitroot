@@ -1,0 +1,83 @@
+ src/bitroot/interfaces/cli/app.py |  7 +++++
+ src/bitroot/updates.py            | 61 +++++++++++++++++++++++++++++++++++++++
+ 2 files changed, 68 insertions(+)
+diff --git a/src/bitroot/interfaces/cli/app.py b/src/bitroot/interfaces/cli/app.py
+index eff6bfe..3e02a62 100644
+--- a/src/bitroot/interfaces/cli/app.py
++++ b/src/bitroot/interfaces/cli/app.py
+@@ -34,0 +35 @@ from bitroot.services.search import render_markdown
++from bitroot.updates import available_update
+@@ -188,0 +190,6 @@ def status(path: PathArgument = Path("."), as_json: JsonOption = False) -> None:
++            newer = available_update(__version__, core.settings.home)
++            if newer:
++                typer.secho(
++                    f"Update:     Bitroot {newer} is available (you have {__version__})",
++                    fg=typer.colors.YELLOW,
++                )
+diff --git a/src/bitroot/updates.py b/src/bitroot/updates.py
+new file mode 100644
+index 0000000..9de1aca
+--- /dev/null
++++ b/src/bitroot/updates.py
+@@ -0,0 +1,61 @@
++"""Detect whether a newer Bitroot release is available.
++
++The core makes no network calls, so Bitroot never looks the latest release up
++itself. It reads the newest known version from the ``latest-release`` file in
++its home directory (or the ``BITROOT_LATEST_VERSION`` environment variable),
++which a release channel, installer or scheduled job can write.
++"""
++
++from __future__ import annotations
++
++import os
++import re
++from collections.abc import Mapping
++from pathlib import Path
++
++LATEST_ENV_VAR = "BITROOT_LATEST_VERSION"
++LATEST_FILENAME = "latest-release"
++
++_PART = re.compile(r"\d+")
++_PRE = re.compile(r"(a|b|rc|dev)", re.IGNORECASE)
++
++
++def _key(version: str) -> tuple[tuple[int, ...], int] | None:
++    """Sortable key: numeric release parts, then 0 for pre-releases / 1 for finals."""
++    text = version.strip().lstrip("vV")
++    if not text or not text[0].isdigit():
++        return None
++    release, _, _ = text.partition("+")
++    match = _PRE.search(release)
++    head = release[: match.start()] if match else release
++    nums = tuple(int(p) for p in _PART.findall(head))
++    if not nums:
++        return None
++    return nums, 0 if match else 1
++
++
++def is_newer(candidate: str, current: str) -> bool:
++    """True when ``candidate`` is a later release than ``current``."""
++    a, b = _key(candidate), _key(current)
++    if a is None or b is None:
++        return False
++    width = max(len(a[0]), len(b[0]))
++    pad = lambda k: (k[0] + (0,) * (width - len(k[0])), k[1])  # noqa: E731
++    return pad(a) > pad(b)
++
++
++def latest_known_version(home: Path, env: Mapping[str, str] | None = None) -> str | None:
++    env = os.environ if env is None else env
++    raw = env.get(LATEST_ENV_VAR, "").strip()
++    if not raw:
++        try:
++            raw = (home / LATEST_FILENAME).read_text(encoding="utf-8").strip()
++        except OSError:
++            return None
++    return raw.splitlines()[0].strip() if raw else None
++
++
++def available_update(current: str, home: Path, env: Mapping[str, str] | None = None) -> str | None:
++    """The newer version string if one is known, else None."""
++    latest = latest_known_version(home, env)
++    return latest if latest and is_newer(latest, current) else None

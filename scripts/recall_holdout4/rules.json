@@ -1,0 +1,340 @@
+[
+ {
+  "id": "p-tests",
+  "kind": "convention",
+  "title": "New behaviour ships with a test that fails without it",
+  "body": "Add or change a test in tests/test_<module>.py that fails before your change and passes after it. Code without a test is not merged.",
+  "files": [
+   "tests/conftest.py"
+  ]
+ },
+ {
+  "id": "p-changelog",
+  "kind": "convention",
+  "title": "Each pull request adds a line to CHANGELOG.md",
+  "body": "Under Unreleased, in the words a member or studio manager would use. Internal refactors say so in one line.",
+  "files": [
+   "CHANGELOG.md"
+  ]
+ },
+ {
+  "id": "p-migration",
+  "kind": "constraint",
+  "title": "Schema changes always come with a migration",
+  "body": "When a table gains, loses or renames a column, add the next numbered file in gym/migrations/. Never edit a migration that has been applied.",
+  "files": [
+   "gym/migrations/__init__.py"
+  ]
+ },
+ {
+  "id": "p-check",
+  "kind": "instruction",
+  "title": "Run make check before calling any change done",
+  "body": "It runs ruff, mypy and pytest the way CI does. Do not say a change works until it passes.",
+  "files": [
+   "Makefile"
+  ]
+ },
+ {
+  "id": "p-docstring",
+  "kind": "convention",
+  "title": "Public functions you add get a docstring",
+  "body": "One line saying what it does and what it returns; the member app's API docs are built from them.",
+  "files": []
+ },
+ {
+  "id": "p-trailers",
+  "kind": "instruction",
+  "title": "No AI or Co-Authored-By trailers in commit messages",
+  "body": "Commit messages describe the change and nothing else.",
+  "files": []
+ },
+ {
+  "id": "a-cents",
+  "kind": "constraint",
+  "title": "Money is in integer cents",
+  "body": "amount_cents everywhere; never floats or euros. Percentages are rounded down to whole cents.",
+  "files": [
+   "gym/payments.py"
+  ]
+ },
+ {
+  "id": "a-refund-original",
+  "kind": "constraint",
+  "title": "Refunds go back to the original charge",
+  "body": "Call payments.refund(charge_id, ...) with the charge being refunded; never pay out to a new card.",
+  "files": [
+   "gym/payments.py"
+  ]
+ },
+ {
+  "id": "a-idempotency",
+  "kind": "constraint",
+  "title": "Charges carry an idempotency key",
+  "body": "Pass a key made from the member id and what the charge is for, so a retried request does not charge twice.",
+  "files": [
+   "gym/payments.py"
+  ]
+ },
+ {
+  "id": "a-email-lower",
+  "kind": "convention",
+  "title": "Emails are stored lower-case",
+  "body": "members.register lower-cases them; look members up with the lower-cased address.",
+  "files": [
+   "gym/members.py"
+  ]
+ },
+ {
+  "id": "a-soft-delete",
+  "kind": "constraint",
+  "title": "Erased members stay erased everywhere",
+  "body": "Erasing sets deleted_at. Anything that reads members, exports or reports included, skips rows with deleted_at set.",
+  "files": [
+   "gym/members.py"
+  ]
+ },
+ {
+  "id": "a-under18",
+  "kind": "constraint",
+  "title": "Members under 18 need a guardian's consent to book",
+  "body": "Check birth_date against the class date; without a consent on file, refuse the booking.",
+  "files": [
+   "gym/members.py"
+  ]
+ },
+ {
+  "id": "a-private-logs",
+  "kind": "constraint",
+  "title": "No member emails or phone numbers in logs",
+  "body": "Log the member id instead. This includes print() and exception messages.",
+  "files": [
+   "gym/notify.py"
+  ]
+ },
+ {
+  "id": "a-quiet-hours",
+  "kind": "constraint",
+  "title": "No text messages between 21:00 and 08:00 studio time",
+  "body": "Queue them for 08:00 in the studio's time zone. Emails may go at any time.",
+  "files": [
+   "gym/notify.py"
+  ]
+ },
+ {
+  "id": "a-templates",
+  "kind": "convention",
+  "title": "Member messages use the templates in notify.TEMPLATES",
+  "body": "Add a template rather than building text inline, so the studios can review the wording.",
+  "files": [
+   "gym/notify.py"
+  ]
+ },
+ {
+  "id": "a-studio-tz",
+  "kind": "convention",
+  "title": "Times are in the studio's time zone",
+  "body": "Use clock.now(studio_tz); never datetime.now() or UTC for anything a member sees.",
+  "files": [
+   "gym/clock.py"
+  ]
+ },
+ {
+  "id": "a-keep-bookings",
+  "kind": "decision",
+  "title": "Cancelled bookings are kept, not deleted",
+  "body": "Set cancelled_at on the booking. Attendance and no-show reports need the history.",
+  "files": [
+   "gym/bookings.py"
+  ]
+ },
+ {
+  "id": "a-one-transaction",
+  "kind": "constraint",
+  "title": "Count places and insert the booking in one transaction",
+  "body": "Two members booking the last place at once both got it when the count and insert were separate.",
+  "files": [
+   "gym/bookings.py"
+  ]
+ },
+ {
+  "id": "a-waitlist-offer",
+  "kind": "decision",
+  "title": "A free place is offered to the waitlist, not given",
+  "body": "The first in line gets an offer and must accept it; never book them automatically.",
+  "files": [
+   "gym/waitlist.py"
+  ]
+ },
+ {
+  "id": "a-waitlist-expiry",
+  "kind": "constraint",
+  "title": "Waitlist offers expire after 2 hours",
+  "body": "After that the next member in line gets the offer.",
+  "files": [
+   "gym/waitlist.py"
+  ]
+ },
+ {
+  "id": "a-qualified",
+  "kind": "constraint",
+  "title": "Only qualified trainers teach a class",
+  "body": "classes.schedule checks trainers.require_qualified; do not bypass it when moving a class.",
+  "files": [
+   "gym/trainers.py"
+  ]
+ },
+ {
+  "id": "a-trainer-hours",
+  "kind": "constraint",
+  "title": "Trainers teach at most 25 hours a week",
+  "body": "Scheduling a class that would take a trainer past 25 hours is refused.",
+  "files": [
+   "gym/trainers.py"
+  ]
+ },
+ {
+  "id": "a-trainer-private",
+  "kind": "decision",
+  "title": "Trainers' personal details are never shown to members",
+  "body": "Members see a trainer's first name and photo only.",
+  "files": [
+   "gym/trainers.py"
+  ]
+ },
+ {
+  "id": "a-cancel-class",
+  "kind": "convention",
+  "title": "Cancelling a class tells everyone booked",
+  "body": "classes.cancel must email every booked member and refund pay-per-class bookings.",
+  "files": [
+   "gym/classes.py"
+  ]
+ },
+ {
+  "id": "a-class-capacity",
+  "kind": "constraint",
+  "title": "A class's capacity is never lowered below its bookings",
+  "body": "Move members to another class first.",
+  "files": [
+   "gym/classes.py"
+  ]
+ },
+ {
+  "id": "a-freeze-limit",
+  "kind": "constraint",
+  "title": "A membership can be frozen for at most 8 weeks a year",
+  "body": "Count all freezes in the membership year, not just the current one.",
+  "files": [
+   "gym/memberships.py"
+  ]
+ },
+ {
+  "id": "a-plan-prices",
+  "kind": "decision",
+  "title": "Plan prices change only through PLANS",
+  "body": "Studios quote prices from it; no discounts hard-coded elsewhere.",
+  "files": [
+   "gym/memberships.py"
+  ]
+ },
+ {
+  "id": "a-ten-visit",
+  "kind": "convention",
+  "title": "Ten-visit cards use a visit at check-in, not at booking",
+  "body": "A member who cancels in time keeps the visit.",
+  "files": [
+   "gym/checkin.py"
+  ]
+ },
+ {
+  "id": "a-checkin-window",
+  "kind": "constraint",
+  "title": "Check-in opens 30 minutes before class and closes 10 minutes after it starts",
+  "body": "Outside that window the door app refuses.",
+  "files": [
+   "gym/checkin.py"
+  ]
+ },
+ {
+  "id": "a-api-owner",
+  "kind": "constraint",
+  "title": "Every API handler checks that the caller owns the member id",
+  "body": "Compare request['auth_member_id'] with the member id in the request; staff tokens are the only exception.",
+  "files": [
+   "gym/api.py"
+  ]
+ },
+ {
+  "id": "a-api-errors",
+  "kind": "convention",
+  "title": "API errors return a code and a message, never a stack trace",
+  "body": "{'error': code, 'message': text}; the member app shows the message.",
+  "files": [
+   "gym/api.py"
+  ]
+ },
+ {
+  "id": "a-sql-in-db",
+  "kind": "constraint",
+  "title": "All SQL goes through gym/db.py",
+  "body": "Use db.fetch and db.execute with parameters; no string-built SQL.",
+  "files": [
+   "gym/db.py"
+  ]
+ },
+ {
+  "id": "a-no-orm-loops",
+  "kind": "convention",
+  "title": "Fetch related rows in one query, not one per row",
+  "body": "Reports over a month of classes timed out when they looped.",
+  "files": [
+   "gym/db.py"
+  ]
+ },
+ {
+  "id": "a-reports-studio",
+  "kind": "constraint",
+  "title": "Every report is filtered to one studio",
+  "body": "Managers must never see another studio's figures; pass studio_id into every query.",
+  "files": [
+   "gym/reports.py"
+  ]
+ },
+ {
+  "id": "a-reports-readonly",
+  "kind": "constraint",
+  "title": "Reports only read",
+  "body": "A report never writes to the database, not even a cache table.",
+  "files": [
+   "gym/reports.py"
+  ]
+ },
+ {
+  "id": "a-percent",
+  "kind": "convention",
+  "title": "Percentages in reports have one decimal place",
+  "body": "Round half up; 0 bookings shows as 0.0%, not an error.",
+  "files": [
+   "gym/reports.py"
+  ]
+ },
+ {
+  "id": "a-no-show",
+  "kind": "decision",
+  "title": "A no-show is a booking with no visit and no cancellation",
+  "body": "Late cancellations inside 2 hours count as no-shows.",
+  "files": [
+   "gym/bookings.py"
+  ]
+ },
+ {
+  "id": "a-phone-format",
+  "kind": "convention",
+  "title": "Phone numbers are stored in E.164 format",
+  "body": "+491701234567; normalise on input, display in the studio's local style.",
+  "files": [
+   "gym/members.py"
+  ]
+ }
+]

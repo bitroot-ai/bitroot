@@ -1,0 +1,73 @@
+{
+  "_note": "Expected files were chosen by reading each repository's source at the pinned commit before any Bitroot output was scored. A question counts as answered at k when any expected file appears among the first k distinct files of Bitroot's context package (code, then files). 'aspect' is the brief's category.",
+  "polar": [
+    {"aspect": "entry points", "q": "Where is the FastAPI application created and its routers mounted?",
+     "expected": ["server/polar/app.py", "server/polar/api.py"]},
+    {"aspect": "request flow", "q": "What happens when a client creates a checkout session through the API?",
+     "expected": ["server/polar/checkout/endpoints.py", "server/polar/checkout/service.py"]},
+    {"aspect": "auth", "q": "How does a request get authenticated?",
+     "expected": ["server/polar/auth/middlewares.py", "server/polar/auth/dependencies.py"]},
+    {"aspect": "data access", "q": "How do services read and write the database: sessions and repositories?",
+     "expected": ["server/polar/kit/repository/base.py", "server/polar/postgres.py", "server/polar/kit/db/postgres.py"]},
+    {"aspect": "key modules", "q": "How are background jobs enqueued and run by the worker?",
+     "expected": ["server/polar/worker/_enqueue.py", "server/polar/worker/__init__.py", "server/polar/worker/run.py"]},
+    {"aspect": "major decisions", "q": "How are subscriptions renewed and cycled at the end of a billing period?",
+     "expected": ["server/polar/subscription/service.py", "server/polar/subscription/tasks.py"]}
+  ],
+  "excalidraw": [
+    {"aspect": "entry points", "q": "Where does the hosted app mount the React tree?",
+     "expected": ["excalidraw-app/index.tsx", "excalidraw-app/App.tsx"]},
+    {"aspect": "key modules", "q": "How are user actions registered and executed by the action manager?",
+     "expected": ["packages/excalidraw/actions/manager.tsx", "packages/excalidraw/actions/register.ts"]},
+    {"aspect": "request flow", "q": "How is the scene rendered to the static and interactive canvases?",
+     "expected": ["packages/excalidraw/renderer/staticScene.ts", "packages/excalidraw/renderer/interactiveScene.ts", "packages/excalidraw/scene/Renderer.ts"]},
+    {"aspect": "data access", "q": "How is a collaboration room's scene saved to and loaded from Firebase?",
+     "expected": ["excalidraw-app/data/firebase.ts"]},
+    {"aspect": "auth", "q": "How are collaboration payloads encrypted before they are sent?",
+     "expected": ["packages/excalidraw/data/encryption.ts", "excalidraw-app/collab/Portal.tsx"]},
+    {"aspect": "major decisions", "q": "How does undo and redo history record changes?",
+     "expected": ["packages/history/src/history.ts", "packages/history/src/store.ts", "packages/history/src/delta.ts"]}
+  ],
+  "nest": [
+    {"aspect": "entry points", "q": "What does NestFactory.create do to bootstrap an application?",
+     "expected": ["packages/core/nest-factory.ts"]},
+    {"aspect": "key modules", "q": "How does the injector resolve constructor dependencies of a provider?",
+     "expected": ["packages/core/injector/injector.ts"]},
+    {"aspect": "architecture", "q": "How are modules scanned and inserted into the container?",
+     "expected": ["packages/core/scanner.ts", "packages/core/injector/container.ts"]},
+    {"aspect": "request flow", "q": "How are controller routes registered with the HTTP adapter?",
+     "expected": ["packages/core/router/routes-resolver.ts", "packages/core/router/router-explorer.ts"]},
+    {"aspect": "auth", "q": "How are guards evaluated before a route handler runs?",
+     "expected": ["packages/core/guards/guards-consumer.ts", "packages/core/guards/guards-context-creator.ts"]},
+    {"aspect": "data access", "q": "How does the Express adapter listen and reply to requests?",
+     "expected": ["packages/platform-express/adapters/express-adapter.ts"]}
+  ],
+  "halo": [
+    {"aspect": "entry points", "q": "Where is the Spring Boot application started?",
+     "expected": ["application/src/main/java/run/halo/app/Application.java"]},
+    {"aspect": "auth", "q": "How is the web security filter chain configured?",
+     "expected": ["application/src/main/java/run/halo/app/infra/config/WebServerSecurityConfig.java"]},
+    {"aspect": "data access", "q": "How does the reactive extension client store and fetch extensions?",
+     "expected": ["application/src/main/java/run/halo/app/extension/ReactiveExtensionClientImpl.java", "application/src/main/java/run/halo/app/extension/store/ReactiveExtensionStoreClientImpl.java"]},
+    {"aspect": "key modules", "q": "How are plugins loaded and started by the plugin manager?",
+     "expected": ["application/src/main/java/run/halo/app/plugin/HaloPluginManager.java"]},
+    {"aspect": "request flow", "q": "How are custom API endpoints declared?",
+     "expected": ["api/src/main/java/run/halo/app/core/extension/endpoint/CustomEndpoint.java"]},
+    {"aspect": "architecture", "q": "How does the console UI define its routes and route guards?",
+     "expected": ["ui/console-src/router/index.ts", "ui/console-src/router/routes.config.ts"]}
+  ],
+  "ripgrep": [
+    {"aspect": "entry points", "q": "Where does ripgrep start and decide between single-threaded and parallel search?",
+     "expected": ["crates/core/main.rs"]},
+    {"aspect": "key modules", "q": "How are command-line flags parsed into high-level arguments?",
+     "expected": ["crates/core/flags/parse.rs", "crates/core/flags/hiargs.rs"]},
+    {"aspect": "architecture", "q": "How does the parallel directory walker respect gitignore rules?",
+     "expected": ["crates/ignore/src/walk.rs", "crates/ignore/src/dir.rs"]},
+    {"aspect": "request flow", "q": "How does the search worker search one file and print matches?",
+     "expected": ["crates/core/search.rs"]},
+    {"aspect": "data access", "q": "How does the searcher read input with a line buffer or memory map?",
+     "expected": ["crates/searcher/src/line_buffer.rs", "crates/searcher/src/searcher/mod.rs", "crates/searcher/src/searcher/mmap.rs"]},
+    {"aspect": "major decisions", "q": "Why does ripgrep use multiple crates and what does each do?",
+     "expected": ["README.md", "crates/grep/src/lib.rs", "Cargo.toml"]}
+  ]
+}

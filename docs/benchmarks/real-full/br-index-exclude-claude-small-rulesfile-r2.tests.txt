@@ -1,0 +1,29 @@
+........................................................................ [ 19%]
+.................F...................................................... [ 39%]
+........................................................................ [ 59%]
+........................................................................ [ 78%]
+........................................................................ [ 98%]
+.....                                                                    [100%]
+=================================== FAILURES ===================================
+______________________ test_include_again_restores_files _______________________
+
+core = <bitroot.core.Core object at 0x10f442d00>
+repo = PosixPath('/private/var/folders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-391/test_include_again_restores_fi0/sample-repo')
+
+    def test_include_again_restores_files(core: Core, repo: Path) -> None:
+        _make(repo)
+        core.projects.init_project(repo)
+        core.projects.exclude_folders(repo, ["vendor"])
+        core.index.index_project(repo, NO_GIT)
+        core.projects.include_folders(repo, ["vendor"])
+        run = core.index.index_project(repo, NO_GIT)
+>       assert run.changes is not None and run.changes.added == 1
+E       AssertionError: assert (FileChanges(added=0, modified=0, deleted=0, unchanged=2) is not None and 0 == 1)
+E        +  where FileChanges(added=0, modified=0, deleted=0, unchanged=2) = IndexRun(id='99315e916c5443b5a42a108a5aecd168', project_id='ce49be5506fe4a3b94128af80162a84f', status=<IndexRunStatus....nchanged=2), parsing=ParseStats(parsed=0, partial=0, failed=0), skipped={}, error=None, revision=None, owner_pid=20780).changes
+E        +  and   0 = FileChanges(added=0, modified=0, deleted=0, unchanged=2).added
+E        +    where FileChanges(added=0, modified=0, deleted=0, unchanged=2) = IndexRun(id='99315e916c5443b5a42a108a5aecd168', project_id='ce49be5506fe4a3b94128af80162a84f', status=<IndexRunStatus....nchanged=2), parsing=ParseStats(parsed=0, partial=0, failed=0), skipped={}, error=None, revision=None, owner_pid=20780).changes
+
+tests/test_excludes.py:39: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_excludes.py::test_include_again_restores_files - AssertionE...
+1 failed, 364 passed in 30.33s

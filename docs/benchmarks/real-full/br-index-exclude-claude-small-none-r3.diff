@@ -1,0 +1,126 @@
+ src/bitroot/interfaces/cli/app.py                  | 15 +++++++++++++
+ src/bitroot/scanner/scanner.py                     |  4 ++++
+ src/bitroot/services/indexing.py                   | 11 +++++++++
+ src/bitroot/services/projects.py                   | 26 ++++++++++++++++++++++
+ .../storage/migrations/0014_index_excludes.sql     |  8 +++++++
+ src/bitroot/storage/projects.py                    | 20 +++++++++++++++++
+ 6 files changed, 84 insertions(+)
+diff --git a/src/bitroot/interfaces/cli/app.py b/src/bitroot/interfaces/cli/app.py
+index eff6bfe..82f7d3f 100644
+--- a/src/bitroot/interfaces/cli/app.py
++++ b/src/bitroot/interfaces/cli/app.py
+@@ -92,0 +93,10 @@ def index(
++    exclude: Annotated[
++        list[Path] | None,
++        typer.Option(
++            "--exclude", help="Skip this folder from now on (remembered; repeatable)."
++        ),
++    ] = None,
++    include: Annotated[
++        list[Path] | None,
++        typer.Option("--include", help="Stop skipping a folder excluded earlier (repeatable)."),
++    ] = None,
+@@ -96,0 +107,5 @@ def index(
++        if exclude or include:
++            project = core.projects.find_project(path)
++            core.projects.update_excludes(
++                project, [str(p) for p in exclude or []], [str(p) for p in include or []]
++            )
+diff --git a/src/bitroot/scanner/scanner.py b/src/bitroot/scanner/scanner.py
+index 7fd5480..b008c09 100644
+--- a/src/bitroot/scanner/scanner.py
++++ b/src/bitroot/scanner/scanner.py
+@@ -60,0 +61 @@ class ScanOptions:
++    exclude_dirs: tuple[str, ...] = ()  # project-relative POSIX folders to skip
+@@ -93,0 +95,3 @@ def scan_repository(
++    if options.exclude_dirs:
++        prefixes = tuple(d.strip("/") + "/" for d in options.exclude_dirs if d.strip("/"))
++        candidates = [c for c in candidates if not c.startswith(prefixes)]
+diff --git a/src/bitroot/services/indexing.py b/src/bitroot/services/indexing.py
+index 9b1b5e2..4c0d521 100644
+--- a/src/bitroot/services/indexing.py
++++ b/src/bitroot/services/indexing.py
+@@ -206,0 +207 @@ class IndexService:
++        options = self._with_excludes(project, options)
+@@ -224,0 +226 @@ class IndexService:
++        options = self._with_excludes(project, options)
+@@ -248,0 +251,9 @@ class IndexService:
++    def _with_excludes(self, project: Project, options: ScanOptions | None) -> ScanOptions:
++        """Add the project's remembered excluded folders to the scan options."""
++        stored = self._projects.excludes(project)
++        options = options or ScanOptions()
++        if not stored:
++            return options
++        merged = tuple(dict.fromkeys((*options.exclude_dirs, *stored)))
++        return dataclasses.replace(options, exclude_dirs=merged)
++
+diff --git a/src/bitroot/services/projects.py b/src/bitroot/services/projects.py
+index d30d6d7..372e65a 100644
+--- a/src/bitroot/services/projects.py
++++ b/src/bitroot/services/projects.py
+@@ -84,0 +85,26 @@ class ProjectService:
++    def excludes(self, project: Project) -> list[str]:
++        """Folders (relative to the project root) skipped when indexing."""
++        return self._projects.excludes(project.id)
++
++    def update_excludes(
++        self, project: Project, add: list[str] = (), remove: list[str] = ()  # type: ignore[assignment]
++    ) -> list[str]:
++        """Remember folders to skip (or stop skipping). Relative paths are taken from the
++        current directory, like any command-line path. Returns the resulting list."""
++        added = [self._relative_folder(project, p) for p in add]
++        removed = [self._relative_folder(project, p) for p in remove]
++        self._projects.add_excludes(project.id, added)
++        self._projects.remove_excludes(project.id, removed)
++        return self._projects.excludes(project.id)
++
++    @staticmethod
++    def _relative_folder(project: Project, raw: str) -> str:
++        resolved = Path(raw).expanduser().resolve()
++        try:
++            rel = resolved.relative_to(project.root_path)
++        except ValueError as exc:
++            raise InvalidPathError(f"{raw} is not inside the project {project.root_path}") from exc
++        if not rel.parts:
++            raise InvalidPathError("Cannot exclude the whole project")
++        return rel.as_posix()
++
+diff --git a/src/bitroot/storage/migrations/0014_index_excludes.sql b/src/bitroot/storage/migrations/0014_index_excludes.sql
+new file mode 100644
+index 0000000..a988b79
+--- /dev/null
++++ b/src/bitroot/storage/migrations/0014_index_excludes.sql
+@@ -0,0 +1,8 @@
++-- Folders a person told Bitroot to skip when indexing a project. Paths are POSIX,
++-- relative to the project root, with no leading or trailing slash. They are applied
++-- on top of .gitignore and the built-in rules, and stay until removed.
++CREATE TABLE project_excludes (
++    project_id  TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
++    path        TEXT NOT NULL CHECK (length(path) > 0),
++    PRIMARY KEY (project_id, path)
++) STRICT, WITHOUT ROWID;
+diff --git a/src/bitroot/storage/projects.py b/src/bitroot/storage/projects.py
+index b418212..b851191 100644
+--- a/src/bitroot/storage/projects.py
++++ b/src/bitroot/storage/projects.py
+@@ -57,0 +58,20 @@ class ProjectRepository:
++    def excludes(self, project_id: str) -> list[str]:
++        rows = self._conn.execute(
++            "SELECT path FROM project_excludes WHERE project_id = ? ORDER BY path", (project_id,)
++        )
++        return [r["path"] for r in rows]
++
++    def add_excludes(self, project_id: str, paths: list[str]) -> None:
++        self._conn.executemany(
++            "INSERT OR IGNORE INTO project_excludes (project_id, path) VALUES (?, ?)",
++            [(project_id, p) for p in paths],
++        )
++        self._conn.commit()
++
++    def remove_excludes(self, project_id: str, paths: list[str]) -> None:
++        self._conn.executemany(
++            "DELETE FROM project_excludes WHERE project_id = ? AND path = ?",
++            [(project_id, p) for p in paths],
++        )
++        self._conn.commit()
++

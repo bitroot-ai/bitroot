@@ -1,0 +1,38 @@
+ src/bitroot/domain/memory.py                         | 2 ++
+ src/bitroot/services/memory.py                       | 2 ++
+ src/bitroot/services/memory_review.py                | 2 ++
+ src/bitroot/storage/migrations/0014_memory_owner.sql | 3 +++
+ 4 files changed, 9 insertions(+)
+diff --git a/src/bitroot/domain/memory.py b/src/bitroot/domain/memory.py
+index bcb37b3..2874804 100644
+--- a/src/bitroot/domain/memory.py
++++ b/src/bitroot/domain/memory.py
+@@ -135,0 +136 @@ class Memory:
++    owner: str | None = None  # the team that owns this memory; None = unowned
+@@ -204,0 +206 @@ class MemorySuggestion:
++    owner: str | None = None
+diff --git a/src/bitroot/services/memory.py b/src/bitroot/services/memory.py
+index 9a9464f..bf52044 100644
+--- a/src/bitroot/services/memory.py
++++ b/src/bitroot/services/memory.py
+@@ -74,0 +75 @@ class NewMemory:
++    owner: str | None = None  # owning team
+@@ -132,0 +134 @@ class MemoryService:
++            owner=" ".join((new.owner or "").split()) or None,
+diff --git a/src/bitroot/services/memory_review.py b/src/bitroot/services/memory_review.py
+index a8c0dce..67c9a99 100644
+--- a/src/bitroot/services/memory_review.py
++++ b/src/bitroot/services/memory_review.py
+@@ -150,0 +151 @@ class MemoryReviewService:
++            owner=" ".join((new.owner or "").split()) or None,
+@@ -190,0 +192 @@ class MemoryReviewService:
++            owner=suggestion.owner,
+diff --git a/src/bitroot/storage/migrations/0014_memory_owner.sql b/src/bitroot/storage/migrations/0014_memory_owner.sql
+new file mode 100644
+index 0000000..691a200
+--- /dev/null
++++ b/src/bitroot/storage/migrations/0014_memory_owner.sql
+@@ -0,0 +1,3 @@
++-- The team that owns a memory (free text, e.g. "payments"). Optional: NULL means unowned.
++ALTER TABLE memories ADD COLUMN owner TEXT;
++ALTER TABLE memory_suggestions ADD COLUMN owner TEXT;

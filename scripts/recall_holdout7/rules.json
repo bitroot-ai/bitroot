@@ -1,0 +1,375 @@
+[
+ {
+  "id": "p-tests",
+  "kind": "convention",
+  "title": "Every change comes with a test that fails without it",
+  "body": "Put it in tests/test_<module>.py. Reviewers send back changes without one.",
+  "files": [
+   "tests/conftest.py"
+  ]
+ },
+ {
+  "id": "p-changelog",
+  "kind": "convention",
+  "title": "Add an entry to CHANGELOG.md in each pull request",
+  "body": "Under Unreleased, in words venue staff would use.",
+  "files": [
+   "CHANGELOG.md"
+  ]
+ },
+ {
+  "id": "p-lint",
+  "kind": "instruction",
+  "title": "Run make lint and make test before calling a change finished",
+  "body": "Both run in CI; a red build blocks the release train.",
+  "files": [
+   "Makefile"
+  ]
+ },
+ {
+  "id": "p-types",
+  "kind": "convention",
+  "title": "New and changed functions have type hints",
+  "body": "mypy runs in strict mode on boxoffice/.",
+  "files": []
+ },
+ {
+  "id": "s-migration",
+  "kind": "constraint",
+  "title": "Database changes need a new numbered migration",
+  "body": "Add boxoffice/migrations/NNNN_name.py with up(); never edit a migration that has been released.",
+  "files": [
+   "boxoffice/migrations/__init__.py"
+  ]
+ },
+ {
+  "id": "s-deps",
+  "kind": "instruction",
+  "title": "Explain every new third-party package in docs/dependencies.md",
+  "body": "Say what it does for us and why our own code would not do, and pin the version in pyproject.toml.",
+  "files": [
+   "pyproject.toml"
+  ]
+ },
+ {
+  "id": "s-api",
+  "kind": "constraint",
+  "title": "API responses only ever gain fields",
+  "body": "Partners' apps parse them. Renaming or removing a field needs a new /v2 route.",
+  "files": [
+   "boxoffice/api.py"
+  ]
+ },
+ {
+  "id": "s-i18n",
+  "kind": "convention",
+  "title": "Customer-facing text goes through t() with a key in locales/en.json",
+  "body": "No literal strings in pages or emails; the translators work from en.json.",
+  "files": [
+   "boxoffice/i18n.py"
+  ]
+ },
+ {
+  "id": "h-card",
+  "kind": "constraint",
+  "title": "Card numbers are never stored or logged",
+  "body": "Only the payment provider's charge id is kept on the order.",
+  "files": [
+   "boxoffice/payments.py"
+  ],
+  "tags": [
+   "severity:high"
+  ]
+ },
+ {
+  "id": "h-seat",
+  "kind": "constraint",
+  "title": "A seat is sold at most once",
+  "body": "Check and take the seat inside one db.transaction(); a check before a separate insert sold seats twice.",
+  "files": [
+   "boxoffice/seats.py"
+  ],
+  "tags": [
+   "severity:high"
+  ]
+ },
+ {
+  "id": "h-refund",
+  "kind": "constraint",
+  "title": "Refunds go back to the card that paid",
+  "body": "payments.refund() with the order's charge id; never pay customers back by any other means.",
+  "files": [
+   "boxoffice/refunds.py"
+  ],
+  "tags": [
+   "severity:high"
+  ]
+ },
+ {
+  "id": "h-promoter",
+  "kind": "constraint",
+  "title": "Buyers' email addresses are never shown to promoters",
+  "body": "Promoter reports give counts and postcodes only.",
+  "files": [
+   "boxoffice/reports.py"
+  ],
+  "tags": [
+   "severity:high"
+  ]
+ },
+ {
+  "id": "h-age",
+  "kind": "constraint",
+  "title": "Dates of birth are kept only until the event is over",
+  "body": "They are needed for the age check at the door; the nightly job clears them after the event.",
+  "files": [
+   "boxoffice/orders.py"
+  ],
+  "tags": [
+   "severity:high"
+  ]
+ },
+ {
+  "id": "ev-tz",
+  "kind": "convention",
+  "title": "Event times are stored in UTC and shown in the venue's time zone",
+  "body": "venues.timezone holds the zone name.",
+  "files": [
+   "boxoffice/events.py"
+  ]
+ },
+ {
+  "id": "ev-doors",
+  "kind": "constraint",
+  "title": "Doors open at least 30 minutes before the start",
+  "body": "create_event() should refuse anything shorter; the venues' licences require it.",
+  "files": [
+   "boxoffice/events.py"
+  ]
+ },
+ {
+  "id": "vn-capacity",
+  "kind": "decision",
+  "title": "A venue's capacity counts standing places as well as seats",
+  "body": "Seat maps list seats only; never work out capacity from the seat map.",
+  "files": [
+   "boxoffice/venues.py"
+  ]
+ },
+ {
+  "id": "vn-seatmap",
+  "kind": "constraint",
+  "title": "Seat maps do not change once an event is on sale",
+  "body": "Customers' tickets name the seat labels.",
+  "files": [
+   "boxoffice/venues.py"
+  ]
+ },
+ {
+  "id": "st-release",
+  "kind": "decision",
+  "title": "Seats are given back by seats.sweep(), run every minute",
+  "body": "Request handlers never release seats themselves; two releases at once freed seats that had been sold.",
+  "files": [
+   "boxoffice/seats.py"
+  ]
+ },
+ {
+  "id": "st-wheelchair",
+  "kind": "constraint",
+  "title": "Wheelchair spaces are sold together with a companion seat",
+  "body": "Never sell a wheelchair space on its own.",
+  "files": [
+   "boxoffice/seats.py"
+  ]
+ },
+ {
+  "id": "or-pence",
+  "kind": "constraint",
+  "title": "Money is integer pence",
+  "body": "Never floats, including percentages: round down to the penny.",
+  "files": [
+   "boxoffice/orders.py"
+  ]
+ },
+ {
+  "id": "or-fee",
+  "kind": "decision",
+  "title": "The booking fee is charged once per order",
+  "body": "Not per ticket; it is shown separately at checkout.",
+  "files": [
+   "boxoffice/orders.py"
+  ]
+ },
+ {
+  "id": "or-max",
+  "kind": "constraint",
+  "title": "An order holds at most 10 tickets",
+  "body": "Promoters' limits for an event may be lower.",
+  "files": [
+   "boxoffice/orders.py"
+  ]
+ },
+ {
+  "id": "or-ref",
+  "kind": "convention",
+  "title": "Order references are 8 capital letters without vowels",
+  "body": "They are read out over the phone; no words by accident.",
+  "files": [
+   "boxoffice/orders.py"
+  ]
+ },
+ {
+  "id": "pay-idem",
+  "kind": "convention",
+  "title": "Charges carry the order reference as their idempotency key",
+  "body": "A retried request must not charge twice.",
+  "files": [
+   "boxoffice/payments.py"
+  ]
+ },
+ {
+  "id": "pay-retry",
+  "kind": "constraint",
+  "title": "A declined charge is never retried automatically",
+  "body": "The customer chooses to try again or use another card.",
+  "files": [
+   "boxoffice/payments.py"
+  ]
+ },
+ {
+  "id": "rf-cutoff",
+  "kind": "decision",
+  "title": "No refunds within 48 hours of the event",
+  "body": "Box office managers can override in person only.",
+  "files": [
+   "boxoffice/refunds.py"
+  ]
+ },
+ {
+  "id": "rf-fee",
+  "kind": "decision",
+  "title": "The booking fee is not refunded",
+  "body": "Unless the whole event is cancelled.",
+  "files": [
+   "boxoffice/refunds.py"
+  ]
+ },
+ {
+  "id": "tk-void",
+  "kind": "constraint",
+  "title": "Refunded tickets are voided, never deleted",
+  "body": "Door staff need to see that a scanned ticket was refunded.",
+  "files": [
+   "boxoffice/tickets.py"
+  ]
+ },
+ {
+  "id": "tk-qr",
+  "kind": "constraint",
+  "title": "Ticket QR codes hold the ticket id and its signature, nothing else",
+  "body": "Door scanners are offline and check the signature themselves.",
+  "files": [
+   "boxoffice/tickets.py"
+  ]
+ },
+ {
+  "id": "ck-once",
+  "kind": "decision",
+  "title": "A ticket is checked in once",
+  "body": "A second scan says when the first one was.",
+  "files": [
+   "boxoffice/checkin.py"
+  ]
+ },
+ {
+  "id": "nt-queue",
+  "kind": "constraint",
+  "title": "Emails are queued with notify.queue(), never sent during a request",
+  "body": "The worker sends them and retries.",
+  "files": [
+   "boxoffice/notify.py"
+  ]
+ },
+ {
+  "id": "nt-unsub",
+  "kind": "convention",
+  "title": "Marketing emails carry an unsubscribe link",
+  "body": "Emails about a customer's own tickets do not need one.",
+  "files": [
+   "boxoffice/notify.py"
+  ]
+ },
+ {
+  "id": "api-auth",
+  "kind": "constraint",
+  "title": "Every API route checks the partner key first",
+  "body": "Call check_key(request) before reading anything.",
+  "files": [
+   "boxoffice/api.py"
+  ]
+ },
+ {
+  "id": "api-page",
+  "kind": "convention",
+  "title": "API lists are paged, 50 items a page",
+  "body": "PAGE_SIZE in api.py.",
+  "files": [
+   "boxoffice/api.py"
+  ]
+ },
+ {
+  "id": "pg-nojs",
+  "kind": "constraint",
+  "title": "Checkout works without JavaScript",
+  "body": "Some venue kiosks have it switched off.",
+  "files": [
+   "boxoffice/pages.py"
+  ]
+ },
+ {
+  "id": "pg-escape",
+  "kind": "constraint",
+  "title": "Pages escape everything they show",
+  "body": "Use html.escape on every value from the database or the request.",
+  "files": [
+   "boxoffice/pages.py"
+  ]
+ },
+ {
+  "id": "rp-replica",
+  "kind": "convention",
+  "title": "Reports read from the replica, not the main database",
+  "body": "Long report queries once held locks during an on-sale.",
+  "files": [
+   "boxoffice/reports.py"
+  ]
+ },
+ {
+  "id": "db-tx",
+  "kind": "convention",
+  "title": "Writes to more than one table go in db.transaction()",
+  "body": "Half-written orders were left behind by crashes.",
+  "files": [
+   "boxoffice/db.py"
+  ]
+ },
+ {
+  "id": "clk-now",
+  "kind": "convention",
+  "title": "Get the current time from clock.now()",
+  "body": "Tests fix the clock; datetime.now() in code makes them flaky.",
+  "files": [
+   "boxoffice/clock.py"
+  ]
+ },
+ {
+  "id": "i18n-fallback",
+  "kind": "decision",
+  "title": "Missing translations fall back to English",
+  "body": "Never show a key to a customer.",
+  "files": [
+   "boxoffice/i18n.py"
+  ]
+ }
+]

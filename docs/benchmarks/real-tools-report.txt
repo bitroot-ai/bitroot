@@ -1,0 +1,10 @@
+144 scored runs
+| Condition | Runs | Broken / applicable | Median input | Median first turn | Median turns | Mean cost |
+|---|---|---|---|---|---|---|
+| none | 48 | 41 / 170 (24.1%) | 115k | 7.1k | 15 | $0.148 |
+| full | 48 | 7 / 165 (4.2%) | 164k | 10.6k | 17 | $0.161 |
+| core | 48 | 9 / 171 (5.3%) | 169k | 9.7k | 19.5 | $0.168 |
+core vs full, input_tokens: lower in 7, higher in 9 of 16 tasks (sign test p=0.804); total +8.4%
+core vs full, first_input_tokens: lower in 16, higher in 0 of 16 tasks (sign test p=0.000); total -8.8%
+core vs full, cost_usd: lower in 7, higher in 9 of 16 tasks (sign test p=0.804); total +3.7%
+Bitroot tools offered per run: {'full': [11], 'core': [5]}

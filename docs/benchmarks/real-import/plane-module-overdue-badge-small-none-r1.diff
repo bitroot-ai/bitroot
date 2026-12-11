@@ -1,0 +1,38 @@
+ apps/web/components/modules/module-list-item.tsx | 29 ++++++++++++++++++------
+ 1 file changed, 22 insertions(+), 7 deletions(-)
+diff --git a/apps/web/components/modules/module-list-item.tsx b/apps/web/components/modules/module-list-item.tsx
+index cf0e0c868b..b95be994ee 100644
+--- a/apps/web/components/modules/module-list-item.tsx
++++ b/apps/web/components/modules/module-list-item.tsx
+@@ -15 +15 @@ import { CircularProgress } from "@makeplane/propel/components/circular-progress
+-import { generateQueryParams } from "@plane/utils";
++import { generateQueryParams, getDate } from "@plane/utils";
+@@ -52,0 +53,8 @@ export const ModuleListItem = observer(function ModuleListItem(props: Props) {
++  const targetDate = getDate(moduleDetails.target_date);
++  const endOfTargetDay = targetDate ? new Date(targetDate).setHours(23, 59, 59, 999) : undefined;
++  const isOverdue =
++    endOfTargetDay !== undefined &&
++    endOfTargetDay < Date.now() &&
++    moduleDetails.status !== "completed" &&
++    moduleDetails.status !== "cancelled";
++
+@@ -103,6 +111,13 @@ export const ModuleListItem = observer(function ModuleListItem(props: Props) {
+-        <button
+-          onClick={openModuleOverview}
+-          className={`z-[5] flex-shrink-0 ${isMobile ? "flex" : "hidden group-hover:flex"}`}
+-        >
+-          <InfoOutline className="h-4 w-4 text-placeholder" />
+-        </button>
++        <div className="flex items-center gap-2">
++          {isOverdue && (
++            <span className="flex-shrink-0 rounded-sm bg-danger-subtle px-2 py-0.5 text-11 font-medium text-danger-primary">
++              Overdue
++            </span>
++          )}
++          <button
++            onClick={openModuleOverview}
++            className={`z-[5] flex-shrink-0 ${isMobile ? "flex" : "hidden group-hover:flex"}`}
++          >
++            <InfoOutline className="h-4 w-4 text-placeholder" />
++          </button>
++        </div>

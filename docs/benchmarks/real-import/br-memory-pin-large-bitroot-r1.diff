@@ -1,0 +1,143 @@
+ src/bitroot/domain/memory.py         |  3 +++
+ src/bitroot/interfaces/cli/memory.py | 24 ++++++++++++++++++++++++
+ src/bitroot/services/memory.py       | 23 ++++++++++++++++++++++-
+ src/bitroot/services/search.py       | 17 +++++++++++++++--
+ src/bitroot/storage/memory.py        | 16 ++++++++++++++++
+ tests/test_search.py                 | 19 +++++++++++++++++++
+ 6 files changed, 99 insertions(+), 3 deletions(-)
+diff --git a/src/bitroot/domain/memory.py b/src/bitroot/domain/memory.py
+index bcb37b3..8155c7b 100644
+--- a/src/bitroot/domain/memory.py
++++ b/src/bitroot/domain/memory.py
+@@ -137,0 +138,3 @@ class Memory:
++PINNED_TAG = "pinned"  # a memory carrying this tag leads every briefing
++
++
+diff --git a/src/bitroot/interfaces/cli/memory.py b/src/bitroot/interfaces/cli/memory.py
+index b2a9be5..30bda9a 100644
+--- a/src/bitroot/interfaces/cli/memory.py
++++ b/src/bitroot/interfaces/cli/memory.py
+@@ -278,0 +279,24 @@ def retract(
++@memory_app.command("pin")
++def pin(
++    memory_id: IdArgument,
++    project: ProjectOption = Path("."),
++    as_json: JsonOption = False,
++) -> None:
++    """Pin a memory so it always comes first in briefings."""
++    with open_core(as_json) as core:
++        memory = core.memory.pin(project, memory_id)
++        emit(as_json, memory, lambda: typer.echo(f"Pinned {memory.id[:8]}: {memory.title}"))
++
++
++@memory_app.command("unpin")
++def unpin(
++    memory_id: IdArgument,
++    project: ProjectOption = Path("."),
++    as_json: JsonOption = False,
++) -> None:
++    """Remove a pin; the memory is ranked like any other again."""
++    with open_core(as_json) as core:
++        memory = core.memory.unpin(project, memory_id)
++        emit(as_json, memory, lambda: typer.echo(f"Unpinned {memory.id[:8]}: {memory.title}"))
++
++
+diff --git a/src/bitroot/services/memory.py b/src/bitroot/services/memory.py
+index 9a9464f..ee47183 100644
+--- a/src/bitroot/services/memory.py
++++ b/src/bitroot/services/memory.py
+@@ -17,0 +18 @@ from bitroot.domain.memory import (
++    PINNED_TAG,
+@@ -53 +54 @@ _RULE_ORDER = (
+-DEFAULT_REVIEW_AFTER = timedelta(days=180)
++DEFAULT_REVIEW_AFTER =timedelta(days=180)
+@@ -201,0 +203,20 @@ class MemoryService:
++    def pin(self, project_path: Path, memory_id: str) -> Memory:
++        """Pin an active memory so briefings always list it first."""
++        return self._set_pinned(project_path, memory_id, True)
++
++    def unpin(self, project_path: Path, memory_id: str) -> Memory:
++        """Remove a pin; the memory is ranked like any other again."""
++        return self._set_pinned(project_path, memory_id, False)
++
++    def _set_pinned(self, project_path: Path, memory_id: str, pinned: bool) -> Memory:
++        project = self._projects.find_project(project_path)
++        now = self._clock()
++        with transaction(self._conn):
++            memory = self._active(project, memory_id)
++            if pinned:
++                self._memories.add_tag(memory.id, PINNED_TAG, now)
++            else:
++                self._memories.remove_tag(memory.id, PINNED_TAG, now)
++            self._reindex(project, memory.id)
++        return self.get(project_path, memory.id).memory
++
+diff --git a/src/bitroot/services/search.py b/src/bitroot/services/search.py
+index 9d6d91e..b6ca561 100644
+--- a/src/bitroot/services/search.py
++++ b/src/bitroot/services/search.py
+@@ -35 +35 @@ from bitroot.domain.errors import InvalidInputError
+-from bitroot.domain.memory import Confidence, Memory, MemoryStatus, find_overlaps
++from bitroot.domain.memory import PINNED_TAG, Confidence, Memory, MemoryStatus, find_overlaps
+@@ -340 +340,10 @@ class SearchService:
+-        chosen: list[ContextMemory] = []
++        # Pinned memories always come first, whatever their score, and are never
++        # dropped by the per-file cap.
++        pinned = sorted(
++            self._memories.query(project.id, MemoryFilter(tags=[PINNED_TAG])),
++            key=lambda m: m.title,
++        )[:limit]
++        chosen: list[ContextMemory] = [
++            ContextMemory(self._with_freshness(project, m), "pinned") for m in pinned
++        ]
++        pinned_ids = {m.id for m in pinned}
+@@ -342,0 +352,4 @@ class SearchService:
++            if item.memory.id in pinned_ids:
++                continue
++            if len(chosen) >= limit:
++                break
+diff --git a/src/bitroot/storage/memory.py b/src/bitroot/storage/memory.py
+index c3d081a..d0013be 100644
+--- a/src/bitroot/storage/memory.py
++++ b/src/bitroot/storage/memory.py
+@@ -83,0 +84,16 @@ class MemoryRepository:
++    def add_tag(self, memory_id: str, tag: str, updated_at: datetime) -> None:
++        self._conn.execute(
++            "INSERT OR IGNORE INTO memory_tags (memory_id, tag) VALUES (?, ?)", (memory_id, tag)
++        )
++        self._conn.execute(
++            "UPDATE memories SET updated_at = ? WHERE id = ?", (updated_at.isoformat(), memory_id)
++        )
++
++    def remove_tag(self, memory_id: str, tag: str, updated_at: datetime) -> None:
++        self._conn.execute(
++            "DELETE FROM memory_tags WHERE memory_id = ? AND tag = ?", (memory_id, tag)
++        )
++        self._conn.execute(
++            "UPDATE memories SET updated_at = ? WHERE id = ?", (updated_at.isoformat(), memory_id)
++        )
++
+diff --git a/tests/test_search.py b/tests/test_search.py
+index 6e63035..c7e43b2 100644
+--- a/tests/test_search.py
++++ b/tests/test_search.py
+@@ -332,0 +333,19 @@ def test_briefing_memories_ignore_generic_working_words(core: Core, shop: Path)
++def test_pinned_memory_comes_first_in_briefings_until_unpinned(core: Core, shop: Path) -> None:
++    add_memory(core, shop, "Refunds are asynchronous")
++    pinned = add_memory(core, shop, "Unrelated release checklist")
++    task = "Make refunds asynchronous"
++    assert memory_titles(core, shop, task) == ["Refunds are asynchronous"]
++
++    core.memory.pin(shop, pinned)
++    assert memory_titles(core, shop, task) == [
++        "Unrelated release checklist",
++        "Refunds are asynchronous",
++    ]
++    core.memory.pin(shop, pinned)  # pinning twice changes nothing
++    assert "pinned" in core.memory.get(shop, pinned).memory.tags
++
++    core.memory.unpin(shop, pinned)
++    assert memory_titles(core, shop, task) == ["Refunds are asynchronous"]
++    assert "pinned" not in core.memory.get(shop, pinned).memory.tags
++
++

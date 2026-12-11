@@ -1,0 +1,54 @@
+ apps/api/plane/app/urls/issue.py          |  6 ++++++
+ apps/api/plane/app/views/__init__.py      |  2 +-
+ apps/api/plane/app/views/issue/archive.py | 25 +++++++++++++++++++++++++
+ 3 files changed, 32 insertions(+), 1 deletion(-)
+diff --git a/apps/api/plane/app/urls/issue.py b/apps/api/plane/app/urls/issue.py
+index 436d227705..1135ec06a9 100644
+--- a/apps/api/plane/app/urls/issue.py
++++ b/apps/api/plane/app/urls/issue.py
+@@ -24,0 +25 @@ from plane.app.views import (
++    StaleIssuesEndpoint,
+@@ -101,0 +103,5 @@ urlpatterns = [
++    ),
++    path(
++        "workspaces/<str:slug>/projects/<uuid:project_id>/stale-issues/",
++        StaleIssuesEndpoint.as_view(),
++        name="project-stale-issues",
+diff --git a/apps/api/plane/app/views/__init__.py b/apps/api/plane/app/views/__init__.py
+index 84f7872ec8..b35a0fdd59 100644
+--- a/apps/api/plane/app/views/__init__.py
++++ b/apps/api/plane/app/views/__init__.py
+@@ -133 +133 @@ from .issue.activity import IssueActivityEndpoint
+-from .issue.archive import IssueArchiveViewSet, BulkArchiveIssuesEndpoint
++from .issue.archive import IssueArchiveViewSet, BulkArchiveIssuesEndpoint, StaleIssuesEndpoint
+diff --git a/apps/api/plane/app/views/issue/archive.py b/apps/api/plane/app/views/issue/archive.py
+index 1ac808cf92..a39502fac3 100644
+--- a/apps/api/plane/app/views/issue/archive.py
++++ b/apps/api/plane/app/views/issue/archive.py
+@@ -7,0 +8 @@ import json
++from datetime import timedelta
+@@ -304,0 +306,24 @@ class IssueArchiveViewSet(BaseViewSet):
++class StaleIssuesEndpoint(BaseAPIView):
++    """Lists open issues in a project not updated in the last 30 days."""
++
++    permission_classes = [ProjectEntityPermission]
++    STALE_DAYS = 30
++
++    @allow_permission([ROLE.ADMIN, ROLE.MEMBER])
++    def get(self, request, slug, project_id):
++        cutoff = timezone.now() - timedelta(days=self.STALE_DAYS)
++        issues = (
++            Issue.issue_objects.filter(
++                workspace__slug=slug,
++                project_id=project_id,
++                updated_at__lt=cutoff,
++                archived_at__isnull=True,
++                is_draft=False,
++            )
++            .exclude(state__group__in=["completed", "cancelled"])
++            .order_by("updated_at")
++            .values("id", "name", "sequence_id", "priority", "state_id", "project_id", "updated_at")
++        )
++        return Response(list(issues), status=status.HTTP_200_OK)
++
++

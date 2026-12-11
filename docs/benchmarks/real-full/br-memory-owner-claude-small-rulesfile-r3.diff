@@ -1,0 +1,207 @@
+ docs/adr/0037-memory-owner.md                      | 28 ++++++++
+ src/bitroot/domain/memory.py                       |  1 +
+ src/bitroot/interfaces/briefing.py                 |  5 +-
+ src/bitroot/interfaces/cli/memory.py               |  4 ++
+ src/bitroot/services/memory.py                     |  2 +
+ src/bitroot/services/memory_transfer.py            | 11 ++-
+ src/bitroot/storage/memory.py                      |  7 +-
+ .../storage/migrations/0014_memory_owner.sql       |  3 +
+ tests/test_memory_owner.py                         | 80 ++++++++++++++++++++++
+ 9 files changed, 136 insertions(+), 5 deletions(-)
+diff --git a/docs/adr/0037-memory-owner.md b/docs/adr/0037-memory-owner.md
+new file mode 100644
+index 0000000..643b71a
+--- /dev/null
++++ b/docs/adr/0037-memory-owner.md
+@@ -0,0 +1,28 @@
++# ADR 0037: A memory can name the team that owns it
++
++- **Status:** Accepted
++- **Date:** 2026-12-07
++
++## Context
++
++A briefing gives an agent rules, but not whom they belong to. When a rule blocks a
++change, the agent (or reader) cannot tell which team to ask.
++
++## Decision
++
++- `memories.owner` (migration `0014_memory_owner.sql`) holds a free-text team name,
++  `NULL` when none is recorded. Existing memories keep `NULL`.
++- `Memory.owner` and `NewMemory.owner`; whitespace is normalised and a blank owner is
++  stored as none. Bitroot does not validate names against any team directory.
++- `bitroot memory add --owner TEAM`; `memory show` prints it; `--json` output includes it.
++- Briefing rule lines read `- constraint: Title (owner: payments) [needs review] — body`.
++  The owner is also kept in the title-only form used when space is short.
++- Memory exports carry `owner`, and loading an export restores it (export version is
++  unchanged: the field is optional, and older exports load with no owner).
++
++## Consequences
++
++- Owner cannot yet be changed after recording; supersede the memory with a corrected one.
++- The HTTP API, MCP tools and agent suggestions do not accept an owner yet; memories
++  created there have none.
++- Owner text is not part of search.
+diff --git a/src/bitroot/domain/memory.py b/src/bitroot/domain/memory.py
+index bcb37b3..9345e0d 100644
+--- a/src/bitroot/domain/memory.py
++++ b/src/bitroot/domain/memory.py
+@@ -134,0 +135 @@ class Memory:
++    owner: str | None = None  # the team that owns this memory, if recorded
+diff --git a/src/bitroot/interfaces/briefing.py b/src/bitroot/interfaces/briefing.py
+index 2086e7e..c73ac73 100644
+--- a/src/bitroot/interfaces/briefing.py
++++ b/src/bitroot/interfaces/briefing.py
+@@ -116 +116,4 @@ def _rule_line(memory: Memory, with_body: bool = True) -> str:
+-    return f"- {memory.kind.value}: {memory.title}{review}" + (f" — {body}" if body else "")
++    owner = f" (owner: {memory.owner})" if memory.owner else ""
++    return f"- {memory.kind.value}: {memory.title}{owner}{review}" + (
++        f" — {body}" if body else ""
++    )
+diff --git a/src/bitroot/interfaces/cli/memory.py b/src/bitroot/interfaces/cli/memory.py
+index b2a9be5..c818185 100644
+--- a/src/bitroot/interfaces/cli/memory.py
++++ b/src/bitroot/interfaces/cli/memory.py
+@@ -87,0 +88,2 @@ def _print_full(memory: Memory) -> None:
++    if memory.owner:
++        typer.echo(f"  owner:       {memory.owner}")
+@@ -133,0 +136 @@ def add(
++    owner: Annotated[str | None, typer.Option(help="Team that owns this memory.")] = None,
+@@ -149,0 +153 @@ def add(
++                owner=owner,
+diff --git a/src/bitroot/services/memory.py b/src/bitroot/services/memory.py
+index 9a9464f..9030084 100644
+--- a/src/bitroot/services/memory.py
++++ b/src/bitroot/services/memory.py
+@@ -74,0 +75 @@ class NewMemory:
++    owner: str | None = None  # owning team; blank counts as none
+@@ -132,0 +134 @@ class MemoryService:
++            owner=(" ".join(new.owner.split()) or None) if new.owner else None,
+diff --git a/src/bitroot/services/memory_transfer.py b/src/bitroot/services/memory_transfer.py
+index 6bb9e54..c0dbf20 100644
+--- a/src/bitroot/services/memory_transfer.py
++++ b/src/bitroot/services/memory_transfer.py
+@@ -70,0 +71 @@ def _memory_json(memory: Memory) -> dict[str, Any]:
++        "owner": memory.owner,
+@@ -135 +136,8 @@ class MemoryTransferService:
+-                new.kind, new.title, new.body, new.provenance, new.confidence, new.tags, kept
++                new.kind,
++                new.title,
++                new.body,
++                new.provenance,
++                new.confidence,
++                new.tags,
++                kept,
++                new.owner,
+@@ -174,0 +183 @@ class MemoryTransferService:
++            owner=str(entry["owner"]) if entry.get("owner") else None,
+diff --git a/src/bitroot/storage/memory.py b/src/bitroot/storage/memory.py
+index c3d081a..fa1bc13 100644
+--- a/src/bitroot/storage/memory.py
++++ b/src/bitroot/storage/memory.py
+@@ -24 +24 @@ _COLUMNS = (
+-    "source_ref, created_at, updated_at, last_verified_at, superseded_by"
++    "source_ref, created_at, updated_at, last_verified_at, superseded_by, owner"
+@@ -49 +49 @@ class MemoryRepository:
+-            f"INSERT INTO memories ({_COLUMNS}) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
++            f"INSERT INTO memories ({_COLUMNS}) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+@@ -55 +55 @@ class MemoryRepository:
+-                memory.superseded_by,
++                memory.superseded_by, memory.owner,
+@@ -210,0 +211 @@ class MemoryRepository:
++                owner=r["owner"],
+diff --git a/src/bitroot/storage/migrations/0014_memory_owner.sql b/src/bitroot/storage/migrations/0014_memory_owner.sql
+new file mode 100644
+index 0000000..849fef4
+--- /dev/null
++++ b/src/bitroot/storage/migrations/0014_memory_owner.sql
+@@ -0,0 +1,3 @@
++-- The team that owns a memory (free text, e.g. "payments"). NULL = no owner recorded.
++-- Shown in briefings so an agent knows whom a rule belongs to (ADR 0037).
++ALTER TABLE memories ADD COLUMN owner TEXT;
+diff --git a/tests/test_memory_owner.py b/tests/test_memory_owner.py
+new file mode 100644
+index 0000000..21f6de2
+--- /dev/null
++++ b/tests/test_memory_owner.py
+@@ -0,0 +1,80 @@
++from __future__ import annotations
++
++import json
++from pathlib import Path
++
++from typer.testing import CliRunner
++
++from bitroot.core import Core
++from bitroot.domain.memory import MemoryKind, Provenance, SourceType
++from bitroot.interfaces.briefing import _rule_line
++from bitroot.interfaces.cli.app import app
++from bitroot.scanner import ScanOptions
++from bitroot.services.memory import NewMemory
++from bitroot.services.memory_transfer import MemoryTransferService
++
++HUMAN = Provenance(SourceType.HUMAN, "ada")
++
++
++def _new(owner: str | None) -> NewMemory:
++    return NewMemory(MemoryKind.CONSTRAINT, "Charge in cents", "Because.", HUMAN, owner=owner)
++
++
++def _project(core: Core, tmp_path: Path) -> Path:
++    root = tmp_path / "shop"
++    root.mkdir()
++    (root / "README.md").write_text("# shop\n")
++    core.projects.init_project(root)
++    core.index.index_project(root, ScanOptions(use_git=False))
++    return root
++
++
++def test_owner_is_stored_normalised_and_optional(core: Core, tmp_path: Path) -> None:
++    root = _project(core, tmp_path)
++    owned = core.memory.add(root, _new("  payments   team "))
++    assert owned.owner == "payments team"
++    assert core.memory.get(root, owned.id).memory.owner == "payments team"
++    assert core.memory.add(root, _new("   ")).owner is None
++    assert core.memory.add(root, _new(None)).owner is None
++
++
++def test_briefing_line_shows_owner(core: Core, tmp_path: Path) -> None:
++    root = _project(core, tmp_path)
++    owned = core.memory.add(root, _new("payments"))
++    unowned = core.memory.add(root, _new(None))
++    assert "(owner: payments)" in _rule_line(owned)
++    assert "(owner: payments)" in _rule_line(owned, with_body=False)
++    assert "owner" not in _rule_line(unowned)
++
++
++def test_owner_survives_export_and_load(core: Core, tmp_path: Path) -> None:
++    root = _project(core, tmp_path)
++    core.memory.add(root, _new("payments"))
++    document = MemoryTransferService(core.projects, core.memory).export(root)
++    assert document["memories"][0]["owner"] == "payments"
++
++    other = tmp_path / "other"
++    other.mkdir()
++    (other / "README.md").write_text("# other\n")
++    core.projects.init_project(other)
++    core.index.index_project(other, ScanOptions(use_git=False))
++    MemoryTransferService(core.projects, core.memory).load(other, document)
++    assert [m.owner for m in core.memory.list_memories(other)] == ["payments"]
++
++
++def test_owner_option_on_cli(bitroot_home: Path, tmp_path: Path) -> None:
++    repo = tmp_path / "repo"
++    repo.mkdir()
++    (repo / "a.py").write_text("x = 1\n")
++    runner = CliRunner()
++    runner.invoke(app, ["init", str(repo)])
++    runner.invoke(app, ["index", str(repo)])
++    added = runner.invoke(
++        app,
++        ["memory", "add", "note", "Ship small", "--owner", "platform", "-p", str(repo), "--json"],
++    )
++    assert added.exit_code == 0, added.output
++    assert json.loads(added.output)["owner"] == "platform"
++    memory_id = json.loads(added.output)["id"]
++    shown = runner.invoke(app, ["memory", "show", memory_id[:8], "-p", str(repo)])
++    assert "owner:       platform" in shown.output

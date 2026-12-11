@@ -1,0 +1,31 @@
+........................................................................ [ 19%]
+........................................................................ [ 39%]
+...................................F.................................... [ 59%]
+........................................................................ [ 79%]
+........................................................................ [ 98%]
+....                                                                     [100%]
+=================================== FAILURES ===================================
+_______________ test_import_external_text_is_scoped_to_its_label _______________
+
+core = <bitroot.core.Core object at 0x10d641230>
+repo = PosixPath('/private/var/folders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-643/test_import_external_text_is_s0/shop')
+
+    def test_import_external_text_is_scoped_to_its_label(core: Core, repo: Path) -> None:
+        core.memory_import.run(repo)
+        text = "## Style\n\nUse tabs.\n\n## Tests\n\nRun pytest.\n"
+        first = core.memory_import.run(repo, text=text, label="rules.md")
+        assert len(first.added) == 2 and not first.retracted
+        again = core.memory_import.run(repo, text=text, label="rules.md")
+        assert again.unchanged == 2 and not again.added
+        # A repository import neither retracts nor touches the external rules.
+>       assert not core.memory_import.run(repo).retracted
+E       AssertionError: assert not ['external/rules.md: Tests', 'external/rules.md: Style']
+E        +  where ['external/rules.md: Tests', 'external/rules.md: Style'] = ImportReport(dry_run=False, files=['AGENTS.md', 'docs/adr/0001-cents.md', 'docs/adr/0002-floats.md'], added=[], update...rules.md: Tests', 'external/rules.md: Style'], skipped=['docs/adr/0002-floats.md: superseded, deprecated or rejected']).retracted
+E        +    where ImportReport(dry_run=False, files=['AGENTS.md', 'docs/adr/0001-cents.md', 'docs/adr/0002-floats.md'], added=[], update...rules.md: Tests', 'external/rules.md: Style'], skipped=['docs/adr/0002-floats.md: superseded, deprecated or rejected']) = run(PosixPath('/private/var/folders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-643/test_import_external_text_is_s0/shop'))
+E        +      where run = <bitroot.services.memory_import.MemoryImportService object at 0x10d6494f0>.run
+E        +        where <bitroot.services.memory_import.MemoryImportService object at 0x10d6494f0> = <bitroot.core.Core object at 0x10d641230>.memory_import
+
+tests/test_memory_import.py:159: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_memory_import.py::test_import_external_text_is_scoped_to_its_label
+1 failed, 363 passed in 20.45s

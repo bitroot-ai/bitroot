@@ -1,0 +1,147 @@
+ src/bitroot/interfaces/cli/memory.py  | 37 ++++++++++++++++++--
+ src/bitroot/services/memory_import.py | 63 +++++++++++++++++++++++++++++++----
+ tests/test_memory_import.py           | 17 ++++++++++
+ 3 files changed, 109 insertions(+), 8 deletions(-)
+diff --git a/src/bitroot/interfaces/cli/memory.py b/src/bitroot/interfaces/cli/memory.py
+index b2a9be5..609f388 100644
+--- a/src/bitroot/interfaces/cli/memory.py
++++ b/src/bitroot/interfaces/cli/memory.py
+@@ -278,0 +279,23 @@ def retract(
++def _fetch_text(url: str) -> str:
++    """Download a rules file. Lives in the CLI layer: the core and services stay offline."""
++    import urllib.error
++    import urllib.request
++
++    from bitroot.services.memory_import import MAX_FILE_BYTES
++
++    if not url.lower().startswith(("http://", "https://")):
++        raise InvalidInputError("Only http and https URLs can be imported")
++    request = urllib.request.Request(url, headers={"User-Agent": "bitroot"})
++    try:
++        with urllib.request.urlopen(request, timeout=15) as response:  # noqa: S310
++            data = response.read(MAX_FILE_BYTES + 1)
++    except (urllib.error.URLError, OSError, ValueError) as exc:
++        raise InvalidInputError(f"Cannot download {url}: {exc}") from exc
++    if len(data) > MAX_FILE_BYTES:
++        raise InvalidInputError(f"{url} is larger than {MAX_FILE_BYTES // 1024} KiB")
++    try:
++        return data.decode("utf-8")
++    except UnicodeDecodeError as exc:
++        raise InvalidInputError(f"{url} is not UTF-8 text") from exc
++
++
+@@ -280,0 +304,4 @@ def import_files(
++    url: Annotated[
++        str | None,
++        typer.Argument(help="URL of a rules file (http/https) to import instead of repo files."),
++    ] = None,
+@@ -290 +317,4 @@ def import_files(
+-    their file and section; re-running updates or retracts them to match the files."""
++    their file and section; re-running updates or retracts them to match the files.
++
++    With a URL, only that rules file is downloaded (once, nothing is sent but the GET
++    request) and imported; memories from other sources are left alone."""
+@@ -292 +322,4 @@ def import_files(
+-        report = core.memory_import.run(project, dry_run=dry_run)
++        if url is None:
++            report = core.memory_import.run(project, dry_run=dry_run)
++        else:
++            report = core.memory_import.run_url(project, url, _fetch_text(url), dry_run=dry_run)
+diff --git a/src/bitroot/services/memory_import.py b/src/bitroot/services/memory_import.py
+index c90ea9b..b5de517 100644
+--- a/src/bitroot/services/memory_import.py
++++ b/src/bitroot/services/memory_import.py
+@@ -16,0 +17 @@ import re
++from collections.abc import Callable
+@@ -69,0 +71,7 @@ class ImportReport:
++ADR_URL_HINT = re.compile(r"/(adrs?|decisions)/", re.I)
++
++
++def is_url_ref(ref: str) -> bool:
++    return ref.startswith((f"{REF_PREFIX}http://", f"{REF_PREFIX}https://"))
++
++
+@@ -170,0 +179,35 @@ class MemoryImportService:
++        self._reconcile(project.root_path, wanted, report, lambda ref: not is_url_ref(ref))
++        return report
++
++    def run_url(self, project_path: Path, url: str, text: str, dry_run: bool = False) -> ImportReport:
++        """Import the rules in ``text``, fetched by the caller from ``url``.
++
++        This service does no I/O on the network. Only memories imported from the same
++        URL are updated or retracted; file imports are left alone."""
++        project = self._projects.find_project(project_path)
++        report = ImportReport(dry_run=dry_run)
++        if len(text.encode("utf-8")) > MAX_FILE_BYTES:
++            report.skipped.append(f"{url}: larger than {MAX_FILE_BYTES // 1024} KiB")
++            return report
++        report.files.append(url)
++        path = url.split("?", 1)[0].split("#", 1)[0]
++        if path.lower().endswith((".md", ".mdc")) and ADR_URL_HINT.search(path):
++            section = adr_section(url, text)
++            found = [section] if section else []
++            if section is None:
++                report.skipped.append(f"{url}: superseded, deprecated or rejected")
++        else:
++            found = split_sections(url, text)
++        wanted = {s.ref: s for s in found}
++        self._reconcile(project.root_path, wanted, report, lambda ref: ref.startswith(
++            f"{REF_PREFIX}{url}#"))
++        return report
++
++    def _reconcile(
++        self,
++        root: Path,
++        wanted: dict[str, Section],
++        report: ImportReport,
++        in_scope: Callable[[str], bool],
++    ) -> None:
++        dry_run = report.dry_run
+@@ -172 +215 @@ class MemoryImportService:
+-        for m in self._memory.list_memories(project.root_path, MemoryFilter(tags=[TAG])):
++        for m in self._memory.list_memories(root, MemoryFilter(tags=[TAG])):
+@@ -174 +217 @@ class MemoryImportService:
+-            if ref.startswith(REF_PREFIX):
++            if ref.startswith(REF_PREFIX) and in_scope(ref):
+@@ -185,2 +228,2 @@ class MemoryImportService:
+-                    project.root_path,
+-                    self._new(project.root_path, section),
++                    root,
++                    self._new(root, section),
+@@ -194 +237 @@ class MemoryImportService:
+-                        project.root_path,
++                        root,
+@@ -199 +241,0 @@ class MemoryImportService:
+-        return report
+@@ -201,0 +244,9 @@ class MemoryImportService:
++        if is_url_ref(section.ref):  # a web page cannot be anchored to code
++            return NewMemory(
++                kind=section.kind,
++                title=section.title,
++                body=section.body,
++                provenance=Provenance(SourceType.SYSTEM, AUTHOR, section.ref),
++                confidence=Confidence.ASSERTED,
++                tags=[TAG],
++            )
+diff --git a/tests/test_memory_import.py b/tests/test_memory_import.py
+index fb920cb..9dfc614 100644
+--- a/tests/test_memory_import.py
++++ b/tests/test_memory_import.py
+@@ -55,0 +56,17 @@ def repo(tmp_path: Path) -> Path:
++def test_url_import_is_scoped_to_its_url(tmp_path: Path, repo: Path) -> None:
++    c = Core.open(Settings(home=tmp_path / "home2"))
++    c.projects.init_project(repo)
++    c.index.index_project(repo, NO_GIT)
++    url = "https://example.com/rules/AGENTS.md"
++    c.memory_import.run(repo)
++    first = c.memory_import.run_url(repo, url, AGENTS)
++    assert first.files == [url] and len(first.added) == 3 and not first.retracted
++    again = c.memory_import.run_url(repo, url, AGENTS)
++    assert again.unchanged == 3 and not again.added
++    # a file import does not retract URL memories, and a URL import leaves files alone
++    assert not c.memory_import.run(repo).retracted
++    changed = c.memory_import.run_url(repo, url, "## Style\n\nUse cents.\n")
++    assert len(changed.retracted) == 2 and len(changed.updated) == 1
++    c.close()
++
++

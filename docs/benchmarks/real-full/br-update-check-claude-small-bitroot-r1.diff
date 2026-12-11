@@ -1,0 +1,80 @@
+ src/bitroot/interfaces/cli/app.py     |  4 +++
+ src/bitroot/interfaces/cli/updates.py | 61 +++++++++++++++++++++++++++++++++++
+ 2 files changed, 65 insertions(+)
+diff --git a/src/bitroot/interfaces/cli/app.py b/src/bitroot/interfaces/cli/app.py
+index eff6bfe..f27493e 100644
+--- a/src/bitroot/interfaces/cli/app.py
++++ b/src/bitroot/interfaces/cli/app.py
+@@ -33,0 +34 @@ from bitroot.interfaces.cli.setup import claude, setup
++from bitroot.interfaces.cli.updates import update_notice
+@@ -188,0 +190,3 @@ def status(path: PathArgument = Path("."), as_json: JsonOption = False) -> None:
++            notice = update_notice(core.settings.home)
++            if notice:
++                typer.secho(notice, fg=typer.colors.YELLOW)
+diff --git a/src/bitroot/interfaces/cli/updates.py b/src/bitroot/interfaces/cli/updates.py
+new file mode 100644
+index 0000000..3bc8bc6
+--- /dev/null
++++ b/src/bitroot/interfaces/cli/updates.py
+@@ -0,0 +1,61 @@
++"""Tell the user when a newer Bitroot release is known.
++
++Bitroot's core is local and makes no network calls, so this never goes online. It
++compares the running version with the newest release recorded in
++``$BITROOT_HOME/latest-release`` (a file holding a version such as ``0.2.0``, written
++by an installer, package manager hook or ``echo 0.2.0 > ...``). The
++``BITROOT_LATEST_RELEASE`` environment variable overrides the file. With neither
++present, or an unreadable value, nothing is reported.
++"""
++
++from __future__ import annotations
++
++import os
++import re
++from pathlib import Path
++
++from bitroot import __version__
++
++LATEST_RELEASE_ENV_VAR = "BITROOT_LATEST_RELEASE"
++LATEST_RELEASE_FILENAME = "latest-release"
++
++_VERSION = re.compile(r"^v?(\d+(?:\.\d+)*)(?:[.-]?(?:a|b|rc|alpha|beta|dev)\.?\d*)?$", re.I)
++
++
++def _parse(text: str) -> tuple[tuple[int, ...], bool] | None:
++    """(numeric parts, is_prerelease), or None if it isn't a version."""
++    m = _VERSION.match(text.strip())
++    if not m:
++        return None
++    nums = [int(p) for p in m.group(1).split(".")]
++    while len(nums) > 1 and nums[-1] == 0:
++        nums.pop()
++    return tuple(nums), m.end(1) != m.end()
++
++
++def is_newer(candidate: str, current: str) -> bool:
++    """True if ``candidate`` is a later release than ``current``."""
++    new, old = _parse(candidate), _parse(current)
++    if new is None or old is None or new[1]:  # never advertise a pre-release
++        return False
++    if new[0] != old[0]:
++        return new[0] > old[0]
++    return old[1]  # same numbers: the final release follows its own pre-release
++
++
++def latest_release(home: Path) -> str | None:
++    raw = os.environ.get(LATEST_RELEASE_ENV_VAR)
++    if raw is None:
++        try:
++            raw = (home / LATEST_RELEASE_FILENAME).read_text(encoding="utf-8")
++        except OSError:
++            return None
++    raw = raw.strip()
++    return raw.removeprefix("v") if raw and _parse(raw) else None
++
++
++def update_notice(home: Path, current: str = __version__) -> str | None:
++    latest = latest_release(home)
++    if latest and is_newer(latest, current):
++        return f"Update:     Bitroot {latest} is available (you have {current})"
++    return None

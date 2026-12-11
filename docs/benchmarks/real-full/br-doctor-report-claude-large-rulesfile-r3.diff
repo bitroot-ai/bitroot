@@ -1,0 +1,103 @@
+ docs/adr/0037-doctor-report-file.md | 16 +++++++++++++++
+ src/bitroot/interfaces/cli/app.py   | 40 ++++++++++++++++++++++++++++++++++---
+ tests/test_doctor.py                | 18 +++++++++++++++++
+ 3 files changed, 71 insertions(+), 3 deletions(-)
+diff --git a/docs/adr/0037-doctor-report-file.md b/docs/adr/0037-doctor-report-file.md
+new file mode 100644
+index 0000000..3f607e0
+--- /dev/null
++++ b/docs/adr/0037-doctor-report-file.md
+@@ -0,0 +1,16 @@
++# 0037. `bitroot doctor --output` saves a report file
++
++## Context
++Bug reports about a broken index need the doctor's findings. Copying terminal output
++loses detail, and `--json` only prints to stdout.
++
++## Decision
++`bitroot doctor --output FILE` (`-o`) also writes the findings as one JSON document:
++Bitroot version, creation time (UTC), project, overall health, findings and repairs.
++There is no default path, so nothing is ever written into the user's repository. An
++existing file is refused unless `--force` is given. The report holds no file contents
++or memories, only the project's name and root path and the check results.
++
++## Consequences
++Users can attach the file to a bug report. The path appears in the report, so users
++should glance at it before sharing it publicly.
+diff --git a/src/bitroot/interfaces/cli/app.py b/src/bitroot/interfaces/cli/app.py
+index eff6bfe..f3555ed 100644
+--- a/src/bitroot/interfaces/cli/app.py
++++ b/src/bitroot/interfaces/cli/app.py
+@@ -8,0 +9 @@ from __future__ import annotations
++import json
+@@ -11 +12 @@ from pathlib import Path
+-from typing import Annotated
++from typing import TYPE_CHECKING, Annotated
+@@ -16 +17 @@ from bitroot import __version__
+-from bitroot.domain.errors import BitrootError
++from bitroot.domain.errors import BitrootError, InvalidInputError
+@@ -18 +19,2 @@ from bitroot.domain.history import Interface
+-from bitroot.domain.models import FileChanges, IndexRunStatus, ParseStats
++from bitroot.domain.models import FileChanges, IndexRunStatus, ParseStats, utc_now
++from bitroot.domain.serialization import to_jsonable
+@@ -35,0 +38,3 @@ from bitroot.services.search import render_markdown
++if TYPE_CHECKING:
++    from bitroot.services.doctor import DoctorReport
++
+@@ -564,0 +570,15 @@ def list_projects(as_json: JsonOption = False) -> None:
++def _save_doctor_report(output: Path, report: DoctorReport) -> None:
++    # Versions and time let whoever reads a bug report tell which build produced it.
++    document = {
++        "bitroot_version": __version__,
++        "created_at": utc_now(),
++        "project": report.project,
++        "health": report.health,
++        "findings": report.findings,
++        "repaired": report.repaired,
++    }
++    text = json.dumps(to_jsonable(document), indent=2, ensure_ascii=False) + "\n"
++    output.write_text(text, encoding="utf-8")
++    typer.echo(f"Saved doctor report to {output}", err=True)
++
++
+@@ -571,0 +592,7 @@ def doctor(
++    output: Annotated[
++        Path | None,
++        typer.Option("--output", "-o", help="Also save the findings as JSON to this file."),
++    ] = None,
++    force: Annotated[
++        bool, typer.Option("--force", help="Overwrite --output if it exists.")
++    ] = False,
+@@ -578,0 +606,3 @@ def doctor(
++
++    Use --output FILE to save the findings as JSON to attach to a bug report. The file
++    names the project's folder and the problems found, but no file contents or memories.
+@@ -581,0 +612,2 @@ def doctor(
++    if output is not None and output.exists() and not force:
++        raise InvalidInputError(f"{output} exists; use --force to overwrite it")
+@@ -583,0 +616,2 @@ def doctor(
++        if output is not None:
++            _save_doctor_report(output, report)
+diff --git a/tests/test_doctor.py b/tests/test_doctor.py
+index 8be2062..0bfeb09 100644
+--- a/tests/test_doctor.py
++++ b/tests/test_doctor.py
+@@ -174,0 +175,18 @@ def test_doctor_cli(bitroot_home: Path, repo: Path) -> None:
++
++
++def test_doctor_saves_report_file(bitroot_home: Path, repo: Path, tmp_path: Path) -> None:
++    import json
++
++    runner = CliRunner()
++    assert runner.invoke(app, ["init", str(repo)]).exit_code == 0
++    assert runner.invoke(app, ["index", str(repo)]).exit_code == 0
++    out = tmp_path / "report.json"
++    result = runner.invoke(app, ["doctor", str(repo), "-o", str(out)])
++    assert result.exit_code == 0, result.output
++    data = json.loads(out.read_text())
++    assert data["health"] == "ok"
++    assert data["findings"] and data["bitroot_version"] and data["created_at"]
++    assert not list(repo.glob("*report*"))
++    again = runner.invoke(app, ["doctor", str(repo), "-o", str(out)])
++    assert again.exit_code != 0
++    assert runner.invoke(app, ["doctor", str(repo), "-o", str(out), "--force"]).exit_code == 0

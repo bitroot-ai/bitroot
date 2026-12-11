@@ -1,0 +1,113 @@
+ src/bitroot/interfaces/cli/app.py     |  7 +++++
+ src/bitroot/interfaces/cli/updates.py | 54 +++++++++++++++++++++++++++++++++++
+ tests/test_updates.py                 | 30 +++++++++++++++++++
+ 3 files changed, 91 insertions(+)
+diff --git a/src/bitroot/interfaces/cli/app.py b/src/bitroot/interfaces/cli/app.py
+index eff6bfe..4cf059e 100644
+--- a/src/bitroot/interfaces/cli/app.py
++++ b/src/bitroot/interfaces/cli/app.py
+@@ -33,0 +34 @@ from bitroot.interfaces.cli.setup import claude, setup
++from bitroot.interfaces.cli.updates import available_update
+@@ -188,0 +190,6 @@ def status(path: PathArgument = Path("."), as_json: JsonOption = False) -> None:
++            newer = available_update(__version__, core.settings.home)
++            if newer:
++                typer.secho(
++                    f"Update:     Bitroot {newer} is available (you have {__version__})",
++                    fg=typer.colors.YELLOW,
++                )
+diff --git a/src/bitroot/interfaces/cli/updates.py b/src/bitroot/interfaces/cli/updates.py
+new file mode 100644
+index 0000000..b755d0d
+--- /dev/null
++++ b/src/bitroot/interfaces/cli/updates.py
+@@ -0,0 +1,54 @@
++"""Tell users when a newer Bitroot release is available.
++
++Bitroot makes no network calls, so it cannot look up releases itself. The latest
++known release is read from the ``BITROOT_LATEST_VERSION`` environment variable or
++from a ``latest-version`` file in Bitroot's data folder (written by an installer,
++package manager hook or the user).
++"""
++
++from __future__ import annotations
++
++import os
++import re
++from pathlib import Path
++
++LATEST_ENV = "BITROOT_LATEST_VERSION"
++LATEST_FILE = "latest-version"
++
++
++def _parse(version: str) -> tuple[tuple[int, ...], bool] | None:
++    """Return (numeric release parts, is_final); None when unparseable."""
++    match = re.match(r"^v?(\d+(?:\.\d+)*)(.*)$", version.strip())
++    if not match:
++        return None
++    parts = tuple(int(p) for p in match.group(1).split("."))
++    while len(parts) > 1 and parts[-1] == 0:
++        parts = parts[:-1]
++    return parts, not match.group(2).strip()
++
++
++def is_newer(latest: str, current: str) -> bool:
++    """True when ``latest`` is a later release than ``current``."""
++    a, b = _parse(latest), _parse(current)
++    if a is None or b is None:
++        return False
++    if a[0] != b[0]:
++        return a[0] > b[0]
++    # Same numbers: a final release is newer than a pre/dev release of it.
++    return a[1] and not b[1]
++
++
++def latest_known_version(home: Path) -> str | None:
++    value = os.environ.get(LATEST_ENV, "").strip()
++    if not value:
++        try:
++            value = (home / LATEST_FILE).read_text(encoding="utf-8").strip()
++        except OSError:
++            return None
++    return value.splitlines()[0].strip() if value else None
++
++
++def available_update(current: str, home: Path) -> str | None:
++    """The newer release version, or None when up to date or unknown."""
++    latest = latest_known_version(home)
++    return latest if latest and is_newer(latest, current) else None
+diff --git a/tests/test_updates.py b/tests/test_updates.py
+new file mode 100644
+index 0000000..f00efb7
+--- /dev/null
++++ b/tests/test_updates.py
+@@ -0,0 +1,30 @@
++from pathlib import Path
++
++import pytest
++
++from bitroot.interfaces.cli.updates import LATEST_ENV, available_update, is_newer
++
++
++@pytest.mark.parametrize(
++    ("latest", "current", "expected"),
++    [
++        ("0.2.0", "0.1.0", True),
++        ("0.1.0", "0.1.0.dev0", True),
++        ("0.1.0", "0.1.0", False),
++        ("0.1.0.dev0", "0.1.0", False),
++        ("0.10.0", "0.9.0", True),
++        ("v1.0", "1.0.0", False),
++        ("garbage", "0.1.0", False),
++    ],
++)
++def test_is_newer(latest: str, current: str, expected: bool) -> None:
++    assert is_newer(latest, current) is expected
++
++
++def test_available_update_reads_file_and_env(tmp_path: Path, monkeypatch) -> None:
++    monkeypatch.delenv(LATEST_ENV, raising=False)
++    assert available_update("0.1.0", tmp_path) is None
++    (tmp_path / "latest-version").write_text("0.3.0\n")
++    assert available_update("0.1.0", tmp_path) == "0.3.0"
++    monkeypatch.setenv(LATEST_ENV, "0.1.0")
++    assert available_update("0.1.0", tmp_path) is None

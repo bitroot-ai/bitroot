@@ -1,0 +1,102 @@
+ apps/api/plane/app/urls/cycle.py       |  6 +++
+ apps/api/plane/app/views/__init__.py   |  1 +
+ apps/api/plane/app/views/cycle/base.py | 74 ++++++++++++++++++++++++++++++++++
+ 3 files changed, 81 insertions(+)
+diff --git a/apps/api/plane/app/urls/cycle.py b/apps/api/plane/app/urls/cycle.py
+index 2560a3edb5..4380e3656a 100644
+--- a/apps/api/plane/app/urls/cycle.py
++++ b/apps/api/plane/app/urls/cycle.py
+@@ -15,0 +16 @@ from plane.app.views import (
++    CycleDuplicateEndpoint,
+@@ -75,0 +77,5 @@ urlpatterns = [
++    path(
++        "workspaces/<str:slug>/projects/<uuid:project_id>/cycles/<uuid:cycle_id>/duplicate/",
++        CycleDuplicateEndpoint.as_view(),
++        name="cycle-duplicate",
++    ),
+diff --git a/apps/api/plane/app/views/__init__.py b/apps/api/plane/app/views/__init__.py
+index 84f7872ec8..a49da9f6ad 100644
+--- a/apps/api/plane/app/views/__init__.py
++++ b/apps/api/plane/app/views/__init__.py
+@@ -97,0 +98 @@ from .cycle.base import (
++    CycleDuplicateEndpoint,
+diff --git a/apps/api/plane/app/views/cycle/base.py b/apps/api/plane/app/views/cycle/base.py
+index cb10c5d024..f41c6b7798 100644
+--- a/apps/api/plane/app/views/cycle/base.py
++++ b/apps/api/plane/app/views/cycle/base.py
+@@ -31,0 +32 @@ from django.utils import timezone
++from django.core import serializers
+@@ -624,0 +626,73 @@ class TransferCycleIssueEndpoint(BaseAPIView):
++class CycleDuplicateEndpoint(BaseAPIView):
++    @allow_permission([ROLE.ADMIN, ROLE.MEMBER])
++    def post(self, request, slug, project_id, cycle_id):
++        cycle = Cycle.objects.filter(
++            pk=cycle_id,
++            project_id=project_id,
++            workspace__slug=slug,
++            deleted_at__isnull=True,
++        ).first()
++        if cycle is None:
++            return Response({"error": "Cycle not found"}, status=status.HTTP_404_NOT_FOUND)
++
++        suffix = " (copy)"
++        new_cycle = Cycle.objects.create(
++            name=f"{cycle.name[: 255 - len(suffix)]}{suffix}",
++            description=cycle.description,
++            # No dates makes the new cycle a draft
++            start_date=None,
++            end_date=None,
++            owned_by=request.user,
++            view_props=cycle.view_props,
++            logo_props=cycle.logo_props,
++            timezone=cycle.timezone,
++            project_id=project_id,
++            workspace_id=cycle.workspace_id,
++        )
++
++        issue_ids = list(
++            CycleIssue.objects.filter(
++                cycle_id=cycle_id,
++                project_id=project_id,
++                workspace__slug=slug,
++                deleted_at__isnull=True,
++                issue__deleted_at__isnull=True,
++            ).values_list("issue_id", flat=True)
++        )
++        created = CycleIssue.objects.bulk_create(
++            [
++                CycleIssue(
++                    issue_id=issue_id,
++                    cycle=new_cycle,
++                    project_id=project_id,
++                    workspace_id=cycle.workspace_id,
++                    created_by=request.user,
++                    updated_by=request.user,
++                )
++                for issue_id in issue_ids
++            ],
++            batch_size=100,
++        )
++
++        if created:
++            issue_activity.delay(
++                type="cycle.activity.created",
++                requested_data=json.dumps({"cycles_list": [str(i) for i in issue_ids]}),
++                actor_id=str(request.user.id),
++                issue_id=None,
++                project_id=str(project_id),
++                current_instance=json.dumps(
++                    {
++                        "updated_cycle_issues": [],
++                        "created_cycle_issues": serializers.serialize("json", created),
++                    }
++                ),
++                epoch=int(timezone.now().timestamp()),
++                notification=True,
++                origin=base_host(request=request, is_app=True),
++            )
++
++        data = CycleSerializer(new_cycle).data
++        return Response(data, status=status.HTTP_201_CREATED)
++
++

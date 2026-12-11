@@ -1,0 +1,133 @@
+ src/bitroot/domain/models.py                       |  1 +
+ src/bitroot/interfaces/cli/app.py                  | 13 ++++++++++
+ src/bitroot/scanner/scanner.py                     |  7 +++++
+ src/bitroot/services/indexing.py                   | 11 ++++++++
+ src/bitroot/services/projects.py                   | 30 +++++++++++++++++++++-
+ .../storage/migrations/0014_project_exclusions.sql |  3 +++
+ src/bitroot/storage/projects.py                    | 13 ++++++++--
+ 7 files changed, 75 insertions(+), 3 deletions(-)
+diff --git a/src/bitroot/domain/models.py b/src/bitroot/domain/models.py
+index bb774c5..1cdaeb2 100644
+--- a/src/bitroot/domain/models.py
++++ b/src/bitroot/domain/models.py
+@@ -39,0 +40 @@ class Project:
++    excluded_dirs: tuple[str, ...] = ()  # project-relative POSIX folders skipped when indexing
+diff --git a/src/bitroot/interfaces/cli/app.py b/src/bitroot/interfaces/cli/app.py
+index eff6bfe..3791d74 100644
+--- a/src/bitroot/interfaces/cli/app.py
++++ b/src/bitroot/interfaces/cli/app.py
+@@ -92,0 +93,8 @@ def index(
++    exclude: Annotated[
++        list[str] | None,
++        typer.Option("--exclude", help="Folder to skip when indexing; remembered. Repeatable."),
++    ] = None,
++    include: Annotated[
++        list[str] | None,
++        typer.Option("--include", help="Stop skipping a previously excluded folder. Repeatable."),
++    ] = None,
+@@ -96,0 +105,5 @@ def index(
++        if exclude or include:
++            project = core.projects.set_excluded_dirs(path, exclude or [], include or [])
++            if not as_json:
++                skipped = ", ".join(project.excluded_dirs) or "none"
++                typer.echo(f"Excluded folders: {skipped}")
+diff --git a/src/bitroot/scanner/scanner.py b/src/bitroot/scanner/scanner.py
+index 7fd5480..b25b2a8 100644
+--- a/src/bitroot/scanner/scanner.py
++++ b/src/bitroot/scanner/scanner.py
+@@ -60,0 +61 @@ class ScanOptions:
++    exclude_dirs: tuple[str, ...] = ()  # project-relative POSIX folders to skip entirely
+@@ -98,0 +100,2 @@ def scan_repository(
++        if _in_excluded_dir(rel, options.exclude_dirs):
++            continue  # silent, like .gitignore'd files
+@@ -108,0 +112,4 @@ def scan_repository(
++def _in_excluded_dir(rel: str, exclude_dirs: tuple[str, ...]) -> bool:
++    return any(rel.startswith(d + "/") for d in exclude_dirs)
++
++
+diff --git a/src/bitroot/services/indexing.py b/src/bitroot/services/indexing.py
+index 9b1b5e2..9dc59f9 100644
+--- a/src/bitroot/services/indexing.py
++++ b/src/bitroot/services/indexing.py
+@@ -156,0 +157,9 @@ def plan_parsing(
++def _with_exclusions(options: ScanOptions | None, project: Project) -> ScanOptions | None:
++    """Add the project's remembered excluded folders to the scan options."""
++    if not project.excluded_dirs:
++        return options
++    options = options or ScanOptions()
++    merged = tuple(sorted({*options.exclude_dirs, *project.excluded_dirs}))
++    return dataclasses.replace(options, exclude_dirs=merged)
++
++
+@@ -206,0 +216 @@ class IndexService:
++        options = _with_exclusions(options, project)
+@@ -224,0 +235 @@ class IndexService:
++        options = _with_exclusions(options, project)
+diff --git a/src/bitroot/services/projects.py b/src/bitroot/services/projects.py
+index d30d6d7..34917b3 100644
+--- a/src/bitroot/services/projects.py
++++ b/src/bitroot/services/projects.py
+@@ -7 +7 @@ from datetime import datetime
+-from pathlib import Path
++from pathlib import Path, PurePosixPath
+@@ -78,0 +79,28 @@ class ProjectService:
++    def set_excluded_dirs(self, path: Path, add: list[str], remove: list[str]) -> Project:
++        """Add/remove folders the project skips when indexing, and remember the result."""
++        project = self.find_project(path)
++        current = list(project.excluded_dirs)
++        for raw in add:
++            rel = self.normalize_excluded_dir(project, raw)
++            if rel not in current:
++                current.append(rel)
++        drop = {self.normalize_excluded_dir(project, raw) for raw in remove}
++        updated = tuple(sorted(d for d in current if d not in drop))
++        self._projects.set_excluded_dirs(project.id, updated)
++        return self.get_project(project.id)
++
++    @staticmethod
++    def normalize_excluded_dir(project: Project, raw: str) -> str:
++        """A folder as a project-relative POSIX path; absolute paths must be inside the root."""
++        candidate = Path(raw).expanduser()
++        if candidate.is_absolute():
++            try:
++                candidate = candidate.resolve().relative_to(project.root_path)
++            except ValueError as exc:
++                raise InvalidPathError(f"{raw} is outside the project {project.root_path}") from exc
++        rel = PurePosixPath(candidate.as_posix())
++        parts = [p for p in rel.parts if p != "."]
++        if not parts or ".." in parts:
++            raise InvalidPathError(f"Not a folder inside the project: {raw}")
++        return PurePosixPath(*parts).as_posix()
++
+diff --git a/src/bitroot/storage/migrations/0014_project_exclusions.sql b/src/bitroot/storage/migrations/0014_project_exclusions.sql
+new file mode 100644
+index 0000000..5a0e4f4
+--- /dev/null
++++ b/src/bitroot/storage/migrations/0014_project_exclusions.sql
+@@ -0,0 +1,3 @@
++-- Folders (project-relative, POSIX) a user asked Bitroot to skip when indexing.
++-- Stored as a JSON array so the choice persists across runs.
++ALTER TABLE projects ADD COLUMN excluded_dirs TEXT NOT NULL DEFAULT '[]';
+diff --git a/src/bitroot/storage/projects.py b/src/bitroot/storage/projects.py
+index b418212..6f90672 100644
+--- a/src/bitroot/storage/projects.py
++++ b/src/bitroot/storage/projects.py
+@@ -4,0 +5 @@ from __future__ import annotations
++import json
+@@ -12 +13 @@ from bitroot.domain.models import Project
+-_COLUMNS = "id, name, root_path, created_at, updated_at"
++_COLUMNS = "id, name, root_path, created_at, updated_at, excluded_dirs"
+@@ -16,0 +18 @@ def _row_to_project(row: sqlite3.Row) -> Project:
++        excluded_dirs=tuple(json.loads(row["excluded_dirs"])),
+@@ -32 +34 @@ class ProjectRepository:
+-                f"INSERT INTO projects ({_COLUMNS}) VALUES (?, ?, ?, ?, ?)",
++                f"INSERT INTO projects ({_COLUMNS}) VALUES (?, ?, ?, ?, ?, ?)",
+@@ -38,0 +41 @@ class ProjectRepository:
++                    json.dumps(list(project.excluded_dirs)),
+@@ -45,0 +49,6 @@ class ProjectRepository:
++    def set_excluded_dirs(self, project_id: str, excluded: tuple[str, ...]) -> None:
++        self._conn.execute(
++            "UPDATE projects SET excluded_dirs = ? WHERE id = ?",
++            (json.dumps(list(excluded)), project_id),
++        )
++

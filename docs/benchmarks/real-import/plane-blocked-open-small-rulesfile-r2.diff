@@ -1,0 +1,47 @@
+ apps/api/plane/app/urls/issue.py           |  5 +++++
+ apps/api/plane/app/views/issue/relation.py | 27 +++++++++++++++++++++++++--
+ 2 files changed, 30 insertions(+), 2 deletions(-)
+diff --git a/apps/api/plane/app/urls/issue.py b/apps/api/plane/app/urls/issue.py
+index 436d227705..e22bc37b53 100644
+--- a/apps/api/plane/app/urls/issue.py
++++ b/apps/api/plane/app/urls/issue.py
+@@ -244,0 +245,5 @@ urlpatterns = [
++    path(
++        "workspaces/<str:slug>/projects/<uuid:project_id>/blocked-issues/",
++        IssueRelationViewSet.as_view({"get": "blocked_issues"}),
++        name="project-blocked-issues",
++    ),
+diff --git a/apps/api/plane/app/views/issue/relation.py b/apps/api/plane/app/views/issue/relation.py
+index 5fe44e55f2..6df9b0d36f 100644
+--- a/apps/api/plane/app/views/issue/relation.py
++++ b/apps/api/plane/app/views/issue/relation.py
+@@ -10 +10 @@ from django.utils import timezone
+-from django.db.models import Q, OuterRef, F, Func, UUIDField, Value, CharField, Subquery
++from django.db.models import Exists, Q, OuterRef, F, Func, UUIDField, Value, CharField, Subquery
+@@ -23 +23 @@ from plane.app.serializers import IssueRelationSerializer, RelatedIssueSerialize
+-from plane.app.permissions import ProjectEntityPermission
++from plane.app.permissions import ProjectEntityPermission, allow_permission, ROLE
+@@ -41,0 +42,23 @@ class IssueRelationViewSet(BaseViewSet):
++    @allow_permission([ROLE.ADMIN, ROLE.MEMBER, ROLE.GUEST])
++    def blocked_issues(self, request, slug, project_id):
++        # Open issues that have at least one blocker which is still open
++        open_blockers = Issue.issue_objects.filter(pk=OuterRef("related_issue_id")).exclude(
++            state__group__in=["completed", "cancelled"]
++        )
++        blocked_ids = (
++            IssueRelation.objects.filter(
++                workspace__slug=slug,
++                project_id=project_id,
++                relation_type="blocked_by",
++            )
++            .filter(Exists(open_blockers))
++            .values("issue_id")
++        )
++        issues = (
++            Issue.issue_objects.filter(workspace__slug=slug, project_id=project_id, pk__in=blocked_ids)
++            .exclude(state__group__in=["completed", "cancelled"])
++            .order_by("-created_at")
++            .values("id", "name", "sequence_id", "project_id", "state_id", "priority")
++        )
++        return Response(list(issues), status=status.HTTP_200_OK)
++

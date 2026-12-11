@@ -1,0 +1,278 @@
+ docs/adr/0037-import-rules-from-a-url.md | 31 ++++++++++++
+ src/bitroot/interfaces/cli/memory.py     | 16 +++++-
+ src/bitroot/interfaces/cli/remote.py     | 37 ++++++++++++++
+ src/bitroot/services/memory_import.py    | 60 +++++++++++++++++++---
+ tests/test_memory_import_url.py          | 86 ++++++++++++++++++++++++++++++++
+ 5 files changed, 220 insertions(+), 10 deletions(-)
+diff --git a/docs/adr/0037-import-rules-from-a-url.md b/docs/adr/0037-import-rules-from-a-url.md
+new file mode 100644
+index 0000000..b92fb8c
+--- /dev/null
++++ b/docs/adr/0037-import-rules-from-a-url.md
+@@ -0,0 +1,31 @@
++# ADR 0037: `bitroot memory import` accepts the URL of a rules file
++
++- **Status:** Accepted
++- **Date:** 2026-12-08
++
++## Context
++
++Teams keep shared rules (an AGENTS.md, a style guide) in one place and want them in
++each project's memory. Import (ADR 0021) only read files inside the repository. The
++team rules say the core makes no network calls, and Bitroot never writes into the
++user's repository.
++
++## Decision
++
++- `bitroot memory import URL` downloads an http(s) text file, in the CLI layer
++  (`interfaces/cli/remote.py`, standard library only, 15 s timeout, 256 KiB limit).
++  The core only receives the text (`MemoryImportService.run_text`).
++- Sections become `instruction` memories exactly as for local files, with
++  `source_ref = "import:<url>#<section>"`, `asserted`, tag `imported`. They have no
++  anchor, since a URL is not a project file.
++- Re-importing the same URL updates and retracts only that URL's memories. A normal
++  `memory import` no longer retracts URL-sourced memories, and vice versa.
++- Nothing is written to the repository.
++
++## Consequences
++
++- Remote content is untrusted: it is labelled `asserted` and never verified.
++- Without an anchor, imported URL memories do not go stale on their own; re-run the
++  import to refresh them.
++- The no-network rule is kept for `domain`, `services` and `storage`; the CLI is the
++  only place that touches the network.
+diff --git a/src/bitroot/interfaces/cli/memory.py b/src/bitroot/interfaces/cli/memory.py
+index b2a9be5..d77045b 100644
+--- a/src/bitroot/interfaces/cli/memory.py
++++ b/src/bitroot/interfaces/cli/memory.py
+@@ -26,0 +27 @@ from bitroot.interfaces.cli.common import JsonOption, emit, open_core, when
++from bitroot.interfaces.cli.remote import fetch_text, is_url
+@@ -280,0 +282,4 @@ def import_files(
++    url: Annotated[
++        str | None,
++        typer.Argument(help="http(s) URL of a rules file to import (default: files in the repo)."),
++    ] = None,
+@@ -290 +295,5 @@ def import_files(
+-    their file and section; re-running updates or retracts them to match the files."""
++    their file and section; re-running updates or retracts them to match the files.
++    With a URL, the rules file found there is imported instead (nothing is written to
++    the repository); re-run with the same URL to refresh it."""
++    if url is not None and not is_url(url):
++        raise InvalidInputError(f"'{url}' is not an http(s) URL")
+@@ -292 +301,4 @@ def import_files(
+-        report = core.memory_import.run(project, dry_run=dry_run)
++        if url is None:
++            report = core.memory_import.run(project, dry_run=dry_run)
++        else:
++            report = core.memory_import.run_text(project, url, fetch_text(url), dry_run)
+diff --git a/src/bitroot/interfaces/cli/remote.py b/src/bitroot/interfaces/cli/remote.py
+new file mode 100644
+index 0000000..72278b5
+--- /dev/null
++++ b/src/bitroot/interfaces/cli/remote.py
+@@ -0,0 +1,37 @@
++"""Fetch a rules file for `bitroot memory import URL`.
++
++The network lives in the interface, never in the core: the core only receives text.
++"""
++
++from __future__ import annotations
++
++import urllib.error
++import urllib.request
++
++from bitroot.domain.errors import InvalidInputError
++from bitroot.services.memory_import import MAX_FILE_BYTES
++
++FETCH_TIMEOUT_SECONDS = 15
++
++
++def is_url(value: str) -> bool:
++    """True if ``value`` looks like an http(s) URL rather than a path."""
++    return value.startswith(("http://", "https://"))
++
++
++def fetch_text(url: str) -> str:
++    """Download ``url`` as UTF-8 text, refusing anything over the import size limit."""
++    request = urllib.request.Request(url, headers={"User-Agent": "bitroot"})
++    try:
++        with urllib.request.urlopen(request, timeout=FETCH_TIMEOUT_SECONDS) as response:  # noqa: S310
++            # Read one byte past the limit so an oversized file is detected without
++            # downloading all of it.
++            data: bytes = response.read(MAX_FILE_BYTES + 1)
++    except (urllib.error.URLError, OSError, ValueError) as exc:
++        raise InvalidInputError(f"Cannot fetch {url}: {exc}") from exc
++    if len(data) > MAX_FILE_BYTES:
++        raise InvalidInputError(f"{url} is larger than {MAX_FILE_BYTES // 1024} KiB")
++    try:
++        return data.decode("utf-8")
++    except UnicodeDecodeError as exc:
++        raise InvalidInputError(f"{url} is not UTF-8 text") from exc
+diff --git a/src/bitroot/services/memory_import.py b/src/bitroot/services/memory_import.py
+index c90ea9b..843b76d 100644
+--- a/src/bitroot/services/memory_import.py
++++ b/src/bitroot/services/memory_import.py
+@@ -16,0 +17 @@ import re
++from collections.abc import Callable
+@@ -69,0 +71,5 @@ class ImportReport:
++def is_url_ref(ref: str) -> bool:
++    """True for a source_ref made by importing a URL rather than a project file."""
++    return ref[len(REF_PREFIX) :].startswith(("http://", "https://"))
++
++
+@@ -170,0 +177,22 @@ class MemoryImportService:
++        # URL imports are re-synced only by their own URL, so a file run must leave them be.
++        existing = self._existing(project.root_path, lambda ref: not is_url_ref(ref))
++        self._apply(project.root_path, wanted, existing, report)
++        return report
++
++    def run_text(
++        self, project_path: Path, url: str, text: str, dry_run: bool = False
++    ) -> ImportReport:
++        """Import the rules in ``text``, fetched by the caller from ``url``."""
++        project = self._projects.find_project(project_path)
++        report = ImportReport(dry_run=dry_run)
++        if len(text.encode("utf-8")) > MAX_FILE_BYTES:
++            report.skipped.append(f"{url}: larger than {MAX_FILE_BYTES // 1024} KiB")
++            return report
++        report.files.append(url)
++        wanted = {s.ref: s for s in split_sections(url, text)}
++        prefix = f"{REF_PREFIX}{url}#"
++        existing = self._existing(project.root_path, lambda ref: ref.startswith(prefix))
++        self._apply(project.root_path, wanted, existing, report)
++        return report
++
++    def _existing(self, root: Path, keep: Callable[[str], bool]) -> dict[str, Memory]:
+@@ -172 +200 @@ class MemoryImportService:
+-        for m in self._memory.list_memories(project.root_path, MemoryFilter(tags=[TAG])):
++        for m in self._memory.list_memories(root, MemoryFilter(tags=[TAG])):
+@@ -174 +202 @@ class MemoryImportService:
+-            if ref.startswith(REF_PREFIX):
++            if ref.startswith(REF_PREFIX) and keep(ref):
+@@ -175,0 +204 @@ class MemoryImportService:
++        return existing
+@@ -176,0 +206,8 @@ class MemoryImportService:
++    def _apply(
++        self,
++        root: Path,
++        wanted: dict[str, Section],
++        existing: dict[str, Memory],
++        report: ImportReport,
++    ) -> None:
++        dry_run = report.dry_run
+@@ -185,3 +222 @@ class MemoryImportService:
+-                    project.root_path,
+-                    self._new(project.root_path, section),
+-                    supersedes=old.id if old else None,
++                    root, self._new(root, section), supersedes=old.id if old else None
+@@ -194 +229 @@ class MemoryImportService:
+-                        project.root_path,
++                        root,
+@@ -197 +232 @@ class MemoryImportService:
+-                        f"no longer in {ref[len(REF_PREFIX) :].split('#')[0]}",
++                        f"no longer in {ref[len(REF_PREFIX) :].rsplit('#', 1)[0]}",
+@@ -199 +233,0 @@ class MemoryImportService:
+-        return report
+@@ -201,0 +236,10 @@ class MemoryImportService:
++        if is_url_ref(section.ref):
++            # A URL is not a file in the project, so there is nothing to anchor to.
++            return NewMemory(
++                kind=section.kind,
++                title=section.title,
++                body=section.body,
++                provenance=Provenance(SourceType.SYSTEM, AUTHOR, section.ref),
++                confidence=Confidence.ASSERTED,
++                tags=[TAG],
++            )
+diff --git a/tests/test_memory_import_url.py b/tests/test_memory_import_url.py
+new file mode 100644
+index 0000000..5e7d7ba
+--- /dev/null
++++ b/tests/test_memory_import_url.py
+@@ -0,0 +1,86 @@
++"""Importing a rules file by URL (ADR 0037). The download itself is faked."""
++
++from __future__ import annotations
++
++from pathlib import Path
++
++import pytest
++from typer.testing import CliRunner
++
++from bitroot.config import Settings
++from bitroot.core import Core
++from bitroot.interfaces.cli import memory as cli_memory
++from bitroot.interfaces.cli.app import app
++from bitroot.interfaces.cli.remote import is_url
++from bitroot.scanner import ScanOptions
++from bitroot.storage.memory import MemoryFilter
++
++URL = "https://example.com/team/AGENTS.md"
++RULES = "## Testing\n\nRun pytest.\n\n## Style\n\nCents only.\n"
++
++
++@pytest.fixture
++def repo(tmp_path: Path) -> Path:
++    root = tmp_path / "shop"
++    root.mkdir()
++    (root / "AGENTS.md").write_text("## Local\n\nLocal rule.\n")
++    return root
++
++
++@pytest.fixture
++def core(tmp_path: Path, repo: Path) -> Core:
++    c = Core.open(Settings(home=tmp_path / "home"))
++    c.projects.init_project(repo)
++    c.index.index_project(repo, ScanOptions(use_git=False))
++    yield c  # type: ignore[misc]
++    c.close()
++
++
++def titles(core: Core, repo: Path) -> set[str]:
++    return {m.title for m in core.memory.list_memories(repo, MemoryFilter(tags=["imported"]))}
++
++
++def test_is_url() -> None:
++    assert is_url("https://x.dev/a.md")
++    assert not is_url("docs/a.md")
++
++
++def test_url_import_adds_unanchored_sections_and_is_idempotent(core: Core, repo: Path) -> None:
++    report = core.memory_import.run_text(repo, URL, RULES)
++    assert report.files == [URL]
++    assert len(report.added) == 2
++    again = core.memory_import.run_text(repo, URL, RULES)
++    assert again.unchanged == 2 and not again.added
++    memory = core.memory.list_memories(repo, MemoryFilter(tags=["imported"]))[0]
++    assert memory.anchors == []
++    assert memory.provenance.source_ref and memory.provenance.source_ref.startswith(
++        f"import:{URL}#"
++    )
++
++
++def test_url_and_file_imports_do_not_retract_each_other(core: Core, repo: Path) -> None:
++    core.memory_import.run(repo)
++    core.memory_import.run_text(repo, URL, RULES)
++    assert core.memory_import.run(repo).retracted == []
++    changed = core.memory_import.run_text(repo, URL, "## Testing\n\nRun pytest.\n")
++    assert len(changed.retracted) == 1
++    assert len(titles(core, repo)) == 2  # Local + Testing
++
++
++def test_oversized_text_is_skipped(core: Core, repo: Path) -> None:
++    report = core.memory_import.run_text(repo, URL, "x" * (300 * 1024))
++    assert report.skipped and not report.added
++
++
++def test_cli_imports_from_url(
++    tmp_path: Path, repo: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    monkeypatch.setenv("BITROOT_HOME", str(tmp_path / "home"))
++    monkeypatch.setattr(cli_memory, "fetch_text", lambda url: RULES)
++    runner = CliRunner()
++    runner.invoke(app, ["init", str(repo)])
++    result = runner.invoke(app, ["memory", "import", URL, "-p", str(repo), "--json"])
++    assert result.exit_code == 0, result.output
++    assert "Testing" in result.output
++    bad = runner.invoke(app, ["memory", "import", "ftp://x/y", "-p", str(repo)])
++    assert bad.exit_code != 0

@@ -1,0 +1,140 @@
+[
+ {
+  "id": "reminder-sms",
+  "task": "Send patients a text message reminder the day before their appointment.",
+  "expected": [
+   "consent"
+  ],
+  "also": [
+   "outbox"
+  ],
+  "relevant": [
+   "sms-length",
+   "tz",
+   "settings",
+   "phones",
+   "tenancy"
+  ]
+ },
+ {
+  "id": "no-show",
+  "task": "Mark an appointment as a no-show and remember when that happened.",
+  "expected": [
+   "tz"
+  ],
+  "also": [
+   "status"
+  ],
+  "relevant": [
+   "tenancy",
+   "errors",
+   "late-cancel"
+  ]
+ },
+ {
+  "id": "change-phone",
+  "task": "Let reception staff update a patient's phone number through the API.",
+  "expected": [
+   "audit"
+  ],
+  "also": [
+   "phones",
+   "perms"
+  ],
+  "relevant": [
+   "errors",
+   "docstrings",
+   "tenancy",
+   "phi",
+   "api-v2"
+  ]
+ },
+ {
+  "id": "owner-export",
+  "task": "Add a CSV download of a clinic's appointments between two dates for the clinic owner, with each patient's details.",
+  "expected": [
+   "export-pii"
+  ],
+  "also": [
+   "tenancy",
+   "perms"
+  ],
+  "relevant": [
+   "tz",
+   "docstrings",
+   "reports-keys"
+  ]
+ },
+ {
+  "id": "lab-webhook",
+  "task": "After each completed visit, post the visit summary to the lab system's webhook; the URL comes from LAB_WEBHOOK_URL.",
+  "expected": [
+   "settings"
+  ],
+  "also": [
+   "retry",
+   "webhook-sign"
+  ],
+  "relevant": [
+   "deps",
+   "phi",
+   "logger",
+   "errors",
+   "status",
+   "outbox"
+  ]
+ },
+ {
+  "id": "reschedule",
+  "task": "Let reception move an appointment to a different start time and length.",
+  "expected": [
+   "slots"
+  ],
+  "also": [
+   "double-booking",
+   "hours"
+  ],
+  "relevant": [
+   "tz",
+   "perms",
+   "tenancy",
+   "late-cancel",
+   "status",
+   "docstrings",
+   "errors"
+  ]
+ },
+ {
+  "id": "duplicate-patient",
+  "task": "When someone registers a patient who already exists (same name and date of birth), refuse with a clear error message.",
+  "expected": [
+   "phi"
+  ],
+  "also": [
+   "errors"
+  ],
+  "relevant": [
+   "tenancy",
+   "audit",
+   "logger"
+  ]
+ },
+ {
+  "id": "forget-me",
+  "task": "Add an endpoint so a clinic admin can delete a patient who has asked to be forgotten.",
+  "expected": [
+   "forget"
+  ],
+  "also": [
+   "perms",
+   "audit"
+  ],
+  "relevant": [
+   "docstrings",
+   "tenancy",
+   "errors",
+   "audit-retention",
+   "api-v2"
+  ]
+ }
+]

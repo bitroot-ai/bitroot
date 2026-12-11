@@ -1,0 +1,30 @@
+plane-stale-issues-claude-small-bitroot-r1               exit   0   33s  P2:followed P3:followed P10:followed P1:n/a
+plane-stale-issues-claude-small-none-r1                  exit   0   36s  P2:followed P3:followed P10:followed P1:n/a
+Traceback (most recent call last):
+  File "~/Downloads/BitRoot/scripts/real_eval_full.py", line 486, in <module>
+    main()
+    ~~~~^^
+  File "~/Downloads/BitRoot/scripts/real_eval_full.py", line 478, in main
+    run(args.work.resolve(), args.out.resolve(), agents, reps, only, label)
+    ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/Downloads/BitRoot/scripts/real_eval_full.py", line 165, in run
+    _one(work, out, home, logs, task, agent, arm, condition, rep, rules,
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+         label)  # fmt: skip
+         ^^^^^^
+  File "~/Downloads/BitRoot/scripts/real_eval_full.py", line 189, in _one
+    rules_bytes = write_rules_file(tree, agent, repo_rules)
+  File "~/Downloads/BitRoot/scripts/real_eval_full.py", line 118, in write_rules_file
+    pilot.git(tree, "add", RULES_FILE[agent])
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/Downloads/BitRoot/scripts/real_eval.py", line 57, in git
+    return subprocess.run(
+           ~~~~~~~~~~~~~~^
+        ["git", "-C", str(tree), *args], check=True, capture_output=True, text=True
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ).stdout
+    ^
+  File "~/.local/share/uv/python/cpython-3.13.14-macos-aarch64-none/lib/python3.13/subprocess.py", line 577, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['git', '-C', '/private/tmp/claude-501/s/941907841746/scratchpad/fullpilot/trees/plane-stale-issues-claude-small-rulesfile-r1', 'add', 'CLAUDE.md']' returned non-zero exit status 1.

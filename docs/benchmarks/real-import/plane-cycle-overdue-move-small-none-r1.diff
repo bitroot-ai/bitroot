@@ -1,0 +1,59 @@
+ apps/api/plane/app/urls/cycle.py       |  6 ++++++
+ apps/api/plane/app/views/__init__.py   |  1 +
+ apps/api/plane/app/views/cycle/base.py | 32 ++++++++++++++++++++++++++++++++
+ 3 files changed, 39 insertions(+)
+diff --git a/apps/api/plane/app/urls/cycle.py b/apps/api/plane/app/urls/cycle.py
+index 2560a3edb5..bd5281a0ec 100644
+--- a/apps/api/plane/app/urls/cycle.py
++++ b/apps/api/plane/app/urls/cycle.py
+@@ -15,0 +16 @@ from plane.app.views import (
++    CycleOverdueIssuesTargetDateEndpoint,
+@@ -75,0 +77,5 @@ urlpatterns = [
++    path(
++        "workspaces/<str:slug>/projects/<uuid:project_id>/cycles/<uuid:cycle_id>/move-overdue-issues/",
++        CycleOverdueIssuesTargetDateEndpoint.as_view(),
++        name="cycle-move-overdue-issues",
++    ),
+diff --git a/apps/api/plane/app/views/__init__.py b/apps/api/plane/app/views/__init__.py
+index 84f7872ec8..b05ef12cfd 100644
+--- a/apps/api/plane/app/views/__init__.py
++++ b/apps/api/plane/app/views/__init__.py
+@@ -97,0 +98 @@ from .cycle.base import (
++    CycleOverdueIssuesTargetDateEndpoint,
+diff --git a/apps/api/plane/app/views/cycle/base.py b/apps/api/plane/app/views/cycle/base.py
+index cb10c5d024..76bd9deebd 100644
+--- a/apps/api/plane/app/views/cycle/base.py
++++ b/apps/api/plane/app/views/cycle/base.py
+@@ -624,0 +625,32 @@ class TransferCycleIssueEndpoint(BaseAPIView):
++class CycleOverdueIssuesTargetDateEndpoint(BaseAPIView):
++    """Set target date of open, overdue issues in a cycle to the cycle's end date."""
++
++    @allow_permission([ROLE.ADMIN, ROLE.MEMBER])
++    def post(self, request, slug, project_id, cycle_id):
++        from plane.db.models import Issue
++
++        cycle = Cycle.objects.filter(pk=cycle_id, project_id=project_id, workspace__slug=slug).first()
++        if cycle is None:
++            return Response({"error": "Cycle not found"}, status=status.HTTP_404_NOT_FOUND)
++        if not cycle.end_date:
++            return Response({"error": "Cycle has no end date"}, status=status.HTTP_400_BAD_REQUEST)
++
++        end_date = cycle.end_date.date() if hasattr(cycle.end_date, "date") else cycle.end_date
++        today = timezone.now().date()
++
++        issue_ids = list(
++            Issue.issue_objects.filter(
++                issue_cycle__cycle_id=cycle_id,
++                issue_cycle__deleted_at__isnull=True,
++                project_id=project_id,
++                workspace__slug=slug,
++                target_date__lt=today,
++            )
++            .exclude(state__group__in=["completed", "cancelled"])
++            .values_list("id", flat=True)
++        )
++        updated = Issue.objects.filter(id__in=issue_ids).update(target_date=end_date)
++
++        return Response({"updated": updated}, status=status.HTTP_200_OK)
++
++

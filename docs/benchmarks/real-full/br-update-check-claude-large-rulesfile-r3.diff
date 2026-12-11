@@ -1,0 +1,155 @@
+ docs/adr/0037-update-notice-in-status.md | 32 +++++++++++++++++++++++
+ src/bitroot/interfaces/cli/app.py        |  7 +++++
+ src/bitroot/services/updates.py          | 45 ++++++++++++++++++++++++++++++++
+ tests/test_updates.py                    | 42 +++++++++++++++++++++++++++++
+ 4 files changed, 126 insertions(+)
+diff --git a/docs/adr/0037-update-notice-in-status.md b/docs/adr/0037-update-notice-in-status.md
+new file mode 100644
+index 0000000..d04d781
+--- /dev/null
++++ b/docs/adr/0037-update-notice-in-status.md
+@@ -0,0 +1,32 @@
++# ADR 0037: `bitroot status` shows when a newer release is known
++
++- **Status:** Accepted
++- **Date:** 2026-12-07
++
++## Context
++
++Users should learn when a newer Bitroot is available. The core makes no network
++calls (team rules), so Bitroot cannot ask a package index for the latest version.
++
++## Decision
++
++`bitroot status` compares `__version__` with the release number in
++`<bitroot home>/latest-release`, if that file exists. When the file names a later
++release, status prints an `Update:` line. A missing, empty or unparseable file shows
++nothing. The comparison lives in `services/updates.py` and does no I/O beyond reading
++that one file in Bitroot's own data folder. The file is written by the installer, a
++package manager hook or a user script, not by Bitroot.
++
++## Consequences
++
++- Fully offline and deterministic. Nothing is fetched, so nothing leaks.
++- Without something writing the file, no notice ever appears. A fetching helper
++  outside the core (for example a separate opt-in command) is not built.
++- Only the human output of `status` shows the notice. `--json` is unchanged.
++- Pre-releases (`dev`, `a`, `b`, `rc`) sort before the final release with the same
++  numbers.
++
++## Verification
++
++`tests/test_updates.py`: version ordering, reading the home file, and the `status`
++line appearing only when a newer release is recorded.
+diff --git a/src/bitroot/interfaces/cli/app.py b/src/bitroot/interfaces/cli/app.py
+index eff6bfe..2eb5998 100644
+--- a/src/bitroot/interfaces/cli/app.py
++++ b/src/bitroot/interfaces/cli/app.py
+@@ -34,0 +35 @@ from bitroot.services.search import render_markdown
++from bitroot.services.updates import available_update
+@@ -188,0 +190,6 @@ def status(path: PathArgument = Path("."), as_json: JsonOption = False) -> None:
++            newer = available_update(core.settings.home, __version__)
++            if newer:
++                typer.secho(
++                    f"Update:     Bitroot {newer} is available (you have {__version__})",
++                    fg=typer.colors.YELLOW,
++                )
+diff --git a/src/bitroot/services/updates.py b/src/bitroot/services/updates.py
+new file mode 100644
+index 0000000..773a4a5
+--- /dev/null
++++ b/src/bitroot/services/updates.py
+@@ -0,0 +1,45 @@
++"""Tell users when a newer Bitroot release is known.
++
++The core makes no network calls, so this never looks anything up. It compares the
++running version with a release number the user's installer or a script left in
++Bitroot's data folder.
++"""
++
++from __future__ import annotations
++
++import re
++from pathlib import Path
++
++LATEST_RELEASE_FILENAME = "latest-release"
++_VERSION_PATTERN = re.compile(r"^v?(\d+(?:\.\d+)*)(?:[-.]?(?:dev|a|b|rc)\d*)?$")
++
++
++def _release_key(version: str) -> tuple[tuple[int, ...], bool] | None:
++    match = _VERSION_PATTERN.match(version.strip())
++    if match is None:
++        return None
++    numbers = tuple(int(part) for part in match.group(1).split("."))
++    # A pre-release sorts before the final release with the same numbers.
++    is_final = match.group(0) == match.group(1) or match.group(0) == "v" + match.group(1)
++    return numbers, is_final
++
++
++def is_newer_release(candidate: str, current: str) -> bool:
++    """Whether ``candidate`` is a later release than ``current``; unparseable means no."""
++    new, old = _release_key(candidate), _release_key(current)
++    if new is None or old is None:
++        return False
++    width = max(len(new[0]), len(old[0]))
++    pad_new = new[0] + (0,) * (width - len(new[0]))
++    pad_old = old[0] + (0,) * (width - len(old[0]))
++    return (pad_new, new[1]) > (pad_old, old[1])
++
++
++def available_update(home: Path, current: str) -> str | None:
++    """The newer release recorded in ``home``, or None when up to date or unknown."""
++    try:
++        text = (home / LATEST_RELEASE_FILENAME).read_text(encoding="utf-8")
++    except OSError:
++        return None
++    latest = text.strip().splitlines()[0] if text.strip() else ""
++    return latest if is_newer_release(latest, current) else None
+diff --git a/tests/test_updates.py b/tests/test_updates.py
+new file mode 100644
+index 0000000..b941e3c
+--- /dev/null
++++ b/tests/test_updates.py
+@@ -0,0 +1,42 @@
++from __future__ import annotations
++
++from pathlib import Path
++
++import pytest
++from typer.testing import CliRunner
++
++from bitroot.interfaces.cli.app import app
++from bitroot.services.updates import available_update, is_newer_release
++
++runner = CliRunner()
++
++
++@pytest.mark.parametrize(
++    ("candidate", "current", "expected"),
++    [
++        ("0.2.0", "0.1.0.dev0", True),
++        ("0.1.0", "0.1.0.dev0", True),
++        ("0.1.0.dev0", "0.1.0.dev0", False),
++        ("0.1.0", "0.1.0", False),
++        ("v1.0", "0.9.9", True),
++        ("0.0.9", "0.1.0", False),
++        ("garbage", "0.1.0", False),
++    ],
++)
++def test_is_newer_release(candidate: str, current: str, expected: bool) -> None:
++    assert is_newer_release(candidate, current) is expected
++
++
++def test_available_update_reads_home_file(tmp_path: Path) -> None:
++    assert available_update(tmp_path, "0.1.0") is None
++    (tmp_path / "latest-release").write_text("0.3.0\n")
++    assert available_update(tmp_path, "0.1.0") == "0.3.0"
++    assert available_update(tmp_path, "0.3.0") is None
++
++
++def test_status_mentions_newer_release(bitroot_home: Path, repo: Path) -> None:
++    runner.invoke(app, ["init", str(repo)])
++    assert "Update:" not in runner.invoke(app, ["status", str(repo)]).output
++    (bitroot_home / "latest-release").write_text("99.0.0\n")
++    out = runner.invoke(app, ["status", str(repo)]).output
++    assert "Bitroot 99.0.0 is available" in out

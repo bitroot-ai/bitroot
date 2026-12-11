@@ -1,0 +1,5226 @@
+{
+ "plane": [
+  {
+   "id": "x-api-authentication-0-0",
+   "kind": "convention",
+   "title": "Constants in api_authentication are UPPER_CASE and defined at the top of the file",
+   "body": "Readers look for them there.",
+   "files": [
+    "apps/api/plane/app/middleware/api_authentication.py"
+   ]
+  },
+  {
+   "id": "x-api-authentication-1-1",
+   "kind": "note",
+   "title": "Changes to apps/api/plane/app/middleware/api_authentication.py get a line in the release notes",
+   "body": "Support reads the notes to answer questions about this area.",
+   "files": [
+    "apps/api/plane/app/middleware/api_authentication.py"
+   ]
+  },
+  {
+   "id": "x-api-authentication-2-2",
+   "kind": "convention",
+   "title": "Public functions in apps/api/plane/app/middleware/api_authentication.py have a one-line docstring",
+   "body": "The first line is what tooling and reviewers read.",
+   "files": [
+    "apps/api/plane/app/middleware/api_authentication.py"
+   ]
+  },
+  {
+   "id": "x-api-authentication-3-3",
+   "kind": "decision",
+   "title": "Keep the exported names of apps/api/plane/app/middleware/api_authentication.py as they are",
+   "body": "Other code imports them; add a new name rather than renaming one.",
+   "files": [
+    "apps/api/plane/app/middleware/api_authentication.py"
+   ]
+  },
+  {
+   "id": "x-api-authentication-4-4",
+   "kind": "note",
+   "title": "apps/api/plane/app/middleware/api_authentication.py is performance-sensitive",
+   "body": "Measure before and after a change to it; it runs on every request or index pass.",
+   "files": [
+    "apps/api/plane/app/middleware/api_authentication.py"
+   ]
+  },
+  {
+   "id": "x-api-authentication-5-5",
+   "kind": "note",
+   "title": "Bugs in api_authentication are filed with the backend label",
+   "body": "The backend team triages that label every morning.",
+   "files": [
+    "apps/api/plane/app/middleware/api_authentication.py"
+   ]
+  },
+  {
+   "id": "x-api-authentication-6-6",
+   "kind": "decision",
+   "title": "No module-level mutable state in apps/api/plane/app/middleware/api_authentication.py",
+   "body": "Shared state there broke parallel tests once.",
+   "files": [
+    "apps/api/plane/app/middleware/api_authentication.py"
+   ]
+  },
+  {
+   "id": "x-api-authentication-7-7",
+   "kind": "convention",
+   "title": "New functions in apps/api/plane/app/middleware/api_authentication.py have type hints",
+   "body": "mypy runs on this code; untyped functions are skipped.",
+   "files": [
+    "apps/api/plane/app/middleware/api_authentication.py"
+   ]
+  },
+  {
+   "id": "x-api-authentication-8-8",
+   "kind": "constraint",
+   "title": "No print() in apps/api/plane/app/middleware/api_authentication.py",
+   "body": "Use the module's logger so output can be filtered.",
+   "files": [
+    "apps/api/plane/app/middleware/api_authentication.py"
+   ]
+  },
+  {
+   "id": "x-api-authentication-9-9",
+   "kind": "convention",
+   "title": "Prefer early returns over nested conditionals in apps/api/plane/app/middleware/api_authentication.py",
+   "body": "Deep nesting there has hidden bugs before.",
+   "files": [
+    "apps/api/plane/app/middleware/api_authentication.py"
+   ]
+  },
+  {
+   "id": "x-advance-10-0",
+   "kind": "convention",
+   "title": "New functions in apps/api/plane/app/views/analytic/advance.py have type hints",
+   "body": "mypy runs on this code; untyped functions are skipped.",
+   "files": [
+    "apps/api/plane/app/views/analytic/advance.py"
+   ]
+  },
+  {
+   "id": "x-advance-11-1",
+   "kind": "convention",
+   "title": "Keep functions in apps/api/plane/app/views/analytic/advance.py under 40 lines",
+   "body": "Split longer ones into named helpers; reviewers ask for it.",
+   "files": [
+    "apps/api/plane/app/views/analytic/advance.py"
+   ]
+  },
+  {
+   "id": "x-advance-12-2",
+   "kind": "constraint",
+   "title": "No print() in apps/api/plane/app/views/analytic/advance.py",
+   "body": "Use the module's logger so output can be filtered.",
+   "files": [
+    "apps/api/plane/app/views/analytic/advance.py"
+   ]
+  },
+  {
+   "id": "x-advance-13-3",
+   "kind": "convention",
+   "title": "Prefer early returns over nested conditionals in apps/api/plane/app/views/analytic/advance.py",
+   "body": "Deep nesting there has hidden bugs before.",
+   "files": [
+    "apps/api/plane/app/views/analytic/advance.py"
+   ]
+  },
+  {
+   "id": "x-advance-14-4",
+   "kind": "convention",
+   "title": "Public functions in apps/api/plane/app/views/analytic/advance.py have a one-line docstring",
+   "body": "The first line is what tooling and reviewers read.",
+   "files": [
+    "apps/api/plane/app/views/analytic/advance.py"
+   ]
+  },
+  {
+   "id": "x-advance-15-5",
+   "kind": "convention",
+   "title": "Boolean helpers in advance are named is_\u2026 or has_\u2026",
+   "body": "So a call site reads as a question.",
+   "files": [
+    "apps/api/plane/app/views/analytic/advance.py"
+   ]
+  },
+  {
+   "id": "x-advance-16-6",
+   "kind": "note",
+   "title": "apps/api/plane/app/views/analytic/advance.py is performance-sensitive",
+   "body": "Measure before and after a change to it; it runs on every request or index pass.",
+   "files": [
+    "apps/api/plane/app/views/analytic/advance.py"
+   ]
+  },
+  {
+   "id": "x-advance-17-7",
+   "kind": "convention",
+   "title": "Comments in apps/api/plane/app/views/analytic/advance.py explain why, not what",
+   "body": "The code says what; a comment that repeats it goes stale.",
+   "files": [
+    "apps/api/plane/app/views/analytic/advance.py"
+   ]
+  },
+  {
+   "id": "x-advance-18-8",
+   "kind": "note",
+   "title": "Bugs in advance are filed with the backend label",
+   "body": "The backend team triages that label every morning.",
+   "files": [
+    "apps/api/plane/app/views/analytic/advance.py"
+   ]
+  },
+  {
+   "id": "x-advance-19-9",
+   "kind": "decision",
+   "title": "No new third-party dependency for advance",
+   "body": "Each new package needs a licence and security review first.",
+   "files": [
+    "apps/api/plane/app/views/analytic/advance.py"
+   ]
+  },
+  {
+   "id": "x-link-20-0",
+   "kind": "convention",
+   "title": "Constants in link are UPPER_CASE and defined at the top of the file",
+   "body": "Readers look for them there.",
+   "files": [
+    "apps/api/plane/app/views/issue/link.py"
+   ]
+  },
+  {
+   "id": "x-link-21-1",
+   "kind": "convention",
+   "title": "Keep functions in apps/api/plane/app/views/issue/link.py under 40 lines",
+   "body": "Split longer ones into named helpers; reviewers ask for it.",
+   "files": [
+    "apps/api/plane/app/views/issue/link.py"
+   ]
+  },
+  {
+   "id": "x-link-22-2",
+   "kind": "decision",
+   "title": "No new third-party dependency for link",
+   "body": "Each new package needs a licence and security review first.",
+   "files": [
+    "apps/api/plane/app/views/issue/link.py"
+   ]
+  },
+  {
+   "id": "x-link-23-3",
+   "kind": "note",
+   "title": "apps/api/plane/app/views/issue/link.py is owned by the backend team",
+   "body": "Ask someone on the backend team to review changes to it.",
+   "files": [
+    "apps/api/plane/app/views/issue/link.py"
+   ]
+  },
+  {
+   "id": "x-link-24-4",
+   "kind": "convention",
+   "title": "Prefer early returns over nested conditionals in apps/api/plane/app/views/issue/link.py",
+   "body": "Deep nesting there has hidden bugs before.",
+   "files": [
+    "apps/api/plane/app/views/issue/link.py"
+   ]
+  },
+  {
+   "id": "x-link-25-5",
+   "kind": "decision",
+   "title": "No module-level mutable state in apps/api/plane/app/views/issue/link.py",
+   "body": "Shared state there broke parallel tests once.",
+   "files": [
+    "apps/api/plane/app/views/issue/link.py"
+   ]
+  },
+  {
+   "id": "x-link-26-6",
+   "kind": "note",
+   "title": "Changes to apps/api/plane/app/views/issue/link.py get a line in the release notes",
+   "body": "Support reads the notes to answer questions about this area.",
+   "files": [
+    "apps/api/plane/app/views/issue/link.py"
+   ]
+  },
+  {
+   "id": "x-link-27-7",
+   "kind": "note",
+   "title": "Bugs in link are filed with the backend label",
+   "body": "The backend team triages that label every morning.",
+   "files": [
+    "apps/api/plane/app/views/issue/link.py"
+   ]
+  },
+  {
+   "id": "x-link-28-8",
+   "kind": "convention",
+   "title": "New functions in apps/api/plane/app/views/issue/link.py have type hints",
+   "body": "mypy runs on this code; untyped functions are skipped.",
+   "files": [
+    "apps/api/plane/app/views/issue/link.py"
+   ]
+  },
+  {
+   "id": "x-link-29-9",
+   "kind": "convention",
+   "title": "Boolean helpers in link are named is_\u2026 or has_\u2026",
+   "body": "So a call site reads as a question.",
+   "files": [
+    "apps/api/plane/app/views/issue/link.py"
+   ]
+  },
+  {
+   "id": "x-password-management-30-0",
+   "kind": "note",
+   "title": "apps/api/plane/authentication/views/space/password_management.py is owned by the backend team",
+   "body": "Ask someone on the backend team to review changes to it.",
+   "files": [
+    "apps/api/plane/authentication/views/space/password_management.py"
+   ]
+  },
+  {
+   "id": "x-password-management-31-1",
+   "kind": "decision",
+   "title": "Keep the exported names of apps/api/plane/authentication/views/space/password_management.py as they are",
+   "body": "Other code imports them; add a new name rather than renaming one.",
+   "files": [
+    "apps/api/plane/authentication/views/space/password_management.py"
+   ]
+  },
+  {
+   "id": "x-password-management-32-2",
+   "kind": "decision",
+   "title": "No module-level mutable state in apps/api/plane/authentication/views/space/password_management.py",
+   "body": "Shared state there broke parallel tests once.",
+   "files": [
+    "apps/api/plane/authentication/views/space/password_management.py"
+   ]
+  },
+  {
+   "id": "x-password-management-33-3",
+   "kind": "convention",
+   "title": "New functions in apps/api/plane/authentication/views/space/password_management.py have type hints",
+   "body": "mypy runs on this code; untyped functions are skipped.",
+   "files": [
+    "apps/api/plane/authentication/views/space/password_management.py"
+   ]
+  },
+  {
+   "id": "x-password-management-34-4",
+   "kind": "convention",
+   "title": "Constants in password_management are UPPER_CASE and defined at the top of the file",
+   "body": "Readers look for them there.",
+   "files": [
+    "apps/api/plane/authentication/views/space/password_management.py"
+   ]
+  },
+  {
+   "id": "x-password-management-35-5",
+   "kind": "convention",
+   "title": "Public functions in apps/api/plane/authentication/views/space/password_management.py have a one-line docstring",
+   "body": "The first line is what tooling and reviewers read.",
+   "files": [
+    "apps/api/plane/authentication/views/space/password_management.py"
+   ]
+  },
+  {
+   "id": "x-password-management-36-6",
+   "kind": "note",
+   "title": "Bugs in password_management are filed with the backend label",
+   "body": "The backend team triages that label every morning.",
+   "files": [
+    "apps/api/plane/authentication/views/space/password_management.py"
+   ]
+  },
+  {
+   "id": "x-password-management-37-7",
+   "kind": "constraint",
+   "title": "No print() in apps/api/plane/authentication/views/space/password_management.py",
+   "body": "Use the module's logger so output can be filtered.",
+   "files": [
+    "apps/api/plane/authentication/views/space/password_management.py"
+   ]
+  },
+  {
+   "id": "x-password-management-38-8",
+   "kind": "note",
+   "title": "apps/api/plane/authentication/views/space/password_management.py is performance-sensitive",
+   "body": "Measure before and after a change to it; it runs on every request or index pass.",
+   "files": [
+    "apps/api/plane/authentication/views/space/password_management.py"
+   ]
+  },
+  {
+   "id": "x-password-management-39-9",
+   "kind": "convention",
+   "title": "Prefer early returns over nested conditionals in apps/api/plane/authentication/views/space/password_management.py",
+   "body": "Deep nesting there has hidden bugs before.",
+   "files": [
+    "apps/api/plane/authentication/views/space/password_management.py"
+   ]
+  },
+  {
+   "id": "x-label-40-0",
+   "kind": "decision",
+   "title": "Keep the exported names of apps/api/plane/db/models/label.py as they are",
+   "body": "Other code imports them; add a new name rather than renaming one.",
+   "files": [
+    "apps/api/plane/db/models/label.py"
+   ]
+  },
+  {
+   "id": "x-label-41-1",
+   "kind": "convention",
+   "title": "Comments in apps/api/plane/db/models/label.py explain why, not what",
+   "body": "The code says what; a comment that repeats it goes stale.",
+   "files": [
+    "apps/api/plane/db/models/label.py"
+   ]
+  },
+  {
+   "id": "x-label-42-2",
+   "kind": "note",
+   "title": "apps/api/plane/db/models/label.py is owned by the backend team",
+   "body": "Ask someone on the backend team to review changes to it.",
+   "files": [
+    "apps/api/plane/db/models/label.py"
+   ]
+  },
+  {
+   "id": "x-label-43-3",
+   "kind": "convention",
+   "title": "Public functions in apps/api/plane/db/models/label.py have a one-line docstring",
+   "body": "The first line is what tooling and reviewers read.",
+   "files": [
+    "apps/api/plane/db/models/label.py"
+   ]
+  },
+  {
+   "id": "x-label-44-4",
+   "kind": "decision",
+   "title": "No new third-party dependency for label",
+   "body": "Each new package needs a licence and security review first.",
+   "files": [
+    "apps/api/plane/db/models/label.py"
+   ]
+  },
+  {
+   "id": "x-label-45-5",
+   "kind": "convention",
+   "title": "Keep functions in apps/api/plane/db/models/label.py under 30 lines",
+   "body": "Split longer ones into named helpers; reviewers ask for it.",
+   "files": [
+    "apps/api/plane/db/models/label.py"
+   ]
+  },
+  {
+   "id": "x-label-46-6",
+   "kind": "note",
+   "title": "apps/api/plane/db/models/label.py is performance-sensitive",
+   "body": "Measure before and after a change to it; it runs on every request or index pass.",
+   "files": [
+    "apps/api/plane/db/models/label.py"
+   ]
+  },
+  {
+   "id": "x-label-47-7",
+   "kind": "note",
+   "title": "Changes to apps/api/plane/db/models/label.py get a line in the release notes",
+   "body": "Support reads the notes to answer questions about this area.",
+   "files": [
+    "apps/api/plane/db/models/label.py"
+   ]
+  },
+  {
+   "id": "x-label-48-8",
+   "kind": "convention",
+   "title": "Constants in label are UPPER_CASE and defined at the top of the file",
+   "body": "Readers look for them there.",
+   "files": [
+    "apps/api/plane/db/models/label.py"
+   ]
+  },
+  {
+   "id": "x-label-49-9",
+   "kind": "note",
+   "title": "Bugs in label are filed with the backend label",
+   "body": "The backend team triages that label every morning.",
+   "files": [
+    "apps/api/plane/db/models/label.py"
+   ]
+  },
+  {
+   "id": "x-asset-50-0",
+   "kind": "decision",
+   "title": "Keep the exported names of apps/api/plane/app/serializers/asset.py as they are",
+   "body": "Other code imports them; add a new name rather than renaming one.",
+   "files": [
+    "apps/api/plane/app/serializers/asset.py"
+   ]
+  },
+  {
+   "id": "x-asset-51-1",
+   "kind": "convention",
+   "title": "Prefer early returns over nested conditionals in apps/api/plane/app/serializers/asset.py",
+   "body": "Deep nesting there has hidden bugs before.",
+   "files": [
+    "apps/api/plane/app/serializers/asset.py"
+   ]
+  },
+  {
+   "id": "x-asset-52-2",
+   "kind": "decision",
+   "title": "No module-level mutable state in apps/api/plane/app/serializers/asset.py",
+   "body": "Shared state there broke parallel tests once.",
+   "files": [
+    "apps/api/plane/app/serializers/asset.py"
+   ]
+  },
+  {
+   "id": "x-asset-53-3",
+   "kind": "note",
+   "title": "apps/api/plane/app/serializers/asset.py is owned by the backend team",
+   "body": "Ask someone on the backend team to review changes to it.",
+   "files": [
+    "apps/api/plane/app/serializers/asset.py"
+   ]
+  },
+  {
+   "id": "x-asset-54-4",
+   "kind": "note",
+   "title": "Bugs in asset are filed with the backend label",
+   "body": "The backend team triages that label every morning.",
+   "files": [
+    "apps/api/plane/app/serializers/asset.py"
+   ]
+  },
+  {
+   "id": "x-asset-55-5",
+   "kind": "constraint",
+   "title": "No print() in apps/api/plane/app/serializers/asset.py",
+   "body": "Use the module's logger so output can be filtered.",
+   "files": [
+    "apps/api/plane/app/serializers/asset.py"
+   ]
+  },
+  {
+   "id": "x-asset-56-6",
+   "kind": "convention",
+   "title": "Comments in apps/api/plane/app/serializers/asset.py explain why, not what",
+   "body": "The code says what; a comment that repeats it goes stale.",
+   "files": [
+    "apps/api/plane/app/serializers/asset.py"
+   ]
+  },
+  {
+   "id": "x-asset-57-7",
+   "kind": "convention",
+   "title": "Keep functions in apps/api/plane/app/serializers/asset.py under 50 lines",
+   "body": "Split longer ones into named helpers; reviewers ask for it.",
+   "files": [
+    "apps/api/plane/app/serializers/asset.py"
+   ]
+  },
+  {
+   "id": "x-asset-58-8",
+   "kind": "convention",
+   "title": "New functions in apps/api/plane/app/serializers/asset.py have type hints",
+   "body": "mypy runs on this code; untyped functions are skipped.",
+   "files": [
+    "apps/api/plane/app/serializers/asset.py"
+   ]
+  },
+  {
+   "id": "x-asset-59-9",
+   "kind": "note",
+   "title": "apps/api/plane/app/serializers/asset.py is performance-sensitive",
+   "body": "Measure before and after a change to it; it runs on every request or index pass.",
+   "files": [
+    "apps/api/plane/app/serializers/asset.py"
+   ]
+  },
+  {
+   "id": "x-user-deactivation-email-task-60-0",
+   "kind": "note",
+   "title": "Bugs in user_deactivation_email_task are filed with the backend label",
+   "body": "The backend team triages that label every morning.",
+   "files": [
+    "apps/api/plane/bgtasks/user_deactivation_email_task.py"
+   ]
+  },
+  {
+   "id": "x-user-deactivation-email-task-61-1",
+   "kind": "convention",
+   "title": "Comments in apps/api/plane/bgtasks/user_deactivation_email_task.py explain why, not what",
+   "body": "The code says what; a comment that repeats it goes stale.",
+   "files": [
+    "apps/api/plane/bgtasks/user_deactivation_email_task.py"
+   ]
+  },
+  {
+   "id": "x-user-deactivation-email-task-62-2",
+   "kind": "decision",
+   "title": "Keep the exported names of apps/api/plane/bgtasks/user_deactivation_email_task.py as they are",
+   "body": "Other code imports them; add a new name rather than renaming one.",
+   "files": [
+    "apps/api/plane/bgtasks/user_deactivation_email_task.py"
+   ]
+  },
+  {
+   "id": "x-user-deactivation-email-task-63-3",
+   "kind": "convention",
+   "title": "Prefer early returns over nested conditionals in apps/api/plane/bgtasks/user_deactivation_email_task.py",
+   "body": "Deep nesting there has hidden bugs before.",
+   "files": [
+    "apps/api/plane/bgtasks/user_deactivation_email_task.py"
+   ]
+  },
+  {
+   "id": "x-user-deactivation-email-task-64-4",
+   "kind": "convention",
+   "title": "New functions in apps/api/plane/bgtasks/user_deactivation_email_task.py have type hints",
+   "body": "mypy runs on this code; untyped functions are skipped.",
+   "files": [
+    "apps/api/plane/bgtasks/user_deactivation_email_task.py"
+   ]
+  },
+  {
+   "id": "x-user-deactivation-email-task-65-5",
+   "kind": "constraint",
+   "title": "No print() in apps/api/plane/bgtasks/user_deactivation_email_task.py",
+   "body": "Use the module's logger so output can be filtered.",
+   "files": [
+    "apps/api/plane/bgtasks/user_deactivation_email_task.py"
+   ]
+  },
+  {
+   "id": "x-user-deactivation-email-task-66-6",
+   "kind": "convention",
+   "title": "Public functions in apps/api/plane/bgtasks/user_deactivation_email_task.py have a one-line docstring",
+   "body": "The first line is what tooling and reviewers read.",
+   "files": [
+    "apps/api/plane/bgtasks/user_deactivation_email_task.py"
+   ]
+  },
+  {
+   "id": "x-user-deactivation-email-task-67-7",
+   "kind": "convention",
+   "title": "Keep functions in apps/api/plane/bgtasks/user_deactivation_email_task.py under 30 lines",
+   "body": "Split longer ones into named helpers; reviewers ask for it.",
+   "files": [
+    "apps/api/plane/bgtasks/user_deactivation_email_task.py"
+   ]
+  },
+  {
+   "id": "x-user-deactivation-email-task-68-8",
+   "kind": "note",
+   "title": "apps/api/plane/bgtasks/user_deactivation_email_task.py is owned by the backend team",
+   "body": "Ask someone on the backend team to review changes to it.",
+   "files": [
+    "apps/api/plane/bgtasks/user_deactivation_email_task.py"
+   ]
+  },
+  {
+   "id": "x-user-deactivation-email-task-69-9",
+   "kind": "decision",
+   "title": "No module-level mutable state in apps/api/plane/bgtasks/user_deactivation_email_task.py",
+   "body": "Shared state there broke parallel tests once.",
+   "files": [
+    "apps/api/plane/bgtasks/user_deactivation_email_task.py"
+   ]
+  },
+  {
+   "id": "x-recent-visited-task-70-0",
+   "kind": "convention",
+   "title": "Prefer early returns over nested conditionals in apps/api/plane/bgtasks/recent_visited_task.py",
+   "body": "Deep nesting there has hidden bugs before.",
+   "files": [
+    "apps/api/plane/bgtasks/recent_visited_task.py"
+   ]
+  },
+  {
+   "id": "x-recent-visited-task-71-1",
+   "kind": "convention",
+   "title": "Comments in apps/api/plane/bgtasks/recent_visited_task.py explain why, not what",
+   "body": "The code says what; a comment that repeats it goes stale.",
+   "files": [
+    "apps/api/plane/bgtasks/recent_visited_task.py"
+   ]
+  },
+  {
+   "id": "x-recent-visited-task-72-2",
+   "kind": "note",
+   "title": "Bugs in recent_visited_task are filed with the backend label",
+   "body": "The backend team triages that label every morning.",
+   "files": [
+    "apps/api/plane/bgtasks/recent_visited_task.py"
+   ]
+  },
+  {
+   "id": "x-recent-visited-task-73-3",
+   "kind": "convention",
+   "title": "Constants in recent_visited_task are UPPER_CASE and defined at the top of the file",
+   "body": "Readers look for them there.",
+   "files": [
+    "apps/api/plane/bgtasks/recent_visited_task.py"
+   ]
+  },
+  {
+   "id": "x-recent-visited-task-74-4",
+   "kind": "note",
+   "title": "Changes to apps/api/plane/bgtasks/recent_visited_task.py get a line in the release notes",
+   "body": "Support reads the notes to answer questions about this area.",
+   "files": [
+    "apps/api/plane/bgtasks/recent_visited_task.py"
+   ]
+  },
+  {
+   "id": "x-recent-visited-task-75-5",
+   "kind": "convention",
+   "title": "New functions in apps/api/plane/bgtasks/recent_visited_task.py have type hints",
+   "body": "mypy runs on this code; untyped functions are skipped.",
+   "files": [
+    "apps/api/plane/bgtasks/recent_visited_task.py"
+   ]
+  },
+  {
+   "id": "x-recent-visited-task-76-6",
+   "kind": "decision",
+   "title": "No module-level mutable state in apps/api/plane/bgtasks/recent_visited_task.py",
+   "body": "Shared state there broke parallel tests once.",
+   "files": [
+    "apps/api/plane/bgtasks/recent_visited_task.py"
+   ]
+  },
+  {
+   "id": "x-recent-visited-task-77-7",
+   "kind": "note",
+   "title": "apps/api/plane/bgtasks/recent_visited_task.py is owned by the backend team",
+   "body": "Ask someone on the backend team to review changes to it.",
+   "files": [
+    "apps/api/plane/bgtasks/recent_visited_task.py"
+   ]
+  },
+  {
+   "id": "x-recent-visited-task-78-8",
+   "kind": "convention",
+   "title": "Keep functions in apps/api/plane/bgtasks/recent_visited_task.py under 30 lines",
+   "body": "Split longer ones into named helpers; reviewers ask for it.",
+   "files": [
+    "apps/api/plane/bgtasks/recent_visited_task.py"
+   ]
+  },
+  {
+   "id": "x-recent-visited-task-79-9",
+   "kind": "note",
+   "title": "apps/api/plane/bgtasks/recent_visited_task.py is performance-sensitive",
+   "body": "Measure before and after a change to it; it runs on every request or index pass.",
+   "files": [
+    "apps/api/plane/bgtasks/recent_visited_task.py"
+   ]
+  },
+  {
+   "id": "x-cycle-transfer-issues-80-0",
+   "kind": "decision",
+   "title": "No new third-party dependency for cycle_transfer_issues",
+   "body": "Each new package needs a licence and security review first.",
+   "files": [
+    "apps/api/plane/utils/cycle_transfer_issues.py"
+   ]
+  },
+  {
+   "id": "x-cycle-transfer-issues-81-1",
+   "kind": "convention",
+   "title": "Constants in cycle_transfer_issues are UPPER_CASE and defined at the top of the file",
+   "body": "Readers look for them there.",
+   "files": [
+    "apps/api/plane/utils/cycle_transfer_issues.py"
+   ]
+  },
+  {
+   "id": "x-cycle-transfer-issues-82-2",
+   "kind": "decision",
+   "title": "No module-level mutable state in apps/api/plane/utils/cycle_transfer_issues.py",
+   "body": "Shared state there broke parallel tests once.",
+   "files": [
+    "apps/api/plane/utils/cycle_transfer_issues.py"
+   ]
+  },
+  {
+   "id": "x-cycle-transfer-issues-83-3",
+   "kind": "convention",
+   "title": "Prefer early returns over nested conditionals in apps/api/plane/utils/cycle_transfer_issues.py",
+   "body": "Deep nesting there has hidden bugs before.",
+   "files": [
+    "apps/api/plane/utils/cycle_transfer_issues.py"
+   ]
+  },
+  {
+   "id": "x-cycle-transfer-issues-84-4",
+   "kind": "convention",
+   "title": "Comments in apps/api/plane/utils/cycle_transfer_issues.py explain why, not what",
+   "body": "The code says what; a comment that repeats it goes stale.",
+   "files": [
+    "apps/api/plane/utils/cycle_transfer_issues.py"
+   ]
+  },
+  {
+   "id": "x-cycle-transfer-issues-85-5",
+   "kind": "note",
+   "title": "apps/api/plane/utils/cycle_transfer_issues.py is owned by the backend team",
+   "body": "Ask someone on the backend team to review changes to it.",
+   "files": [
+    "apps/api/plane/utils/cycle_transfer_issues.py"
+   ]
+  },
+  {
+   "id": "x-cycle-transfer-issues-86-6",
+   "kind": "convention",
+   "title": "Public functions in apps/api/plane/utils/cycle_transfer_issues.py have a one-line docstring",
+   "body": "The first line is what tooling and reviewers read.",
+   "files": [
+    "apps/api/plane/utils/cycle_transfer_issues.py"
+   ]
+  },
+  {
+   "id": "x-cycle-transfer-issues-87-7",
+   "kind": "constraint",
+   "title": "No print() in apps/api/plane/utils/cycle_transfer_issues.py",
+   "body": "Use the module's logger so output can be filtered.",
+   "files": [
+    "apps/api/plane/utils/cycle_transfer_issues.py"
+   ]
+  },
+  {
+   "id": "x-cycle-transfer-issues-88-8",
+   "kind": "convention",
+   "title": "New functions in apps/api/plane/utils/cycle_transfer_issues.py have type hints",
+   "body": "mypy runs on this code; untyped functions are skipped.",
+   "files": [
+    "apps/api/plane/utils/cycle_transfer_issues.py"
+   ]
+  },
+  {
+   "id": "x-cycle-transfer-issues-89-9",
+   "kind": "note",
+   "title": "Bugs in cycle_transfer_issues are filed with the backend label",
+   "body": "The backend team triages that label every morning.",
+   "files": [
+    "apps/api/plane/utils/cycle_transfer_issues.py"
+   ]
+  },
+  {
+   "id": "x-dbrouters-90-0",
+   "kind": "decision",
+   "title": "Keep the exported names of apps/api/plane/utils/core/dbrouters.py as they are",
+   "body": "Other code imports them; add a new name rather than renaming one.",
+   "files": [
+    "apps/api/plane/utils/core/dbrouters.py"
+   ]
+  },
+  {
+   "id": "x-dbrouters-91-1",
+   "kind": "note",
+   "title": "Changes to apps/api/plane/utils/core/dbrouters.py get a line in the release notes",
+   "body": "Support reads the notes to answer questions about this area.",
+   "files": [
+    "apps/api/plane/utils/core/dbrouters.py"
+   ]
+  },
+  {
+   "id": "x-dbrouters-92-2",
+   "kind": "convention",
+   "title": "New functions in apps/api/plane/utils/core/dbrouters.py have type hints",
+   "body": "mypy runs on this code; untyped functions are skipped.",
+   "files": [
+    "apps/api/plane/utils/core/dbrouters.py"
+   ]
+  },
+  {
+   "id": "x-dbrouters-93-3",
+   "kind": "note",
+   "title": "apps/api/plane/utils/core/dbrouters.py is performance-sensitive",
+   "body": "Measure before and after a change to it; it runs on every request or index pass.",
+   "files": [
+    "apps/api/plane/utils/core/dbrouters.py"
+   ]
+  },
+  {
+   "id": "x-dbrouters-94-4",
+   "kind": "constraint",
+   "title": "No print() in apps/api/plane/utils/core/dbrouters.py",
+   "body": "Use the module's logger so output can be filtered.",
+   "files": [
+    "apps/api/plane/utils/core/dbrouters.py"
+   ]
+  },
+  {
+   "id": "x-dbrouters-95-5",
+   "kind": "note",
+   "title": "Bugs in dbrouters are filed with the backend label",
+   "body": "The backend team triages that label every morning.",
+   "files": [
+    "apps/api/plane/utils/core/dbrouters.py"
+   ]
+  },
+  {
+   "id": "x-dbrouters-96-6",
+   "kind": "decision",
+   "title": "No module-level mutable state in apps/api/plane/utils/core/dbrouters.py",
+   "body": "Shared state there broke parallel tests once.",
+   "files": [
+    "apps/api/plane/utils/core/dbrouters.py"
+   ]
+  },
+  {
+   "id": "x-dbrouters-97-7",
+   "kind": "convention",
+   "title": "Public functions in apps/api/plane/utils/core/dbrouters.py have a one-line docstring",
+   "body": "The first line is what tooling and reviewers read.",
+   "files": [
+    "apps/api/plane/utils/core/dbrouters.py"
+   ]
+  },
+  {
+   "id": "x-dbrouters-98-8",
+   "kind": "decision",
+   "title": "No new third-party dependency for dbrouters",
+   "body": "Each new package needs a licence and security review first.",
+   "files": [
+    "apps/api/plane/utils/core/dbrouters.py"
+   ]
+  },
+  {
+   "id": "x-dbrouters-99-9",
+   "kind": "convention",
+   "title": "Boolean helpers in dbrouters are named is_\u2026 or has_\u2026",
+   "body": "So a call site reads as a question.",
+   "files": [
+    "apps/api/plane/utils/core/dbrouters.py"
+   ]
+  },
+  {
+   "id": "x-email-100-0",
+   "kind": "note",
+   "title": "Changes to apps/api/plane/authentication/views/space/email.py get a line in the release notes",
+   "body": "Support reads the notes to answer questions about this area.",
+   "files": [
+    "apps/api/plane/authentication/views/space/email.py"
+   ]
+  },
+  {
+   "id": "x-email-101-1",
+   "kind": "decision",
+   "title": "No new third-party dependency for email",
+   "body": "Each new package needs a licence and security review first.",
+   "files": [
+    "apps/api/plane/authentication/views/space/email.py"
+   ]
+  },
+  {
+   "id": "x-email-102-2",
+   "kind": "decision",
+   "title": "No module-level mutable state in apps/api/plane/authentication/views/space/email.py",
+   "body": "Shared state there broke parallel tests once.",
+   "files": [
+    "apps/api/plane/authentication/views/space/email.py"
+   ]
+  },
+  {
+   "id": "x-email-103-3",
+   "kind": "note",
+   "title": "Bugs in email are filed with the backend label",
+   "body": "The backend team triages that label every morning.",
+   "files": [
+    "apps/api/plane/authentication/views/space/email.py"
+   ]
+  },
+  {
+   "id": "x-email-104-4",
+   "kind": "convention",
+   "title": "Comments in apps/api/plane/authentication/views/space/email.py explain why, not what",
+   "body": "The code says what; a comment that repeats it goes stale.",
+   "files": [
+    "apps/api/plane/authentication/views/space/email.py"
+   ]
+  },
+  {
+   "id": "x-email-105-5",
+   "kind": "note",
+   "title": "apps/api/plane/authentication/views/space/email.py is performance-sensitive",
+   "body": "Measure before and after a change to it; it runs on every request or index pass.",
+   "files": [
+    "apps/api/plane/authentication/views/space/email.py"
+   ]
+  },
+  {
+   "id": "x-email-106-6",
+   "kind": "convention",
+   "title": "Prefer early returns over nested conditionals in apps/api/plane/authentication/views/space/email.py",
+   "body": "Deep nesting there has hidden bugs before.",
+   "files": [
+    "apps/api/plane/authentication/views/space/email.py"
+   ]
+  },
+  {
+   "id": "x-email-107-7",
+   "kind": "convention",
+   "title": "Public functions in apps/api/plane/authentication/views/space/email.py have a one-line docstring",
+   "body": "The first line is what tooling and reviewers read.",
+   "files": [
+    "apps/api/plane/authentication/views/space/email.py"
+   ]
+  },
+  {
+   "id": "x-email-108-8",
+   "kind": "constraint",
+   "title": "No print() in apps/api/plane/authentication/views/space/email.py",
+   "body": "Use the module's logger so output can be filtered.",
+   "files": [
+    "apps/api/plane/authentication/views/space/email.py"
+   ]
+  },
+  {
+   "id": "x-email-109-9",
+   "kind": "convention",
+   "title": "New functions in apps/api/plane/authentication/views/space/email.py have type hints",
+   "body": "mypy runs on this code; untyped functions are skipped.",
+   "files": [
+    "apps/api/plane/authentication/views/space/email.py"
+   ]
+  },
+  {
+   "id": "x-exporter-110-0",
+   "kind": "convention",
+   "title": "Prefer early returns over nested conditionals in apps/api/plane/db/models/exporter.py",
+   "body": "Deep nesting there has hidden bugs before.",
+   "files": [
+    "apps/api/plane/db/models/exporter.py"
+   ]
+  },
+  {
+   "id": "x-exporter-111-1",
+   "kind": "decision",
+   "title": "Keep the exported names of apps/api/plane/db/models/exporter.py as they are",
+   "body": "Other code imports them; add a new name rather than renaming one.",
+   "files": [
+    "apps/api/plane/db/models/exporter.py"
+   ]
+  },
+  {
+   "id": "x-exporter-112-2",
+   "kind": "convention",
+   "title": "Boolean helpers in exporter are named is_\u2026 or has_\u2026",
+   "body": "So a call site reads as a question.",
+   "files": [
+    "apps/api/plane/db/models/exporter.py"
+   ]
+  },
+  {
+   "id": "x-exporter-113-3",
+   "kind": "convention",
+   "title": "Constants in exporter are UPPER_CASE and defined at the top of the file",
+   "body": "Readers look for them there.",
+   "files": [
+    "apps/api/plane/db/models/exporter.py"
+   ]
+  },
+  {
+   "id": "x-exporter-114-4",
+   "kind": "decision",
+   "title": "No new third-party dependency for exporter",
+   "body": "Each new package needs a licence and security review first.",
+   "files": [
+    "apps/api/plane/db/models/exporter.py"
+   ]
+  },
+  {
+   "id": "x-exporter-115-5",
+   "kind": "note",
+   "title": "Bugs in exporter are filed with the backend label",
+   "body": "The backend team triages that label every morning.",
+   "files": [
+    "apps/api/plane/db/models/exporter.py"
+   ]
+  },
+  {
+   "id": "x-exporter-116-6",
+   "kind": "convention",
+   "title": "Comments in apps/api/plane/db/models/exporter.py explain why, not what",
+   "body": "The code says what; a comment that repeats it goes stale.",
+   "files": [
+    "apps/api/plane/db/models/exporter.py"
+   ]
+  },
+  {
+   "id": "x-exporter-117-7",
+   "kind": "decision",
+   "title": "No module-level mutable state in apps/api/plane/db/models/exporter.py",
+   "body": "Shared state there broke parallel tests once.",
+   "files": [
+    "apps/api/plane/db/models/exporter.py"
+   ]
+  },
+  {
+   "id": "x-exporter-118-8",
+   "kind": "convention",
+   "title": "Keep functions in apps/api/plane/db/models/exporter.py under 50 lines",
+   "body": "Split longer ones into named helpers; reviewers ask for it.",
+   "files": [
+    "apps/api/plane/db/models/exporter.py"
+   ]
+  },
+  {
+   "id": "x-exporter-119-9",
+   "kind": "convention",
+   "title": "New functions in apps/api/plane/db/models/exporter.py have type hints",
+   "body": "mypy runs on this code; untyped functions are skipped.",
+   "files": [
+    "apps/api/plane/db/models/exporter.py"
+   ]
+  },
+  {
+   "id": "x-sync-issue-version-120-0",
+   "kind": "convention",
+   "title": "Prefer early returns over nested conditionals in apps/api/plane/db/management/commands/sync_issue_version.py",
+   "body": "Deep nesting there has hidden bugs before.",
+   "files": [
+    "apps/api/plane/db/management/commands/sync_issue_version.py"
+   ]
+  },
+  {
+   "id": "x-sync-issue-version-121-1",
+   "kind": "decision",
+   "title": "Keep the exported names of apps/api/plane/db/management/commands/sync_issue_version.py as they are",
+   "body": "Other code imports them; add a new name rather than renaming one.",
+   "files": [
+    "apps/api/plane/db/management/commands/sync_issue_version.py"
+   ]
+  },
+  {
+   "id": "x-sync-issue-version-122-2",
+   "kind": "convention",
+   "title": "Keep functions in apps/api/plane/db/management/commands/sync_issue_version.py under 50 lines",
+   "body": "Split longer ones into named helpers; reviewers ask for it.",
+   "files": [
+    "apps/api/plane/db/management/commands/sync_issue_version.py"
+   ]
+  },
+  {
+   "id": "x-sync-issue-version-123-3",
+   "kind": "decision",
+   "title": "No module-level mutable state in apps/api/plane/db/management/commands/sync_issue_version.py",
+   "body": "Shared state there broke parallel tests once.",
+   "files": [
+    "apps/api/plane/db/management/commands/sync_issue_version.py"
+   ]
+  },
+  {
+   "id": "x-sync-issue-version-124-4",
+   "kind": "convention",
+   "title": "Constants in sync_issue_version are UPPER_CASE and defined at the top of the file",
+   "body": "Readers look for them there.",
+   "files": [
+    "apps/api/plane/db/management/commands/sync_issue_version.py"
+   ]
+  },
+  {
+   "id": "x-sync-issue-version-125-5",
+   "kind": "note",
+   "title": "Changes to apps/api/plane/db/management/commands/sync_issue_version.py get a line in the release notes",
+   "body": "Support reads the notes to answer questions about this area.",
+   "files": [
+    "apps/api/plane/db/management/commands/sync_issue_version.py"
+   ]
+  },
+  {
+   "id": "x-sync-issue-version-126-6",
+   "kind": "convention",
+   "title": "Public functions in apps/api/plane/db/management/commands/sync_issue_version.py have a one-line docstring",
+   "body": "The first line is what tooling and reviewers read.",
+   "files": [
+    "apps/api/plane/db/management/commands/sync_issue_version.py"
+   ]
+  },
+  {
+   "id": "x-sync-issue-version-127-7",
+   "kind": "convention",
+   "title": "Comments in apps/api/plane/db/management/commands/sync_issue_version.py explain why, not what",
+   "body": "The code says what; a comment that repeats it goes stale.",
+   "files": [
+    "apps/api/plane/db/management/commands/sync_issue_version.py"
+   ]
+  },
+  {
+   "id": "x-sync-issue-version-128-8",
+   "kind": "note",
+   "title": "apps/api/plane/db/management/commands/sync_issue_version.py is performance-sensitive",
+   "body": "Measure before and after a change to it; it runs on every request or index pass.",
+   "files": [
+    "apps/api/plane/db/management/commands/sync_issue_version.py"
+   ]
+  },
+  {
+   "id": "x-sync-issue-version-129-9",
+   "kind": "decision",
+   "title": "No new third-party dependency for sync_issue_version",
+   "body": "Each new package needs a licence and security review first.",
+   "files": [
+    "apps/api/plane/db/management/commands/sync_issue_version.py"
+   ]
+  },
+  {
+   "id": "x-csv-utils-130-0",
+   "kind": "decision",
+   "title": "Keep the exported names of apps/api/plane/utils/csv_utils.py as they are",
+   "body": "Other code imports them; add a new name rather than renaming one.",
+   "files": [
+    "apps/api/plane/utils/csv_utils.py"
+   ]
+  },
+  {
+   "id": "x-csv-utils-131-1",
+   "kind": "note",
+   "title": "apps/api/plane/utils/csv_utils.py is owned by the backend team",
+   "body": "Ask someone on the backend team to review changes to it.",
+   "files": [
+    "apps/api/plane/utils/csv_utils.py"
+   ]
+  },
+  {
+   "id": "x-csv-utils-132-2",
+   "kind": "note",
+   "title": "Changes to apps/api/plane/utils/csv_utils.py get a line in the release notes",
+   "body": "Support reads the notes to answer questions about this area.",
+   "files": [
+    "apps/api/plane/utils/csv_utils.py"
+   ]
+  },
+  {
+   "id": "x-csv-utils-133-3",
+   "kind": "convention",
+   "title": "Constants in csv_utils are UPPER_CASE and defined at the top of the file",
+   "body": "Readers look for them there.",
+   "files": [
+    "apps/api/plane/utils/csv_utils.py"
+   ]
+  },
+  {
+   "id": "x-csv-utils-134-4",
+   "kind": "convention",
+   "title": "Prefer early returns over nested conditionals in apps/api/plane/utils/csv_utils.py",
+   "body": "Deep nesting there has hidden bugs before.",
+   "files": [
+    "apps/api/plane/utils/csv_utils.py"
+   ]
+  },
+  {
+   "id": "x-csv-utils-135-5",
+   "kind": "note",
+   "title": "apps/api/plane/utils/csv_utils.py is performance-sensitive",
+   "body": "Measure before and after a change to it; it runs on every request or index pass.",
+   "files": [
+    "apps/api/plane/utils/csv_utils.py"
+   ]
+  },
+  {
+   "id": "x-csv-utils-136-6",
+   "kind": "convention",
+   "title": "Boolean helpers in csv_utils are named is_\u2026 or has_\u2026",
+   "body": "So a call site reads as a question.",
+   "files": [
+    "apps/api/plane/utils/csv_utils.py"
+   ]
+  },
+  {
+   "id": "x-csv-utils-137-7",
+   "kind": "note",
+   "title": "Bugs in csv_utils are filed with the backend label",
+   "body": "The backend team triages that label every morning.",
+   "files": [
+    "apps/api/plane/utils/csv_utils.py"
+   ]
+  },
+  {
+   "id": "x-csv-utils-138-8",
+   "kind": "constraint",
+   "title": "No print() in apps/api/plane/utils/csv_utils.py",
+   "body": "Use the module's logger so output can be filtered.",
+   "files": [
+    "apps/api/plane/utils/csv_utils.py"
+   ]
+  },
+  {
+   "id": "x-csv-utils-139-9",
+   "kind": "decision",
+   "title": "No new third-party dependency for csv_utils",
+   "body": "Each new package needs a licence and security review first.",
+   "files": [
+    "apps/api/plane/utils/csv_utils.py"
+   ]
+  },
+  {
+   "id": "x-activate-user-140-0",
+   "kind": "note",
+   "title": "Bugs in activate_user are filed with the backend label",
+   "body": "The backend team triages that label every morning.",
+   "files": [
+    "apps/api/plane/db/management/commands/activate_user.py"
+   ]
+  },
+  {
+   "id": "x-activate-user-141-1",
+   "kind": "convention",
+   "title": "Constants in activate_user are UPPER_CASE and defined at the top of the file",
+   "body": "Readers look for them there.",
+   "files": [
+    "apps/api/plane/db/management/commands/activate_user.py"
+   ]
+  },
+  {
+   "id": "x-activate-user-142-2",
+   "kind": "note",
+   "title": "apps/api/plane/db/management/commands/activate_user.py is performance-sensitive",
+   "body": "Measure before and after a change to it; it runs on every request or index pass.",
+   "files": [
+    "apps/api/plane/db/management/commands/activate_user.py"
+   ]
+  },
+  {
+   "id": "x-activate-user-143-3",
+   "kind": "note",
+   "title": "Changes to apps/api/plane/db/management/commands/activate_user.py get a line in the release notes",
+   "body": "Support reads the notes to answer questions about this area.",
+   "files": [
+    "apps/api/plane/db/management/commands/activate_user.py"
+   ]
+  },
+  {
+   "id": "x-activate-user-144-4",
+   "kind": "decision",
+   "title": "No module-level mutable state in apps/api/plane/db/management/commands/activate_user.py",
+   "body": "Shared state there broke parallel tests once.",
+   "files": [
+    "apps/api/plane/db/management/commands/activate_user.py"
+   ]
+  },
+  {
+   "id": "x-activate-user-145-5",
+   "kind": "convention",
+   "title": "Comments in apps/api/plane/db/management/commands/activate_user.py explain why, not what",
+   "body": "The code says what; a comment that repeats it goes stale.",
+   "files": [
+    "apps/api/plane/db/management/commands/activate_user.py"
+   ]
+  },
+  {
+   "id": "x-activate-user-146-6",
+   "kind": "constraint",
+   "title": "No print() in apps/api/plane/db/management/commands/activate_user.py",
+   "body": "Use the module's logger so output can be filtered.",
+   "files": [
+    "apps/api/plane/db/management/commands/activate_user.py"
+   ]
+  },
+  {
+   "id": "x-activate-user-147-7",
+   "kind": "convention",
+   "title": "New functions in apps/api/plane/db/management/commands/activate_user.py have type hints",
+   "body": "mypy runs on this code; untyped functions are skipped.",
+   "files": [
+    "apps/api/plane/db/management/commands/activate_user.py"
+   ]
+  },
+  {
+   "id": "x-activate-user-148-8",
+   "kind": "decision",
+   "title": "Keep the exported names of apps/api/plane/db/management/commands/activate_user.py as they are",
+   "body": "Other code imports them; add a new name rather than renaming one.",
+   "files": [
+    "apps/api/plane/db/management/commands/activate_user.py"
+   ]
+  },
+  {
+   "id": "x-activate-user-149-9",
+   "kind": "decision",
+   "title": "No new third-party dependency for activate_user",
+   "body": "Each new package needs a licence and security review first.",
+   "files": [
+    "apps/api/plane/db/management/commands/activate_user.py"
+   ]
+  },
+  {
+   "id": "x-status-150-0",
+   "kind": "convention",
+   "title": "Comments in apps/web/components/cycles/dropdowns/filters/status.tsx explain why, not what",
+   "body": "The code says what; a comment that repeats it goes stale.",
+   "files": [
+    "apps/web/components/cycles/dropdowns/filters/status.tsx"
+   ]
+  },
+  {
+   "id": "x-status-151-1",
+   "kind": "convention",
+   "title": "Keep functions in apps/web/components/cycles/dropdowns/filters/status.tsx under 50 lines",
+   "body": "Split longer ones into named helpers; reviewers ask for it.",
+   "files": [
+    "apps/web/components/cycles/dropdowns/filters/status.tsx"
+   ]
+  },
+  {
+   "id": "x-status-152-2",
+   "kind": "convention",
+   "title": "Prefer early returns over nested conditionals in apps/web/components/cycles/dropdowns/filters/status.tsx",
+   "body": "Deep nesting there has hidden bugs before.",
+   "files": [
+    "apps/web/components/cycles/dropdowns/filters/status.tsx"
+   ]
+  },
+  {
+   "id": "x-status-153-3",
+   "kind": "note",
+   "title": "Bugs in status are filed with the web app label",
+   "body": "The web app team triages that label every morning.",
+   "files": [
+    "apps/web/components/cycles/dropdowns/filters/status.tsx"
+   ]
+  },
+  {
+   "id": "x-status-154-4",
+   "kind": "convention",
+   "title": "Exported functions in apps/web/components/cycles/dropdowns/filters/status.tsx have explicit return types",
+   "body": "Inferred types changed silently when the code changed.",
+   "files": [
+    "apps/web/components/cycles/dropdowns/filters/status.tsx"
+   ]
+  },
+  {
+   "id": "x-status-155-5",
+   "kind": "decision",
+   "title": "Keep the exported names of apps/web/components/cycles/dropdowns/filters/status.tsx as they are",
+   "body": "Other code imports them; add a new name rather than renaming one.",
+   "files": [
+    "apps/web/components/cycles/dropdowns/filters/status.tsx"
+   ]
+  },
+  {
+   "id": "x-status-156-6",
+   "kind": "decision",
+   "title": "No module-level mutable state in apps/web/components/cycles/dropdowns/filters/status.tsx",
+   "body": "Shared state there broke parallel tests once.",
+   "files": [
+    "apps/web/components/cycles/dropdowns/filters/status.tsx"
+   ]
+  },
+  {
+   "id": "x-status-157-7",
+   "kind": "convention",
+   "title": "Constants in status are UPPER_CASE and defined at the top of the file",
+   "body": "Readers look for them there.",
+   "files": [
+    "apps/web/components/cycles/dropdowns/filters/status.tsx"
+   ]
+  },
+  {
+   "id": "x-status-158-8",
+   "kind": "convention",
+   "title": "Props of components in apps/web/components/cycles/dropdowns/filters/status.tsx are a named type",
+   "body": "Inline prop types are hard to reuse and to read in reviews.",
+   "files": [
+    "apps/web/components/cycles/dropdowns/filters/status.tsx"
+   ]
+  },
+  {
+   "id": "x-status-159-9",
+   "kind": "note",
+   "title": "apps/web/components/cycles/dropdowns/filters/status.tsx is owned by the web app team",
+   "body": "Ask someone on the web app team to review changes to it.",
+   "files": [
+    "apps/web/components/cycles/dropdowns/filters/status.tsx"
+   ]
+  },
+  {
+   "id": "x-root-160-0",
+   "kind": "note",
+   "title": "apps/web/components/settings/profile/content/pages/general/root.tsx is owned by the web app team",
+   "body": "Ask someone on the web app team to review changes to it.",
+   "files": [
+    "apps/web/components/settings/profile/content/pages/general/root.tsx"
+   ]
+  },
+  {
+   "id": "x-root-161-1",
+   "kind": "convention",
+   "title": "Constants in root are UPPER_CASE and defined at the top of the file",
+   "body": "Readers look for them there.",
+   "files": [
+    "apps/web/components/settings/profile/content/pages/general/root.tsx"
+   ]
+  },
+  {
+   "id": "x-root-162-2",
+   "kind": "convention",
+   "title": "Keep functions in apps/web/components/settings/profile/content/pages/general/root.tsx under 40 lines",
+   "body": "Split longer ones into named helpers; reviewers ask for it.",
+   "files": [
+    "apps/web/components/settings/profile/content/pages/general/root.tsx"
+   ]
+  },
+  {
+   "id": "x-root-163-3",
+   "kind": "convention",
+   "title": "Comments in apps/web/components/settings/profile/content/pages/general/root.tsx explain why, not what",
+   "body": "The code says what; a comment that repeats it goes stale.",
+   "files": [
+    "apps/web/components/settings/profile/content/pages/general/root.tsx"
+   ]
+  },
+  {
+   "id": "x-root-164-4",
+   "kind": "convention",
+   "title": "Prefer early returns over nested conditionals in apps/web/components/settings/profile/content/pages/general/root.tsx",
+   "body": "Deep nesting there has hidden bugs before.",
+   "files": [
+    "apps/web/components/settings/profile/content/pages/general/root.tsx"
+   ]
+  },
+  {
+   "id": "x-root-165-5",
+   "kind": "note",
+   "title": "Changes to apps/web/components/settings/profile/content/pages/general/root.tsx get a line in the release notes",
+   "body": "Support reads the notes to answer questions about this area.",
+   "files": [
+    "apps/web/components/settings/profile/content/pages/general/root.tsx"
+   ]
+  },
+  {
+   "id": "x-root-166-6",
+   "kind": "constraint",
+   "title": "No console.log in apps/web/components/settings/profile/content/pages/general/root.tsx",
+   "body": "Remove debugging output before review; the linter is set to warn.",
+   "files": [
+    "apps/web/components/settings/profile/content/pages/general/root.tsx"
+   ]
+  },
+  {
+   "id": "x-root-167-7",
+   "kind": "decision",
+   "title": "No module-level mutable state in apps/web/components/settings/profile/content/pages/general/root.tsx",
+   "body": "Shared state there broke parallel tests once.",
+   "files": [
+    "apps/web/components/settings/profile/content/pages/general/root.tsx"
+   ]
+  },
+  {
+   "id": "x-root-168-8",
+   "kind": "convention",
+   "title": "Exported functions in apps/web/components/settings/profile/content/pages/general/root.tsx have explicit return types",
+   "body": "Inferred types changed silently when the code changed.",
+   "files": [
+    "apps/web/components/settings/profile/content/pages/general/root.tsx"
+   ]
+  },
+  {
+   "id": "x-root-169-9",
+   "kind": "convention",
+   "title": "Boolean helpers in root are named is_\u2026 or has_\u2026",
+   "body": "So a call site reads as a question.",
+   "files": [
+    "apps/web/components/settings/profile/content/pages/general/root.tsx"
+   ]
+  },
+  {
+   "id": "x-workload-170-0",
+   "kind": "convention",
+   "title": "Boolean helpers in workload are named is_\u2026 or has_\u2026",
+   "body": "So a call site reads as a question.",
+   "files": [
+    "apps/web/components/profile/overview/workload.tsx"
+   ]
+  },
+  {
+   "id": "x-workload-171-1",
+   "kind": "note",
+   "title": "Changes to apps/web/components/profile/overview/workload.tsx get a line in the release notes",
+   "body": "Support reads the notes to answer questions about this area.",
+   "files": [
+    "apps/web/components/profile/overview/workload.tsx"
+   ]
+  },
+  {
+   "id": "x-workload-172-2",
+   "kind": "note",
+   "title": "apps/web/components/profile/overview/workload.tsx is performance-sensitive",
+   "body": "Measure before and after a change to it; it runs on every request or index pass.",
+   "files": [
+    "apps/web/components/profile/overview/workload.tsx"
+   ]
+  },
+  {
+   "id": "x-workload-173-3",
+   "kind": "decision",
+   "title": "No new third-party dependency for workload",
+   "body": "Each new package needs a licence and security review first.",
+   "files": [
+    "apps/web/components/profile/overview/workload.tsx"
+   ]
+  },
+  {
+   "id": "x-workload-174-4",
+   "kind": "decision",
+   "title": "Keep the exported names of apps/web/components/profile/overview/workload.tsx as they are",
+   "body": "Other code imports them; add a new name rather than renaming one.",
+   "files": [
+    "apps/web/components/profile/overview/workload.tsx"
+   ]
+  },
+  {
+   "id": "x-workload-175-5",
+   "kind": "convention",
+   "title": "Keep functions in apps/web/components/profile/overview/workload.tsx under 40 lines",
+   "body": "Split longer ones into named helpers; reviewers ask for it.",
+   "files": [
+    "apps/web/components/profile/overview/workload.tsx"
+   ]
+  },
+  {
+   "id": "x-workload-176-6",
+   "kind": "convention",
+   "title": "Comments in apps/web/components/profile/overview/workload.tsx explain why, not what",
+   "body": "The code says what; a comment that repeats it goes stale.",
+   "files": [
+    "apps/web/components/profile/overview/workload.tsx"
+   ]
+  },
+  {
+   "id": "x-workload-177-7",
+   "kind": "convention",
+   "title": "Exported functions in apps/web/components/profile/overview/workload.tsx have explicit return types",
+   "body": "Inferred types changed silently when the code changed.",
+   "files": [
+    "apps/web/components/profile/overview/workload.tsx"
+   ]
+  },
+  {
+   "id": "x-workload-178-8",
+   "kind": "note",
+   "title": "apps/web/components/profile/overview/workload.tsx is owned by the web app team",
+   "body": "Ask someone on the web app team to review changes to it.",
+   "files": [
+    "apps/web/components/profile/overview/workload.tsx"
+   ]
+  },
+  {
+   "id": "x-workload-179-9",
+   "kind": "convention",
+   "title": "Prefer early returns over nested conditionals in apps/web/components/profile/overview/workload.tsx",
+   "body": "Deep nesting there has hidden bugs before.",
+   "files": [
+    "apps/web/components/profile/overview/workload.tsx"
+   ]
+  },
+  {
+   "id": "x-member-180-0",
+   "kind": "convention",
+   "title": "Props of components in apps/web/components/readonly/member.tsx are a named type",
+   "body": "Inline prop types are hard to reuse and to read in reviews.",
+   "files": [
+    "apps/web/components/readonly/member.tsx"
+   ]
+  },
+  {
+   "id": "x-member-181-1",
+   "kind": "convention",
+   "title": "Constants in member are UPPER_CASE and defined at the top of the file",
+   "body": "Readers look for them there.",
+   "files": [
+    "apps/web/components/readonly/member.tsx"
+   ]
+  },
+  {
+   "id": "x-member-182-2",
+   "kind": "convention",
+   "title": "Keep functions in apps/web/components/readonly/member.tsx under 30 lines",
+   "body": "Split longer ones into named helpers; reviewers ask for it.",
+   "files": [
+    "apps/web/components/readonly/member.tsx"
+   ]
+  },
+  {
+   "id": "x-member-183-3",
+   "kind": "note",
+   "title": "Bugs in member are filed with the web app label",
+   "body": "The web app team triages that label every morning.",
+   "files": [
+    "apps/web/components/readonly/member.tsx"
+   ]
+  },
+  {
+   "id": "x-member-184-4",
+   "kind": "note",
+   "title": "Changes to apps/web/components/readonly/member.tsx get a line in the release notes",
+   "body": "Support reads the notes to answer questions about this area.",
+   "files": [
+    "apps/web/components/readonly/member.tsx"
+   ]
+  },
+  {
+   "id": "x-member-185-5",
+   "kind": "constraint",
+   "title": "No console.log in apps/web/components/readonly/member.tsx",
+   "body": "Remove debugging output before review; the linter is set to warn.",
+   "files": [
+    "apps/web/components/readonly/member.tsx"
+   ]
+  },
+  {
+   "id": "x-member-186-6",
+   "kind": "decision",
+   "title": "Keep the exported names of apps/web/components/readonly/member.tsx as they are",
+   "body": "Other code imports them; add a new name rather than renaming one.",
+   "files": [
+    "apps/web/components/readonly/member.tsx"
+   ]
+  },
+  {
+   "id": "x-member-187-7",
+   "kind": "decision",
+   "title": "No module-level mutable state in apps/web/components/readonly/member.tsx",
+   "body": "Shared state there broke parallel tests once.",
+   "files": [
+    "apps/web/components/readonly/member.tsx"
+   ]
+  },
+  {
+   "id": "x-member-188-8",
+   "kind": "convention",
+   "title": "Comments in apps/web/components/readonly/member.tsx explain why, not what",
+   "body": "The code says what; a comment that repeats it goes stale.",
+   "files": [
+    "apps/web/components/readonly/member.tsx"
+   ]
+  },
+  {
+   "id": "x-member-189-9",
+   "kind": "convention",
+   "title": "Prefer early returns over nested conditionals in apps/web/components/readonly/member.tsx",
+   "body": "Deep nesting there has hidden bugs before.",
+   "files": [
+    "apps/web/components/readonly/member.tsx"
+   ]
+  },
+  {
+   "id": "x-root-190-0",
+   "kind": "decision",
+   "title": "No module-level mutable state in apps/web/components/onboarding/root.tsx",
+   "body": "Shared state there broke parallel tests once.",
+   "files": [
+    "apps/web/components/onboarding/root.tsx"
+   ]
+  },
+  {
+   "id": "x-root-191-1",
+   "kind": "note",
+   "title": "Changes to apps/web/components/onboarding/root.tsx get a line in the release notes",
+   "body": "Support reads the notes to answer questions about this area.",
+   "files": [
+    "apps/web/components/onboarding/root.tsx"
+   ]
+  },
+  {
+   "id": "x-root-192-2",
+   "kind": "decision",
+   "title": "No new third-party dependency for root",
+   "body": "Each new package needs a licence and security review first.",
+   "files": [
+    "apps/web/components/onboarding/root.tsx"
+   ]
+  },
+  {
+   "id": "x-root-193-3",
+   "kind": "note",
+   "title": "Bugs in root are filed with the web app label",
+   "body": "The web app team triages that label every morning.",
+   "files": [
+    "apps/web/components/onboarding/root.tsx"
+   ]
+  },
+  {
+   "id": "x-root-194-4",
+   "kind": "convention",
+   "title": "Keep functions in apps/web/components/onboarding/root.tsx under 50 lines",
+   "body": "Split longer ones into named helpers; reviewers ask for it.",
+   "files": [
+    "apps/web/components/onboarding/root.tsx"
+   ]
+  },
+  {
+   "id": "x-root-195-5",
+   "kind": "convention",
+   "title": "Exported functions in apps/web/components/onboarding/root.tsx have explicit return types",
+   "body": "Inferred types changed silently when the code changed.",
+   "files": [
+    "apps/web/components/onboarding/root.tsx"
+   ]
+  },
+  {
+   "id": "x-root-196-6",
+   "kind": "convention",
+   "title": "Prefer early returns over nested conditionals in apps/web/components/onboarding/root.tsx",
+   "body": "Deep nesting there has hidden bugs before.",
+   "files": [
+    "apps/web/components/onboarding/root.tsx"
+   ]
+  },
+  {
+   "id": "x-root-197-7",
+   "kind": "note",
+   "title": "apps/web/components/onboarding/root.tsx is performance-sensitive",
+   "body": "Measure before and after a change to it; it runs on every request or index pass.",
+   "files": [
+    "apps/web/components/onboarding/root.tsx"
+   ]
+  },
+  {
+   "id": "x-root-198-8",
+   "kind": "convention",
+   "title": "Constants in root are UPPER_CASE and defined at the top of the file",
+   "body": "Readers look for them there.",
+   "files": [
+    "apps/web/components/onboarding/root.tsx"
+   ]
+  },
+  {
+   "id": "x-root-199-9",
+   "kind": "constraint",
+   "title": "No console.log in apps/web/components/onboarding/root.tsx",
+   "body": "Remove debugging output before review; the linter is set to warn.",
+   "files": [
+    "apps/web/components/onboarding/root.tsx"
+   ]
+  },
+  {
+   "id": "x-import-and-export-200-0",
+   "kind": "decision",
+   "title": "No module-level mutable state in apps/web/components/ui/loader/settings/import-and-export.tsx",
+   "body": "Shared state there broke parallel tests once.",
+   "files": [
+    "apps/web/components/ui/loader/settings/import-and-export.tsx"
+   ]
+  },
+  {
+   "id": "x-import-and-export-201-1",
+   "kind": "note",
+   "title": "apps/web/components/ui/loader/settings/import-and-export.tsx is performance-sensitive",
+   "body": "Measure before and after a change to it; it runs on every request or index pass.",
+   "files": [
+    "apps/web/components/ui/loader/settings/import-and-export.tsx"
+   ]
+  },
+  {
+   "id": "x-import-and-export-202-2",
+   "kind": "decision",
+   "title": "No new third-party dependency for import-and-export",
+   "body": "Each new package needs a licence and security review first.",
+   "files": [
+    "apps/web/components/ui/loader/settings/import-and-export.tsx"
+   ]
+  },
+  {
+   "id": "x-import-and-export-203-3",
+   "kind": "convention",
+   "title": "Prefer early returns over nested conditionals in apps/web/components/ui/loader/settings/import-and-export.tsx",
+   "body": "Deep nesting there has hidden bugs before.",
+   "files": [
+    "apps/web/components/ui/loader/settings/import-and-export.tsx"
+   ]
+  },
+  {
+   "id": "x-import-and-export-204-4",
+   "kind": "decision",
+   "title": "Keep the exported names of apps/web/components/ui/loader/settings/import-and-export.tsx as they are",
+   "body": "Other code imports them; add a new name rather than renaming one.",
+   "files": [
+    "apps/web/components/ui/loader/settings/import-and-export.tsx"
+   ]
+  },
+  {
+   "id": "x-import-and-export-205-5",
+   "kind": "note",
+   "title": "apps/web/components/ui/loader/settings/import-and-export.tsx is owned by the web app team",
+   "body": "Ask someone on the web app team to review changes to it.",
+   "files": [
+    "apps/web/components/ui/loader/settings/import-and-export.tsx"
+   ]
+  },
+  {
+   "id": "x-import-and-export-206-6",
+   "kind": "convention",
+   "title": "Props of components in apps/web/components/ui/loader/settings/import-and-export.tsx are a named type",
+   "body": "Inline prop types are hard to reuse and to read in reviews.",
+   "files": [
+    "apps/web/components/ui/loader/settings/import-and-export.tsx"
+   ]
+  },
+  {
+   "id": "x-import-and-export-207-7",
+   "kind": "convention",
+   "title": "Exported functions in apps/web/components/ui/loader/settings/import-and-export.tsx have explicit return types",
+   "body": "Inferred types changed silently when the code changed.",
+   "files": [
+    "apps/web/components/ui/loader/settings/import-and-export.tsx"
+   ]
+  },
+  {
+   "id": "x-import-and-export-208-8",
+   "kind": "note",
+   "title": "Bugs in import-and-export are filed with the web app label",
+   "body": "The web app team triages that label every morning.",
+   "files": [
+    "apps/web/components/ui/loader/settings/import-and-export.tsx"
+   ]
+  },
+  {
+   "id": "x-import-and-export-209-9",
+   "kind": "convention",
+   "title": "Constants in import-and-export are UPPER_CASE and defined at the top of the file",
+   "body": "Readers look for them there.",
+   "files": [
+    "apps/web/components/ui/loader/settings/import-and-export.tsx"
+   ]
+  },
+  {
+   "id": "x-issue-type-switcher-210-0",
+   "kind": "note",
+   "title": "apps/web/components/issues/issue-type-switcher.tsx is owned by the web app team",
+   "body": "Ask someone on the web app team to review changes to it.",
+   "files": [
+    "apps/web/components/issues/issue-type-switcher.tsx"
+   ]
+  },
+  {
+   "id": "x-issue-type-switcher-211-1",
+   "kind": "decision",
+   "title": "No new third-party dependency for issue-type-switcher",
+   "body": "Each new package needs a licence and security review first.",
+   "files": [
+    "apps/web/components/issues/issue-type-switcher.tsx"
+   ]
+  },
+  {
+   "id": "x-issue-type-switcher-212-2",
+   "kind": "note",
+   "title": "Bugs in issue-type-switcher are filed with the web app label",
+   "body": "The web app team triages that label every morning.",
+   "files": [
+    "apps/web/components/issues/issue-type-switcher.tsx"
+   ]
+  },
+  {
+   "id": "x-issue-type-switcher-213-3",
+   "kind": "convention",
+   "title": "Keep functions in apps/web/components/issues/issue-type-switcher.tsx under 30 lines",
+   "body": "Split longer ones into named helpers; reviewers ask for it.",
+   "files": [
+    "apps/web/components/issues/issue-type-switcher.tsx"
+   ]
+  },
+  {
+   "id": "x-issue-type-switcher-214-4",
+   "kind": "convention",
+   "title": "Comments in apps/web/components/issues/issue-type-switcher.tsx explain why, not what",
+   "body": "The code says what; a comment that repeats it goes stale.",
+   "files": [
+    "apps/web/components/issues/issue-type-switcher.tsx"
+   ]
+  },
+  {
+   "id": "x-issue-type-switcher-215-5",
+   "kind": "convention",
+   "title": "Props of components in apps/web/components/issues/issue-type-switcher.tsx are a named type",
+   "body": "Inline prop types are hard to reuse and to read in reviews.",
+   "files": [
+    "apps/web/components/issues/issue-type-switcher.tsx"
+   ]
+  },
+  {
+   "id": "x-issue-type-switcher-216-6",
+   "kind": "constraint",
+   "title": "No console.log in apps/web/components/issues/issue-type-switcher.tsx",
+   "body": "Remove debugging output before review; the linter is set to warn.",
+   "files": [
+    "apps/web/components/issues/issue-type-switcher.tsx"
+   ]
+  },
+  {
+   "id": "x-issue-type-switcher-217-7",
+   "kind": "decision",
+   "title": "Keep the exported names of apps/web/components/issues/issue-type-switcher.tsx as they are",
+   "body": "Other code imports them; add a new name rather than renaming one.",
+   "files": [
+    "apps/web/components/issues/issue-type-switcher.tsx"
+   ]
+  },
+  {
+   "id": "x-issue-type-switcher-218-8",
+   "kind": "convention",
+   "title": "Prefer early returns over nested conditionals in apps/web/components/issues/issue-type-switcher.tsx",
+   "body": "Deep nesting there has hidden bugs before.",
+   "files": [
+    "apps/web/components/issues/issue-type-switcher.tsx"
+   ]
+  },
+  {
+   "id": "x-issue-type-switcher-219-9",
+   "kind": "convention",
+   "title": "Exported functions in apps/web/components/issues/issue-type-switcher.tsx have explicit return types",
+   "body": "Inferred types changed silently when the code changed.",
+   "files": [
+    "apps/web/components/issues/issue-type-switcher.tsx"
+   ]
+  },
+  {
+   "id": "x-label-name-220-0",
+   "kind": "note",
+   "title": "Bugs in label-name are filed with the web app label",
+   "body": "The web app team triages that label every morning.",
+   "files": [
+    "apps/web/components/labels/label-block/label-name.tsx"
+   ]
+  },
+  {
+   "id": "x-label-name-221-1",
+   "kind": "note",
+   "title": "Changes to apps/web/components/labels/label-block/label-name.tsx get a line in the release notes",
+   "body": "Support reads the notes to answer questions about this area.",
+   "files": [
+    "apps/web/components/labels/label-block/label-name.tsx"
+   ]
+  },
+  {
+   "id": "x-label-name-222-2",
+   "kind": "convention",
+   "title": "Keep functions in apps/web/components/labels/label-block/label-name.tsx under 30 lines",
+   "body": "Split longer ones into named helpers; reviewers ask for it.",
+   "files": [
+    "apps/web/components/labels/label-block/label-name.tsx"
+   ]
+  },
+  {
+   "id": "x-label-name-223-3",
+   "kind": "decision",
+   "title": "Keep the exported names of apps/web/components/labels/label-block/label-name.tsx as they are",
+   "body": "Other code imports them; add a new name rather than renaming one.",
+   "files": [
+    "apps/web/components/labels/label-block/label-name.tsx"
+   ]
+  },
+  {
+   "id": "x-label-name-224-4",
+   "kind": "convention",
+   "title": "Comments in apps/web/components/labels/label-block/label-name.tsx explain why, not what",
+   "body": "The code says what; a comment that repeats it goes stale.",
+   "files": [
+    "apps/web/components/labels/label-block/label-name.tsx"
+   ]
+  },
+  {
+   "id": "x-label-name-225-5",
+   "kind": "convention",
+   "title": "Exported functions in apps/web/components/labels/label-block/label-name.tsx have explicit return types",
+   "body": "Inferred types changed silently when the code changed.",
+   "files": [
+    "apps/web/components/labels/label-block/label-name.tsx"
+   ]
+  },
+  {
+   "id": "x-label-name-226-6",
+   "kind": "convention",
+   "title": "Props of components in apps/web/components/labels/label-block/label-name.tsx are a named type",
+   "body": "Inline prop types are hard to reuse and to read in reviews.",
+   "files": [
+    "apps/web/components/labels/label-block/label-name.tsx"
+   ]
+  },
+  {
+   "id": "x-label-name-227-7",
+   "kind": "note",
+   "title": "apps/web/components/labels/label-block/label-name.tsx is owned by the web app team",
+   "body": "Ask someone on the web app team to review changes to it.",
+   "files": [
+    "apps/web/components/labels/label-block/label-name.tsx"
+   ]
+  },
+  {
+   "id": "x-label-name-228-8",
+   "kind": "convention",
+   "title": "Constants in label-name are UPPER_CASE and defined at the top of the file",
+   "body": "Readers look for them there.",
+   "files": [
+    "apps/web/components/labels/label-block/label-name.tsx"
+   ]
+  },
+  {
+   "id": "x-label-name-229-9",
+   "kind": "decision",
+   "title": "No new third-party dependency for label-name",
+   "body": "Each new package needs a licence and security review first.",
+   "files": [
+    "apps/web/components/labels/label-block/label-name.tsx"
+   ]
+  },
+  {
+   "id": "x-item-230-0",
+   "kind": "convention",
+   "title": "Constants in item are UPPER_CASE and defined at the top of the file",
+   "body": "Readers look for them there.",
+   "files": [
+    "apps/web/components/settings/sidebar/item.tsx"
+   ]
+  },
+  {
+   "id": "x-item-231-1",
+   "kind": "constraint",
+   "title": "No console.log in apps/web/components/settings/sidebar/item.tsx",
+   "body": "Remove debugging output before review; the linter is set to warn.",
+   "files": [
+    "apps/web/components/settings/sidebar/item.tsx"
+   ]
+  },
+  {
+   "id": "x-item-232-2",
+   "kind": "convention",
+   "title": "Comments in apps/web/components/settings/sidebar/item.tsx explain why, not what",
+   "body": "The code says what; a comment that repeats it goes stale.",
+   "files": [
+    "apps/web/components/settings/sidebar/item.tsx"
+   ]
+  },
+  {
+   "id": "x-item-233-3",
+   "kind": "note",
+   "title": "apps/web/components/settings/sidebar/item.tsx is owned by the web app team",
+   "body": "Ask someone on the web app team to review changes to it.",
+   "files": [
+    "apps/web/components/settings/sidebar/item.tsx"
+   ]
+  },
+  {
+   "id": "x-item-234-4",
+   "kind": "convention",
+   "title": "Keep functions in apps/web/components/settings/sidebar/item.tsx under 30 lines",
+   "body": "Split longer ones into named helpers; reviewers ask for it.",
+   "files": [
+    "apps/web/components/settings/sidebar/item.tsx"
+   ]
+  },
+  {
+   "id": "x-item-235-5",
+   "kind": "decision",
+   "title": "No new third-party dependency for item",
+   "body": "Each new package needs a licence and security review first.",
+   "files": [
+    "apps/web/components/settings/sidebar/item.tsx"
+   ]
+  },
+  {
+   "id": "x-item-236-6",
+   "kind": "note",
+   "title": "apps/web/components/settings/sidebar/item.tsx is performance-sensitive",
+   "body": "Measure before and after a change to it; it runs on every request or index pass.",
+   "files": [
+    "apps/web/components/settings/sidebar/item.tsx"
+   ]
+  },
+  {
+   "id": "x-item-237-7",
+   "kind": "decision",
+   "title": "No module-level mutable state in apps/web/components/settings/sidebar/item.tsx",
+   "body": "Shared state there broke parallel tests once.",
+   "files": [
+    "apps/web/components/settings/sidebar/item.tsx"
+   ]
+  },
+  {
+   "id": "x-item-238-8",
+   "kind": "note",
+   "title": "Changes to apps/web/components/settings/sidebar/item.tsx get a line in the release notes",
+   "body": "Support reads the notes to answer questions about this area.",
+   "files": [
+    "apps/web/components/settings/sidebar/item.tsx"
+   ]
+  },
+  {
+   "id": "x-item-239-9",
+   "kind": "convention",
+   "title": "Prefer early returns over nested conditionals in apps/web/components/settings/sidebar/item.tsx",
+   "body": "Deep nesting there has hidden bugs before.",
+   "files": [
+    "apps/web/components/settings/sidebar/item.tsx"
+   ]
+  },
+  {
+   "id": "x-analytics-wrapper-240-0",
+   "kind": "note",
+   "title": "Changes to apps/web/components/analytics/analytics-wrapper.tsx get a line in the release notes",
+   "body": "Support reads the notes to answer questions about this area.",
+   "files": [
+    "apps/web/components/analytics/analytics-wrapper.tsx"
+   ]
+  },
+  {
+   "id": "x-analytics-wrapper-241-1",
+   "kind": "note",
+   "title": "Bugs in analytics-wrapper are filed with the web app label",
+   "body": "The web app team triages that label every morning.",
+   "files": [
+    "apps/web/components/analytics/analytics-wrapper.tsx"
+   ]
+  },
+  {
+   "id": "x-analytics-wrapper-242-2",
+   "kind": "convention",
+   "title": "Keep functions in apps/web/components/analytics/analytics-wrapper.tsx under 50 lines",
+   "body": "Split longer ones into named helpers; reviewers ask for it.",
+   "files": [
+    "apps/web/components/analytics/analytics-wrapper.tsx"
+   ]
+  },
+  {
+   "id": "x-analytics-wrapper-243-3",
+   "kind": "decision",
+   "title": "No new third-party dependency for analytics-wrapper",
+   "body": "Each new package needs a licence and security review first.",
+   "files": [
+    "apps/web/components/analytics/analytics-wrapper.tsx"
+   ]
+  },
+  {
+   "id": "x-analytics-wrapper-244-4",
+   "kind": "note",
+   "title": "apps/web/components/analytics/analytics-wrapper.tsx is performance-sensitive",
+   "body": "Measure before and after a change to it; it runs on every request or index pass.",
+   "files": [
+    "apps/web/components/analytics/analytics-wrapper.tsx"
+   ]
+  },
+  {
+   "id": "x-analytics-wrapper-245-5",
+   "kind": "convention",
+   "title": "Prefer early returns over nested conditionals in apps/web/components/analytics/analytics-wrapper.tsx",
+   "body": "Deep nesting there has hidden bugs before.",
+   "files": [
+    "apps/web/components/analytics/analytics-wrapper.tsx"
+   ]
+  },
+  {
+   "id": "x-analytics-wrapper-246-6",
+   "kind": "convention",
+   "title": "Comments in apps/web/components/analytics/analytics-wrapper.tsx explain why, not what",
+   "body": "The code says what; a comment that repeats it goes stale.",
+   "files": [
+    "apps/web/components/analytics/analytics-wrapper.tsx"
+   ]
+  },
+  {
+   "id": "x-analytics-wrapper-247-7",
+   "kind": "decision",
+   "title": "No module-level mutable state in apps/web/components/analytics/analytics-wrapper.tsx",
+   "body": "Shared state there broke parallel tests once.",
+   "files": [
+    "apps/web/components/analytics/analytics-wrapper.tsx"
+   ]
+  },
+  {
+   "id": "x-analytics-wrapper-248-8",
+   "kind": "convention",
+   "title": "Boolean helpers in analytics-wrapper are named is_\u2026 or has_\u2026",
+   "body": "So a call site reads as a question.",
+   "files": [
+    "apps/web/components/analytics/analytics-wrapper.tsx"
+   ]
+  },
+  {
+   "id": "x-analytics-wrapper-249-9",
+   "kind": "convention",
+   "title": "Constants in analytics-wrapper are UPPER_CASE and defined at the top of the file",
+   "body": "Readers look for them there.",
+   "files": [
+    "apps/web/components/analytics/analytics-wrapper.tsx"
+   ]
+  },
+  {
+   "id": "x-draft-issue-layout-250-0",
+   "kind": "convention",
+   "title": "Keep functions in apps/web/components/issues/issue-modal/draft-issue-layout.tsx under 30 lines",
+   "body": "Split longer ones into named helpers; reviewers ask for it.",
+   "files": [
+    "apps/web/components/issues/issue-modal/draft-issue-layout.tsx"
+   ]
+  },
+  {
+   "id": "x-draft-issue-layout-251-1",
+   "kind": "convention",
+   "title": "Exported functions in apps/web/components/issues/issue-modal/draft-issue-layout.tsx have explicit return types",
+   "body": "Inferred types changed silently when the code changed.",
+   "files": [
+    "apps/web/components/issues/issue-modal/draft-issue-layout.tsx"
+   ]
+  },
+  {
+   "id": "x-draft-issue-layout-252-2",
+   "kind": "convention",
+   "title": "Props of components in apps/web/components/issues/issue-modal/draft-issue-layout.tsx are a named type",
+   "body": "Inline prop types are hard to reuse and to read in reviews.",
+   "files": [
+    "apps/web/components/issues/issue-modal/draft-issue-layout.tsx"
+   ]
+  },
+  {
+   "id": "x-draft-issue-layout-253-3",
+   "kind": "constraint",
+   "title": "No console.log in apps/web/components/issues/issue-modal/draft-issue-layout.tsx",
+   "body": "Remove debugging output before review; the linter is set to warn.",
+   "files": [
+    "apps/web/components/issues/issue-modal/draft-issue-layout.tsx"
+   ]
+  },
+  {
+   "id": "x-draft-issue-layout-254-4",
+   "kind": "decision",
+   "title": "Keep the exported names of apps/web/components/issues/issue-modal/draft-issue-layout.tsx as they are",
+   "body": "Other code imports them; add a new name rather than renaming one.",
+   "files": [
+    "apps/web/components/issues/issue-modal/draft-issue-layout.tsx"
+   ]
+  },
+  {
+   "id": "x-draft-issue-layout-255-5",
+   "kind": "convention",
+   "title": "Comments in apps/web/components/issues/issue-modal/draft-issue-layout.tsx explain why, not what",
+   "body": "The code says what; a comment that repeats it goes stale.",
+   "files": [
+    "apps/web/components/issues/issue-modal/draft-issue-layout.tsx"
+   ]
+  },
+  {
+   "id": "x-draft-issue-layout-256-6",
+   "kind": "decision",
+   "title": "No new third-party dependency for draft-issue-layout",
+   "body": "Each new package needs a licence and security review first.",
+   "files": [
+    "apps/web/components/issues/issue-modal/draft-issue-layout.tsx"
+   ]
+  },
+  {
+   "id": "x-draft-issue-layout-257-7",
+   "kind": "convention",
+   "title": "Boolean helpers in draft-issue-layout are named is_\u2026 or has_\u2026",
+   "body": "So a call site reads as a question.",
+   "files": [
+    "apps/web/components/issues/issue-modal/draft-issue-layout.tsx"
+   ]
+  },
+  {
+   "id": "x-draft-issue-layout-258-8",
+   "kind": "convention",
+   "title": "Constants in draft-issue-layout are UPPER_CASE and defined at the top of the file",
+   "body": "Readers look for them there.",
+   "files": [
+    "apps/web/components/issues/issue-modal/draft-issue-layout.tsx"
+   ]
+  },
+  {
+   "id": "x-draft-issue-layout-259-9",
+   "kind": "note",
+   "title": "apps/web/components/issues/issue-modal/draft-issue-layout.tsx is owned by the web app team",
+   "body": "Ask someone on the web app team to review changes to it.",
+   "files": [
+    "apps/web/components/issues/issue-modal/draft-issue-layout.tsx"
+   ]
+  },
+  {
+   "id": "x-date-260-0",
+   "kind": "convention",
+   "title": "Keep functions in apps/web/components/readonly/date.tsx under 50 lines",
+   "body": "Split longer ones into named helpers; reviewers ask for it.",
+   "files": [
+    "apps/web/components/readonly/date.tsx"
+   ]
+  },
+  {
+   "id": "x-date-261-1",
+   "kind": "decision",
+   "title": "No new third-party dependency for date",
+   "body": "Each new package needs a licence and security review first.",
+   "files": [
+    "apps/web/components/readonly/date.tsx"
+   ]
+  },
+  {
+   "id": "x-date-262-2",
+   "kind": "convention",
+   "title": "Constants in date are UPPER_CASE and defined at the top of the file",
+   "body": "Readers look for them there.",
+   "files": [
+    "apps/web/components/readonly/date.tsx"
+   ]
+  },
+  {
+   "id": "x-date-263-3",
+   "kind": "convention",
+   "title": "Exported functions in apps/web/components/readonly/date.tsx have explicit return types",
+   "body": "Inferred types changed silently when the code changed.",
+   "files": [
+    "apps/web/components/readonly/date.tsx"
+   ]
+  },
+  {
+   "id": "x-date-264-4",
+   "kind": "convention",
+   "title": "Prefer early returns over nested conditionals in apps/web/components/readonly/date.tsx",
+   "body": "Deep nesting there has hidden bugs before.",
+   "files": [
+    "apps/web/components/readonly/date.tsx"
+   ]
+  },
+  {
+   "id": "x-date-265-5",
+   "kind": "convention",
+   "title": "Boolean helpers in date are named is_\u2026 or has_\u2026",
+   "body": "So a call site reads as a question.",
+   "files": [
+    "apps/web/components/readonly/date.tsx"
+   ]
+  },
+  {
+   "id": "x-date-266-6",
+   "kind": "decision",
+   "title": "No module-level mutable state in apps/web/components/readonly/date.tsx",
+   "body": "Shared state there broke parallel tests once.",
+   "files": [
+    "apps/web/components/readonly/date.tsx"
+   ]
+  },
+  {
+   "id": "x-date-267-7",
+   "kind": "note",
+   "title": "Bugs in date are filed with the web app label",
+   "body": "The web app team triages that label every morning.",
+   "files": [
+    "apps/web/components/readonly/date.tsx"
+   ]
+  },
+  {
+   "id": "x-date-268-8",
+   "kind": "decision",
+   "title": "Keep the exported names of apps/web/components/readonly/date.tsx as they are",
+   "body": "Other code imports them; add a new name rather than renaming one.",
+   "files": [
+    "apps/web/components/readonly/date.tsx"
+   ]
+  },
+  {
+   "id": "x-date-269-9",
+   "kind": "note",
+   "title": "Changes to apps/web/components/readonly/date.tsx get a line in the release notes",
+   "body": "Support reads the notes to answer questions about this area.",
+   "files": [
+    "apps/web/components/readonly/date.tsx"
+   ]
+  },
+  {
+   "id": "x-modal-270-0",
+   "kind": "note",
+   "title": "Bugs in modal are filed with the web app label",
+   "body": "The web app team triages that label every morning.",
+   "files": [
+    "apps/web/components/modules/modal.tsx"
+   ]
+  },
+  {
+   "id": "x-modal-271-1",
+   "kind": "convention",
+   "title": "Constants in modal are UPPER_CASE and defined at the top of the file",
+   "body": "Readers look for them there.",
+   "files": [
+    "apps/web/components/modules/modal.tsx"
+   ]
+  },
+  {
+   "id": "x-modal-272-2",
+   "kind": "convention",
+   "title": "Exported functions in apps/web/components/modules/modal.tsx have explicit return types",
+   "body": "Inferred types changed silently when the code changed.",
+   "files": [
+    "apps/web/components/modules/modal.tsx"
+   ]
+  },
+  {
+   "id": "x-modal-273-3",
+   "kind": "constraint",
+   "title": "No console.log in apps/web/components/modules/modal.tsx",
+   "body": "Remove debugging output before review; the linter is set to warn.",
+   "files": [
+    "apps/web/components/modules/modal.tsx"
+   ]
+  },
+  {
+   "id": "x-modal-274-4",
+   "kind": "note",
+   "title": "Changes to apps/web/components/modules/modal.tsx get a line in the release notes",
+   "body": "Support reads the notes to answer questions about this area.",
+   "files": [
+    "apps/web/components/modules/modal.tsx"
+   ]
+  },
+  {
+   "id": "x-modal-275-5",
+   "kind": "convention",
+   "title": "Props of components in apps/web/components/modules/modal.tsx are a named type",
+   "body": "Inline prop types are hard to reuse and to read in reviews.",
+   "files": [
+    "apps/web/components/modules/modal.tsx"
+   ]
+  },
+  {
+   "id": "x-modal-276-6",
+   "kind": "decision",
+   "title": "No new third-party dependency for modal",
+   "body": "Each new package needs a licence and security review first.",
+   "files": [
+    "apps/web/components/modules/modal.tsx"
+   ]
+  },
+  {
+   "id": "x-modal-277-7",
+   "kind": "convention",
+   "title": "Prefer early returns over nested conditionals in apps/web/components/modules/modal.tsx",
+   "body": "Deep nesting there has hidden bugs before.",
+   "files": [
+    "apps/web/components/modules/modal.tsx"
+   ]
+  },
+  {
+   "id": "x-modal-278-8",
+   "kind": "decision",
+   "title": "No module-level mutable state in apps/web/components/modules/modal.tsx",
+   "body": "Shared state there broke parallel tests once.",
+   "files": [
+    "apps/web/components/modules/modal.tsx"
+   ]
+  },
+  {
+   "id": "x-modal-279-9",
+   "kind": "decision",
+   "title": "Keep the exported names of apps/web/components/modules/modal.tsx as they are",
+   "body": "Other code imports them; add a new name rather than renaming one.",
+   "files": [
+    "apps/web/components/modules/modal.tsx"
+   ]
+  },
+  {
+   "id": "x-root-280-0",
+   "kind": "convention",
+   "title": "Boolean helpers in root are named is_\u2026 or has_\u2026",
+   "body": "So a call site reads as a question.",
+   "files": [
+    "apps/web/components/editor/rich-text/description-input/root.tsx"
+   ]
+  },
+  {
+   "id": "x-root-281-1",
+   "kind": "note",
+   "title": "Changes to apps/web/components/editor/rich-text/description-input/root.tsx get a line in the release notes",
+   "body": "Support reads the notes to answer questions about this area.",
+   "files": [
+    "apps/web/components/editor/rich-text/description-input/root.tsx"
+   ]
+  },
+  {
+   "id": "x-root-282-2",
+   "kind": "decision",
+   "title": "No new third-party dependency for root",
+   "body": "Each new package needs a licence and security review first.",
+   "files": [
+    "apps/web/components/editor/rich-text/description-input/root.tsx"
+   ]
+  },
+  {
+   "id": "x-root-283-3",
+   "kind": "convention",
+   "title": "Exported functions in apps/web/components/editor/rich-text/description-input/root.tsx have explicit return types",
+   "body": "Inferred types changed silently when the code changed.",
+   "files": [
+    "apps/web/components/editor/rich-text/description-input/root.tsx"
+   ]
+  },
+  {
+   "id": "x-root-284-4",
+   "kind": "decision",
+   "title": "Keep the exported names of apps/web/components/editor/rich-text/description-input/root.tsx as they are",
+   "body": "Other code imports them; add a new name rather than renaming one.",
+   "files": [
+    "apps/web/components/editor/rich-text/description-input/root.tsx"
+   ]
+  },
+  {
+   "id": "x-root-285-5",
+   "kind": "note",
+   "title": "apps/web/components/editor/rich-text/description-input/root.tsx is owned by the web app team",
+   "body": "Ask someone on the web app team to review changes to it.",
+   "files": [
+    "apps/web/components/editor/rich-text/description-input/root.tsx"
+   ]
+  },
+  {
+   "id": "x-root-286-6",
+   "kind": "convention",
+   "title": "Keep functions in apps/web/components/editor/rich-text/description-input/root.tsx under 30 lines",
+   "body": "Split longer ones into named helpers; reviewers ask for it.",
+   "files": [
+    "apps/web/components/editor/rich-text/description-input/root.tsx"
+   ]
+  },
+  {
+   "id": "x-root-287-7",
+   "kind": "decision",
+   "title": "No module-level mutable state in apps/web/components/editor/rich-text/description-input/root.tsx",
+   "body": "Shared state there broke parallel tests once.",
+   "files": [
+    "apps/web/components/editor/rich-text/description-input/root.tsx"
+   ]
+  },
+  {
+   "id": "x-root-288-8",
+   "kind": "convention",
+   "title": "Prefer early returns over nested conditionals in apps/web/components/editor/rich-text/description-input/root.tsx",
+   "body": "Deep nesting there has hidden bugs before.",
+   "files": [
+    "apps/web/components/editor/rich-text/description-input/root.tsx"
+   ]
+  },
+  {
+   "id": "x-root-289-9",
+   "kind": "constraint",
+   "title": "No console.log in apps/web/components/editor/rich-text/description-input/root.tsx",
+   "body": "Remove debugging output before review; the linter is set to warn.",
+   "files": [
+    "apps/web/components/editor/rich-text/description-input/root.tsx"
+   ]
+  }
+ ],
+ "bitroot": [
+  {
+   "id": "x-structure-0-0",
+   "kind": "convention",
+   "title": "Comments in src/bitroot/services/structure.py explain why, not what",
+   "body": "The code says what; a comment that repeats it goes stale.",
+   "files": [
+    "src/bitroot/services/structure.py"
+   ]
+  },
+  {
+   "id": "x-structure-1-1",
+   "kind": "convention",
+   "title": "New functions in src/bitroot/services/structure.py have type hints",
+   "body": "mypy runs on this code; untyped functions are skipped.",
+   "files": [
+    "src/bitroot/services/structure.py"
+   ]
+  },
+  {
+   "id": "x-structure-2-2",
+   "kind": "convention",
+   "title": "Constants in structure are UPPER_CASE and defined at the top of the file",
+   "body": "Readers look for them there.",
+   "files": [
+    "src/bitroot/services/structure.py"
+   ]
+  },
+  {
+   "id": "x-structure-3-3",
+   "kind": "decision",
+   "title": "No new third-party dependency for structure",
+   "body": "Each new package needs a licence and security review first.",
+   "files": [
+    "src/bitroot/services/structure.py"
+   ]
+  },
+  {
+   "id": "x-structure-4-4",
+   "kind": "note",
+   "title": "src/bitroot/services/structure.py is performance-sensitive",
+   "body": "Measure before and after a change to it; it runs on every request or index pass.",
+   "files": [
+    "src/bitroot/services/structure.py"
+   ]
+  },
+  {
+   "id": "x-structure-5-5",
+   "kind": "decision",
+   "title": "No module-level mutable state in src/bitroot/services/structure.py",
+   "body": "Shared state there broke parallel tests once.",
+   "files": [
+    "src/bitroot/services/structure.py"
+   ]
+  },
+  {
+   "id": "x-structure-6-6",
+   "kind": "convention",
+   "title": "Keep functions in src/bitroot/services/structure.py under 40 lines",
+   "body": "Split longer ones into named helpers; reviewers ask for it.",
+   "files": [
+    "src/bitroot/services/structure.py"
+   ]
+  },
+  {
+   "id": "x-structure-7-7",
+   "kind": "note",
+   "title": "Changes to src/bitroot/services/structure.py get a line in the release notes",
+   "body": "Support reads the notes to answer questions about this area.",
+   "files": [
+    "src/bitroot/services/structure.py"
+   ]
+  },
+  {
+   "id": "x-structure-8-8",
+   "kind": "decision",
+   "title": "Keep the exported names of src/bitroot/services/structure.py as they are",
+   "body": "Other code imports them; add a new name rather than renaming one.",
+   "files": [
+    "src/bitroot/services/structure.py"
+   ]
+  },
+  {
+   "id": "x-structure-9-9",
+   "kind": "convention",
+   "title": "Boolean helpers in structure are named is_\u2026 or has_\u2026",
+   "body": "So a call site reads as a question.",
+   "files": [
+    "src/bitroot/services/structure.py"
+   ]
+  },
+  {
+   "id": "x-memory-10-0",
+   "kind": "convention",
+   "title": "Public functions in src/bitroot/domain/memory.py have a one-line docstring",
+   "body": "The first line is what tooling and reviewers read.",
+   "files": [
+    "src/bitroot/domain/memory.py"
+   ]
+  },
+  {
+   "id": "x-memory-11-1",
+   "kind": "convention",
+   "title": "Constants in memory are UPPER_CASE and defined at the top of the file",
+   "body": "Readers look for them there.",
+   "files": [
+    "src/bitroot/domain/memory.py"
+   ]
+  },
+  {
+   "id": "x-memory-12-2",
+   "kind": "note",
+   "title": "src/bitroot/domain/memory.py is performance-sensitive",
+   "body": "Measure before and after a change to it; it runs on every request or index pass.",
+   "files": [
+    "src/bitroot/domain/memory.py"
+   ]
+  },
+  {
+   "id": "x-memory-13-3",
+   "kind": "convention",
+   "title": "Prefer early returns over nested conditionals in src/bitroot/domain/memory.py",
+   "body": "Deep nesting there has hidden bugs before.",
+   "files": [
+    "src/bitroot/domain/memory.py"
+   ]
+  },
+  {
+   "id": "x-memory-14-4",
+   "kind": "convention",
+   "title": "New functions in src/bitroot/domain/memory.py have type hints",
+   "body": "mypy runs on this code; untyped functions are skipped.",
+   "files": [
+    "src/bitroot/domain/memory.py"
+   ]
+  },
+  {
+   "id": "x-memory-15-5",
+   "kind": "convention",
+   "title": "Comments in src/bitroot/domain/memory.py explain why, not what",
+   "body": "The code says what; a comment that repeats it goes stale.",
+   "files": [
+    "src/bitroot/domain/memory.py"
+   ]
+  },
+  {
+   "id": "x-memory-16-6",
+   "kind": "note",
+   "title": "src/bitroot/domain/memory.py is owned by the core team",
+   "body": "Ask someone on the core team to review changes to it.",
+   "files": [
+    "src/bitroot/domain/memory.py"
+   ]
+  },
+  {
+   "id": "x-memory-17-7",
+   "kind": "note",
+   "title": "Changes to src/bitroot/domain/memory.py get a line in the release notes",
+   "body": "Support reads the notes to answer questions about this area.",
+   "files": [
+    "src/bitroot/domain/memory.py"
+   ]
+  },
+  {
+   "id": "x-memory-18-8",
+   "kind": "decision",
+   "title": "No module-level mutable state in src/bitroot/domain/memory.py",
+   "body": "Shared state there broke parallel tests once.",
+   "files": [
+    "src/bitroot/domain/memory.py"
+   ]
+  },
+  {
+   "id": "x-memory-19-9",
+   "kind": "decision",
+   "title": "No new third-party dependency for memory",
+   "body": "Each new package needs a licence and security review first.",
+   "files": [
+    "src/bitroot/domain/memory.py"
+   ]
+  },
+  {
+   "id": "x-security-20-0",
+   "kind": "convention",
+   "title": "Comments in src/bitroot/interfaces/api/security.py explain why, not what",
+   "body": "The code says what; a comment that repeats it goes stale.",
+   "files": [
+    "src/bitroot/interfaces/api/security.py"
+   ]
+  },
+  {
+   "id": "x-security-21-1",
+   "kind": "convention",
+   "title": "New functions in src/bitroot/interfaces/api/security.py have type hints",
+   "body": "mypy runs on this code; untyped functions are skipped.",
+   "files": [
+    "src/bitroot/interfaces/api/security.py"
+   ]
+  },
+  {
+   "id": "x-security-22-2",
+   "kind": "decision",
+   "title": "No new third-party dependency for security",
+   "body": "Each new package needs a licence and security review first.",
+   "files": [
+    "src/bitroot/interfaces/api/security.py"
+   ]
+  },
+  {
+   "id": "x-security-23-3",
+   "kind": "convention",
+   "title": "Boolean helpers in security are named is_\u2026 or has_\u2026",
+   "body": "So a call site reads as a question.",
+   "files": [
+    "src/bitroot/interfaces/api/security.py"
+   ]
+  },
+  {
+   "id": "x-security-24-4",
+   "kind": "note",
+   "title": "src/bitroot/interfaces/api/security.py is owned by the interfaces team",
+   "body": "Ask someone on the interfaces team to review changes to it.",
+   "files": [
+    "src/bitroot/interfaces/api/security.py"
+   ]
+  },
+  {
+   "id": "x-security-25-5",
+   "kind": "constraint",
+   "title": "No print() in src/bitroot/interfaces/api/security.py",
+   "body": "Use the module's logger so output can be filtered.",
+   "files": [
+    "src/bitroot/interfaces/api/security.py"
+   ]
+  },
+  {
+   "id": "x-security-26-6",
+   "kind": "note",
+   "title": "src/bitroot/interfaces/api/security.py is performance-sensitive",
+   "body": "Measure before and after a change to it; it runs on every request or index pass.",
+   "files": [
+    "src/bitroot/interfaces/api/security.py"
+   ]
+  },
+  {
+   "id": "x-security-27-7",
+   "kind": "convention",
+   "title": "Constants in security are UPPER_CASE and defined at the top of the file",
+   "body": "Readers look for them there.",
+   "files": [
+    "src/bitroot/interfaces/api/security.py"
+   ]
+  },
+  {
+   "id": "x-security-28-8",
+   "kind": "convention",
+   "title": "Public functions in src/bitroot/interfaces/api/security.py have a one-line docstring",
+   "body": "The first line is what tooling and reviewers read.",
+   "files": [
+    "src/bitroot/interfaces/api/security.py"
+   ]
+  },
+  {
+   "id": "x-security-29-9",
+   "kind": "note",
+   "title": "Changes to src/bitroot/interfaces/api/security.py get a line in the release notes",
+   "body": "Support reads the notes to answer questions about this area.",
+   "files": [
+    "src/bitroot/interfaces/api/security.py"
+   ]
+  },
+  {
+   "id": "x-memory-review-30-0",
+   "kind": "decision",
+   "title": "No new third-party dependency for memory_review",
+   "body": "Each new package needs a licence and security review first.",
+   "files": [
+    "src/bitroot/services/memory_review.py"
+   ]
+  },
+  {
+   "id": "x-memory-review-31-1",
+   "kind": "constraint",
+   "title": "No print() in src/bitroot/services/memory_review.py",
+   "body": "Use the module's logger so output can be filtered.",
+   "files": [
+    "src/bitroot/services/memory_review.py"
+   ]
+  },
+  {
+   "id": "x-memory-review-32-2",
+   "kind": "convention",
+   "title": "Constants in memory_review are UPPER_CASE and defined at the top of the file",
+   "body": "Readers look for them there.",
+   "files": [
+    "src/bitroot/services/memory_review.py"
+   ]
+  },
+  {
+   "id": "x-memory-review-33-3",
+   "kind": "convention",
+   "title": "Boolean helpers in memory_review are named is_\u2026 or has_\u2026",
+   "body": "So a call site reads as a question.",
+   "files": [
+    "src/bitroot/services/memory_review.py"
+   ]
+  },
+  {
+   "id": "x-memory-review-34-4",
+   "kind": "note",
+   "title": "Bugs in memory_review are filed with the core label",
+   "body": "The core team triages that label every morning.",
+   "files": [
+    "src/bitroot/services/memory_review.py"
+   ]
+  },
+  {
+   "id": "x-memory-review-35-5",
+   "kind": "convention",
+   "title": "Public functions in src/bitroot/services/memory_review.py have a one-line docstring",
+   "body": "The first line is what tooling and reviewers read.",
+   "files": [
+    "src/bitroot/services/memory_review.py"
+   ]
+  },
+  {
+   "id": "x-memory-review-36-6",
+   "kind": "note",
+   "title": "src/bitroot/services/memory_review.py is performance-sensitive",
+   "body": "Measure before and after a change to it; it runs on every request or index pass.",
+   "files": [
+    "src/bitroot/services/memory_review.py"
+   ]
+  },
+  {
+   "id": "x-memory-review-37-7",
+   "kind": "decision",
+   "title": "Keep the exported names of src/bitroot/services/memory_review.py as they are",
+   "body": "Other code imports them; add a new name rather than renaming one.",
+   "files": [
+    "src/bitroot/services/memory_review.py"
+   ]
+  },
+  {
+   "id": "x-memory-review-38-8",
+   "kind": "note",
+   "title": "Changes to src/bitroot/services/memory_review.py get a line in the release notes",
+   "body": "Support reads the notes to answer questions about this area.",
+   "files": [
+    "src/bitroot/services/memory_review.py"
+   ]
+  },
+  {
+   "id": "x-memory-review-39-9",
+   "kind": "convention",
+   "title": "Keep functions in src/bitroot/services/memory_review.py under 40 lines",
+   "body": "Split longer ones into named helpers; reviewers ask for it.",
+   "files": [
+    "src/bitroot/services/memory_review.py"
+   ]
+  },
+  {
+   "id": "x-continuous-40-0",
+   "kind": "convention",
+   "title": "Boolean helpers in continuous are named is_\u2026 or has_\u2026",
+   "body": "So a call site reads as a question.",
+   "files": [
+    "src/bitroot/continuous.py"
+   ]
+  },
+  {
+   "id": "x-continuous-41-1",
+   "kind": "convention",
+   "title": "Comments in src/bitroot/continuous.py explain why, not what",
+   "body": "The code says what; a comment that repeats it goes stale.",
+   "files": [
+    "src/bitroot/continuous.py"
+   ]
+  },
+  {
+   "id": "x-continuous-42-2",
+   "kind": "decision",
+   "title": "No module-level mutable state in src/bitroot/continuous.py",
+   "body": "Shared state there broke parallel tests once.",
+   "files": [
+    "src/bitroot/continuous.py"
+   ]
+  },
+  {
+   "id": "x-continuous-43-3",
+   "kind": "convention",
+   "title": "Constants in continuous are UPPER_CASE and defined at the top of the file",
+   "body": "Readers look for them there.",
+   "files": [
+    "src/bitroot/continuous.py"
+   ]
+  },
+  {
+   "id": "x-continuous-44-4",
+   "kind": "note",
+   "title": "src/bitroot/continuous.py is performance-sensitive",
+   "body": "Measure before and after a change to it; it runs on every request or index pass.",
+   "files": [
+    "src/bitroot/continuous.py"
+   ]
+  },
+  {
+   "id": "x-continuous-45-5",
+   "kind": "note",
+   "title": "Bugs in continuous are filed with the core label",
+   "body": "The core team triages that label every morning.",
+   "files": [
+    "src/bitroot/continuous.py"
+   ]
+  },
+  {
+   "id": "x-continuous-46-6",
+   "kind": "decision",
+   "title": "Keep the exported names of src/bitroot/continuous.py as they are",
+   "body": "Other code imports them; add a new name rather than renaming one.",
+   "files": [
+    "src/bitroot/continuous.py"
+   ]
+  },
+  {
+   "id": "x-continuous-47-7",
+   "kind": "convention",
+   "title": "New functions in src/bitroot/continuous.py have type hints",
+   "body": "mypy runs on this code; untyped functions are skipped.",
+   "files": [
+    "src/bitroot/continuous.py"
+   ]
+  },
+  {
+   "id": "x-continuous-48-8",
+   "kind": "convention",
+   "title": "Prefer early returns over nested conditionals in src/bitroot/continuous.py",
+   "body": "Deep nesting there has hidden bugs before.",
+   "files": [
+    "src/bitroot/continuous.py"
+   ]
+  },
+  {
+   "id": "x-continuous-49-9",
+   "kind": "convention",
+   "title": "Public functions in src/bitroot/continuous.py have a one-line docstring",
+   "body": "The first line is what tooling and reviewers read.",
+   "files": [
+    "src/bitroot/continuous.py"
+   ]
+  },
+  {
+   "id": "x-python-50-0",
+   "kind": "note",
+   "title": "src/bitroot/parser/python.py is owned by the core team",
+   "body": "Ask someone on the core team to review changes to it.",
+   "files": [
+    "src/bitroot/parser/python.py"
+   ]
+  },
+  {
+   "id": "x-python-51-1",
+   "kind": "convention",
+   "title": "Public functions in src/bitroot/parser/python.py have a one-line docstring",
+   "body": "The first line is what tooling and reviewers read.",
+   "files": [
+    "src/bitroot/parser/python.py"
+   ]
+  },
+  {
+   "id": "x-python-52-2",
+   "kind": "convention",
+   "title": "Comments in src/bitroot/parser/python.py explain why, not what",
+   "body": "The code says what; a comment that repeats it goes stale.",
+   "files": [
+    "src/bitroot/parser/python.py"
+   ]
+  },
+  {
+   "id": "x-python-53-3",
+   "kind": "constraint",
+   "title": "No print() in src/bitroot/parser/python.py",
+   "body": "Use the module's logger so output can be filtered.",
+   "files": [
+    "src/bitroot/parser/python.py"
+   ]
+  },
+  {
+   "id": "x-python-54-4",
+   "kind": "convention",
+   "title": "Boolean helpers in python are named is_\u2026 or has_\u2026",
+   "body": "So a call site reads as a question.",
+   "files": [
+    "src/bitroot/parser/python.py"
+   ]
+  },
+  {
+   "id": "x-python-55-5",
+   "kind": "note",
+   "title": "Bugs in python are filed with the core label",
+   "body": "The core team triages that label every morning.",
+   "files": [
+    "src/bitroot/parser/python.py"
+   ]
+  },
+  {
+   "id": "x-python-56-6",
+   "kind": "note",
+   "title": "src/bitroot/parser/python.py is performance-sensitive",
+   "body": "Measure before and after a change to it; it runs on every request or index pass.",
+   "files": [
+    "src/bitroot/parser/python.py"
+   ]
+  },
+  {
+   "id": "x-python-57-7",
+   "kind": "note",
+   "title": "Changes to src/bitroot/parser/python.py get a line in the release notes",
+   "body": "Support reads the notes to answer questions about this area.",
+   "files": [
+    "src/bitroot/parser/python.py"
+   ]
+  },
+  {
+   "id": "x-python-58-8",
+   "kind": "decision",
+   "title": "No new third-party dependency for python",
+   "body": "Each new package needs a licence and security review first.",
+   "files": [
+    "src/bitroot/parser/python.py"
+   ]
+  },
+  {
+   "id": "x-python-59-9",
+   "kind": "decision",
+   "title": "Keep the exported names of src/bitroot/parser/python.py as they are",
+   "body": "Other code imports them; add a new name rather than renaming one.",
+   "files": [
+    "src/bitroot/parser/python.py"
+   ]
+  },
+  {
+   "id": "x-typescript-60-0",
+   "kind": "convention",
+   "title": "Boolean helpers in typescript are named is_\u2026 or has_\u2026",
+   "body": "So a call site reads as a question.",
+   "files": [
+    "src/bitroot/parser/typescript.py"
+   ]
+  },
+  {
+   "id": "x-typescript-61-1",
+   "kind": "convention",
+   "title": "Constants in typescript are UPPER_CASE and defined at the top of the file",
+   "body": "Readers look for them there.",
+   "files": [
+    "src/bitroot/parser/typescript.py"
+   ]
+  },
+  {
+   "id": "x-typescript-62-2",
+   "kind": "convention",
+   "title": "Prefer early returns over nested conditionals in src/bitroot/parser/typescript.py",
+   "body": "Deep nesting there has hidden bugs before.",
+   "files": [
+    "src/bitroot/parser/typescript.py"
+   ]
+  },
+  {
+   "id": "x-typescript-63-3",
+   "kind": "constraint",
+   "title": "No print() in src/bitroot/parser/typescript.py",
+   "body": "Use the module's logger so output can be filtered.",
+   "files": [
+    "src/bitroot/parser/typescript.py"
+   ]
+  },
+  {
+   "id": "x-typescript-64-4",
+   "kind": "convention",
+   "title": "Comments in src/bitroot/parser/typescript.py explain why, not what",
+   "body": "The code says what; a comment that repeats it goes stale.",
+   "files": [
+    "src/bitroot/parser/typescript.py"
+   ]
+  },
+  {
+   "id": "x-typescript-65-5",
+   "kind": "note",
+   "title": "Changes to src/bitroot/parser/typescript.py get a line in the release notes",
+   "body": "Support reads the notes to answer questions about this area.",
+   "files": [
+    "src/bitroot/parser/typescript.py"
+   ]
+  },
+  {
+   "id": "x-typescript-66-6",
+   "kind": "note",
+   "title": "src/bitroot/parser/typescript.py is owned by the core team",
+   "body": "Ask someone on the core team to review changes to it.",
+   "files": [
+    "src/bitroot/parser/typescript.py"
+   ]
+  },
+  {
+   "id": "x-typescript-67-7",
+   "kind": "decision",
+   "title": "Keep the exported names of src/bitroot/parser/typescript.py as they are",
+   "body": "Other code imports them; add a new name rather than renaming one.",
+   "files": [
+    "src/bitroot/parser/typescript.py"
+   ]
+  },
+  {
+   "id": "x-typescript-68-8",
+   "kind": "decision",
+   "title": "No new third-party dependency for typescript",
+   "body": "Each new package needs a licence and security review first.",
+   "files": [
+    "src/bitroot/parser/typescript.py"
+   ]
+  },
+  {
+   "id": "x-typescript-69-9",
+   "kind": "decision",
+   "title": "No module-level mutable state in src/bitroot/parser/typescript.py",
+   "body": "Shared state there broke parallel tests once.",
+   "files": [
+    "src/bitroot/parser/typescript.py"
+   ]
+  },
+  {
+   "id": "x-app-70-0",
+   "kind": "convention",
+   "title": "Constants in app are UPPER_CASE and defined at the top of the file",
+   "body": "Readers look for them there.",
+   "files": [
+    "src/bitroot/interfaces/api/app.py"
+   ]
+  },
+  {
+   "id": "x-app-71-1",
+   "kind": "note",
+   "title": "src/bitroot/interfaces/api/app.py is performance-sensitive",
+   "body": "Measure before and after a change to it; it runs on every request or index pass.",
+   "files": [
+    "src/bitroot/interfaces/api/app.py"
+   ]
+  },
+  {
+   "id": "x-app-72-2",
+   "kind": "convention",
+   "title": "Public functions in src/bitroot/interfaces/api/app.py have a one-line docstring",
+   "body": "The first line is what tooling and reviewers read.",
+   "files": [
+    "src/bitroot/interfaces/api/app.py"
+   ]
+  },
+  {
+   "id": "x-app-73-3",
+   "kind": "note",
+   "title": "src/bitroot/interfaces/api/app.py is owned by the interfaces team",
+   "body": "Ask someone on the interfaces team to review changes to it.",
+   "files": [
+    "src/bitroot/interfaces/api/app.py"
+   ]
+  },
+  {
+   "id": "x-app-74-4",
+   "kind": "convention",
+   "title": "Prefer early returns over nested conditionals in src/bitroot/interfaces/api/app.py",
+   "body": "Deep nesting there has hidden bugs before.",
+   "files": [
+    "src/bitroot/interfaces/api/app.py"
+   ]
+  },
+  {
+   "id": "x-app-75-5",
+   "kind": "note",
+   "title": "Bugs in app are filed with the interfaces label",
+   "body": "The interfaces team triages that label every morning.",
+   "files": [
+    "src/bitroot/interfaces/api/app.py"
+   ]
+  },
+  {
+   "id": "x-app-76-6",
+   "kind": "decision",
+   "title": "Keep the exported names of src/bitroot/interfaces/api/app.py as they are",
+   "body": "Other code imports them; add a new name rather than renaming one.",
+   "files": [
+    "src/bitroot/interfaces/api/app.py"
+   ]
+  },
+  {
+   "id": "x-app-77-7",
+   "kind": "decision",
+   "title": "No module-level mutable state in src/bitroot/interfaces/api/app.py",
+   "body": "Shared state there broke parallel tests once.",
+   "files": [
+    "src/bitroot/interfaces/api/app.py"
+   ]
+  },
+  {
+   "id": "x-app-78-8",
+   "kind": "decision",
+   "title": "No new third-party dependency for app",
+   "body": "Each new package needs a licence and security review first.",
+   "files": [
+    "src/bitroot/interfaces/api/app.py"
+   ]
+  },
+  {
+   "id": "x-app-79-9",
+   "kind": "convention",
+   "title": "New functions in src/bitroot/interfaces/api/app.py have type hints",
+   "body": "mypy runs on this code; untyped functions are skipped.",
+   "files": [
+    "src/bitroot/interfaces/api/app.py"
+   ]
+  },
+  {
+   "id": "x-hook-80-0",
+   "kind": "convention",
+   "title": "Constants in hook are UPPER_CASE and defined at the top of the file",
+   "body": "Readers look for them there.",
+   "files": [
+    "src/bitroot/interfaces/cli/hook.py"
+   ]
+  },
+  {
+   "id": "x-hook-81-1",
+   "kind": "note",
+   "title": "src/bitroot/interfaces/cli/hook.py is owned by the interfaces team",
+   "body": "Ask someone on the interfaces team to review changes to it.",
+   "files": [
+    "src/bitroot/interfaces/cli/hook.py"
+   ]
+  },
+  {
+   "id": "x-hook-82-2",
+   "kind": "decision",
+   "title": "Keep the exported names of src/bitroot/interfaces/cli/hook.py as they are",
+   "body": "Other code imports them; add a new name rather than renaming one.",
+   "files": [
+    "src/bitroot/interfaces/cli/hook.py"
+   ]
+  },
+  {
+   "id": "x-hook-83-3",
+   "kind": "note",
+   "title": "Changes to src/bitroot/interfaces/cli/hook.py get a line in the release notes",
+   "body": "Support reads the notes to answer questions about this area.",
+   "files": [
+    "src/bitroot/interfaces/cli/hook.py"
+   ]
+  },
+  {
+   "id": "x-hook-84-4",
+   "kind": "constraint",
+   "title": "No print() in src/bitroot/interfaces/cli/hook.py",
+   "body": "Use the module's logger so output can be filtered.",
+   "files": [
+    "src/bitroot/interfaces/cli/hook.py"
+   ]
+  },
+  {
+   "id": "x-hook-85-5",
+   "kind": "note",
+   "title": "Bugs in hook are filed with the interfaces label",
+   "body": "The interfaces team triages that label every morning.",
+   "files": [
+    "src/bitroot/interfaces/cli/hook.py"
+   ]
+  },
+  {
+   "id": "x-hook-86-6",
+   "kind": "convention",
+   "title": "Boolean helpers in hook are named is_\u2026 or has_\u2026",
+   "body": "So a call site reads as a question.",
+   "files": [
+    "src/bitroot/interfaces/cli/hook.py"
+   ]
+  },
+  {
+   "id": "x-hook-87-7",
+   "kind": "convention",
+   "title": "New functions in src/bitroot/interfaces/cli/hook.py have type hints",
+   "body": "mypy runs on this code; untyped functions are skipped.",
+   "files": [
+    "src/bitroot/interfaces/cli/hook.py"
+   ]
+  },
+  {
+   "id": "x-hook-88-8",
+   "kind": "decision",
+   "title": "No module-level mutable state in src/bitroot/interfaces/cli/hook.py",
+   "body": "Shared state there broke parallel tests once.",
+   "files": [
+    "src/bitroot/interfaces/cli/hook.py"
+   ]
+  },
+  {
+   "id": "x-hook-89-9",
+   "kind": "convention",
+   "title": "Keep functions in src/bitroot/interfaces/cli/hook.py under 50 lines",
+   "body": "Split longer ones into named helpers; reviewers ask for it.",
+   "files": [
+    "src/bitroot/interfaces/cli/hook.py"
+   ]
+  },
+  {
+   "id": "x-history-90-0",
+   "kind": "note",
+   "title": "src/bitroot/storage/history.py is owned by the core team",
+   "body": "Ask someone on the core team to review changes to it.",
+   "files": [
+    "src/bitroot/storage/history.py"
+   ]
+  },
+  {
+   "id": "x-history-91-1",
+   "kind": "convention",
+   "title": "Comments in src/bitroot/storage/history.py explain why, not what",
+   "body": "The code says what; a comment that repeats it goes stale.",
+   "files": [
+    "src/bitroot/storage/history.py"
+   ]
+  },
+  {
+   "id": "x-history-92-2",
+   "kind": "note",
+   "title": "Bugs in history are filed with the core label",
+   "body": "The core team triages that label every morning.",
+   "files": [
+    "src/bitroot/storage/history.py"
+   ]
+  },
+  {
+   "id": "x-history-93-3",
+   "kind": "convention",
+   "title": "Public functions in src/bitroot/storage/history.py have a one-line docstring",
+   "body": "The first line is what tooling and reviewers read.",
+   "files": [
+    "src/bitroot/storage/history.py"
+   ]
+  },
+  {
+   "id": "x-history-94-4",
+   "kind": "constraint",
+   "title": "No print() in src/bitroot/storage/history.py",
+   "body": "Use the module's logger so output can be filtered.",
+   "files": [
+    "src/bitroot/storage/history.py"
+   ]
+  },
+  {
+   "id": "x-history-95-5",
+   "kind": "convention",
+   "title": "Prefer early returns over nested conditionals in src/bitroot/storage/history.py",
+   "body": "Deep nesting there has hidden bugs before.",
+   "files": [
+    "src/bitroot/storage/history.py"
+   ]
+  },
+  {
+   "id": "x-history-96-6",
+   "kind": "decision",
+   "title": "Keep the exported names of src/bitroot/storage/history.py as they are",
+   "body": "Other code imports them; add a new name rather than renaming one.",
+   "files": [
+    "src/bitroot/storage/history.py"
+   ]
+  },
+  {
+   "id": "x-history-97-7",
+   "kind": "decision",
+   "title": "No module-level mutable state in src/bitroot/storage/history.py",
+   "body": "Shared state there broke parallel tests once.",
+   "files": [
+    "src/bitroot/storage/history.py"
+   ]
+  },
+  {
+   "id": "x-history-98-8",
+   "kind": "decision",
+   "title": "No new third-party dependency for history",
+   "body": "Each new package needs a licence and security review first.",
+   "files": [
+    "src/bitroot/storage/history.py"
+   ]
+  },
+  {
+   "id": "x-history-99-9",
+   "kind": "convention",
+   "title": "New functions in src/bitroot/storage/history.py have type hints",
+   "body": "mypy runs on this code; untyped functions are skipped.",
+   "files": [
+    "src/bitroot/storage/history.py"
+   ]
+  },
+  {
+   "id": "x-app-100-0",
+   "kind": "note",
+   "title": "src/bitroot/interfaces/cli/app.py is performance-sensitive",
+   "body": "Measure before and after a change to it; it runs on every request or index pass.",
+   "files": [
+    "src/bitroot/interfaces/cli/app.py"
+   ]
+  },
+  {
+   "id": "x-app-101-1",
+   "kind": "convention",
+   "title": "Prefer early returns over nested conditionals in src/bitroot/interfaces/cli/app.py",
+   "body": "Deep nesting there has hidden bugs before.",
+   "files": [
+    "src/bitroot/interfaces/cli/app.py"
+   ]
+  },
+  {
+   "id": "x-app-102-2",
+   "kind": "decision",
+   "title": "Keep the exported names of src/bitroot/interfaces/cli/app.py as they are",
+   "body": "Other code imports them; add a new name rather than renaming one.",
+   "files": [
+    "src/bitroot/interfaces/cli/app.py"
+   ]
+  },
+  {
+   "id": "x-app-103-3",
+   "kind": "decision",
+   "title": "No new third-party dependency for app",
+   "body": "Each new package needs a licence and security review first.",
+   "files": [
+    "src/bitroot/interfaces/cli/app.py"
+   ]
+  },
+  {
+   "id": "x-app-104-4",
+   "kind": "note",
+   "title": "Bugs in app are filed with the interfaces label",
+   "body": "The interfaces team triages that label every morning.",
+   "files": [
+    "src/bitroot/interfaces/cli/app.py"
+   ]
+  },
+  {
+   "id": "x-app-105-5",
+   "kind": "convention",
+   "title": "Keep functions in src/bitroot/interfaces/cli/app.py under 30 lines",
+   "body": "Split longer ones into named helpers; reviewers ask for it.",
+   "files": [
+    "src/bitroot/interfaces/cli/app.py"
+   ]
+  },
+  {
+   "id": "x-app-106-6",
+   "kind": "decision",
+   "title": "No module-level mutable state in src/bitroot/interfaces/cli/app.py",
+   "body": "Shared state there broke parallel tests once.",
+   "files": [
+    "src/bitroot/interfaces/cli/app.py"
+   ]
+  },
+  {
+   "id": "x-app-107-7",
+   "kind": "convention",
+   "title": "Comments in src/bitroot/interfaces/cli/app.py explain why, not what",
+   "body": "The code says what; a comment that repeats it goes stale.",
+   "files": [
+    "src/bitroot/interfaces/cli/app.py"
+   ]
+  },
+  {
+   "id": "x-app-108-8",
+   "kind": "convention",
+   "title": "New functions in src/bitroot/interfaces/cli/app.py have type hints",
+   "body": "mypy runs on this code; untyped functions are skipped.",
+   "files": [
+    "src/bitroot/interfaces/cli/app.py"
+   ]
+  },
+  {
+   "id": "x-app-109-9",
+   "kind": "note",
+   "title": "src/bitroot/interfaces/cli/app.py is owned by the interfaces team",
+   "body": "Ask someone on the interfaces team to review changes to it.",
+   "files": [
+    "src/bitroot/interfaces/cli/app.py"
+   ]
+  },
+  {
+   "id": "x-errors-110-0",
+   "kind": "decision",
+   "title": "Keep the exported names of src/bitroot/domain/errors.py as they are",
+   "body": "Other code imports them; add a new name rather than renaming one.",
+   "files": [
+    "src/bitroot/domain/errors.py"
+   ]
+  },
+  {
+   "id": "x-errors-111-1",
+   "kind": "constraint",
+   "title": "No print() in src/bitroot/domain/errors.py",
+   "body": "Use the module's logger so output can be filtered.",
+   "files": [
+    "src/bitroot/domain/errors.py"
+   ]
+  },
+  {
+   "id": "x-errors-112-2",
+   "kind": "note",
+   "title": "Bugs in errors are filed with the core label",
+   "body": "The core team triages that label every morning.",
+   "files": [
+    "src/bitroot/domain/errors.py"
+   ]
+  },
+  {
+   "id": "x-errors-113-3",
+   "kind": "convention",
+   "title": "Boolean helpers in errors are named is_\u2026 or has_\u2026",
+   "body": "So a call site reads as a question.",
+   "files": [
+    "src/bitroot/domain/errors.py"
+   ]
+  },
+  {
+   "id": "x-errors-114-4",
+   "kind": "convention",
+   "title": "Keep functions in src/bitroot/domain/errors.py under 40 lines",
+   "body": "Split longer ones into named helpers; reviewers ask for it.",
+   "files": [
+    "src/bitroot/domain/errors.py"
+   ]
+  },
+  {
+   "id": "x-errors-115-5",
+   "kind": "convention",
+   "title": "New functions in src/bitroot/domain/errors.py have type hints",
+   "body": "mypy runs on this code; untyped functions are skipped.",
+   "files": [
+    "src/bitroot/domain/errors.py"
+   ]
+  },
+  {
+   "id": "x-errors-116-6",
+   "kind": "convention",
+   "title": "Comments in src/bitroot/domain/errors.py explain why, not what",
+   "body": "The code says what; a comment that repeats it goes stale.",
+   "files": [
+    "src/bitroot/domain/errors.py"
+   ]
+  },
+  {
+   "id": "x-errors-117-7",
+   "kind": "convention",
+   "title": "Prefer early returns over nested conditionals in src/bitroot/domain/errors.py",
+   "body": "Deep nesting there has hidden bugs before.",
+   "files": [
+    "src/bitroot/domain/errors.py"
+   ]
+  },
+  {
+   "id": "x-errors-118-8",
+   "kind": "convention",
+   "title": "Constants in errors are UPPER_CASE and defined at the top of the file",
+   "body": "Readers look for them there.",
+   "files": [
+    "src/bitroot/domain/errors.py"
+   ]
+  },
+  {
+   "id": "x-errors-119-9",
+   "kind": "decision",
+   "title": "No new third-party dependency for errors",
+   "body": "Each new package needs a licence and security review first.",
+   "files": [
+    "src/bitroot/domain/errors.py"
+   ]
+  },
+  {
+   "id": "x-history-120-0",
+   "kind": "decision",
+   "title": "Keep the exported names of src/bitroot/services/history.py as they are",
+   "body": "Other code imports them; add a new name rather than renaming one.",
+   "files": [
+    "src/bitroot/services/history.py"
+   ]
+  },
+  {
+   "id": "x-history-121-1",
+   "kind": "convention",
+   "title": "Boolean helpers in history are named is_\u2026 or has_\u2026",
+   "body": "So a call site reads as a question.",
+   "files": [
+    "src/bitroot/services/history.py"
+   ]
+  },
+  {
+   "id": "x-history-122-2",
+   "kind": "convention",
+   "title": "Public functions in src/bitroot/services/history.py have a one-line docstring",
+   "body": "The first line is what tooling and reviewers read.",
+   "files": [
+    "src/bitroot/services/history.py"
+   ]
+  },
+  {
+   "id": "x-history-123-3",
+   "kind": "convention",
+   "title": "Keep functions in src/bitroot/services/history.py under 50 lines",
+   "body": "Split longer ones into named helpers; reviewers ask for it.",
+   "files": [
+    "src/bitroot/services/history.py"
+   ]
+  },
+  {
+   "id": "x-history-124-4",
+   "kind": "note",
+   "title": "Changes to src/bitroot/services/history.py get a line in the release notes",
+   "body": "Support reads the notes to answer questions about this area.",
+   "files": [
+    "src/bitroot/services/history.py"
+   ]
+  },
+  {
+   "id": "x-history-125-5",
+   "kind": "note",
+   "title": "src/bitroot/services/history.py is performance-sensitive",
+   "body": "Measure before and after a change to it; it runs on every request or index pass.",
+   "files": [
+    "src/bitroot/services/history.py"
+   ]
+  },
+  {
+   "id": "x-history-126-6",
+   "kind": "note",
+   "title": "Bugs in history are filed with the core label",
+   "body": "The core team triages that label every morning.",
+   "files": [
+    "src/bitroot/services/history.py"
+   ]
+  },
+  {
+   "id": "x-history-127-7",
+   "kind": "convention",
+   "title": "New functions in src/bitroot/services/history.py have type hints",
+   "body": "mypy runs on this code; untyped functions are skipped.",
+   "files": [
+    "src/bitroot/services/history.py"
+   ]
+  },
+  {
+   "id": "x-history-128-8",
+   "kind": "convention",
+   "title": "Constants in history are UPPER_CASE and defined at the top of the file",
+   "body": "Readers look for them there.",
+   "files": [
+    "src/bitroot/services/history.py"
+   ]
+  },
+  {
+   "id": "x-history-129-9",
+   "kind": "convention",
+   "title": "Comments in src/bitroot/services/history.py explain why, not what",
+   "body": "The code says what; a comment that repeats it goes stale.",
+   "files": [
+    "src/bitroot/services/history.py"
+   ]
+  },
+  {
+   "id": "x-git-history-130-0",
+   "kind": "note",
+   "title": "Changes to src/bitroot/domain/git_history.py get a line in the release notes",
+   "body": "Support reads the notes to answer questions about this area.",
+   "files": [
+    "src/bitroot/domain/git_history.py"
+   ]
+  },
+  {
+   "id": "x-git-history-131-1",
+   "kind": "convention",
+   "title": "Keep functions in src/bitroot/domain/git_history.py under 50 lines",
+   "body": "Split longer ones into named helpers; reviewers ask for it.",
+   "files": [
+    "src/bitroot/domain/git_history.py"
+   ]
+  },
+  {
+   "id": "x-git-history-132-2",
+   "kind": "convention",
+   "title": "Comments in src/bitroot/domain/git_history.py explain why, not what",
+   "body": "The code says what; a comment that repeats it goes stale.",
+   "files": [
+    "src/bitroot/domain/git_history.py"
+   ]
+  },
+  {
+   "id": "x-git-history-133-3",
+   "kind": "constraint",
+   "title": "No print() in src/bitroot/domain/git_history.py",
+   "body": "Use the module's logger so output can be filtered.",
+   "files": [
+    "src/bitroot/domain/git_history.py"
+   ]
+  },
+  {
+   "id": "x-git-history-134-4",
+   "kind": "convention",
+   "title": "Constants in git_history are UPPER_CASE and defined at the top of the file",
+   "body": "Readers look for them there.",
+   "files": [
+    "src/bitroot/domain/git_history.py"
+   ]
+  },
+  {
+   "id": "x-git-history-135-5",
+   "kind": "convention",
+   "title": "Public functions in src/bitroot/domain/git_history.py have a one-line docstring",
+   "body": "The first line is what tooling and reviewers read.",
+   "files": [
+    "src/bitroot/domain/git_history.py"
+   ]
+  },
+  {
+   "id": "x-git-history-136-6",
+   "kind": "note",
+   "title": "src/bitroot/domain/git_history.py is owned by the core team",
+   "body": "Ask someone on the core team to review changes to it.",
+   "files": [
+    "src/bitroot/domain/git_history.py"
+   ]
+  },
+  {
+   "id": "x-git-history-137-7",
+   "kind": "decision",
+   "title": "No new third-party dependency for git_history",
+   "body": "Each new package needs a licence and security review first.",
+   "files": [
+    "src/bitroot/domain/git_history.py"
+   ]
+  },
+  {
+   "id": "x-git-history-138-8",
+   "kind": "convention",
+   "title": "Prefer early returns over nested conditionals in src/bitroot/domain/git_history.py",
+   "body": "Deep nesting there has hidden bugs before.",
+   "files": [
+    "src/bitroot/domain/git_history.py"
+   ]
+  },
+  {
+   "id": "x-git-history-139-9",
+   "kind": "note",
+   "title": "src/bitroot/domain/git_history.py is performance-sensitive",
+   "body": "Measure before and after a change to it; it runs on every request or index pass.",
+   "files": [
+    "src/bitroot/domain/git_history.py"
+   ]
+  },
+  {
+   "id": "x-database-140-0",
+   "kind": "note",
+   "title": "src/bitroot/storage/database.py is performance-sensitive",
+   "body": "Measure before and after a change to it; it runs on every request or index pass.",
+   "files": [
+    "src/bitroot/storage/database.py"
+   ]
+  },
+  {
+   "id": "x-database-141-1",
+   "kind": "convention",
+   "title": "New functions in src/bitroot/storage/database.py have type hints",
+   "body": "mypy runs on this code; untyped functions are skipped.",
+   "files": [
+    "src/bitroot/storage/database.py"
+   ]
+  },
+  {
+   "id": "x-database-142-2",
+   "kind": "convention",
+   "title": "Boolean helpers in database are named is_\u2026 or has_\u2026",
+   "body": "So a call site reads as a question.",
+   "files": [
+    "src/bitroot/storage/database.py"
+   ]
+  },
+  {
+   "id": "x-database-143-3",
+   "kind": "note",
+   "title": "Changes to src/bitroot/storage/database.py get a line in the release notes",
+   "body": "Support reads the notes to answer questions about this area.",
+   "files": [
+    "src/bitroot/storage/database.py"
+   ]
+  },
+  {
+   "id": "x-database-144-4",
+   "kind": "constraint",
+   "title": "No print() in src/bitroot/storage/database.py",
+   "body": "Use the module's logger so output can be filtered.",
+   "files": [
+    "src/bitroot/storage/database.py"
+   ]
+  },
+  {
+   "id": "x-database-145-5",
+   "kind": "convention",
+   "title": "Constants in database are UPPER_CASE and defined at the top of the file",
+   "body": "Readers look for them there.",
+   "files": [
+    "src/bitroot/storage/database.py"
+   ]
+  },
+  {
+   "id": "x-database-146-6",
+   "kind": "note",
+   "title": "Bugs in database are filed with the core label",
+   "body": "The core team triages that label every morning.",
+   "files": [
+    "src/bitroot/storage/database.py"
+   ]
+  },
+  {
+   "id": "x-database-147-7",
+   "kind": "decision",
+   "title": "No module-level mutable state in src/bitroot/storage/database.py",
+   "body": "Shared state there broke parallel tests once.",
+   "files": [
+    "src/bitroot/storage/database.py"
+   ]
+  },
+  {
+   "id": "x-database-148-8",
+   "kind": "convention",
+   "title": "Prefer early returns over nested conditionals in src/bitroot/storage/database.py",
+   "body": "Deep nesting there has hidden bugs before.",
+   "files": [
+    "src/bitroot/storage/database.py"
+   ]
+  },
+  {
+   "id": "x-database-149-9",
+   "kind": "decision",
+   "title": "No new third-party dependency for database",
+   "body": "Each new package needs a licence and security review first.",
+   "files": [
+    "src/bitroot/storage/database.py"
+   ]
+  },
+  {
+   "id": "x-doctor-150-0",
+   "kind": "decision",
+   "title": "No module-level mutable state in src/bitroot/services/doctor.py",
+   "body": "Shared state there broke parallel tests once.",
+   "files": [
+    "src/bitroot/services/doctor.py"
+   ]
+  },
+  {
+   "id": "x-doctor-151-1",
+   "kind": "convention",
+   "title": "New functions in src/bitroot/services/doctor.py have type hints",
+   "body": "mypy runs on this code; untyped functions are skipped.",
+   "files": [
+    "src/bitroot/services/doctor.py"
+   ]
+  },
+  {
+   "id": "x-doctor-152-2",
+   "kind": "convention",
+   "title": "Public functions in src/bitroot/services/doctor.py have a one-line docstring",
+   "body": "The first line is what tooling and reviewers read.",
+   "files": [
+    "src/bitroot/services/doctor.py"
+   ]
+  },
+  {
+   "id": "x-doctor-153-3",
+   "kind": "note",
+   "title": "Bugs in doctor are filed with the core label",
+   "body": "The core team triages that label every morning.",
+   "files": [
+    "src/bitroot/services/doctor.py"
+   ]
+  },
+  {
+   "id": "x-doctor-154-4",
+   "kind": "convention",
+   "title": "Boolean helpers in doctor are named is_\u2026 or has_\u2026",
+   "body": "So a call site reads as a question.",
+   "files": [
+    "src/bitroot/services/doctor.py"
+   ]
+  },
+  {
+   "id": "x-doctor-155-5",
+   "kind": "convention",
+   "title": "Prefer early returns over nested conditionals in src/bitroot/services/doctor.py",
+   "body": "Deep nesting there has hidden bugs before.",
+   "files": [
+    "src/bitroot/services/doctor.py"
+   ]
+  },
+  {
+   "id": "x-doctor-156-6",
+   "kind": "decision",
+   "title": "No new third-party dependency for doctor",
+   "body": "Each new package needs a licence and security review first.",
+   "files": [
+    "src/bitroot/services/doctor.py"
+   ]
+  },
+  {
+   "id": "x-doctor-157-7",
+   "kind": "note",
+   "title": "src/bitroot/services/doctor.py is performance-sensitive",
+   "body": "Measure before and after a change to it; it runs on every request or index pass.",
+   "files": [
+    "src/bitroot/services/doctor.py"
+   ]
+  },
+  {
+   "id": "x-doctor-158-8",
+   "kind": "note",
+   "title": "src/bitroot/services/doctor.py is owned by the core team",
+   "body": "Ask someone on the core team to review changes to it.",
+   "files": [
+    "src/bitroot/services/doctor.py"
+   ]
+  },
+  {
+   "id": "x-doctor-159-9",
+   "kind": "convention",
+   "title": "Keep functions in src/bitroot/services/doctor.py under 40 lines",
+   "body": "Split longer ones into named helpers; reviewers ask for it.",
+   "files": [
+    "src/bitroot/services/doctor.py"
+   ]
+  },
+  {
+   "id": "x-core-160-0",
+   "kind": "convention",
+   "title": "Keep functions in src/bitroot/core.py under 40 lines",
+   "body": "Split longer ones into named helpers; reviewers ask for it.",
+   "files": [
+    "src/bitroot/core.py"
+   ]
+  },
+  {
+   "id": "x-core-161-1",
+   "kind": "convention",
+   "title": "Comments in src/bitroot/core.py explain why, not what",
+   "body": "The code says what; a comment that repeats it goes stale.",
+   "files": [
+    "src/bitroot/core.py"
+   ]
+  },
+  {
+   "id": "x-core-162-2",
+   "kind": "decision",
+   "title": "Keep the exported names of src/bitroot/core.py as they are",
+   "body": "Other code imports them; add a new name rather than renaming one.",
+   "files": [
+    "src/bitroot/core.py"
+   ]
+  },
+  {
+   "id": "x-core-163-3",
+   "kind": "note",
+   "title": "Changes to src/bitroot/core.py get a line in the release notes",
+   "body": "Support reads the notes to answer questions about this area.",
+   "files": [
+    "src/bitroot/core.py"
+   ]
+  },
+  {
+   "id": "x-core-164-4",
+   "kind": "decision",
+   "title": "No module-level mutable state in src/bitroot/core.py",
+   "body": "Shared state there broke parallel tests once.",
+   "files": [
+    "src/bitroot/core.py"
+   ]
+  },
+  {
+   "id": "x-core-165-5",
+   "kind": "convention",
+   "title": "Boolean helpers in core are named is_\u2026 or has_\u2026",
+   "body": "So a call site reads as a question.",
+   "files": [
+    "src/bitroot/core.py"
+   ]
+  },
+  {
+   "id": "x-core-166-6",
+   "kind": "convention",
+   "title": "New functions in src/bitroot/core.py have type hints",
+   "body": "mypy runs on this code; untyped functions are skipped.",
+   "files": [
+    "src/bitroot/core.py"
+   ]
+  },
+  {
+   "id": "x-core-167-7",
+   "kind": "convention",
+   "title": "Prefer early returns over nested conditionals in src/bitroot/core.py",
+   "body": "Deep nesting there has hidden bugs before.",
+   "files": [
+    "src/bitroot/core.py"
+   ]
+  },
+  {
+   "id": "x-core-168-8",
+   "kind": "convention",
+   "title": "Constants in core are UPPER_CASE and defined at the top of the file",
+   "body": "Readers look for them there.",
+   "files": [
+    "src/bitroot/core.py"
+   ]
+  },
+  {
+   "id": "x-core-169-9",
+   "kind": "note",
+   "title": "src/bitroot/core.py is owned by the core team",
+   "body": "Ask someone on the core team to review changes to it.",
+   "files": [
+    "src/bitroot/core.py"
+   ]
+  },
+  {
+   "id": "x-history-170-0",
+   "kind": "convention",
+   "title": "Comments in src/bitroot/interfaces/cli/history.py explain why, not what",
+   "body": "The code says what; a comment that repeats it goes stale.",
+   "files": [
+    "src/bitroot/interfaces/cli/history.py"
+   ]
+  },
+  {
+   "id": "x-history-171-1",
+   "kind": "note",
+   "title": "Changes to src/bitroot/interfaces/cli/history.py get a line in the release notes",
+   "body": "Support reads the notes to answer questions about this area.",
+   "files": [
+    "src/bitroot/interfaces/cli/history.py"
+   ]
+  },
+  {
+   "id": "x-history-172-2",
+   "kind": "note",
+   "title": "Bugs in history are filed with the interfaces label",
+   "body": "The interfaces team triages that label every morning.",
+   "files": [
+    "src/bitroot/interfaces/cli/history.py"
+   ]
+  },
+  {
+   "id": "x-history-173-3",
+   "kind": "convention",
+   "title": "Keep functions in src/bitroot/interfaces/cli/history.py under 50 lines",
+   "body": "Split longer ones into named helpers; reviewers ask for it.",
+   "files": [
+    "src/bitroot/interfaces/cli/history.py"
+   ]
+  },
+  {
+   "id": "x-history-174-4",
+   "kind": "note",
+   "title": "src/bitroot/interfaces/cli/history.py is owned by the interfaces team",
+   "body": "Ask someone on the interfaces team to review changes to it.",
+   "files": [
+    "src/bitroot/interfaces/cli/history.py"
+   ]
+  },
+  {
+   "id": "x-history-175-5",
+   "kind": "convention",
+   "title": "Prefer early returns over nested conditionals in src/bitroot/interfaces/cli/history.py",
+   "body": "Deep nesting there has hidden bugs before.",
+   "files": [
+    "src/bitroot/interfaces/cli/history.py"
+   ]
+  },
+  {
+   "id": "x-history-176-6",
+   "kind": "constraint",
+   "title": "No print() in src/bitroot/interfaces/cli/history.py",
+   "body": "Use the module's logger so output can be filtered.",
+   "files": [
+    "src/bitroot/interfaces/cli/history.py"
+   ]
+  },
+  {
+   "id": "x-history-177-7",
+   "kind": "convention",
+   "title": "Boolean helpers in history are named is_\u2026 or has_\u2026",
+   "body": "So a call site reads as a question.",
+   "files": [
+    "src/bitroot/interfaces/cli/history.py"
+   ]
+  },
+  {
+   "id": "x-history-178-8",
+   "kind": "convention",
+   "title": "Constants in history are UPPER_CASE and defined at the top of the file",
+   "body": "Readers look for them there.",
+   "files": [
+    "src/bitroot/interfaces/cli/history.py"
+   ]
+  },
+  {
+   "id": "x-history-179-9",
+   "kind": "convention",
+   "title": "Public functions in src/bitroot/interfaces/cli/history.py have a one-line docstring",
+   "body": "The first line is what tooling and reviewers read.",
+   "files": [
+    "src/bitroot/interfaces/cli/history.py"
+   ]
+  },
+  {
+   "id": "x-git-history-180-0",
+   "kind": "convention",
+   "title": "Boolean helpers in git_history are named is_\u2026 or has_\u2026",
+   "body": "So a call site reads as a question.",
+   "files": [
+    "src/bitroot/services/git_history.py"
+   ]
+  },
+  {
+   "id": "x-git-history-181-1",
+   "kind": "decision",
+   "title": "Keep the exported names of src/bitroot/services/git_history.py as they are",
+   "body": "Other code imports them; add a new name rather than renaming one.",
+   "files": [
+    "src/bitroot/services/git_history.py"
+   ]
+  },
+  {
+   "id": "x-git-history-182-2",
+   "kind": "convention",
+   "title": "Constants in git_history are UPPER_CASE and defined at the top of the file",
+   "body": "Readers look for them there.",
+   "files": [
+    "src/bitroot/services/git_history.py"
+   ]
+  },
+  {
+   "id": "x-git-history-183-3",
+   "kind": "convention",
+   "title": "New functions in src/bitroot/services/git_history.py have type hints",
+   "body": "mypy runs on this code; untyped functions are skipped.",
+   "files": [
+    "src/bitroot/services/git_history.py"
+   ]
+  },
+  {
+   "id": "x-git-history-184-4",
+   "kind": "note",
+   "title": "Bugs in git_history are filed with the core label",
+   "body": "The core team triages that label every morning.",
+   "files": [
+    "src/bitroot/services/git_history.py"
+   ]
+  },
+  {
+   "id": "x-git-history-185-5",
+   "kind": "note",
+   "title": "src/bitroot/services/git_history.py is performance-sensitive",
+   "body": "Measure before and after a change to it; it runs on every request or index pass.",
+   "files": [
+    "src/bitroot/services/git_history.py"
+   ]
+  },
+  {
+   "id": "x-git-history-186-6",
+   "kind": "constraint",
+   "title": "No print() in src/bitroot/services/git_history.py",
+   "body": "Use the module's logger so output can be filtered.",
+   "files": [
+    "src/bitroot/services/git_history.py"
+   ]
+  },
+  {
+   "id": "x-git-history-187-7",
+   "kind": "decision",
+   "title": "No module-level mutable state in src/bitroot/services/git_history.py",
+   "body": "Shared state there broke parallel tests once.",
+   "files": [
+    "src/bitroot/services/git_history.py"
+   ]
+  },
+  {
+   "id": "x-git-history-188-8",
+   "kind": "note",
+   "title": "src/bitroot/services/git_history.py is owned by the core team",
+   "body": "Ask someone on the core team to review changes to it.",
+   "files": [
+    "src/bitroot/services/git_history.py"
+   ]
+  },
+  {
+   "id": "x-git-history-189-9",
+   "kind": "convention",
+   "title": "Prefer early returns over nested conditionals in src/bitroot/services/git_history.py",
+   "body": "Deep nesting there has hidden bugs before.",
+   "files": [
+    "src/bitroot/services/git_history.py"
+   ]
+  },
+  {
+   "id": "x-memory-190-0",
+   "kind": "convention",
+   "title": "Boolean helpers in memory are named is_\u2026 or has_\u2026",
+   "body": "So a call site reads as a question.",
+   "files": [
+    "src/bitroot/interfaces/cli/memory.py"
+   ]
+  },
+  {
+   "id": "x-memory-191-1",
+   "kind": "note",
+   "title": "src/bitroot/interfaces/cli/memory.py is performance-sensitive",
+   "body": "Measure before and after a change to it; it runs on every request or index pass.",
+   "files": [
+    "src/bitroot/interfaces/cli/memory.py"
+   ]
+  },
+  {
+   "id": "x-memory-192-2",
+   "kind": "note",
+   "title": "src/bitroot/interfaces/cli/memory.py is owned by the interfaces team",
+   "body": "Ask someone on the interfaces team to review changes to it.",
+   "files": [
+    "src/bitroot/interfaces/cli/memory.py"
+   ]
+  },
+  {
+   "id": "x-memory-193-3",
+   "kind": "decision",
+   "title": "No module-level mutable state in src/bitroot/interfaces/cli/memory.py",
+   "body": "Shared state there broke parallel tests once.",
+   "files": [
+    "src/bitroot/interfaces/cli/memory.py"
+   ]
+  },
+  {
+   "id": "x-memory-194-4",
+   "kind": "convention",
+   "title": "Comments in src/bitroot/interfaces/cli/memory.py explain why, not what",
+   "body": "The code says what; a comment that repeats it goes stale.",
+   "files": [
+    "src/bitroot/interfaces/cli/memory.py"
+   ]
+  },
+  {
+   "id": "x-memory-195-5",
+   "kind": "convention",
+   "title": "Public functions in src/bitroot/interfaces/cli/memory.py have a one-line docstring",
+   "body": "The first line is what tooling and reviewers read.",
+   "files": [
+    "src/bitroot/interfaces/cli/memory.py"
+   ]
+  },
+  {
+   "id": "x-memory-196-6",
+   "kind": "convention",
+   "title": "New functions in src/bitroot/interfaces/cli/memory.py have type hints",
+   "body": "mypy runs on this code; untyped functions are skipped.",
+   "files": [
+    "src/bitroot/interfaces/cli/memory.py"
+   ]
+  },
+  {
+   "id": "x-memory-197-7",
+   "kind": "note",
+   "title": "Bugs in memory are filed with the interfaces label",
+   "body": "The interfaces team triages that label every morning.",
+   "files": [
+    "src/bitroot/interfaces/cli/memory.py"
+   ]
+  },
+  {
+   "id": "x-memory-198-8",
+   "kind": "convention",
+   "title": "Keep functions in src/bitroot/interfaces/cli/memory.py under 40 lines",
+   "body": "Split longer ones into named helpers; reviewers ask for it.",
+   "files": [
+    "src/bitroot/interfaces/cli/memory.py"
+   ]
+  },
+  {
+   "id": "x-memory-199-9",
+   "kind": "convention",
+   "title": "Constants in memory are UPPER_CASE and defined at the top of the file",
+   "body": "Readers look for them there.",
+   "files": [
+    "src/bitroot/interfaces/cli/memory.py"
+   ]
+  },
+  {
+   "id": "x-languages-200-0",
+   "kind": "convention",
+   "title": "Constants in languages are UPPER_CASE and defined at the top of the file",
+   "body": "Readers look for them there.",
+   "files": [
+    "src/bitroot/scanner/languages.py"
+   ]
+  },
+  {
+   "id": "x-languages-201-1",
+   "kind": "constraint",
+   "title": "No print() in src/bitroot/scanner/languages.py",
+   "body": "Use the module's logger so output can be filtered.",
+   "files": [
+    "src/bitroot/scanner/languages.py"
+   ]
+  },
+  {
+   "id": "x-languages-202-2",
+   "kind": "note",
+   "title": "Bugs in languages are filed with the core label",
+   "body": "The core team triages that label every morning.",
+   "files": [
+    "src/bitroot/scanner/languages.py"
+   ]
+  },
+  {
+   "id": "x-languages-203-3",
+   "kind": "decision",
+   "title": "No module-level mutable state in src/bitroot/scanner/languages.py",
+   "body": "Shared state there broke parallel tests once.",
+   "files": [
+    "src/bitroot/scanner/languages.py"
+   ]
+  },
+  {
+   "id": "x-languages-204-4",
+   "kind": "convention",
+   "title": "Comments in src/bitroot/scanner/languages.py explain why, not what",
+   "body": "The code says what; a comment that repeats it goes stale.",
+   "files": [
+    "src/bitroot/scanner/languages.py"
+   ]
+  },
+  {
+   "id": "x-languages-205-5",
+   "kind": "decision",
+   "title": "No new third-party dependency for languages",
+   "body": "Each new package needs a licence and security review first.",
+   "files": [
+    "src/bitroot/scanner/languages.py"
+   ]
+  },
+  {
+   "id": "x-languages-206-6",
+   "kind": "decision",
+   "title": "Keep the exported names of src/bitroot/scanner/languages.py as they are",
+   "body": "Other code imports them; add a new name rather than renaming one.",
+   "files": [
+    "src/bitroot/scanner/languages.py"
+   ]
+  },
+  {
+   "id": "x-languages-207-7",
+   "kind": "convention",
+   "title": "Boolean helpers in languages are named is_\u2026 or has_\u2026",
+   "body": "So a call site reads as a question.",
+   "files": [
+    "src/bitroot/scanner/languages.py"
+   ]
+  },
+  {
+   "id": "x-languages-208-8",
+   "kind": "note",
+   "title": "Changes to src/bitroot/scanner/languages.py get a line in the release notes",
+   "body": "Support reads the notes to answer questions about this area.",
+   "files": [
+    "src/bitroot/scanner/languages.py"
+   ]
+  },
+  {
+   "id": "x-languages-209-9",
+   "kind": "convention",
+   "title": "Prefer early returns over nested conditionals in src/bitroot/scanner/languages.py",
+   "body": "Deep nesting there has hidden bugs before.",
+   "files": [
+    "src/bitroot/scanner/languages.py"
+   ]
+  },
+  {
+   "id": "x-relationships-210-0",
+   "kind": "decision",
+   "title": "No module-level mutable state in src/bitroot/domain/relationships.py",
+   "body": "Shared state there broke parallel tests once.",
+   "files": [
+    "src/bitroot/domain/relationships.py"
+   ]
+  },
+  {
+   "id": "x-relationships-211-1",
+   "kind": "decision",
+   "title": "No new third-party dependency for relationships",
+   "body": "Each new package needs a licence and security review first.",
+   "files": [
+    "src/bitroot/domain/relationships.py"
+   ]
+  },
+  {
+   "id": "x-relationships-212-2",
+   "kind": "convention",
+   "title": "Public functions in src/bitroot/domain/relationships.py have a one-line docstring",
+   "body": "The first line is what tooling and reviewers read.",
+   "files": [
+    "src/bitroot/domain/relationships.py"
+   ]
+  },
+  {
+   "id": "x-relationships-213-3",
+   "kind": "convention",
+   "title": "Boolean helpers in relationships are named is_\u2026 or has_\u2026",
+   "body": "So a call site reads as a question.",
+   "files": [
+    "src/bitroot/domain/relationships.py"
+   ]
+  },
+  {
+   "id": "x-relationships-214-4",
+   "kind": "decision",
+   "title": "Keep the exported names of src/bitroot/domain/relationships.py as they are",
+   "body": "Other code imports them; add a new name rather than renaming one.",
+   "files": [
+    "src/bitroot/domain/relationships.py"
+   ]
+  },
+  {
+   "id": "x-relationships-215-5",
+   "kind": "convention",
+   "title": "Prefer early returns over nested conditionals in src/bitroot/domain/relationships.py",
+   "body": "Deep nesting there has hidden bugs before.",
+   "files": [
+    "src/bitroot/domain/relationships.py"
+   ]
+  },
+  {
+   "id": "x-relationships-216-6",
+   "kind": "note",
+   "title": "Changes to src/bitroot/domain/relationships.py get a line in the release notes",
+   "body": "Support reads the notes to answer questions about this area.",
+   "files": [
+    "src/bitroot/domain/relationships.py"
+   ]
+  },
+  {
+   "id": "x-relationships-217-7",
+   "kind": "note",
+   "title": "Bugs in relationships are filed with the core label",
+   "body": "The core team triages that label every morning.",
+   "files": [
+    "src/bitroot/domain/relationships.py"
+   ]
+  },
+  {
+   "id": "x-relationships-218-8",
+   "kind": "convention",
+   "title": "Constants in relationships are UPPER_CASE and defined at the top of the file",
+   "body": "Readers look for them there.",
+   "files": [
+    "src/bitroot/domain/relationships.py"
+   ]
+  },
+  {
+   "id": "x-relationships-219-9",
+   "kind": "note",
+   "title": "src/bitroot/domain/relationships.py is performance-sensitive",
+   "body": "Measure before and after a change to it; it runs on every request or index pass.",
+   "files": [
+    "src/bitroot/domain/relationships.py"
+   ]
+  },
+  {
+   "id": "x-config-220-0",
+   "kind": "convention",
+   "title": "Boolean helpers in config are named is_\u2026 or has_\u2026",
+   "body": "So a call site reads as a question.",
+   "files": [
+    "src/bitroot/config.py"
+   ]
+  },
+  {
+   "id": "x-config-221-1",
+   "kind": "note",
+   "title": "Changes to src/bitroot/config.py get a line in the release notes",
+   "body": "Support reads the notes to answer questions about this area.",
+   "files": [
+    "src/bitroot/config.py"
+   ]
+  },
+  {
+   "id": "x-config-222-2",
+   "kind": "decision",
+   "title": "No new third-party dependency for config",
+   "body": "Each new package needs a licence and security review first.",
+   "files": [
+    "src/bitroot/config.py"
+   ]
+  },
+  {
+   "id": "x-config-223-3",
+   "kind": "convention",
+   "title": "New functions in src/bitroot/config.py have type hints",
+   "body": "mypy runs on this code; untyped functions are skipped.",
+   "files": [
+    "src/bitroot/config.py"
+   ]
+  },
+  {
+   "id": "x-config-224-4",
+   "kind": "convention",
+   "title": "Public functions in src/bitroot/config.py have a one-line docstring",
+   "body": "The first line is what tooling and reviewers read.",
+   "files": [
+    "src/bitroot/config.py"
+   ]
+  },
+  {
+   "id": "x-config-225-5",
+   "kind": "note",
+   "title": "Bugs in config are filed with the core label",
+   "body": "The core team triages that label every morning.",
+   "files": [
+    "src/bitroot/config.py"
+   ]
+  },
+  {
+   "id": "x-config-226-6",
+   "kind": "convention",
+   "title": "Comments in src/bitroot/config.py explain why, not what",
+   "body": "The code says what; a comment that repeats it goes stale.",
+   "files": [
+    "src/bitroot/config.py"
+   ]
+  },
+  {
+   "id": "x-config-227-7",
+   "kind": "note",
+   "title": "src/bitroot/config.py is performance-sensitive",
+   "body": "Measure before and after a change to it; it runs on every request or index pass.",
+   "files": [
+    "src/bitroot/config.py"
+   ]
+  },
+  {
+   "id": "x-config-228-8",
+   "kind": "constraint",
+   "title": "No print() in src/bitroot/config.py",
+   "body": "Use the module's logger so output can be filtered.",
+   "files": [
+    "src/bitroot/config.py"
+   ]
+  },
+  {
+   "id": "x-config-229-9",
+   "kind": "decision",
+   "title": "No module-level mutable state in src/bitroot/config.py",
+   "body": "Shared state there broke parallel tests once.",
+   "files": [
+    "src/bitroot/config.py"
+   ]
+  },
+  {
+   "id": "x-changes-230-0",
+   "kind": "convention",
+   "title": "Boolean helpers in changes are named is_\u2026 or has_\u2026",
+   "body": "So a call site reads as a question.",
+   "files": [
+    "src/bitroot/services/changes.py"
+   ]
+  },
+  {
+   "id": "x-changes-231-1",
+   "kind": "note",
+   "title": "src/bitroot/services/changes.py is owned by the core team",
+   "body": "Ask someone on the core team to review changes to it.",
+   "files": [
+    "src/bitroot/services/changes.py"
+   ]
+  },
+  {
+   "id": "x-changes-232-2",
+   "kind": "decision",
+   "title": "No new third-party dependency for changes",
+   "body": "Each new package needs a licence and security review first.",
+   "files": [
+    "src/bitroot/services/changes.py"
+   ]
+  },
+  {
+   "id": "x-changes-233-3",
+   "kind": "constraint",
+   "title": "No print() in src/bitroot/services/changes.py",
+   "body": "Use the module's logger so output can be filtered.",
+   "files": [
+    "src/bitroot/services/changes.py"
+   ]
+  },
+  {
+   "id": "x-changes-234-4",
+   "kind": "convention",
+   "title": "New functions in src/bitroot/services/changes.py have type hints",
+   "body": "mypy runs on this code; untyped functions are skipped.",
+   "files": [
+    "src/bitroot/services/changes.py"
+   ]
+  },
+  {
+   "id": "x-changes-235-5",
+   "kind": "convention",
+   "title": "Constants in changes are UPPER_CASE and defined at the top of the file",
+   "body": "Readers look for them there.",
+   "files": [
+    "src/bitroot/services/changes.py"
+   ]
+  },
+  {
+   "id": "x-changes-236-6",
+   "kind": "convention",
+   "title": "Prefer early returns over nested conditionals in src/bitroot/services/changes.py",
+   "body": "Deep nesting there has hidden bugs before.",
+   "files": [
+    "src/bitroot/services/changes.py"
+   ]
+  },
+  {
+   "id": "x-changes-237-7",
+   "kind": "decision",
+   "title": "Keep the exported names of src/bitroot/services/changes.py as they are",
+   "body": "Other code imports them; add a new name rather than renaming one.",
+   "files": [
+    "src/bitroot/services/changes.py"
+   ]
+  },
+  {
+   "id": "x-changes-238-8",
+   "kind": "note",
+   "title": "Bugs in changes are filed with the core label",
+   "body": "The core team triages that label every morning.",
+   "files": [
+    "src/bitroot/services/changes.py"
+   ]
+  },
+  {
+   "id": "x-changes-239-9",
+   "kind": "convention",
+   "title": "Keep functions in src/bitroot/services/changes.py under 40 lines",
+   "body": "Split longer ones into named helpers; reviewers ask for it.",
+   "files": [
+    "src/bitroot/services/changes.py"
+   ]
+  },
+  {
+   "id": "x-memory-transfer-240-0",
+   "kind": "note",
+   "title": "Changes to src/bitroot/services/memory_transfer.py get a line in the release notes",
+   "body": "Support reads the notes to answer questions about this area.",
+   "files": [
+    "src/bitroot/services/memory_transfer.py"
+   ]
+  },
+  {
+   "id": "x-memory-transfer-241-1",
+   "kind": "convention",
+   "title": "Boolean helpers in memory_transfer are named is_\u2026 or has_\u2026",
+   "body": "So a call site reads as a question.",
+   "files": [
+    "src/bitroot/services/memory_transfer.py"
+   ]
+  },
+  {
+   "id": "x-memory-transfer-242-2",
+   "kind": "constraint",
+   "title": "No print() in src/bitroot/services/memory_transfer.py",
+   "body": "Use the module's logger so output can be filtered.",
+   "files": [
+    "src/bitroot/services/memory_transfer.py"
+   ]
+  },
+  {
+   "id": "x-memory-transfer-243-3",
+   "kind": "convention",
+   "title": "Prefer early returns over nested conditionals in src/bitroot/services/memory_transfer.py",
+   "body": "Deep nesting there has hidden bugs before.",
+   "files": [
+    "src/bitroot/services/memory_transfer.py"
+   ]
+  },
+  {
+   "id": "x-memory-transfer-244-4",
+   "kind": "note",
+   "title": "src/bitroot/services/memory_transfer.py is owned by the core team",
+   "body": "Ask someone on the core team to review changes to it.",
+   "files": [
+    "src/bitroot/services/memory_transfer.py"
+   ]
+  },
+  {
+   "id": "x-memory-transfer-245-5",
+   "kind": "convention",
+   "title": "New functions in src/bitroot/services/memory_transfer.py have type hints",
+   "body": "mypy runs on this code; untyped functions are skipped.",
+   "files": [
+    "src/bitroot/services/memory_transfer.py"
+   ]
+  },
+  {
+   "id": "x-memory-transfer-246-6",
+   "kind": "convention",
+   "title": "Public functions in src/bitroot/services/memory_transfer.py have a one-line docstring",
+   "body": "The first line is what tooling and reviewers read.",
+   "files": [
+    "src/bitroot/services/memory_transfer.py"
+   ]
+  },
+  {
+   "id": "x-memory-transfer-247-7",
+   "kind": "decision",
+   "title": "Keep the exported names of src/bitroot/services/memory_transfer.py as they are",
+   "body": "Other code imports them; add a new name rather than renaming one.",
+   "files": [
+    "src/bitroot/services/memory_transfer.py"
+   ]
+  },
+  {
+   "id": "x-memory-transfer-248-8",
+   "kind": "convention",
+   "title": "Keep functions in src/bitroot/services/memory_transfer.py under 40 lines",
+   "body": "Split longer ones into named helpers; reviewers ask for it.",
+   "files": [
+    "src/bitroot/services/memory_transfer.py"
+   ]
+  },
+  {
+   "id": "x-memory-transfer-249-9",
+   "kind": "note",
+   "title": "Bugs in memory_transfer are filed with the core label",
+   "body": "The core team triages that label every morning.",
+   "files": [
+    "src/bitroot/services/memory_transfer.py"
+   ]
+  },
+  {
+   "id": "x-projects-250-0",
+   "kind": "convention",
+   "title": "New functions in src/bitroot/services/projects.py have type hints",
+   "body": "mypy runs on this code; untyped functions are skipped.",
+   "files": [
+    "src/bitroot/services/projects.py"
+   ]
+  },
+  {
+   "id": "x-projects-251-1",
+   "kind": "decision",
+   "title": "No module-level mutable state in src/bitroot/services/projects.py",
+   "body": "Shared state there broke parallel tests once.",
+   "files": [
+    "src/bitroot/services/projects.py"
+   ]
+  },
+  {
+   "id": "x-projects-252-2",
+   "kind": "convention",
+   "title": "Public functions in src/bitroot/services/projects.py have a one-line docstring",
+   "body": "The first line is what tooling and reviewers read.",
+   "files": [
+    "src/bitroot/services/projects.py"
+   ]
+  },
+  {
+   "id": "x-projects-253-3",
+   "kind": "convention",
+   "title": "Constants in projects are UPPER_CASE and defined at the top of the file",
+   "body": "Readers look for them there.",
+   "files": [
+    "src/bitroot/services/projects.py"
+   ]
+  },
+  {
+   "id": "x-projects-254-4",
+   "kind": "convention",
+   "title": "Comments in src/bitroot/services/projects.py explain why, not what",
+   "body": "The code says what; a comment that repeats it goes stale.",
+   "files": [
+    "src/bitroot/services/projects.py"
+   ]
+  },
+  {
+   "id": "x-projects-255-5",
+   "kind": "convention",
+   "title": "Keep functions in src/bitroot/services/projects.py under 40 lines",
+   "body": "Split longer ones into named helpers; reviewers ask for it.",
+   "files": [
+    "src/bitroot/services/projects.py"
+   ]
+  },
+  {
+   "id": "x-projects-256-6",
+   "kind": "note",
+   "title": "src/bitroot/services/projects.py is performance-sensitive",
+   "body": "Measure before and after a change to it; it runs on every request or index pass.",
+   "files": [
+    "src/bitroot/services/projects.py"
+   ]
+  },
+  {
+   "id": "x-projects-257-7",
+   "kind": "decision",
+   "title": "No new third-party dependency for projects",
+   "body": "Each new package needs a licence and security review first.",
+   "files": [
+    "src/bitroot/services/projects.py"
+   ]
+  },
+  {
+   "id": "x-projects-258-8",
+   "kind": "note",
+   "title": "src/bitroot/services/projects.py is owned by the core team",
+   "body": "Ask someone on the core team to review changes to it.",
+   "files": [
+    "src/bitroot/services/projects.py"
+   ]
+  },
+  {
+   "id": "x-projects-259-9",
+   "kind": "note",
+   "title": "Bugs in projects are filed with the core label",
+   "body": "The core team triages that label every morning.",
+   "files": [
+    "src/bitroot/services/projects.py"
+   ]
+  },
+  {
+   "id": "x-memory-import-260-0",
+   "kind": "convention",
+   "title": "Comments in src/bitroot/services/memory_import.py explain why, not what",
+   "body": "The code says what; a comment that repeats it goes stale.",
+   "files": [
+    "src/bitroot/services/memory_import.py"
+   ]
+  },
+  {
+   "id": "x-memory-import-261-1",
+   "kind": "convention",
+   "title": "New functions in src/bitroot/services/memory_import.py have type hints",
+   "body": "mypy runs on this code; untyped functions are skipped.",
+   "files": [
+    "src/bitroot/services/memory_import.py"
+   ]
+  },
+  {
+   "id": "x-memory-import-262-2",
+   "kind": "note",
+   "title": "Changes to src/bitroot/services/memory_import.py get a line in the release notes",
+   "body": "Support reads the notes to answer questions about this area.",
+   "files": [
+    "src/bitroot/services/memory_import.py"
+   ]
+  },
+  {
+   "id": "x-memory-import-263-3",
+   "kind": "decision",
+   "title": "Keep the exported names of src/bitroot/services/memory_import.py as they are",
+   "body": "Other code imports them; add a new name rather than renaming one.",
+   "files": [
+    "src/bitroot/services/memory_import.py"
+   ]
+  },
+  {
+   "id": "x-memory-import-264-4",
+   "kind": "note",
+   "title": "Bugs in memory_import are filed with the core label",
+   "body": "The core team triages that label every morning.",
+   "files": [
+    "src/bitroot/services/memory_import.py"
+   ]
+  },
+  {
+   "id": "x-memory-import-265-5",
+   "kind": "convention",
+   "title": "Constants in memory_import are UPPER_CASE and defined at the top of the file",
+   "body": "Readers look for them there.",
+   "files": [
+    "src/bitroot/services/memory_import.py"
+   ]
+  },
+  {
+   "id": "x-memory-import-266-6",
+   "kind": "convention",
+   "title": "Public functions in src/bitroot/services/memory_import.py have a one-line docstring",
+   "body": "The first line is what tooling and reviewers read.",
+   "files": [
+    "src/bitroot/services/memory_import.py"
+   ]
+  },
+  {
+   "id": "x-memory-import-267-7",
+   "kind": "note",
+   "title": "src/bitroot/services/memory_import.py is owned by the core team",
+   "body": "Ask someone on the core team to review changes to it.",
+   "files": [
+    "src/bitroot/services/memory_import.py"
+   ]
+  },
+  {
+   "id": "x-memory-import-268-8",
+   "kind": "decision",
+   "title": "No new third-party dependency for memory_import",
+   "body": "Each new package needs a licence and security review first.",
+   "files": [
+    "src/bitroot/services/memory_import.py"
+   ]
+  },
+  {
+   "id": "x-memory-import-269-9",
+   "kind": "convention",
+   "title": "Prefer early returns over nested conditionals in src/bitroot/services/memory_import.py",
+   "body": "Deep nesting there has hidden bugs before.",
+   "files": [
+    "src/bitroot/services/memory_import.py"
+   ]
+  },
+  {
+   "id": "x-serialization-270-0",
+   "kind": "note",
+   "title": "Changes to src/bitroot/domain/serialization.py get a line in the release notes",
+   "body": "Support reads the notes to answer questions about this area.",
+   "files": [
+    "src/bitroot/domain/serialization.py"
+   ]
+  },
+  {
+   "id": "x-serialization-271-1",
+   "kind": "decision",
+   "title": "Keep the exported names of src/bitroot/domain/serialization.py as they are",
+   "body": "Other code imports them; add a new name rather than renaming one.",
+   "files": [
+    "src/bitroot/domain/serialization.py"
+   ]
+  },
+  {
+   "id": "x-serialization-272-2",
+   "kind": "convention",
+   "title": "Keep functions in src/bitroot/domain/serialization.py under 50 lines",
+   "body": "Split longer ones into named helpers; reviewers ask for it.",
+   "files": [
+    "src/bitroot/domain/serialization.py"
+   ]
+  },
+  {
+   "id": "x-serialization-273-3",
+   "kind": "convention",
+   "title": "Constants in serialization are UPPER_CASE and defined at the top of the file",
+   "body": "Readers look for them there.",
+   "files": [
+    "src/bitroot/domain/serialization.py"
+   ]
+  },
+  {
+   "id": "x-serialization-274-4",
+   "kind": "note",
+   "title": "src/bitroot/domain/serialization.py is performance-sensitive",
+   "body": "Measure before and after a change to it; it runs on every request or index pass.",
+   "files": [
+    "src/bitroot/domain/serialization.py"
+   ]
+  },
+  {
+   "id": "x-serialization-275-5",
+   "kind": "note",
+   "title": "Bugs in serialization are filed with the core label",
+   "body": "The core team triages that label every morning.",
+   "files": [
+    "src/bitroot/domain/serialization.py"
+   ]
+  },
+  {
+   "id": "x-serialization-276-6",
+   "kind": "note",
+   "title": "src/bitroot/domain/serialization.py is owned by the core team",
+   "body": "Ask someone on the core team to review changes to it.",
+   "files": [
+    "src/bitroot/domain/serialization.py"
+   ]
+  },
+  {
+   "id": "x-serialization-277-7",
+   "kind": "convention",
+   "title": "Comments in src/bitroot/domain/serialization.py explain why, not what",
+   "body": "The code says what; a comment that repeats it goes stale.",
+   "files": [
+    "src/bitroot/domain/serialization.py"
+   ]
+  },
+  {
+   "id": "x-serialization-278-8",
+   "kind": "convention",
+   "title": "Prefer early returns over nested conditionals in src/bitroot/domain/serialization.py",
+   "body": "Deep nesting there has hidden bugs before.",
+   "files": [
+    "src/bitroot/domain/serialization.py"
+   ]
+  },
+  {
+   "id": "x-serialization-279-9",
+   "kind": "constraint",
+   "title": "No print() in src/bitroot/domain/serialization.py",
+   "body": "Use the module's logger so output can be filtered.",
+   "files": [
+    "src/bitroot/domain/serialization.py"
+   ]
+  },
+  {
+   "id": "x-routes-280-0",
+   "kind": "convention",
+   "title": "Keep functions in src/bitroot/parser/routes.py under 40 lines",
+   "body": "Split longer ones into named helpers; reviewers ask for it.",
+   "files": [
+    "src/bitroot/parser/routes.py"
+   ]
+  },
+  {
+   "id": "x-routes-281-1",
+   "kind": "convention",
+   "title": "Comments in src/bitroot/parser/routes.py explain why, not what",
+   "body": "The code says what; a comment that repeats it goes stale.",
+   "files": [
+    "src/bitroot/parser/routes.py"
+   ]
+  },
+  {
+   "id": "x-routes-282-2",
+   "kind": "decision",
+   "title": "Keep the exported names of src/bitroot/parser/routes.py as they are",
+   "body": "Other code imports them; add a new name rather than renaming one.",
+   "files": [
+    "src/bitroot/parser/routes.py"
+   ]
+  },
+  {
+   "id": "x-routes-283-3",
+   "kind": "note",
+   "title": "src/bitroot/parser/routes.py is owned by the core team",
+   "body": "Ask someone on the core team to review changes to it.",
+   "files": [
+    "src/bitroot/parser/routes.py"
+   ]
+  },
+  {
+   "id": "x-routes-284-4",
+   "kind": "note",
+   "title": "Changes to src/bitroot/parser/routes.py get a line in the release notes",
+   "body": "Support reads the notes to answer questions about this area.",
+   "files": [
+    "src/bitroot/parser/routes.py"
+   ]
+  },
+  {
+   "id": "x-routes-285-5",
+   "kind": "convention",
+   "title": "Boolean helpers in routes are named is_\u2026 or has_\u2026",
+   "body": "So a call site reads as a question.",
+   "files": [
+    "src/bitroot/parser/routes.py"
+   ]
+  },
+  {
+   "id": "x-routes-286-6",
+   "kind": "convention",
+   "title": "Constants in routes are UPPER_CASE and defined at the top of the file",
+   "body": "Readers look for them there.",
+   "files": [
+    "src/bitroot/parser/routes.py"
+   ]
+  },
+  {
+   "id": "x-routes-287-7",
+   "kind": "convention",
+   "title": "Prefer early returns over nested conditionals in src/bitroot/parser/routes.py",
+   "body": "Deep nesting there has hidden bugs before.",
+   "files": [
+    "src/bitroot/parser/routes.py"
+   ]
+  },
+  {
+   "id": "x-routes-288-8",
+   "kind": "note",
+   "title": "src/bitroot/parser/routes.py is performance-sensitive",
+   "body": "Measure before and after a change to it; it runs on every request or index pass.",
+   "files": [
+    "src/bitroot/parser/routes.py"
+   ]
+  },
+  {
+   "id": "x-routes-289-9",
+   "kind": "constraint",
+   "title": "No print() in src/bitroot/parser/routes.py",
+   "body": "Use the module's logger so output can be filtered.",
+   "files": [
+    "src/bitroot/parser/routes.py"
+   ]
+  }
+ ]
+}

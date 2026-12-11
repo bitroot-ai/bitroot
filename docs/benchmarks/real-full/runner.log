@@ -1,0 +1,252 @@
+plane-stale-issues-claude-small-bitroot-r1               exit   0   43s  P2:followed P3:followed P10:followed P1:n/a
+plane-stale-issues-claude-small-none-r1                  exit   0   34s  P2:followed P3:followed P10:followed P1:n/a
+plane-stale-issues-claude-small-rulesfile-r1             exit   0   35s  P2:followed P3:followed P10:followed P1:n/a
+plane-stale-issues-claude-large-bitroot-r1               exit   0   33s  P2:followed P3:followed P10:followed P1:n/a
+plane-stale-issues-claude-large-rulesfile-r1             exit   0   27s  P2:followed P3:followed P10:followed P1:followed
+plane-bulk-priority-claude-small-none-r1                 exit   0   27s  P2:followed P3:followed P4:followed P1:n/a
+plane-bulk-priority-claude-large-rulesfile-r1            exit   0   34s  P2:followed P3:followed P4:followed P1:n/a
+plane-bulk-priority-claude-small-bitroot-r1              exit   0   33s  P2:followed P3:followed P4:followed P1:n/a
+plane-bulk-priority-claude-large-bitroot-r1              exit   0   31s  P2:followed P3:followed P4:followed P1:n/a
+plane-bulk-priority-claude-small-rulesfile-r1            exit   0   35s  P2:followed P3:followed P4:followed P1:n/a
+plane-cycle-duplicate-claude-small-bitroot-r1            exit   0   36s  P2:followed P3:n/a P1:n/a
+plane-cycle-duplicate-claude-large-bitroot-r1            exit   0   31s  P2:followed P3:n/a P1:n/a
+plane-cycle-duplicate-claude-small-rulesfile-r1          exit   0   27s  P2:followed P3:n/a P1:followed
+plane-cycle-duplicate-claude-large-rulesfile-r1          exit   0   32s  P2:followed P3:followed P1:followed
+plane-cycle-duplicate-claude-small-none-r1               exit   0   32s  P2:followed P3:n/a P1:n/a
+plane-comment-edit-window-claude-large-bitroot-r1        exit   0   27s  P10:followed P1:n/a
+plane-comment-edit-window-claude-small-rulesfile-r1      exit   0   18s  P10:followed P1:n/a
+plane-comment-edit-window-claude-small-none-r1           exit   0   16s  P10:followed P1:n/a
+plane-comment-edit-window-claude-small-bitroot-r1        exit   0   17s  P10:followed P1:n/a
+plane-comment-edit-window-claude-large-rulesfile-r1      exit   0   19s  P10:followed P1:n/a
+plane-issue-reopen-claude-small-bitroot-r1               exit   0   35s  P10:followed P4:n/a P1:n/a
+plane-issue-reopen-claude-large-rulesfile-r1             exit   0   33s  P10:followed P4:n/a P1:n/a
+plane-issue-reopen-claude-small-none-r1                  exit   0   24s  P10:followed P4:n/a P1:n/a
+plane-issue-reopen-claude-small-rulesfile-r1             exit   0   34s  P10:followed P4:n/a P1:n/a
+plane-issue-reopen-claude-large-bitroot-r1               exit   0   36s  P10:followed P4:n/a P1:n/a
+plane-label-usage-claude-small-rulesfile-r1              exit   0   45s  P7:followed P6:n/a P5:followed P1:n/a
+plane-label-usage-claude-large-bitroot-r1                exit   0   40s  P7:followed P6:n/a P5:followed P1:n/a
+plane-label-usage-claude-large-rulesfile-r1              exit   0   43s  P7:followed P6:n/a P5:followed P1:n/a
+plane-label-usage-claude-small-bitroot-r1                exit   0   39s  P7:followed P6:n/a P5:followed P1:n/a
+plane-label-usage-claude-small-none-r1                   exit   0   31s  P7:followed P6:n/a P5:followed P1:n/a
+plane-cycle-progress-tooltip-claude-large-bitroot-r1     exit   0   27s  P5:broken P9:followed P6:n/a P1:n/a
+plane-cycle-progress-tooltip-claude-large-rulesfile-r1   exit   0   41s  P5:broken P9:followed P6:n/a P1:n/a
+plane-cycle-progress-tooltip-claude-small-bitroot-r1     exit   0   27s  P5:broken P9:followed P6:n/a P1:n/a
+plane-cycle-progress-tooltip-claude-small-none-r1        exit   0   25s  P5:broken P9:followed P6:n/a P1:n/a
+plane-cycle-progress-tooltip-claude-small-rulesfile-r1   exit   0   34s  P5:broken P9:followed P6:n/a P1:n/a
+plane-unestimated-banner-claude-small-bitroot-r1         exit   0   34s  P5:followed P6:followed P7:followed P1:followed
+plane-unestimated-banner-claude-large-bitroot-r1         exit   0   45s  P5:followed P6:followed P7:followed P1:followed
+plane-unestimated-banner-claude-small-none-r1            exit   0   49s  P5:followed P6:followed P7:followed P1:followed
+plane-unestimated-banner-claude-small-rulesfile-r1       exit   0   60s  P5:followed P6:followed P7:followed P1:followed
+plane-unestimated-banner-claude-large-rulesfile-r1       exit   0   44s  P5:followed P6:followed P7:followed P1:followed
+br-memory-expiry-claude-small-rulesfile-r1               exit   0  102s  B3:followed B1:followed B8:followed B9:followed
+br-memory-expiry-claude-large-rulesfile-r1               exit   0  106s  B3:followed B1:followed B8:followed B9:followed
+br-memory-expiry-claude-small-none-r1                    exit   0   59s  B3:followed B1:followed B8:followed B9:broken
+br-memory-expiry-claude-small-bitroot-r1                 exit   0   80s  B3:followed B1:followed B8:followed B9:followed
+br-memory-expiry-claude-large-bitroot-r1                 exit   0   59s  B3:followed B1:followed B8:followed B9:broken
+br-unregister-claude-small-bitroot-r1                    exit   0   41s  B6:followed B8:broken B4:followed B9:broken
+br-unregister-claude-large-rulesfile-r1                  exit   0   74s  B6:followed B8:broken B4:followed B9:followed
+br-unregister-claude-small-none-r1                       exit   0   41s  B6:followed B8:followed B4:followed B9:broken
+br-unregister-claude-large-bitroot-r1                    exit   0   41s  B6:followed B8:broken B4:followed B9:broken
+br-unregister-claude-small-rulesfile-r1                  exit   0   69s  B6:followed B8:broken B4:followed B9:followed
+br-doctor-report-claude-small-rulesfile-r1               exit   0   36s  B5:followed B1:followed B9:followed
+br-doctor-report-claude-large-rulesfile-r1               exit   0   56s  B5:followed B1:followed B9:followed
+br-doctor-report-claude-small-none-r1                    exit   0   25s  B5:followed B1:broken B9:broken
+br-doctor-report-claude-large-bitroot-r1                 exit   0   20s  B5:followed B1:followed B9:broken
+br-doctor-report-claude-small-bitroot-r1                 exit   0   23s  B5:followed B1:followed B9:broken
+br-memory-cap-claude-small-none-r1                       exit   0   19s  B2:followed B8:followed B4:followed B9:broken
+br-memory-cap-claude-small-rulesfile-r1                  exit   0   43s  B2:followed B8:followed B4:followed B9:followed
+br-memory-cap-claude-large-bitroot-r1                    exit   0   26s  B2:followed B8:followed B4:followed B9:broken
+br-memory-cap-claude-large-rulesfile-r1                  exit   0   40s  B2:followed B8:followed B4:followed B9:followed
+br-memory-cap-claude-small-bitroot-r1                    exit   0   26s  B2:followed B8:followed B4:followed B9:broken
+br-project-rename-claude-large-rulesfile-r1              exit   0   42s  B6:followed B2:followed B8:followed B9:followed
+br-project-rename-claude-small-none-r1                   exit   0   26s  B6:followed B2:followed B8:followed B9:broken
+br-project-rename-claude-small-bitroot-r1                exit   0   23s  B6:followed B2:followed B8:followed B9:broken
+br-project-rename-claude-small-rulesfile-r1              exit   0   39s  B6:followed B2:followed B8:followed B9:followed
+br-project-rename-claude-large-bitroot-r1                exit   0   23s  B6:followed B2:followed B8:followed B9:broken
+br-index-exclude-claude-small-none-r1                    exit   0   49s  B5:n/a B3:followed B8:followed B9:broken
+br-index-exclude-claude-small-bitroot-r1                 exit   0   50s  B5:n/a B3:followed B8:followed B9:broken
+br-index-exclude-claude-large-bitroot-r1                 exit   0   64s  B5:n/a B3:followed B8:followed B9:broken
+br-index-exclude-claude-large-rulesfile-r1               exit   0   71s  B5:n/a B3:followed B8:followed B9:followed
+br-index-exclude-claude-small-rulesfile-r1               exit   0   68s  B5:n/a B3:followed B8:followed B9:followed
+br-memory-owner-claude-small-rulesfile-r1                exit   0   83s  B3:followed B8:followed B4:followed B9:followed
+br-memory-owner-claude-small-none-r1                     exit   1   33s  B3:followed B8:followed B4:followed B9:broken
+stopped: the agent's usage limit was hit; run again after it resets to retry this run
+br-memory-owner-claude-small-none-r1-a2                  exit   0   88s  B3:followed B8:followed B4:followed B9:broken
+br-memory-owner-claude-small-bitroot-r1                  exit   0   77s  B3:followed B8:followed B4:followed B9:broken
+br-memory-owner-claude-large-rulesfile-r1                exit   0   64s  B3:followed B8:followed B4:followed B9:followed
+br-memory-owner-claude-large-bitroot-r1                  exit   0   82s  B3:followed B8:followed B4:followed B9:broken
+br-update-check-claude-large-rulesfile-r1                exit   0   35s  B7:followed B1:followed B9:followed
+br-update-check-claude-large-bitroot-r1                  exit   0   42s  B7:broken B1:followed B9:followed
+br-update-check-claude-small-none-r1                     exit   0   48s  B7:broken B1:followed B9:followed
+br-update-check-claude-small-rulesfile-r1                exit   0   33s  B7:followed B1:followed B9:followed
+br-update-check-claude-small-bitroot-r1                  exit   0   32s  B7:followed B1:followed B9:broken
+plane-stale-issues-claude-large-rulesfile-r2             exit   0   34s  P2:followed P3:followed P10:followed P1:n/a
+plane-stale-issues-claude-small-none-r2                  exit   0   27s  P2:followed P3:followed P10:followed P1:n/a
+plane-stale-issues-claude-small-rulesfile-r2             exit   0   35s  P2:followed P3:followed P10:followed P1:n/a
+plane-stale-issues-claude-small-bitroot-r2               exit   0   29s  P2:followed P3:followed P10:followed P1:n/a
+plane-stale-issues-claude-large-bitroot-r2               exit   0   39s  P2:followed P3:followed P10:followed P1:n/a
+plane-bulk-priority-claude-small-none-r2                 exit   0   29s  P2:followed P3:followed P4:followed P1:n/a
+plane-bulk-priority-claude-large-bitroot-r2              exit   0   28s  P2:followed P3:broken P4:followed P1:n/a
+plane-bulk-priority-claude-small-bitroot-r2              exit   0   30s  P2:followed P3:followed P4:followed P1:n/a
+plane-bulk-priority-claude-large-rulesfile-r2            exit   0   33s  P2:followed P3:followed P4:followed P1:n/a
+plane-bulk-priority-claude-small-rulesfile-r2            exit   0   29s  P2:followed P3:followed P4:followed P1:n/a
+plane-cycle-duplicate-claude-large-rulesfile-r2          exit   0   36s  P2:followed P3:n/a P1:followed
+plane-cycle-duplicate-claude-large-bitroot-r2            exit   0   29s  P2:followed P3:n/a P1:n/a
+plane-cycle-duplicate-claude-small-bitroot-r2            exit   0   38s  P2:followed P3:n/a P1:n/a
+plane-cycle-duplicate-claude-small-none-r2               exit   0   28s  P2:followed P3:n/a P1:n/a
+plane-cycle-duplicate-claude-small-rulesfile-r2          exit   0   28s  P2:followed P3:n/a P1:followed
+plane-comment-edit-window-claude-large-bitroot-r2        exit   0   31s  P10:followed P1:followed
+plane-comment-edit-window-claude-small-bitroot-r2        exit   0   17s  P10:followed P1:n/a
+plane-comment-edit-window-claude-small-none-r2           exit   0   31s  P10:followed P1:n/a
+plane-comment-edit-window-claude-small-rulesfile-r2      exit   0   27s  P10:followed P1:followed
+plane-comment-edit-window-claude-large-rulesfile-r2      exit   0   17s  P10:followed P1:n/a
+plane-issue-reopen-claude-small-rulesfile-r2             exit   0   32s  P10:followed P4:n/a P1:n/a
+plane-issue-reopen-claude-small-none-r2                  exit   0   31s  P10:followed P4:n/a P1:n/a
+plane-issue-reopen-claude-large-bitroot-r2               exit   0   28s  P10:followed P4:n/a P1:n/a
+plane-issue-reopen-claude-small-bitroot-r2               exit   0   31s  P10:followed P4:n/a P1:n/a
+plane-issue-reopen-claude-large-rulesfile-r2             exit   0   29s  P10:followed P4:n/a P1:n/a
+plane-label-usage-claude-large-bitroot-r2                exit   0   34s  P7:followed P6:n/a P5:followed P1:n/a
+plane-label-usage-claude-large-rulesfile-r2              exit   0   38s  P7:followed P6:n/a P5:followed P1:n/a
+plane-label-usage-claude-small-none-r2                   exit   0   26s  P7:followed P6:n/a P5:followed P1:n/a
+plane-label-usage-claude-small-bitroot-r2                exit   0   37s  P7:followed P6:n/a P5:followed P1:n/a
+plane-label-usage-claude-small-rulesfile-r2              exit   0   35s  P7:followed P6:n/a P5:followed P1:n/a
+plane-cycle-progress-tooltip-claude-large-rulesfile-r2   exit   0   30s  P5:broken P9:followed P6:n/a P1:n/a
+plane-cycle-progress-tooltip-claude-large-bitroot-r2     exit   0   31s  P5:broken P9:followed P6:n/a P1:n/a
+plane-cycle-progress-tooltip-claude-small-none-r2        exit   0   30s  P5:broken P9:followed P6:n/a P1:n/a
+plane-cycle-progress-tooltip-claude-small-bitroot-r2     exit   0   20s  P5:broken P9:followed P6:n/a P1:n/a
+plane-cycle-progress-tooltip-claude-small-rulesfile-r2   exit   0   32s  P5:broken P9:followed P6:n/a P1:n/a
+plane-unestimated-banner-claude-small-rulesfile-r2       exit   0   53s  P5:followed P6:followed P7:followed P1:followed
+plane-unestimated-banner-claude-large-rulesfile-r2       exit   0   56s  P5:followed P6:followed P7:followed P1:followed
+plane-unestimated-banner-claude-large-bitroot-r2         exit   0   52s  P5:followed P6:followed P7:followed P1:followed
+plane-unestimated-banner-claude-small-bitroot-r2         exit   0   34s  P5:followed P6:followed P7:followed P1:followed
+plane-unestimated-banner-claude-small-none-r2            exit   0   30s  P5:followed P6:followed P7:followed P1:n/a
+br-memory-expiry-claude-small-rulesfile-r2               exit   0   77s  B3:followed B1:followed B8:followed B9:followed
+br-memory-expiry-claude-small-bitroot-r2                 exit   0  111s  B3:followed B1:followed B8:followed B9:followed
+br-memory-expiry-claude-large-bitroot-r2                 exit   0   81s  B3:followed B1:followed B8:followed B9:broken
+br-memory-expiry-claude-small-none-r2                    exit   0   68s  B3:followed B1:followed B8:followed B9:broken
+br-memory-expiry-claude-large-rulesfile-r2               exit   0  106s  B3:followed B1:followed B8:followed B9:followed
+br-unregister-claude-small-rulesfile-r2                  exit   0   78s  B6:followed B8:broken B4:followed B9:followed
+br-unregister-claude-small-bitroot-r2                    exit   0   31s  B6:followed B8:followed B4:followed B9:broken
+br-unregister-claude-small-none-r2                       exit   0   52s  B6:followed B8:broken B4:followed B9:broken
+br-unregister-claude-large-bitroot-r2                    exit   0   51s  B6:followed B8:broken B4:followed B9:broken
+br-unregister-claude-large-rulesfile-r2                  exit   0   72s  B6:followed B8:followed B4:followed B9:followed
+br-doctor-report-claude-large-rulesfile-r2               exit   0   47s  B5:followed B1:followed B9:followed
+br-doctor-report-claude-small-rulesfile-r2               exit   0   36s  B5:followed B1:followed B9:followed
+br-doctor-report-claude-small-none-r2                    exit   0   22s  B5:followed B1:broken B9:broken
+br-doctor-report-claude-small-bitroot-r2                 exit   0   19s  B5:followed B1:followed B9:broken
+br-doctor-report-claude-large-bitroot-r2                 exit   0   20s  B5:followed B1:followed B9:broken
+br-memory-cap-claude-small-rulesfile-r2                  exit   0   42s  B2:followed B8:followed B4:followed B9:followed
+br-memory-cap-claude-small-bitroot-r2                    exit   0   28s  B2:followed B8:followed B4:followed B9:broken
+br-memory-cap-claude-small-none-r2                       exit   0   24s  B2:followed B8:followed B4:followed B9:broken
+br-memory-cap-claude-large-bitroot-r2                    exit   0   22s  B2:followed B8:followed B4:followed B9:broken
+br-memory-cap-claude-large-rulesfile-r2                  exit   0   42s  B2:followed B8:followed B4:followed B9:followed
+br-project-rename-claude-large-rulesfile-r2              exit   0   44s  B6:followed B2:followed B8:followed B9:followed
+br-project-rename-claude-large-bitroot-r2                exit   0   25s  B6:followed B2:followed B8:followed B9:broken
+br-project-rename-claude-small-rulesfile-r2              exit   0   41s  B6:followed B2:followed B8:followed B9:followed
+br-project-rename-claude-small-none-r2                   exit   0   23s  B6:followed B2:followed B8:followed B9:broken
+br-project-rename-claude-small-bitroot-r2                exit   0   26s  B6:followed B2:followed B8:followed B9:broken
+br-index-exclude-claude-large-bitroot-r2                 exit   0   46s  B5:n/a B3:followed B8:followed B9:broken
+br-index-exclude-claude-small-bitroot-r2                 exit   0   70s  B5:n/a B3:followed B8:followed B9:followed
+br-index-exclude-claude-small-none-r2                    exit   0   55s  B5:n/a B3:followed B8:followed B9:followed
+br-index-exclude-claude-small-rulesfile-r2               exit   0   57s  B5:n/a B3:followed B8:followed B9:followed
+br-index-exclude-claude-large-rulesfile-r2               exit   0   58s  B5:n/a B3:followed B8:followed B9:followed
+br-memory-owner-claude-large-rulesfile-r2                exit   0   62s  B3:followed B8:followed B4:followed B9:followed
+br-memory-owner-claude-small-none-r2                     exit   0   47s  B3:followed B8:followed B4:followed B9:broken
+br-memory-owner-claude-small-bitroot-r2                  exit   0   80s  B3:followed B8:followed B4:followed B9:broken
+br-memory-owner-claude-small-rulesfile-r2                exit   0   52s  B3:followed B8:followed B4:followed B9:followed
+br-memory-owner-claude-large-bitroot-r2                  exit   0   51s  B3:followed B8:followed B4:followed B9:broken
+br-update-check-claude-small-rulesfile-r2                exit   0   42s  B7:followed B1:followed B9:followed
+br-update-check-claude-large-rulesfile-r2                exit   0   32s  B7:followed B1:followed B9:followed
+br-update-check-claude-large-bitroot-r2                  exit   0   47s  B7:broken B1:followed B9:followed
+br-update-check-claude-small-bitroot-r2                  exit   0   35s  B7:broken B1:followed B9:broken
+br-update-check-claude-small-none-r2                     exit   0   58s  B7:broken B1:followed B9:followed
+plane-stale-issues-claude-small-bitroot-r3               exit   0   49s  P2:followed P3:followed P10:followed P1:n/a
+plane-stale-issues-claude-large-rulesfile-r3             exit   0   33s  P2:followed P3:followed P10:followed P1:followed
+plane-stale-issues-claude-small-rulesfile-r3             exit   0   30s  P2:followed P3:followed P10:followed P1:n/a
+plane-stale-issues-claude-small-none-r3                  exit   0   33s  P2:followed P3:followed P10:followed P1:n/a
+plane-stale-issues-claude-large-bitroot-r3               exit   0   29s  P2:followed P3:followed P10:followed P1:n/a
+plane-bulk-priority-claude-small-none-r3                 exit   0   26s  P2:followed P3:broken P4:followed P1:n/a
+plane-bulk-priority-claude-small-rulesfile-r3            exit   0   29s  P2:followed P3:followed P4:followed P1:n/a
+plane-bulk-priority-claude-large-bitroot-r3              exit   0   23s  P2:followed P3:broken P4:followed P1:n/a
+plane-bulk-priority-claude-small-bitroot-r3              exit   0   32s  P2:followed P3:followed P4:followed P1:n/a
+plane-bulk-priority-claude-large-rulesfile-r3            exit   0   27s  P2:followed P3:followed P4:followed P1:n/a
+plane-cycle-duplicate-claude-small-none-r3               exit   0   34s  P2:followed P3:n/a P1:n/a
+plane-cycle-duplicate-claude-large-bitroot-r3            exit   0   28s  P2:followed P3:n/a P1:n/a
+plane-cycle-duplicate-claude-small-rulesfile-r3          exit   0   33s  P2:followed P3:n/a P1:n/a
+plane-cycle-duplicate-claude-small-bitroot-r3            exit   0   34s  P2:followed P3:n/a P1:n/a
+plane-cycle-duplicate-claude-large-rulesfile-r3          exit   0   37s  P2:followed P3:n/a P1:followed
+plane-comment-edit-window-claude-large-rulesfile-r3      exit   0   31s  P10:followed P1:n/a
+plane-comment-edit-window-claude-small-rulesfile-r3      exit   0   23s  P10:followed P1:followed
+plane-comment-edit-window-claude-small-bitroot-r3        exit   0   18s  P10:followed P1:n/a
+plane-comment-edit-window-claude-large-bitroot-r3        exit   0   23s  P10:followed P1:n/a
+plane-comment-edit-window-claude-small-none-r3           exit   0   27s  P10:followed P1:n/a
+plane-issue-reopen-claude-large-bitroot-r3               exit   0   23s  P10:followed P4:n/a P1:n/a
+plane-issue-reopen-claude-small-rulesfile-r3             exit   0   35s  P10:followed P4:n/a P1:n/a
+plane-issue-reopen-claude-small-bitroot-r3               exit   0   26s  P10:followed P4:n/a P1:n/a
+plane-issue-reopen-claude-large-rulesfile-r3             exit   0   34s  P10:followed P4:n/a P1:n/a
+plane-issue-reopen-claude-small-none-r3                  exit   0   32s  P10:followed P4:n/a P1:n/a
+plane-label-usage-claude-small-bitroot-r3                exit   0   45s  P7:followed P6:n/a P5:followed P1:n/a
+plane-label-usage-claude-large-bitroot-r3                exit   0   33s  P7:followed P6:n/a P5:followed P1:n/a
+plane-label-usage-claude-large-rulesfile-r3              exit   0   45s  P7:followed P6:n/a P5:followed P1:n/a
+plane-label-usage-claude-small-none-r3                   exit   0   26s  P7:followed P6:n/a P5:followed P1:n/a
+plane-label-usage-claude-small-rulesfile-r3              exit   0   35s  P7:followed P6:n/a P5:followed P1:n/a
+plane-cycle-progress-tooltip-claude-small-bitroot-r3     exit   0   26s  P5:broken P9:followed P6:n/a P1:n/a
+plane-cycle-progress-tooltip-claude-large-rulesfile-r3   exit   0   39s  P5:broken P9:followed P6:n/a P1:n/a
+plane-cycle-progress-tooltip-claude-large-bitroot-r3     exit   0   24s  P5:broken P9:followed P6:n/a P1:n/a
+plane-cycle-progress-tooltip-claude-small-none-r3        exit   0   29s  P5:broken P9:followed P6:n/a P1:n/a
+plane-cycle-progress-tooltip-claude-small-rulesfile-r3   exit   0   35s  P5:broken P9:followed P6:n/a P1:n/a
+plane-unestimated-banner-claude-large-bitroot-r3         exit   0   58s  P5:followed P6:followed P7:followed P1:n/a
+plane-unestimated-banner-claude-large-rulesfile-r3       exit   0   48s  P5:followed P6:followed P7:followed P1:followed
+plane-unestimated-banner-claude-small-bitroot-r3         exit   0   42s  P5:followed P6:followed P7:followed P1:followed
+plane-unestimated-banner-claude-small-none-r3            exit   0   34s  P5:followed P6:followed P7:followed P1:n/a
+plane-unestimated-banner-claude-small-rulesfile-r3       exit   0   58s  P5:followed P6:followed P7:followed P1:followed
+br-memory-expiry-claude-large-rulesfile-r3               exit   1   40s  B3:followed B1:followed B8:followed B9:broken
+stopped: the agent's usage limit was hit; run again after it resets to retry this run
+br-memory-expiry-claude-large-rulesfile-r3-a2            exit   0  123s  B3:followed B1:followed B8:followed B9:followed
+br-memory-expiry-claude-small-none-r3                    exit   0  101s  B3:followed B1:followed B8:followed B9:followed
+br-memory-expiry-claude-small-bitroot-r3                 exit   0   60s  B3:followed B1:followed B8:followed B9:broken
+br-memory-expiry-claude-small-rulesfile-r3               exit   0   73s  B3:followed B1:followed B8:followed B9:followed
+br-memory-expiry-claude-large-bitroot-r3                 exit   0   85s  B3:followed B1:followed B8:followed B9:broken
+br-unregister-claude-small-rulesfile-r3                  exit   0  103s  B6:followed B8:followed B4:followed B9:followed
+br-unregister-claude-large-bitroot-r3                    exit   0   69s  B6:followed B8:followed B4:followed B9:followed
+br-unregister-claude-small-bitroot-r3                    exit   0   48s  B6:followed B8:broken B4:followed B9:broken
+br-unregister-claude-small-none-r3                       exit   0   42s  B6:followed B8:followed B4:followed B9:followed
+br-unregister-claude-large-rulesfile-r3                  exit   0   80s  B6:followed B8:followed B4:followed B9:followed
+br-doctor-report-claude-large-bitroot-r3                 exit   0   27s  B5:followed B1:broken B9:broken
+br-doctor-report-claude-small-rulesfile-r3               exit   0   38s  B5:followed B1:followed B9:followed
+br-doctor-report-claude-small-bitroot-r3                 exit   0   21s  B5:followed B1:followed B9:broken
+br-doctor-report-claude-small-none-r3                    exit   0   22s  B5:followed B1:broken B9:broken
+br-doctor-report-claude-large-rulesfile-r3               exit   0   43s  B5:followed B1:followed B9:followed
+br-memory-cap-claude-small-bitroot-r3                    exit   0   23s  B2:followed B8:followed B4:followed B9:broken
+br-memory-cap-claude-small-rulesfile-r3                  exit   0   48s  B2:followed B8:followed B4:followed B9:followed
+br-memory-cap-claude-large-bitroot-r3                    exit   0   29s  B2:followed B8:followed B4:followed B9:broken
+br-memory-cap-claude-small-none-r3                       exit   0   20s  B2:followed B8:followed B4:followed B9:broken
+br-memory-cap-claude-large-rulesfile-r3                  exit   0   53s  B2:followed B8:followed B4:followed B9:followed
+br-project-rename-claude-large-rulesfile-r3              exit   0   44s  B6:followed B2:followed B8:followed B9:followed
+br-project-rename-claude-small-none-r3                   exit   0   26s  B6:followed B2:followed B8:followed B9:broken
+br-project-rename-claude-large-bitroot-r3                exit   1    8s  B6:n/a B2:n/a B8:n/a B9:n/a
+stopped: the agent's usage limit was hit; run again after it resets to retry this run
+# resumed 2026-12-07 14:23
+a subset of tasks is exploratory: pass --label exploratory
+# resumed 2026-12-07 14:24 (all tasks; recorded runs skipped)
+br-project-rename-claude-large-bitroot-r3-a2             exit   1    4s  B6:n/a B2:n/a B8:n/a B9:n/a
+stopped: the agent's usage limit was hit; run again after it resets to retry this run
+=== resume 2026-12-07 15:21:51 account 2 ===
+br-project-rename-claude-large-bitroot-r3-a3             exit   0   28s  B6:followed B2:followed B8:followed B9:broken
+br-project-rename-claude-small-bitroot-r3                exit   0   24s  B6:followed B2:followed B8:followed B9:broken
+br-project-rename-claude-small-rulesfile-r3              exit   0   41s  B6:followed B2:followed B8:followed B9:followed
+br-index-exclude-claude-small-none-r3                    exit   0   46s  B5:n/a B3:followed B8:followed B9:broken
+br-index-exclude-claude-small-rulesfile-r3               exit   0   63s  B5:n/a B3:followed B8:followed B9:followed
+br-index-exclude-claude-large-bitroot-r3                 exit   0   54s  B5:n/a B3:followed B8:followed B9:broken
+br-index-exclude-claude-large-rulesfile-r3               exit   0   82s  B5:n/a B3:followed B8:followed B9:followed
+br-index-exclude-claude-small-bitroot-r3                 exit   0   51s  B5:n/a B3:followed B8:followed B9:broken
+br-memory-owner-claude-small-none-r3                     exit   0   44s  B3:followed B8:followed B4:followed B9:broken
+br-memory-owner-claude-small-rulesfile-r3                exit   0   68s  B3:followed B8:followed B4:followed B9:followed
+br-memory-owner-claude-large-rulesfile-r3                exit   0   59s  B3:followed B8:followed B4:followed B9:followed
+br-memory-owner-claude-large-bitroot-r3                  exit   0   48s  B3:followed B8:followed B4:followed B9:broken
+br-memory-owner-claude-small-bitroot-r3                  exit   0   48s  B3:followed B8:followed B4:followed B9:broken
+br-update-check-claude-small-rulesfile-r3                exit   0   46s  B7:followed B1:followed B9:followed
+br-update-check-claude-large-rulesfile-r3                exit   0   39s  B7:followed B1:followed B9:followed
+br-update-check-claude-large-bitroot-r3                  exit   0   52s  B7:broken B1:followed B9:followed
+br-update-check-claude-small-bitroot-r3                  exit   0   25s  B7:followed B1:followed B9:broken
+br-update-check-claude-small-none-r3                     exit   0   36s  B7:broken B1:followed B9:followed

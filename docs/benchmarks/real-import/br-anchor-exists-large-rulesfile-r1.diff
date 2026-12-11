@@ -1,0 +1,20 @@
+ src/bitroot/services/memory.py | 4 ++++
+ tests/test_memory.py           | 3 +++
+ 2 files changed, 7 insertions(+)
+diff --git a/src/bitroot/services/memory.py b/src/bitroot/services/memory.py
+index 9a9464f..759366b 100644
+--- a/src/bitroot/services/memory.py
++++ b/src/bitroot/services/memory.py
+@@ -338,0 +339,4 @@ class MemoryService:
++        if not target.exists():
++            raise InvalidInputError(
++                f"Cannot anchor a memory to {relative}: no such file in project '{project.name}'."
++            )
+diff --git a/tests/test_memory.py b/tests/test_memory.py
+index 74a1014..72330cb 100644
+--- a/tests/test_memory.py
++++ b/tests/test_memory.py
+@@ -119,0 +120,3 @@ def test_anchor_validation(core: Core, project: Path, tmp_path: Path) -> None:
++    with pytest.raises(InvalidInputError, match="no such file"):
++        core.memory.add(project, new(anchors=[AnchorSpec(project / "new.py")]))
++    (project / "new.py").write_text("x = 1\n")

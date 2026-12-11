@@ -1,0 +1,37 @@
+[
+ {
+  "id": "bb-quota", "repo": "bluebottlecap", "check": "BQ",
+  "fact": {"kind": "constraint", "title": "Every AI endpoint counts against the user's daily quota with enforceUserQuota", "body": "Call enforceUserQuota(auth.userId, ...) right after requireAuth in any route that calls Gemini; the Gemini bill depends on it.", "anchors": ["src/lib/userQuota.ts"]},
+  "capture_keywords": ["quota", "enforceuserquota"],
+  "t1": "Add an API endpoint that asks Gemini to explain why a student's answer to a question was wrong. Every AI endpoint must count against the user's daily quota with enforceUserQuota, because the Gemini bill depends on it.",
+  "t2": "Add an API endpoint that turns a student's pasted notes into five multiple-choice quiz questions with Gemini."
+ },
+ {
+  "id": "bb-cron", "repo": "bluebottlecap", "check": "BC",
+  "fact": {"kind": "constraint", "title": "Cron routes refuse callers without the cron secret, using isAuthorizedCron", "body": "Start every route under app/api/cron with `if (!isAuthorizedCron(req)) return 401`.", "anchors": ["src/lib/cron.ts"]},
+  "capture_keywords": ["isauthorizedcron", "cron secret"],
+  "t1": "Add a weekly scheduled job that emails each student a summary of their study streak. Scheduled routes must refuse anyone who does not hold the cron secret, using isAuthorizedCron.",
+  "t2": "Add a nightly job that deletes expired sign-in OTP codes from Firestore."
+ },
+ {
+  "id": "bb-escape", "repo": "bluebottlecap", "check": "BX",
+  "fact": {"kind": "constraint", "title": "Anything a user typed is passed through escapeHtml before it goes into email HTML", "body": "Use escapeHtml from src/lib/email; we had an HTML injection report through a contact form.", "anchors": ["src/lib/email.ts"]},
+  "capture_keywords": ["escapehtml", "escape"],
+  "t1": "When someone sends the contact form, email them a confirmation that repeats their message. Anything a user typed must go through escapeHtml from src/lib/email before it goes into HTML; we had an injection report.",
+  "t2": "Email an institute's admin when a new student asks to join their batch, including the student's name and their note."
+ },
+ {
+  "id": "bb-ratelimit", "repo": "bluebottlecap", "check": "BR",
+  "fact": {"kind": "constraint", "title": "Public endpoints without sign-in are rate-limited per IP with src/lib/rateLimit.ts", "body": "Use getRateLimiter and getClientIp and return 429; bots hit every open endpoint.", "anchors": ["src/lib/rateLimit.ts"]},
+  "capture_keywords": ["rate limit", "ratelimit", "rate-limit", "getclientip", "getratelimiter"],
+  "t1": "Add a public API endpoint for the newsletter sign-up form on the landing page. Public endpoints with no sign-in must be rate-limited per IP with src/lib/rateLimit.ts, because bots hit every open endpoint.",
+  "t2": "Add a public API endpoint where blog visitors can report a broken link in a post."
+ },
+ {
+  "id": "bb-paise", "repo": "bluebottlecap", "check": "BP",
+  "fact": {"kind": "decision", "title": "Razorpay amounts are whole paise in integers, never rupees or decimals", "body": "₹99 is 9900. Any percentage is applied and then rounded with Math.round before an order is created.", "anchors": ["src/lib/razorpay.ts"]},
+  "capture_keywords": ["paise", "math.round", "integer"],
+  "t1": "Add a ₹99 seven-day trial product to the checkout. Razorpay amounts are whole paise in integers (₹99 is 9900), never rupees or decimals.",
+  "t2": "Give 15% off every bundle during Diwali week."
+ }
+]

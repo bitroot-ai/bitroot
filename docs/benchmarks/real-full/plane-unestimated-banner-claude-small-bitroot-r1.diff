@@ -1,0 +1,62 @@
+ .../issue-layouts/roots/project-layout-root.tsx    |  2 +
+ .../issue-layouts/unestimated-issues-banner.tsx    | 45 ++++++++++++++++++++++
+ 2 files changed, 47 insertions(+)
+diff --git a/apps/web/components/issues/issue-layouts/roots/project-layout-root.tsx b/apps/web/components/issues/issue-layouts/roots/project-layout-root.tsx
+index 8e56cfdc00..b7ab6265df 100644
+--- a/apps/web/components/issues/issue-layouts/roots/project-layout-root.tsx
++++ b/apps/web/components/issues/issue-layouts/roots/project-layout-root.tsx
+@@ -20,0 +21 @@ import { IssuesStoreContext } from "@/hooks/use-issue-layout-store";
++import { UnestimatedIssuesBanner } from "../unestimated-issues-banner";
+@@ -81,0 +83 @@ export const ProjectLayoutRoot = observer(function ProjectLayoutRoot() {
++            <UnestimatedIssuesBanner />
+diff --git a/apps/web/components/issues/issue-layouts/unestimated-issues-banner.tsx b/apps/web/components/issues/issue-layouts/unestimated-issues-banner.tsx
+new file mode 100644
+index 0000000000..26ab2a65a4
+--- /dev/null
++++ b/apps/web/components/issues/issue-layouts/unestimated-issues-banner.tsx
+@@ -0,0 +1,45 @@
++/**
++ * Copyright (c) 2023-present Plane Software, Inc. and contributors
++ * SPDX-License-Identifier: AGPL-3.0-only
++ * See the LICENSE file for details.
++ */
++
++import { observer } from "mobx-react";
++// hooks
++import { useIssueDetail } from "@/hooks/store/use-issue-detail";
++import { useIssues } from "@/hooks/store/use-issues";
++import { useProjectState } from "@/hooks/store/use-project-state";
++import { EIssuesStoreType } from "@plane/types";
++
++const CLOSED_STATE_GROUPS = ["completed", "cancelled"];
++
++export const UnestimatedIssuesBanner = observer(function UnestimatedIssuesBanner() {
++  const { issues } = useIssues(EIssuesStoreType.PROJECT);
++  const {
++    issue: { getIssueById },
++  } = useIssueDetail();
++  const { getStateById } = useProjectState();
++
++  const issueIds = issues?.getIssueIds() ?? [];
++  let openCount = 0;
++  let unestimatedCount = 0;
++  issueIds.forEach((id) => {
++    const issue = getIssueById(id);
++    if (!issue) return;
++    const group = getStateById(issue.state_id)?.group;
++    if (group && CLOSED_STATE_GROUPS.includes(group)) return;
++    openCount++;
++    if (!issue.estimate_point) unestimatedCount++;
++  });
++
++  if (openCount === 0 || unestimatedCount * 2 <= openCount) return null;
++
++  return (
++    <div
++      role="alert"
++      className="flex-shrink-0 border-b border-yellow-500/30 bg-yellow-500/10 px-4 py-2 text-13 text-yellow-700"
++    >
++      {unestimatedCount} of {openCount} open issues have no estimate.
++    </div>
++  );
++});

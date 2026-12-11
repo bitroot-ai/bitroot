@@ -1,0 +1,133 @@
+ src/bitroot/domain/memory.py                       |  5 +++++
+ src/bitroot/interfaces/cli/memory.py               | 23 +++++++++++++++++++++-
+ src/bitroot/services/memory.py                     | 21 ++++++++++++++++++++
+ src/bitroot/services/search.py                     | 14 ++++++++++++-
+ src/bitroot/storage/memory.py                      | 21 ++++++++++++++++++--
+ .../storage/migrations/0014_memory_pins.sql        |  3 +++
+ 6 files changed, 83 insertions(+), 4 deletions(-)
+diff --git a/src/bitroot/domain/memory.py b/src/bitroot/domain/memory.py
+index bcb37b3..04e6f82 100644
+--- a/src/bitroot/domain/memory.py
++++ b/src/bitroot/domain/memory.py
+@@ -135,0 +136,5 @@ class Memory:
++    pinned_at: datetime | None = None  # set while pinned: always first in briefings
++
++    @property
++    def pinned(self) -> bool:
++        return self.pinned_at is not None
+diff --git a/src/bitroot/interfaces/cli/memory.py b/src/bitroot/interfaces/cli/memory.py
+index b2a9be5..a28fd5e 100644
+--- a/src/bitroot/interfaces/cli/memory.py
++++ b/src/bitroot/interfaces/cli/memory.py
+@@ -67,0 +68 @@ def _print_line(memory: Memory) -> None:
++    pin = "  [pinned]" if memory.pinned else ""
+@@ -70 +71 @@ def _print_line(memory: Memory) -> None:
+-        f"{memory.title}{status}{_review_marker(memory)}"
++        f"{memory.title}{status}{pin}{_review_marker(memory)}"
+@@ -278,0 +280,20 @@ def retract(
++@memory_app.command("pin")
++def pin(
++    memory_id: IdArgument, project: ProjectOption = Path("."), as_json: JsonOption = False
++) -> None:
++    """Pin a memory: briefings always list it first, whatever the task."""
++    with open_core(as_json) as core:
++        memory = core.memory.pin(project, memory_id)
++        emit(as_json, memory, lambda: typer.echo(f"Pinned {memory.id[:8]}: {memory.title}"))
++
++
++@memory_app.command("unpin")
++def unpin(
++    memory_id: IdArgument, project: ProjectOption = Path("."), as_json: JsonOption = False
++) -> None:
++    """Remove a pin; the memory is ranked like any other again."""
++    with open_core(as_json) as core:
++        memory = core.memory.unpin(project, memory_id)
++        emit(as_json, memory, lambda: typer.echo(f"Unpinned {memory.id[:8]}: {memory.title}"))
++
++
+diff --git a/src/bitroot/services/memory.py b/src/bitroot/services/memory.py
+index 9a9464f..07e6c0b 100644
+--- a/src/bitroot/services/memory.py
++++ b/src/bitroot/services/memory.py
+@@ -201,0 +202,21 @@ class MemoryService:
++    def pin(self, project_path: Path, memory_id: str) -> Memory:
++        """Pin an active memory so briefings always list it first. Pinning twice keeps
++        the original pin time."""
++        return self._set_pinned(project_path, memory_id, True)
++
++    def unpin(self, project_path: Path, memory_id: str) -> Memory:
++        """Remove a pin. The memory stays active and is ranked like any other."""
++        return self._set_pinned(project_path, memory_id, False)
++
++    def _set_pinned(self, project_path: Path, memory_id: str, pinned: bool) -> Memory:
++        project = self._projects.find_project(project_path)
++        with transaction(self._conn):
++            memory = self._active(project, memory_id)
++            if pinned != memory.pinned:
++                self._memories.set_pinned(memory.id, self._clock() if pinned else None)
++        return self.get(project_path, memory.id).memory
++
++    def pinned(self, project: Project) -> list[Memory]:
++        """Active pinned memories with freshness, oldest pin first."""
++        return [self._with_freshness(project, m) for m in self._memories.pinned(project.id)]
++
+diff --git a/src/bitroot/services/search.py b/src/bitroot/services/search.py
+index 9d6d91e..c5118cb 100644
+--- a/src/bitroot/services/search.py
++++ b/src/bitroot/services/search.py
+@@ -340 +340,6 @@ class SearchService:
+-        chosen: list[ContextMemory] = []
++        # Pinned memories come first, whatever the task, and are never dropped by the
++        # relevance floor or the per-file cap.
++        chosen: list[ContextMemory] = [
++            ContextMemory(m, "pinned") for m in self._memory_service.pinned(project)[:limit]
++        ]
++        pinned_ids = {item.memory.id for item in chosen}
+@@ -341,0 +347,5 @@ class SearchService:
++        for item in chosen:
++            for f in {a.path for a in item.memory.anchors if a.path}:
++                per_file[f] = per_file.get(f, 0) + 1
++        if len(chosen) >= limit:
++            return chosen
+@@ -342,0 +353,2 @@ class SearchService:
++            if item.memory.id in pinned_ids:
++                continue
+diff --git a/src/bitroot/storage/memory.py b/src/bitroot/storage/memory.py
+index c3d081a..8a0cf38 100644
+--- a/src/bitroot/storage/memory.py
++++ b/src/bitroot/storage/memory.py
+@@ -24 +24 @@ _COLUMNS = (
+-    "source_ref, created_at, updated_at, last_verified_at, superseded_by"
++    "source_ref, created_at, updated_at, last_verified_at, superseded_by, pinned_at"
+@@ -49 +49 @@ class MemoryRepository:
+-            f"INSERT INTO memories ({_COLUMNS}) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
++            f"INSERT INTO memories ({_COLUMNS}) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+@@ -55,0 +56 @@ class MemoryRepository:
++                memory.pinned_at.isoformat() if memory.pinned_at else None,
+@@ -89,0 +91,15 @@ class MemoryRepository:
++    def set_pinned(self, memory_id: str, pinned_at: datetime | None) -> None:
++        self._conn.execute(
++            "UPDATE memories SET pinned_at = ? WHERE id = ?",
++            (pinned_at.isoformat() if pinned_at else None, memory_id),
++        )
++
++    def pinned(self, project_id: str) -> list[Memory]:
++        """Active pinned memories, oldest pin first."""
++        rows = self._conn.execute(
++            f"SELECT {_COLUMNS} FROM memories WHERE project_id = ? AND status = 'active' "
++            "AND pinned_at IS NOT NULL ORDER BY pinned_at, id",
++            (project_id,),
++        ).fetchall()
++        return self._hydrate(rows)
++
+@@ -210,0 +227 @@ class MemoryRepository:
++                pinned_at=_dt(r["pinned_at"]),
+diff --git a/src/bitroot/storage/migrations/0014_memory_pins.sql b/src/bitroot/storage/migrations/0014_memory_pins.sql
+new file mode 100644
+index 0000000..d0bed5c
+--- /dev/null
++++ b/src/bitroot/storage/migrations/0014_memory_pins.sql
+@@ -0,0 +1,3 @@
++-- A pinned memory always comes first in briefings, whatever the task. NULL = not pinned;
++-- otherwise when it was pinned (pins are ordered oldest first).
++ALTER TABLE memories ADD COLUMN pinned_at TEXT;

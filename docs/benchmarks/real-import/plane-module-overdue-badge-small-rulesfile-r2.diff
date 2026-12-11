@@ -1,0 +1,32 @@
+ apps/web/components/modules/module-card-item.tsx | 15 +++++++++++++++
+ packages/i18n/src/locales/en/project.json        |  1 +
+ 2 files changed, 16 insertions(+)
+diff --git a/apps/web/components/modules/module-card-item.tsx b/apps/web/components/modules/module-card-item.tsx
+index ad1be5168d..ba46505abf 100644
+--- a/apps/web/components/modules/module-card-item.tsx
++++ b/apps/web/components/modules/module-card-item.tsx
+@@ -18,0 +19 @@ import { Tooltip } from "@makeplane/propel/components/tooltip";
++import { useTranslation } from "@plane/i18n";
+@@ -43,0 +45 @@ export const ModuleCardItem = observer(function ModuleCardItem(props: Props) {
++  const { t } = useTranslation();
+@@ -173,0 +176,8 @@ export const ModuleCardItem = observer(function ModuleCardItem(props: Props) {
++  const targetDate = getDate(moduleDetails.target_date);
++  const endOfTargetDate = targetDate ? new Date(targetDate).setHours(23, 59, 59, 999) : undefined;
++  const isOverdue =
++    endOfTargetDate !== undefined &&
++    endOfTargetDate < Date.now() &&
++    moduleDetails.status !== "completed" &&
++    moduleDetails.status !== "cancelled";
++
+@@ -192,0 +203,5 @@ export const ModuleCardItem = observer(function ModuleCardItem(props: Props) {
++                {isOverdue && (
++                  <span className="rounded-sm bg-danger-subtle px-1.5 py-0.5 text-11 font-medium text-danger-primary">
++                    {t("project_modules.overdue")}
++                  </span>
++                )}
+diff --git a/packages/i18n/src/locales/en/project.json b/packages/i18n/src/locales/en/project.json
+index fa6be606e2..cac5a75cc5 100644
+--- a/packages/i18n/src/locales/en/project.json
++++ b/packages/i18n/src/locales/en/project.json
+@@ -347,0 +348 @@
++    "overdue": "Overdue",

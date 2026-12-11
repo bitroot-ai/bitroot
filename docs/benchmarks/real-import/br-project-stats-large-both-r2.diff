@@ -1,0 +1,113 @@
+ src/bitroot/interfaces/cli/memory.py | 16 ++++++++++++++
+ src/bitroot/services/memory.py       | 11 ++++++++++
+ src/bitroot/storage/memory.py        | 18 ++++++++++++++++
+ tests/test_memory_stats.py           | 41 ++++++++++++++++++++++++++++++++++++
+ 4 files changed, 86 insertions(+)
+diff --git a/src/bitroot/interfaces/cli/memory.py b/src/bitroot/interfaces/cli/memory.py
+index b2a9be5..ffba9ac 100644
+--- a/src/bitroot/interfaces/cli/memory.py
++++ b/src/bitroot/interfaces/cli/memory.py
+@@ -192,0 +193,16 @@ def overlaps_command(project: ProjectOption = Path("."), as_json: JsonOption = F
++@memory_app.command("stats")
++def stats_command(project: ProjectOption = Path("."), as_json: JsonOption = False) -> None:
++    """Show memory counts by kind and status, and when the newest was recorded."""
++    with open_core(as_json) as core:
++        stats = core.memory.stats(project)
++
++        def render() -> None:
++            typer.echo(f"{stats['total']} memories")
++            for row in stats["by_kind_status"]:
++                typer.echo(f"  {row['kind']:<12} {row['status']:<11} {row['count']}")
++            newest = stats["newest_recorded_at"]
++            typer.echo(f"newest recorded: {when(newest) if newest else 'never'}")
++
++        emit(as_json, stats, render)
++
++
+diff --git a/src/bitroot/services/memory.py b/src/bitroot/services/memory.py
+index 9a9464f..033e072 100644
+--- a/src/bitroot/services/memory.py
++++ b/src/bitroot/services/memory.py
+@@ -10,0 +11 @@ from pathlib import Path
++from typing import Any
+@@ -274,0 +276,10 @@ class MemoryService:
++    def stats(self, project_path: Path) -> dict[str, Any]:
++        """Memory counts per kind and status, and when the newest one was recorded."""
++        project = self._projects.find_project(project_path)
++        rows = self._memories.kind_status_counts(project.id)
++        return {
++            "total": sum(n for _, _, n in rows),
++            "by_kind_status": [{"kind": k, "status": s, "count": n} for k, s, n in rows],
++            "newest_recorded_at": self._memories.newest_created_at(project.id),
++        }
++
+diff --git a/src/bitroot/storage/memory.py b/src/bitroot/storage/memory.py
+index c3d081a..bde1426 100644
+--- a/src/bitroot/storage/memory.py
++++ b/src/bitroot/storage/memory.py
+@@ -165,0 +166,18 @@ class MemoryRepository:
++    def kind_status_counts(self, project_id: str) -> list[tuple[str, str, int]]:
++        """(kind, status, count) for every combination present, ordered by kind then status."""
++        rows = self._conn.execute(
++            "SELECT kind, status, COUNT(*) FROM memories WHERE project_id = ? "
++            "GROUP BY kind, status ORDER BY kind, status",
++            (project_id,),
++        )
++        return [(r[0], r[1], int(r[2])) for r in rows]
++
++    def newest_created_at(self, project_id: str) -> datetime | None:
++        """When the most recently recorded memory was created, or None if there are none."""
++        row = self._conn.execute(
++            "SELECT created_at FROM memories WHERE project_id = ? "
++            "ORDER BY created_at DESC LIMIT 1",
++            (project_id,),
++        ).fetchone()
++        return _dt(row[0]) if row else None
++
+diff --git a/tests/test_memory_stats.py b/tests/test_memory_stats.py
+new file mode 100644
+index 0000000..f9d314e
+--- /dev/null
++++ b/tests/test_memory_stats.py
+@@ -0,0 +1,41 @@
++from __future__ import annotations
++
++from pathlib import Path
++
++import pytest
++
++from bitroot.core import Core
++from bitroot.domain.memory import MemoryKind, Provenance, SourceType
++from bitroot.scanner import ScanOptions
++from bitroot.services.memory import NewMemory
++
++HUMAN = Provenance(SourceType.HUMAN, "ada")
++
++
++@pytest.fixture
++def project(core: Core, tmp_path: Path) -> Path:
++    root = tmp_path / "shop"
++    root.mkdir()
++    (root / "README.md").write_text("# shop\n")
++    core.projects.init_project(root)
++    core.index.index_project(root, ScanOptions(use_git=False))
++    return root
++
++
++def test_stats_empty(core: Core, project: Path) -> None:
++    stats = core.memory.stats(project)
++    assert stats["total"] == 0
++    assert stats["by_kind_status"] == []
++    assert stats["newest_recorded_at"] is None
++
++
++def test_stats_counts_by_kind_and_status(core: Core, project: Path) -> None:
++    core.memory.add(project, NewMemory(MemoryKind.DECISION, "A", "", HUMAN))
++    core.memory.add(project, NewMemory(MemoryKind.DECISION, "B", "", HUMAN))
++    gone = core.memory.add(project, NewMemory(MemoryKind.BUG, "C", "", HUMAN))
++    core.memory.retract(project, gone.id, "ada", "wrong")
++    stats = core.memory.stats(project)
++    assert stats["total"] == 3
++    rows = {(r["kind"], r["status"]): r["count"] for r in stats["by_kind_status"]}
++    assert rows == {("decision", "active"): 2, ("bug", "retracted"): 1}
++    assert stats["newest_recorded_at"] is not None

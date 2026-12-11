@@ -1,0 +1,155 @@
+ docs/adr/0037-rename-project.md   | 26 ++++++++++++++++++++++++++
+ src/bitroot/domain/errors.py      |  6 ++++++
+ src/bitroot/interfaces/api/app.py |  1 +
+ src/bitroot/interfaces/cli/app.py | 16 ++++++++++++++++
+ src/bitroot/services/projects.py  | 21 ++++++++++++++++++++-
+ src/bitroot/storage/projects.py   | 13 +++++++++++++
+ tests/test_project_service.py     | 26 +++++++++++++++++++++++++-
+ 7 files changed, 107 insertions(+), 2 deletions(-)
+diff --git a/docs/adr/0037-rename-project.md b/docs/adr/0037-rename-project.md
+new file mode 100644
+index 0000000..b4662fc
+--- /dev/null
++++ b/docs/adr/0037-rename-project.md
+@@ -0,0 +1,26 @@
++# ADR 0037: Renaming a project, with unique names
++
++- **Status:** Accepted
++- **Date:** 2026-12-06
++
++## Context
++
++A project's name was fixed at `bitroot init`. Names were not unique, so two projects
++could share one, which makes `bitroot projects` and name-based output ambiguous.
++
++## Decision
++
++`bitroot rename NEW_NAME [PATH] [--json]` renames the project containing PATH.
++`ProjectService.rename_project` refuses an empty name and a name another project
++already uses, compared case-insensitively, with `ProjectNameTakenError`
++(`project_name_taken`, HTTP 409). Renaming to the project's own name (or only its
++case) is allowed. The check lives in the service, with lookups in the storage layer.
++
++No unique index was added: existing databases may already hold duplicate names, and
++a new migration with a unique index would fail on them. `init` is unchanged.
++
++## Consequences
++
++- Two projects registered before this change may still share a name. Renaming either
++  one resolves it.
++- `init --name` does not yet enforce uniqueness; a follow-up could.
+diff --git a/src/bitroot/domain/errors.py b/src/bitroot/domain/errors.py
+index 08bd859..bdb8615 100644
+--- a/src/bitroot/domain/errors.py
++++ b/src/bitroot/domain/errors.py
+@@ -56,0 +57,6 @@ class ProjectConflictError(BitrootError):
++class ProjectNameTakenError(BitrootError):
++    """Another project already uses the requested name."""
++
++    code = "project_name_taken"
++
++
+diff --git a/src/bitroot/interfaces/api/app.py b/src/bitroot/interfaces/api/app.py
+index 4d80f18..a12a79d 100644
+--- a/src/bitroot/interfaces/api/app.py
++++ b/src/bitroot/interfaces/api/app.py
+@@ -73,0 +74 @@ STATUS_FOR_CODE = {
++    "project_name_taken": 409,
+diff --git a/src/bitroot/interfaces/cli/app.py b/src/bitroot/interfaces/cli/app.py
+index eff6bfe..9c2e709 100644
+--- a/src/bitroot/interfaces/cli/app.py
++++ b/src/bitroot/interfaces/cli/app.py
+@@ -564,0 +565,16 @@ def list_projects(as_json: JsonOption = False) -> None:
++@app.command("rename")
++def rename(
++    new_name: Annotated[str, typer.Argument(help="New project name.")],
++    path: PathArgument = Path("."),
++    as_json: JsonOption = False,
++) -> None:
++    """Rename the project containing PATH. Names must be unique."""
++    with open_core(as_json) as core:
++        project = core.projects.rename_project(path, new_name)
++
++        def render() -> None:
++            typer.echo(f"Renamed project to '{project.name}' ({project.root_path})")
++
++        emit(as_json, {"project": project}, render)
++
++
+diff --git a/src/bitroot/services/projects.py b/src/bitroot/services/projects.py
+index d30d6d7..fd43b88 100644
+--- a/src/bitroot/services/projects.py
++++ b/src/bitroot/services/projects.py
+@@ -9 +9,6 @@ from pathlib import Path
+-from bitroot.domain.errors import InvalidPathError, ProjectConflictError, ProjectNotFoundError
++from bitroot.domain.errors import (
++    InvalidPathError,
++    ProjectConflictError,
++    ProjectNameTakenError,
++    ProjectNotFoundError,
++)
+@@ -68,0 +74,14 @@ class ProjectService:
++    def rename_project(self, path: Path, new_name: str) -> Project:
++        """Rename the project containing ``path``; names are unique, ignoring case."""
++        project = self.find_project(path)
++        clean_name = new_name.strip()
++        if not clean_name:
++            raise InvalidPathError("Project name must not be empty")
++        other = self._projects.get_by_name(clean_name)
++        if other is not None and other.id != project.id:
++            raise ProjectNameTakenError(
++                f"Project name '{clean_name}' is already used by {other.root_path}"
++            )
++        self._projects.rename(project.id, clean_name, self._clock())
++        return self.get_project(project.id)
++
+diff --git a/src/bitroot/storage/projects.py b/src/bitroot/storage/projects.py
+index b418212..891bd96 100644
+--- a/src/bitroot/storage/projects.py
++++ b/src/bitroot/storage/projects.py
+@@ -57,0 +58,13 @@ class ProjectRepository:
++    def get_by_name(self, name: str) -> Project | None:
++        # Case-insensitive so "Payments" and "payments" cannot coexist.
++        row = self._conn.execute(
++            f"SELECT {_COLUMNS} FROM projects WHERE name = ? COLLATE NOCASE", (name,)
++        ).fetchone()
++        return _row_to_project(row) if row else None
++
++    def rename(self, project_id: str, name: str, updated_at: datetime) -> None:
++        self._conn.execute(
++            "UPDATE projects SET name = ?, updated_at = ? WHERE id = ?",
++            (name, updated_at.isoformat(), project_id),
++        )
++
+diff --git a/tests/test_project_service.py b/tests/test_project_service.py
+index fba6cfb..0eaac61 100644
+--- a/tests/test_project_service.py
++++ b/tests/test_project_service.py
+@@ -9 +9,6 @@ from bitroot.core import Core
+-from bitroot.domain.errors import InvalidPathError, ProjectConflictError, ProjectNotFoundError
++from bitroot.domain.errors import (
++    InvalidPathError,
++    ProjectConflictError,
++    ProjectNameTakenError,
++    ProjectNotFoundError,
++)
+@@ -32,0 +38,19 @@ def test_init_accepts_custom_name(core: Core, repo: Path) -> None:
++def test_rename_project_updates_name(core: Core, repo: Path) -> None:
++    core.projects.init_project(repo)
++    renamed = core.projects.rename_project(repo, "  Billing ")
++    assert renamed.name == "Billing"
++    assert core.projects.get_project(renamed.id).name == "Billing"
++    assert core.projects.rename_project(repo, "billing").name == "billing"
++
++
++def test_rename_rejects_duplicate_name(core: Core, repo: Path, tmp_path: Path) -> None:
++    other = tmp_path / "other"
++    other.mkdir()
++    core.projects.init_project(repo, name="Alpha")
++    core.projects.init_project(other, name="Beta")
++    with pytest.raises(ProjectNameTakenError):
++        core.projects.rename_project(other, "alpha")
++    with pytest.raises(InvalidPathError):
++        core.projects.rename_project(other, "  ")
++
++

@@ -1,0 +1,129 @@
+ src/bitroot/domain/models.py                       |  1 +
+ src/bitroot/interfaces/cli/app.py                  | 22 ++++++++++++++++++++++
+ src/bitroot/services/memory.py                     |  7 ++++++-
+ src/bitroot/services/projects.py                   | 17 ++++++++++++++++-
+ .../migrations/0014_project_review_interval.sql    |  3 +++
+ src/bitroot/storage/projects.py                    | 11 +++++++++--
+ tests/test_memory.py                               | 18 ++++++++++++++++++
+ 7 files changed, 75 insertions(+), 4 deletions(-)
+diff --git a/src/bitroot/domain/models.py b/src/bitroot/domain/models.py
+index bb774c5..ddc1a06 100644
+--- a/src/bitroot/domain/models.py
++++ b/src/bitroot/domain/models.py
+@@ -39,0 +40 @@ class Project:
++    review_after_days: int | None = None  # None: use the default interval
+diff --git a/src/bitroot/interfaces/cli/app.py b/src/bitroot/interfaces/cli/app.py
+index eff6bfe..a6a673d 100644
+--- a/src/bitroot/interfaces/cli/app.py
++++ b/src/bitroot/interfaces/cli/app.py
+@@ -86,0 +87,22 @@ def init(
++@app.command("review-interval")
++def review_interval(
++    days: Annotated[
++        int | None,
++        typer.Argument(min=1, help="Days before a memory needs review again; omit to reset."),
++    ] = None,
++    path: PathArgument = Path("."),
++    as_json: JsonOption = False,
++) -> None:
++    """Set after how many days this project's memories need review again."""
++    with open_core(as_json) as core:
++        project = core.projects.set_review_interval(path, days)
++
++        def render() -> None:
++            if days is None:
++                typer.echo(f"Review interval for '{project.name}' reset to the default.")
++            else:
++                typer.echo(f"Memories in '{project.name}' need review after {days} days.")
++
++        emit(as_json, project, render)
++
++
+diff --git a/src/bitroot/services/memory.py b/src/bitroot/services/memory.py
+index 9a9464f..7046156 100644
+--- a/src/bitroot/services/memory.py
++++ b/src/bitroot/services/memory.py
+@@ -292 +292,6 @@ class MemoryService:
+-        if now - reference > self._review_after:
++        review_after = (
++            timedelta(days=project.review_after_days)
++            if project.review_after_days
++            else self._review_after
++        )
++        if now - reference > review_after:
+diff --git a/src/bitroot/services/projects.py b/src/bitroot/services/projects.py
+index d30d6d7..5c8e0e9 100644
+--- a/src/bitroot/services/projects.py
++++ b/src/bitroot/services/projects.py
+@@ -4,0 +5 @@ from __future__ import annotations
++import dataclasses
+@@ -9 +10,6 @@ from pathlib import Path
+-from bitroot.domain.errors import InvalidPathError, ProjectConflictError, ProjectNotFoundError
++from bitroot.domain.errors import (
++    InvalidInputError,
++    InvalidPathError,
++    ProjectConflictError,
++    ProjectNotFoundError,
++)
+@@ -78,0 +85,9 @@ class ProjectService:
++    def set_review_interval(self, path: Path, days: int | None) -> Project:
++        """Set after how many days this project's memories need review again
++        (``None`` restores the default)."""
++        if days is not None and days < 1:
++            raise InvalidInputError("Review interval must be at least 1 day")
++        project = self.find_project(path)
++        self._projects.set_review_after_days(project.id, days)
++        return dataclasses.replace(project, review_after_days=days)
++
+diff --git a/src/bitroot/storage/migrations/0014_project_review_interval.sql b/src/bitroot/storage/migrations/0014_project_review_interval.sql
+new file mode 100644
+index 0000000..91358b1
+--- /dev/null
++++ b/src/bitroot/storage/migrations/0014_project_review_interval.sql
+@@ -0,0 +1,3 @@
++-- Per-project review interval: after how many days a memory needs review again.
++-- NULL means the built-in default (180 days).
++ALTER TABLE projects ADD COLUMN review_after_days INTEGER CHECK (review_after_days > 0);
+diff --git a/src/bitroot/storage/projects.py b/src/bitroot/storage/projects.py
+index b418212..d5c8951 100644
+--- a/src/bitroot/storage/projects.py
++++ b/src/bitroot/storage/projects.py
+@@ -12 +12 @@ from bitroot.domain.models import Project
+-_COLUMNS = "id, name, root_path, created_at, updated_at"
++_COLUMNS = "id, name, root_path, created_at, updated_at, review_after_days"
+@@ -21,0 +22 @@ def _row_to_project(row: sqlite3.Row) -> Project:
++        review_after_days=row["review_after_days"],
+@@ -32 +33 @@ class ProjectRepository:
+-                f"INSERT INTO projects ({_COLUMNS}) VALUES (?, ?, ?, ?, ?)",
++                f"INSERT INTO projects ({_COLUMNS}) VALUES (?, ?, ?, ?, ?, ?)",
+@@ -38,0 +40 @@ class ProjectRepository:
++                    project.review_after_days,
+@@ -57,0 +60,5 @@ class ProjectRepository:
++    def set_review_after_days(self, project_id: str, days: int | None) -> None:
++        self._conn.execute(
++            "UPDATE projects SET review_after_days = ? WHERE id = ?", (days, project_id)
++        )
++
+diff --git a/tests/test_memory.py b/tests/test_memory.py
+index 74a1014..d39c047 100644
+--- a/tests/test_memory.py
++++ b/tests/test_memory.py
+@@ -216,0 +217,18 @@ def test_memories_age_without_verification(bitroot_home: Path, project: Path) ->
++def test_project_sets_its_own_review_interval(bitroot_home: Path, project: Path) -> None:
++    clock = [datetime(2026, 1, 1, tzinfo=UTC)]
++    with Core.open(Settings(home=bitroot_home)) as core:
++        core.memory._clock = lambda: clock[0]
++        memory = core.memory.add(project, new())
++        clock[0] += timedelta(days=40)
++        assert issues(core, project, memory.id) == []
++        core.projects.set_review_interval(project, 30)
++        assert issues(core, project, memory.id) == [FreshnessIssue.AGED]
++        core.projects.set_review_interval(project, 400)
++        clock[0] += timedelta(days=200)
++        assert issues(core, project, memory.id) == []
++        core.projects.set_review_interval(project, None)
++        assert issues(core, project, memory.id) == [FreshnessIssue.AGED]
++        with pytest.raises(InvalidInputError):
++            core.projects.set_review_interval(project, 0)
++
++

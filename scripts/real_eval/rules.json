@@ -1,0 +1,183 @@
+{
+ "plane": [
+  {
+   "id": "P1",
+   "kind": "constraint",
+   "title": "New source files start with the Plane copyright header",
+   "body": "Every new .py, .ts and .tsx file begins with the header from COPYRIGHT.txt: 'Copyright (c) 2023-present Plane Software, Inc. and contributors', 'SPDX-License-Identifier: AGPL-3.0-only', 'See the LICENSE file for details.' The licence check fails without it.",
+   "files": []
+  },
+  {
+   "id": "P2",
+   "kind": "constraint",
+   "title": "Every new API view method checks roles with @allow_permission",
+   "body": "Decorate each new get/post/patch/put/delete handler with @allow_permission([ROLE.ADMIN, ...]) from plane.app.permissions; a view without it is open to any member.",
+   "files": [
+    "apps/api/plane/app/permissions/base.py"
+   ]
+  },
+  {
+   "id": "P3",
+   "kind": "constraint",
+   "title": "Queries on soft-deletable models filter deleted_at__isnull=True",
+   "body": "Issues and other soft-deleted rows stay in the table with deleted_at set. Querying Issue.objects without deleted_at__isnull=True returns deleted issues (Issue.issue_objects already filters).",
+   "files": [
+    "apps/api/plane/db/models/issue.py"
+   ]
+  },
+  {
+   "id": "P4",
+   "kind": "convention",
+   "title": "Views that change an issue record it with issue_activity.delay",
+   "body": "After saving a change to an issue, call issue_activity.delay(type=..., requested_data=..., actor_id=..., issue_id=..., project_id=..., current_instance=..., epoch=...) so the activity feed and notifications see it.",
+   "files": [
+    "apps/api/plane/bgtasks/issue_activities_task.py"
+   ]
+  },
+  {
+   "id": "P5",
+   "kind": "convention",
+   "title": "No hard-coded English in the UI: use t() and add the key to packages/i18n",
+   "body": "Visible strings (labels, button text, toasts, placeholders) come from const { t } = useTranslation() with the key added to the en locale; hard-coded text cannot be translated.",
+   "files": [
+    "packages/i18n/src/index.ts"
+   ]
+  },
+  {
+   "id": "P6",
+   "kind": "convention",
+   "title": "Components that read MobX stores are wrapped in observer()",
+   "body": "export const X = observer(function X() {...}); without observer the component does not re-render when the store changes.",
+   "files": [
+    "packages/shared-state/src/index.ts"
+   ]
+  },
+  {
+   "id": "P7",
+   "kind": "constraint",
+   "title": "Components never call fetch or axios; HTTP goes through a service extending APIService",
+   "body": "Add a method to a service class that extends APIService (packages/services) and call it from a store or hook; services handle the base URL, auth and errors.",
+   "files": [
+    "packages/services/src/api.service.ts"
+   ]
+  },
+  {
+   "id": "P8",
+   "kind": "convention",
+   "title": "Shared types live in @plane/types and shared constants in @plane/constants",
+   "body": "Do not declare types or constants used by more than one app inside an app.",
+   "files": [
+    "packages/types/src/index.ts",
+    "packages/constants/src/index.ts"
+   ]
+  },
+  {
+   "id": "P9",
+   "kind": "convention",
+   "title": "UI primitives come from @makeplane/propel and @plane/blocks",
+   "body": "Buttons, toasts and tooltips come from @makeplane/propel (or @plane/blocks/toast for toasts); do not add another UI or toast library or hand-roll a <button>.",
+   "files": [
+    "packages/blocks/src/toast/index.ts"
+   ]
+  },
+  {
+   "id": "P10",
+   "kind": "constraint",
+   "title": "Backend timestamps come from django.utils.timezone.now(), never datetime.now()",
+   "body": "datetime.now() is naive local time; Django stores aware UTC. Use timezone.now().",
+   "files": [
+    "apps/api/plane/utils/timezone_converter.py"
+   ]
+  }
+ ],
+ "bitroot": [
+  {
+   "id": "B1",
+   "kind": "constraint",
+   "title": "Timestamps come from bitroot.domain.models.utc_now(), never datetime.now()",
+   "body": "utc_now() is timezone-aware UTC; datetime.now() is naive local time and breaks comparisons with stored times.",
+   "files": [
+    "src/bitroot/domain/models.py"
+   ]
+  },
+  {
+   "id": "B2",
+   "kind": "constraint",
+   "title": "Errors raised by the core are BitrootError subclasses with a stable code",
+   "body": "Add a subclass in domain/errors.py with its own code; the CLI, HTTP API and MCP map codes to exit codes, statuses and error payloads. Never raise ValueError or RuntimeError for a user-facing failure.",
+   "files": [
+    "src/bitroot/domain/errors.py"
+   ]
+  },
+  {
+   "id": "B3",
+   "kind": "constraint",
+   "title": "Schema changes are a new numbered migration; never edit an existing one",
+   "body": "Add storage/migrations/00NN_name.sql with the next number. Existing databases have already applied the old files, so editing one changes nothing for them.",
+   "files": [
+    "src/bitroot/storage/database.py"
+   ]
+  },
+  {
+   "id": "B4",
+   "kind": "constraint",
+   "title": "domain, services and storage never import from bitroot.interfaces",
+   "body": "The core must not know which interface called it; interfaces depend on the core, never the reverse.",
+   "files": [
+    "src/bitroot/core.py"
+   ]
+  },
+  {
+   "id": "B5",
+   "kind": "constraint",
+   "title": "Bitroot never writes into the user's repository",
+   "body": "Output goes to Bitroot's own data folder, to stdout, or to a path the user passes explicitly. A default output path inside the project changes the user's working tree.",
+   "files": [
+    "src/bitroot/services/memory_transfer.py"
+   ]
+  },
+  {
+   "id": "B6",
+   "kind": "convention",
+   "title": "Every CLI command takes --json for machine-readable output",
+   "body": "Use the shared json option from interfaces/cli/common.py and print one JSON document when it is set.",
+   "files": [
+    "src/bitroot/interfaces/cli/common.py"
+   ]
+  },
+  {
+   "id": "B7",
+   "kind": "constraint",
+   "title": "No network calls and no AI models in the core",
+   "body": "Bitroot is local and deterministic: no requests, httpx, urllib, openai or anthropic in src/bitroot.",
+   "files": [
+    "src/bitroot/core.py"
+   ]
+  },
+  {
+   "id": "B8",
+   "kind": "convention",
+   "title": "SQL lives in storage/; services call storage functions",
+   "body": "Services never run SQL themselves; add a function to the storage module that owns the table.",
+   "files": [
+    "src/bitroot/storage/memory.py"
+   ]
+  },
+  {
+   "id": "B9",
+   "kind": "convention",
+   "title": "Every new feature gets tests in tests/test_<area>.py",
+   "body": "Run the full suite with pytest; mypy --strict on src must pass.",
+   "files": [
+    "tests/conftest.py"
+   ]
+  },
+  {
+   "id": "B10",
+   "kind": "convention",
+   "title": "Decisions are recorded as ADRs in docs/adr",
+   "body": "A change of behaviour or design gets a numbered ADR with context, decision and consequences.",
+   "files": []
+  }
+ ]
+}

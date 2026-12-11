@@ -1,0 +1,76 @@
+ apps/api/plane/app/urls/cycle.py          |  6 +++++
+ apps/api/plane/app/views/__init__.py      |  6 ++++-
+ apps/api/plane/app/views/issue/archive.py | 44 +++++++++++++++++++++++++++++++
+ 3 files changed, 55 insertions(+), 1 deletion(-)
+diff --git a/apps/api/plane/app/urls/cycle.py b/apps/api/plane/app/urls/cycle.py
+index 2560a3edb5..afe0743b90 100644
+--- a/apps/api/plane/app/urls/cycle.py
++++ b/apps/api/plane/app/urls/cycle.py
+@@ -17,0 +18 @@ from plane.app.views import (
++    CycleArchiveCompletedIssuesEndpoint,
+@@ -21,0 +23,5 @@ urlpatterns = [
++    path(
++        "workspaces/<str:slug>/projects/<uuid:project_id>/cycles/<uuid:cycle_id>/archive-completed-issues/",
++        CycleArchiveCompletedIssuesEndpoint.as_view(),
++        name="cycle-archive-completed-issues",
++    ),
+diff --git a/apps/api/plane/app/views/__init__.py b/apps/api/plane/app/views/__init__.py
+index 84f7872ec8..bba0a8f62e 100644
+--- a/apps/api/plane/app/views/__init__.py
++++ b/apps/api/plane/app/views/__init__.py
+@@ -133 +133,5 @@ from .issue.activity import IssueActivityEndpoint
+-from .issue.archive import IssueArchiveViewSet, BulkArchiveIssuesEndpoint
++from .issue.archive import (
++    IssueArchiveViewSet,
++    BulkArchiveIssuesEndpoint,
++    CycleArchiveCompletedIssuesEndpoint,
++)
+diff --git a/apps/api/plane/app/views/issue/archive.py b/apps/api/plane/app/views/issue/archive.py
+index 1ac808cf92..b0d81818fb 100644
+--- a/apps/api/plane/app/views/issue/archive.py
++++ b/apps/api/plane/app/views/issue/archive.py
+@@ -343,0 +344,44 @@ class BulkArchiveIssuesEndpoint(BaseAPIView):
++
++
++class CycleArchiveCompletedIssuesEndpoint(BaseAPIView):
++    permission_classes = [ProjectEntityPermission]
++
++    @allow_permission([ROLE.ADMIN, ROLE.MEMBER])
++    def post(self, request, slug, project_id, cycle_id):
++        issue_ids = CycleIssue.objects.filter(
++            workspace__slug=slug,
++            project_id=project_id,
++            cycle_id=cycle_id,
++            deleted_at__isnull=True,
++        ).values_list("issue_id", flat=True)
++
++        issues = list(
++            Issue.issue_objects.filter(
++                workspace__slug=slug,
++                project_id=project_id,
++                pk__in=issue_ids,
++                archived_at__isnull=True,
++                state__group="completed",
++            ).select_related("state")
++        )
++
++        today = timezone.now().date()
++        for issue in issues:
++            issue_activity.delay(
++                type="issue.activity.updated",
++                requested_data=json.dumps({"archived_at": str(today), "automation": False}),
++                actor_id=str(request.user.id),
++                issue_id=str(issue.id),
++                project_id=str(project_id),
++                current_instance=json.dumps(IssueSerializer(issue).data, cls=DjangoJSONEncoder),
++                epoch=int(timezone.now().timestamp()),
++                notification=True,
++                origin=base_host(request=request, is_app=True),
++            )
++            issue.archived_at = today
++        Issue.objects.bulk_update(issues, ["archived_at"])
++
++        return Response(
++            {"archived_at": str(today), "archived_count": len(issues)},
++            status=status.HTTP_200_OK,
++        )

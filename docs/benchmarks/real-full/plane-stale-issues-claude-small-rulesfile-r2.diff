@@ -1,0 +1,73 @@
+ apps/api/plane/api/urls/work_item.py |  6 +++++
+ apps/api/plane/api/views/__init__.py |  1 +
+ apps/api/plane/api/views/issue.py    | 45 ++++++++++++++++++++++++++++++++++++
+ 3 files changed, 52 insertions(+)
+diff --git a/apps/api/plane/api/urls/work_item.py b/apps/api/plane/api/urls/work_item.py
+index 1a1704f277..a15d90d3c2 100644
+--- a/apps/api/plane/api/urls/work_item.py
++++ b/apps/api/plane/api/urls/work_item.py
+@@ -19,0 +20 @@ from plane.api.views import (
++    StaleIssueListAPIEndpoint,
+@@ -103,0 +105,5 @@ new_url_patterns = [
++    path(
++        "workspaces/<str:slug>/projects/<uuid:project_id>/work-items/stale/",
++        StaleIssueListAPIEndpoint.as_view(http_method_names=["get"]),
++        name="work-item-stale-list",
++    ),
+diff --git a/apps/api/plane/api/views/__init__.py b/apps/api/plane/api/views/__init__.py
+index 5e4660a7b2..a89c8cfc73 100644
+--- a/apps/api/plane/api/views/__init__.py
++++ b/apps/api/plane/api/views/__init__.py
+@@ -32,0 +33 @@ from .issue import (
++    StaleIssueListAPIEndpoint,
+diff --git a/apps/api/plane/api/views/issue.py b/apps/api/plane/api/views/issue.py
+index abfbd5acad..761e326a7d 100644
+--- a/apps/api/plane/api/views/issue.py
++++ b/apps/api/plane/api/views/issue.py
+@@ -8,0 +9 @@ import re
++from datetime import timedelta
+@@ -2314,0 +2316,44 @@ class IssueSearchEndpoint(BaseAPIView):
++class StaleIssueListAPIEndpoint(BaseAPIView):
++    """Lists open work items in a project not updated in the last 30 days"""
++
++    model = Issue
++    permission_classes = [ProjectEntityPermission]
++    serializer_class = IssueSerializer
++    use_read_replica = True
++    STALE_DAYS = 30
++
++    def get_queryset(self):
++        cutoff = timezone.now() - timedelta(days=self.STALE_DAYS)
++        return (
++            Issue.issue_objects.filter(
++                project_id=self.kwargs.get("project_id"),
++                workspace__slug=self.kwargs.get("slug"),
++                deleted_at__isnull=True,
++                updated_at__lt=cutoff,
++            )
++            .exclude(state__group__in=["completed", "cancelled"])
++            .select_related("project", "workspace", "state", "parent")
++            .prefetch_related("assignees", "labels")
++            .order_by("updated_at")
++        )
++
++    @extend_schema(
++        operation_id="list_stale_work_items",
++        tags=["Work Items"],
++        description="List open work items in a project that have not been updated in the last 30 days.",
++        parameters=[WORKSPACE_SLUG_PARAMETER, PROJECT_ID_PARAMETER],
++        responses={
++            200: OpenApiResponse(description="Stale work items", response=IssueSerializer(many=True)),
++            401: UNAUTHORIZED_RESPONSE,
++            403: FORBIDDEN_RESPONSE,
++        },
++    )
++    def get(self, request, slug, project_id):
++        """List stale work items"""
++        return self.paginate(
++            request=request,
++            queryset=self.get_queryset(),
++            on_results=lambda issues: IssueSerializer(issues, many=True, fields=self.fields, expand=self.expand).data,
++        )
++
++

@@ -1,0 +1,568 @@
+{
+  "excalidraw": {
+    "passed": true,
+    "checks": [
+      {
+        "step": "1 register",
+        "name": "project registered",
+        "outcome": "passed",
+        "detail": "registered as excalidraw",
+        "seconds": 0.0
+      },
+      {
+        "step": "2 index",
+        "name": "index run succeeded",
+        "outcome": "passed",
+        "detail": "1142 files, 6179 symbols in 6.23 s",
+        "seconds": 6.257
+      },
+      {
+        "step": "2 index",
+        "name": "every candidate file accounted for",
+        "outcome": "passed",
+        "detail": "1142 indexed + 296 skipped by rule = 1438 files git lists",
+        "seconds": 0.032
+      },
+      {
+        "step": "2 index",
+        "name": "stored hashes match the bytes on disk",
+        "outcome": "passed",
+        "detail": "40 sampled files re-hashed",
+        "seconds": 0.002
+      },
+      {
+        "step": "3 structure",
+        "name": "code structure extracted",
+        "outcome": "passed",
+        "detail": "6179 symbols from 812 files; 0 failed to parse",
+        "seconds": 0.023
+      },
+      {
+        "step": "3 structure",
+        "name": "relationships backed by source",
+        "outcome": "passed",
+        "detail": "101/101 sampled resolved links found in the source",
+        "seconds": 0.269
+      },
+      {
+        "step": "4 memory",
+        "name": "knowledge recorded",
+        "outcome": "passed",
+        "detail": "anchored to packages/common/src/utils.ts::setDateTimeForTests, confidence verified",
+        "seconds": 0.15
+      },
+      {
+        "step": "5 context",
+        "name": "brief finds the code and memory",
+        "outcome": "passed",
+        "detail": "'change how set date time for tests works' brought up the anchored code and memory",
+        "seconds": 0.087
+      },
+      {
+        "step": "5 context",
+        "name": "retrieval relevance",
+        "outcome": "measured",
+        "detail": "38 commit subjects: a changed file in the top 5 for 76% (grep baseline 63%), top 10 for 82% (74%)",
+        "seconds": 5.346
+      },
+      {
+        "step": "6 reopen",
+        "name": "Bitroot reopened",
+        "outcome": "passed",
+        "detail": "closed and reopened from disk",
+        "seconds": 0.001
+      },
+      {
+        "step": "7 return",
+        "name": "index survived",
+        "outcome": "passed",
+        "detail": "1142 files still indexed; refresh took 0.06 s",
+        "seconds": 0.078
+      },
+      {
+        "step": "7 return",
+        "name": "knowledge retrieved",
+        "outcome": "passed",
+        "detail": "memory listed and briefed with provenance bitroot-acceptance",
+        "seconds": 0.161
+      },
+      {
+        "step": "7 return",
+        "name": "index consistent",
+        "outcome": "passed",
+        "detail": "doctor: all checks ok",
+        "seconds": 0.144
+      },
+      {
+        "step": "freshness",
+        "name": "edits flag anchored knowledge",
+        "outcome": "passed",
+        "detail": "edit indexed; anchored memory flagged for review in the brief",
+        "seconds": 0.056
+      }
+    ],
+    "facts": {
+      "files_indexed": 1142,
+      "languages": {
+        "typescript": 782,
+        "json": 101,
+        "scss": 86,
+        "other": 62,
+        "markdown": 53,
+        "javascript": 30
+      },
+      "symbols": 6179,
+      "imports": 10998,
+      "source": "git",
+      "skipped": {
+        "binary": 293,
+        "generated": 2,
+        "too_large": 1
+      },
+      "index_seconds": 6.23
+    }
+  },
+  "polar": {
+    "passed": false,
+    "checks": [
+      {
+        "step": "1 register",
+        "name": "project registered",
+        "outcome": "passed",
+        "detail": "registered as polar",
+        "seconds": 0.0
+      },
+      {
+        "step": "2 index",
+        "name": "index run succeeded",
+        "outcome": "passed",
+        "detail": "6925 files, 51371 symbols in 32.76 s",
+        "seconds": 32.99
+      },
+      {
+        "step": "2 index",
+        "name": "every candidate file accounted for",
+        "outcome": "passed",
+        "detail": "6925 indexed + 255 skipped by rule = 7180 files git lists",
+        "seconds": 0.177
+      },
+      {
+        "step": "2 index",
+        "name": "stored hashes match the bytes on disk",
+        "outcome": "passed",
+        "detail": "40 sampled files re-hashed",
+        "seconds": 0.008
+      },
+      {
+        "step": "3 structure",
+        "name": "code structure extracted",
+        "outcome": "passed",
+        "detail": "51371 symbols from 5891 files; 0 failed to parse",
+        "seconds": 0.198
+      },
+      {
+        "step": "3 structure",
+        "name": "relationships backed by source",
+        "outcome": "passed",
+        "detail": "120/120 sampled resolved links found in the source",
+        "seconds": 1.877
+      },
+      {
+        "step": "4 memory",
+        "name": "knowledge recorded",
+        "outcome": "passed",
+        "detail": "anchored to clients/packages/client/src/index.ts::createClient, confidence verified",
+        "seconds": 1.276
+      },
+      {
+        "step": "5 context",
+        "name": "brief finds the code and memory",
+        "outcome": "failed",
+        "detail": "brief for 'change how create client works' is missing the anchored code",
+        "seconds": 0.319
+      },
+      {
+        "step": "5 context",
+        "name": "retrieval relevance",
+        "outcome": "measured",
+        "detail": "39 commit subjects: a changed file in the top 5 for 77% (grep baseline 49%), top 10 for 90% (64%)",
+        "seconds": 23.902
+      },
+      {
+        "step": "6 reopen",
+        "name": "Bitroot reopened",
+        "outcome": "passed",
+        "detail": "closed and reopened from disk",
+        "seconds": 0.002
+      },
+      {
+        "step": "7 return",
+        "name": "index survived",
+        "outcome": "passed",
+        "detail": "6925 files still indexed; refresh took 0.32 s",
+        "seconds": 0.453
+      },
+      {
+        "step": "7 return",
+        "name": "knowledge retrieved",
+        "outcome": "passed",
+        "detail": "memory listed and briefed with provenance bitroot-acceptance",
+        "seconds": 1.296
+      },
+      {
+        "step": "7 return",
+        "name": "index consistent",
+        "outcome": "passed",
+        "detail": "doctor: all checks ok",
+        "seconds": 1.247
+      },
+      {
+        "step": "freshness",
+        "name": "edits flag anchored knowledge",
+        "outcome": "passed",
+        "detail": "edit indexed; anchored memory flagged for review in the brief",
+        "seconds": 0.026
+      }
+    ],
+    "facts": {
+      "files_indexed": 6925,
+      "languages": {
+        "typescript": 3004,
+        "python": 2785,
+        "markdown": 400,
+        "terraform": 196,
+        "json": 151,
+        "other": 138
+      },
+      "symbols": 51371,
+      "imports": 70589,
+      "source": "git",
+      "skipped": {
+        "binary": 227,
+        "generated": 16,
+        "symlink": 1,
+        "too_large": 11
+      },
+      "index_seconds": 32.76
+    }
+  },
+  "halo": {
+    "passed": false,
+    "checks": [
+      {
+        "step": "1 register",
+        "name": "project registered",
+        "outcome": "passed",
+        "detail": "registered as halo",
+        "seconds": 0.001
+      },
+      {
+        "step": "2 index",
+        "name": "index run succeeded",
+        "outcome": "passed",
+        "detail": "3555 files, 3743 symbols in 4.54 s",
+        "seconds": 4.592
+      },
+      {
+        "step": "2 index",
+        "name": "every candidate file accounted for",
+        "outcome": "passed",
+        "detail": "3555 indexed + 20 skipped by rule = 3575 files git lists",
+        "seconds": 0.094
+      },
+      {
+        "step": "2 index",
+        "name": "stored hashes match the bytes on disk",
+        "outcome": "passed",
+        "detail": "40 sampled files re-hashed",
+        "seconds": 0.003
+      },
+      {
+        "step": "3 structure",
+        "name": "code structure extracted",
+        "outcome": "passed",
+        "detail": "3743 symbols from 1031 files; 0 failed to parse",
+        "seconds": 0.041
+      },
+      {
+        "step": "3 structure",
+        "name": "relationships backed by source",
+        "outcome": "passed",
+        "detail": "120/120 sampled resolved links found in the source",
+        "seconds": 0.115
+      },
+      {
+        "step": "4 memory",
+        "name": "knowledge recorded",
+        "outcome": "passed",
+        "detail": "anchored to ui/packages/api-client/src/configuration.ts::Configuration, confidence verified",
+        "seconds": 0.095
+      },
+      {
+        "step": "5 context",
+        "name": "brief finds the code and memory",
+        "outcome": "failed",
+        "detail": "brief for 'change how configuration works' is missing the anchored code",
+        "seconds": 0.074
+      },
+      {
+        "step": "5 context",
+        "name": "retrieval relevance",
+        "outcome": "measured",
+        "detail": "40 commit subjects: a changed file in the top 5 for 45% (grep baseline 60%), top 10 for 57% (70%)",
+        "seconds": 3.99
+      },
+      {
+        "step": "6 reopen",
+        "name": "Bitroot reopened",
+        "outcome": "passed",
+        "detail": "closed and reopened from disk",
+        "seconds": 0.001
+      },
+      {
+        "step": "7 return",
+        "name": "index survived",
+        "outcome": "passed",
+        "detail": "3555 files still indexed; refresh took 0.13 s",
+        "seconds": 0.16
+      },
+      {
+        "step": "7 return",
+        "name": "knowledge retrieved",
+        "outcome": "passed",
+        "detail": "memory listed and briefed with provenance bitroot-acceptance",
+        "seconds": 0.104
+      },
+      {
+        "step": "7 return",
+        "name": "index consistent",
+        "outcome": "passed",
+        "detail": "doctor: all checks ok",
+        "seconds": 0.14
+      },
+      {
+        "step": "freshness",
+        "name": "edits flag anchored knowledge",
+        "outcome": "passed",
+        "detail": "edit indexed; anchored memory flagged for review in the brief",
+        "seconds": 0.023
+      }
+    ],
+    "facts": {
+      "files_indexed": 3555,
+      "languages": {
+        "java": 1443,
+        "typescript": 1017,
+        "vue": 430,
+        "markdown": 243,
+        "yaml": 105,
+        "properties": 104
+      },
+      "symbols": 3743,
+      "imports": 8243,
+      "source": "git",
+      "skipped": {
+        "binary": 18,
+        "generated": 1,
+        "symlink": 1
+      },
+      "index_seconds": 4.54
+    }
+  },
+  "nest": {
+    "passed": false,
+    "checks": [
+      {
+        "step": "1 register",
+        "name": "project registered",
+        "outcome": "passed",
+        "detail": "registered as nest",
+        "seconds": 0.0
+      },
+      {
+        "step": "2 index",
+        "name": "index run succeeded",
+        "outcome": "passed",
+        "detail": "2823 files, 12017 symbols in 7.45 s",
+        "seconds": 7.498
+      },
+      {
+        "step": "2 index",
+        "name": "every candidate file accounted for",
+        "outcome": "passed",
+        "detail": "2823 indexed + 5 skipped by rule = 2828 files git lists",
+        "seconds": 0.074
+      },
+      {
+        "step": "2 index",
+        "name": "stored hashes match the bytes on disk",
+        "outcome": "passed",
+        "detail": "40 sampled files re-hashed",
+        "seconds": 0.002
+      },
+      {
+        "step": "3 structure",
+        "name": "code structure extracted",
+        "outcome": "passed",
+        "detail": "12017 symbols from 2388 files; 0 failed to parse",
+        "seconds": 0.043
+      },
+      {
+        "step": "3 structure",
+        "name": "relationships backed by source",
+        "outcome": "passed",
+        "detail": "120/120 sampled resolved links found in the source",
+        "seconds": 0.313
+      },
+      {
+        "step": "4 memory",
+        "name": "knowledge recorded",
+        "outcome": "passed",
+        "detail": "anchored to packages/common/decorators/core/injectable.decorator.ts::Injectable, confidence verified",
+        "seconds": 0.194
+      },
+      {
+        "step": "5 context",
+        "name": "brief finds the code and memory",
+        "outcome": "failed",
+        "detail": "brief for 'change how injectable works' is missing the anchored code",
+        "seconds": 0.081
+      },
+      {
+        "step": "5 context",
+        "name": "retrieval relevance",
+        "outcome": "measured",
+        "detail": "40 commit subjects: a changed file in the top 5 for 78% (grep baseline 78%), top 10 for 90% (82%)",
+        "seconds": 6.744
+      },
+      {
+        "step": "6 reopen",
+        "name": "Bitroot reopened",
+        "outcome": "passed",
+        "detail": "closed and reopened from disk",
+        "seconds": 0.002
+      },
+      {
+        "step": "7 return",
+        "name": "index survived",
+        "outcome": "passed",
+        "detail": "2823 files still indexed; refresh took 0.10 s",
+        "seconds": 0.139
+      },
+      {
+        "step": "7 return",
+        "name": "knowledge retrieved",
+        "outcome": "passed",
+        "detail": "memory listed and briefed with provenance bitroot-acceptance",
+        "seconds": 0.186
+      },
+      {
+        "step": "7 return",
+        "name": "index consistent",
+        "outcome": "passed",
+        "detail": "doctor: all checks ok",
+        "seconds": 0.229
+      },
+      {
+        "step": "freshness",
+        "name": "edits flag anchored knowledge",
+        "outcome": "passed",
+        "detail": "edit indexed; anchored memory flagged for review in the brief",
+        "seconds": 0.022
+      }
+    ],
+    "facts": {
+      "files_indexed": 2823,
+      "languages": {
+        "typescript": 2377,
+        "json": 250,
+        "other": 78,
+        "markdown": 46,
+        "yaml": 22,
+        "protobuf": 14
+      },
+      "symbols": 12017,
+      "imports": 13914,
+      "source": "git",
+      "skipped": {
+        "binary": 3,
+        "generated": 2
+      },
+      "index_seconds": 7.45
+    }
+  },
+  "ripgrep": {
+    "passed": false,
+    "checks": [
+      {
+        "step": "1 register",
+        "name": "project registered",
+        "outcome": "passed",
+        "detail": "registered as ripgrep",
+        "seconds": 0.001
+      },
+      {
+        "step": "2 index",
+        "name": "index run succeeded",
+        "outcome": "passed",
+        "detail": "221 files, 0 symbols in 0.19 s",
+        "seconds": 0.197
+      },
+      {
+        "step": "2 index",
+        "name": "every candidate file accounted for",
+        "outcome": "passed",
+        "detail": "221 indexed + 10 skipped by rule = 231 files git lists",
+        "seconds": 0.021
+      },
+      {
+        "step": "2 index",
+        "name": "stored hashes match the bytes on disk",
+        "outcome": "passed",
+        "detail": "40 sampled files re-hashed",
+        "seconds": 0.003
+      },
+      {
+        "step": "3 structure",
+        "name": "code structure extracted",
+        "outcome": "skipped",
+        "detail": "no files in a parsed language",
+        "seconds": 0.002
+      },
+      {
+        "step": "3 structure",
+        "name": "relationships backed by source",
+        "outcome": "skipped",
+        "detail": "no resolved relationships to check",
+        "seconds": 0.001
+      },
+      {
+        "step": "4 memory",
+        "name": "knowledge recorded",
+        "outcome": "failed",
+        "detail": "no function or class to anchor knowledge to",
+        "seconds": 0.002
+      }
+    ],
+    "facts": {
+      "files_indexed": 221,
+      "languages": {
+        "rust": 105,
+        "other": 66,
+        "markdown": 23,
+        "toml": 14,
+        "yaml": 6,
+        "shell": 3
+      },
+      "symbols": 0,
+      "imports": 0,
+      "source": "git",
+      "skipped": {
+        "binary": 7,
+        "generated": 2,
+        "symlink": 1
+      },
+      "index_seconds": 0.19
+    }
+  }
+}

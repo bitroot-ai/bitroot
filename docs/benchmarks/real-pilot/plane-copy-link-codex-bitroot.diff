@@ -1,0 +1,18 @@
+ .../components/issues/issue-detail/issue-detail-quick-actions.tsx | 8 +++++---
+ 1 file changed, 5 insertions(+), 3 deletions(-)
+diff --git a/apps/web/components/issues/issue-detail/issue-detail-quick-actions.tsx b/apps/web/components/issues/issue-detail/issue-detail-quick-actions.tsx
+index 44fde8e79a..d51b023682 100644
+--- a/apps/web/components/issues/issue-detail/issue-detail-quick-actions.tsx
++++ b/apps/web/components/issues/issue-detail/issue-detail-quick-actions.tsx
+@@ -12 +12 @@ import { LinkOutline } from "@makeplane/propel/icons";
+-import { IconButton } from "@makeplane/propel/components/icon-button";
++import { Button } from "@makeplane/propel/components/button";
+@@ -152 +152 @@ export const IssueDetailQuickActions = observer(function IssueDetailQuickActions
+-              <IconButton
++              <Button
+@@ -154,0 +155 @@ export const IssueDetailQuickActions = observer(function IssueDetailQuickActions
++                stretch="auto"
+@@ -157 +158,2 @@ export const IssueDetailQuickActions = observer(function IssueDetailQuickActions
+-                aria-label={t("common.actions.copy_link")}
++                iconPosition="start"
++                label={t("common.actions.copy_link")}

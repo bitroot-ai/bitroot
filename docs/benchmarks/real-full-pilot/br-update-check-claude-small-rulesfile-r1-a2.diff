@@ -1,0 +1,157 @@
+ docs/adr/0037-update-notice-in-status.md | 25 +++++++++++++++++
+ src/bitroot/interfaces/cli/app.py        |  8 ++++++
+ src/bitroot/updates.py                   | 48 ++++++++++++++++++++++++++++++++
+ tests/test_updates.py                    | 47 +++++++++++++++++++++++++++++++
+ 4 files changed, 128 insertions(+)
+diff --git a/docs/adr/0037-update-notice-in-status.md b/docs/adr/0037-update-notice-in-status.md
+new file mode 100644
+index 0000000..a86394d
+--- /dev/null
++++ b/docs/adr/0037-update-notice-in-status.md
+@@ -0,0 +1,25 @@
++# ADR 0037: Tell users about newer releases in `bitroot status`
++
++- **Status:** Accepted
++- **Date:** 2026-12-05
++
++## Context
++
++Users upgrade by re-running the install line (ADR 0029) but have no way to know a
++newer release exists. Asking the website would need a network call, and Bitroot is
++local and deterministic: the core makes no network calls.
++
++## Decision
++
++- `bitroot status` reads `$BITROOT_HOME/latest-release`, a one-line file holding the
++  newest released version, and prints an `Update:` line if it is newer than the
++  installed version. Pre-releases sort before the final release of the same number.
++- Bitroot itself never fetches that file. The installer or the user writes it.
++- A missing, empty or unparseable file shows nothing and never fails the command.
++- The notice is human output only; `--json` output is unchanged.
++
++## Consequences
++
++- No network access, no telemetry, nothing written into the user's repository.
++- The notice only appears once something has written `latest-release`; updating the
++  installer or a separate opt-in tool to do so is future work.
+diff --git a/src/bitroot/interfaces/cli/app.py b/src/bitroot/interfaces/cli/app.py
+index eff6bfe..088802c 100644
+--- a/src/bitroot/interfaces/cli/app.py
++++ b/src/bitroot/interfaces/cli/app.py
+@@ -34,0 +35 @@ from bitroot.services.search import render_markdown
++from bitroot.updates import newer_release
+@@ -188,0 +190,7 @@ def status(path: PathArgument = Path("."), as_json: JsonOption = False) -> None:
++            newer = newer_release(core.settings.home, __version__)
++            if newer:
++                typer.secho(
++                    f"Update:     Bitroot {newer} is available (you have {__version__}); "
++                    "re-run the install line to upgrade",
++                    fg=typer.colors.YELLOW,
++                )
+diff --git a/src/bitroot/updates.py b/src/bitroot/updates.py
+new file mode 100644
+index 0000000..e21465a
+--- /dev/null
++++ b/src/bitroot/updates.py
+@@ -0,0 +1,48 @@
++"""Is a newer Bitroot release available?
++
++Bitroot's core makes no network calls (ADR 0037), so it never looks this up itself.
++It reads ``$BITROOT_HOME/latest-release``, a one-line text file holding the newest
++released version (for example ``0.2.0``), written by the installer or by the user.
++A missing or unreadable file means "unknown" and is never an error.
++"""
++
++from __future__ import annotations
++
++import re
++from pathlib import Path
++
++LATEST_RELEASE_FILE = "latest-release"
++
++
++def _parse(version: str) -> tuple[tuple[int, ...], bool] | None:
++    """Return (numeric parts, is_final_release), or None if unparseable."""
++    m = re.fullmatch(r"v?(\d+(?:\.\d+)*)(.*)", version.strip())
++    if not m:
++        return None
++    parts = tuple(int(p) for p in m.group(1).split("."))
++    return parts, m.group(2) == ""
++
++
++def is_newer(candidate: str, current: str) -> bool:
++    """True if ``candidate`` is a later release than ``current``.
++
++    Pre-release suffixes (``.dev0``, ``rc1``) sort before the same final number.
++    """
++    a, b = _parse(candidate), _parse(current)
++    if a is None or b is None:
++        return False
++    (pa, fa), (pb, fb) = a, b
++    width = max(len(pa), len(pb))
++    pa += (0,) * (width - len(pa))
++    pb += (0,) * (width - len(pb))
++    return (pa, fa) > (pb, fb)
++
++
++def newer_release(home: Path, current: str) -> str | None:
++    """The newer version recorded in ``home``, or None if none/unknown."""
++    try:
++        text = (home / LATEST_RELEASE_FILE).read_text(encoding="utf-8")
++    except (OSError, UnicodeDecodeError):
++        return None
++    latest = text.strip().splitlines()[0].strip() if text.strip() else ""
++    return latest if latest and is_newer(latest, current) else None
+diff --git a/tests/test_updates.py b/tests/test_updates.py
+new file mode 100644
+index 0000000..1455708
+--- /dev/null
++++ b/tests/test_updates.py
+@@ -0,0 +1,47 @@
++from __future__ import annotations
++
++from pathlib import Path
++
++import pytest
++from typer.testing import CliRunner
++
++from bitroot import __version__
++from bitroot.interfaces.cli.app import app
++from bitroot.updates import is_newer, newer_release
++
++runner = CliRunner()
++
++
++@pytest.mark.parametrize(
++    ("candidate", "current", "expected"),
++    [
++        ("0.2.0", "0.1.0", True),
++        ("0.1.0", "0.1.0.dev0", True),
++        ("0.1.0.dev0", "0.1.0", False),
++        ("0.1.0", "0.1.0", False),
++        ("1.0", "0.9.9", True),
++        ("0.10.0", "0.9.0", True),
++        ("garbage", "0.1.0", False),
++    ],
++)
++def test_is_newer(candidate: str, current: str, expected: bool) -> None:
++    assert is_newer(candidate, current) is expected
++
++
++def test_newer_release_reads_file(tmp_path: Path) -> None:
++    assert newer_release(tmp_path, "0.1.0") is None
++    (tmp_path / "latest-release").write_text("0.2.0\n")
++    assert newer_release(tmp_path, "0.1.0") == "0.2.0"
++    assert newer_release(tmp_path, "0.2.0") is None
++
++
++def test_status_shows_update_notice(bitroot_home: Path, repo: Path) -> None:
++    runner.invoke(app, ["init", str(repo)])
++    quiet = runner.invoke(app, ["status", str(repo)])
++    assert "Update:" not in quiet.output
++
++    (bitroot_home / "latest-release").write_text("999.0.0\n")
++    result = runner.invoke(app, ["status", str(repo)])
++    assert result.exit_code == 0, result.output
++    assert "999.0.0 is available" in result.output
++    assert __version__ in result.output

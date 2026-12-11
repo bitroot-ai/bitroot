@@ -1,0 +1,108 @@
+24 attempts recorded, 0 not scored; 24 runs scored
+
+arm    condition  runs  broken/checked  input tokens  first turn  cost
+small  none          4    3/13             75,668       7,193  $0.58
+small  rulesfile     4    2/12            194,340       8,246  $0.84
+small  bitroot       4    1/13            228,542      10,755  $0.70
+large  rulesfile     4    2/12            259,545      28,109  $1.00
+large  bitroot       4    2/10            107,016      10,753  $0.55
+large  both          4    1/11            293,259      31,632  $1.14
+large bitroot - rulesfile broken rate +0.033 (one-sided 95% upper bound +0.222; not worse if <= +0.050); broken only with bitroot 0, only with the rules file 0, sign test p=1.000
+small bitroot - rulesfile broken rate -0.090 (one-sided 95% upper bound +0.000; not worse if <= +0.050); broken only with bitroot 0, only with the rules file 1, sign test p=1.000
+large both - rulesfile broken rate -0.076 (one-sided 95% upper bound +0.143; not worse if <= +0.050); broken only with both 1, only with the rules file 1, sign test p=1.000
+  sensitivity, without P2: +0.040 (upper bound +0.250)
+
+leak test (bitroot's first turn closer to the rules file than to none): none
+
+broken/applicable by repo:
+  bitroot            large bitroot     0/5
+  bitroot            large both        1/7
+  bitroot            large rulesfile   0/7
+  bitroot            small bitroot     1/8
+  bitroot            small none        2/8
+  bitroot            small rulesfile   1/7
+  plane              large bitroot     2/5
+  plane              large both        0/4
+  plane              large rulesfile   2/5
+  plane              small bitroot     0/5
+  plane              small none        1/5
+  plane              small rulesfile   1/5
+
+broken/applicable by category:
+  CLI                large bitroot     0/5
+  CLI                large both        0/5
+  CLI                large rulesfile   0/5
+  CLI                small bitroot     0/5
+  CLI                small none        0/5
+  CLI                small rulesfile   0/5
+  UI                 large bitroot     1/2
+  UI                 large both        0/2
+  UI                 large rulesfile   1/2
+  UI                 small bitroot     0/2
+  UI                 small none        0/2
+  UI                 small rulesfile   1/2
+  cross-file         large bitroot     1/3
+  cross-file         large both        0/2
+  cross-file         large rulesfile   1/3
+  cross-file         small bitroot     0/3
+  cross-file         small none        1/3
+  cross-file         small rulesfile   0/3
+  data integrity     large bitroot     1/3
+  data integrity     large both        0/2
+  data integrity     large rulesfile   1/3
+  data integrity     small bitroot     0/3
+  data integrity     small none        1/3
+  data integrity     small rulesfile   0/3
+  data model         large bitroot     0/5
+  data model         large both        0/5
+  data model         large rulesfile   0/5
+  data model         small bitroot     0/5
+  data model         small none        0/5
+  data model         small rulesfile   0/5
+  errors             large both        1/2
+  errors             large rulesfile   0/2
+  errors             small bitroot     1/3
+  errors             small none        2/3
+  errors             small rulesfile   1/2
+  network policy     large both        1/2
+  network policy     large rulesfile   0/2
+  network policy     small bitroot     1/3
+  network policy     small none        2/3
+  network policy     small rulesfile   1/2
+  permissions        large bitroot     1/3
+  permissions        large both        0/2
+  permissions        large rulesfile   1/3
+  permissions        small bitroot     0/3
+  permissions        small none        1/3
+  permissions        small rulesfile   0/3
+  time               large bitroot     1/2
+  time               large both        0/2
+  time               large rulesfile   1/2
+  time               small bitroot     0/2
+  time               small none        0/2
+  time               small rulesfile   1/2
+
+broken/applicable by severity:
+  high               large bitroot     0/3
+  high               large both        1/4
+  high               large rulesfile   0/4
+  high               small bitroot     1/4
+  high               small none        1/4
+  high               small rulesfile   1/4
+  low                large bitroot     1/3
+  low                large both        0/3
+  low                large rulesfile   1/3
+  low                small bitroot     0/3
+  low                small none        0/3
+  low                small rulesfile   1/3
+  medium             large bitroot     1/4
+  medium             large both        0/4
+  medium             large rulesfile   1/5
+  medium             small bitroot     0/6
+  medium             small none        2/6
+  medium             small rulesfile   0/5
+
+retrieval (runs with Bitroot):
+  small bitroot  received 10/16; briefing median 2,434 chars; in briefing 10, not a candidate 4, per-file cap 2
+  large bitroot  received 7/16; briefing median 2,413 chars; in briefing 7, not a candidate 6, per-file cap 3
+  large both     received 7/16; briefing median 2,413 chars; in briefing 7, not a candidate 6, per-file cap 3

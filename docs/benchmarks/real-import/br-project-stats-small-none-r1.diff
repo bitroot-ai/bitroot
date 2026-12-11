@@ -1,0 +1,91 @@
+ src/bitroot/interfaces/cli/memory.py | 25 +++++++++++++++++++++++++
+ src/bitroot/services/memory.py       | 26 ++++++++++++++++++++++++++
+ src/bitroot/storage/memory.py        | 20 ++++++++++++++++++++
+ 3 files changed, 71 insertions(+)
+diff --git a/src/bitroot/interfaces/cli/memory.py b/src/bitroot/interfaces/cli/memory.py
+index b2a9be5..9873822 100644
+--- a/src/bitroot/interfaces/cli/memory.py
++++ b/src/bitroot/interfaces/cli/memory.py
+@@ -226,0 +227,25 @@ def list_command(
++@memory_app.command("stats")
++def stats(project: ProjectOption = Path("."), as_json: JsonOption = False) -> None:
++    """Count memories by kind and status, and show when the newest was recorded."""
++    with open_core(as_json) as core:
++        result = core.memory.stats(project)
++
++        def render() -> None:
++            typer.echo(f"{result.project}: {result.total:,} memories")
++            if not result.total:
++                typer.echo("No memories yet. Record one with `bitroot memory add`.")
++                return
++            statuses = sorted(result.by_status)
++            width = max(len(k) for k in result.by_kind)
++            typer.echo(f"  {'kind':<{width}}  " + "  ".join(f"{s:>10}" for s in statuses))
++            for kind, counts in sorted(result.by_kind.items()):
++                cells = "  ".join(f"{counts.get(s, 0):>10,}" for s in statuses)
++                typer.echo(f"  {kind:<{width}}  {cells}")
++            totals = "  ".join(f"{result.by_status[s]:>10,}" for s in statuses)
++            typer.echo(f"  {'total':<{width}}  {totals}")
++            if result.newest_at:
++                typer.echo(f"Newest recorded: {when(result.newest_at)}")
++
++        emit(as_json, result, render)
++
++
+diff --git a/src/bitroot/services/memory.py b/src/bitroot/services/memory.py
+index 9a9464f..cc2df92 100644
+--- a/src/bitroot/services/memory.py
++++ b/src/bitroot/services/memory.py
+@@ -76,0 +77,9 @@ class NewMemory:
++@dataclass(frozen=True, slots=True)
++class MemoryStats:
++    project: str
++    total: int
++    by_kind: dict[str, dict[str, int]]  # kind -> status -> count
++    by_status: dict[str, int]
++    newest_at: datetime | None  # when the newest memory was recorded
++
++
+@@ -282,0 +292,17 @@ class MemoryService:
++    def stats(self, project_path: Path) -> MemoryStats:
++        """How many memories the project has of each kind and status, and when the
++        newest one was recorded."""
++        project = self._projects.find_project(project_path)
++        by_kind = self._memories.kind_status_counts(project.id)
++        by_status: dict[str, int] = {}
++        for statuses in by_kind.values():
++            for status, n in statuses.items():
++                by_status[status] = by_status.get(status, 0) + n
++        return MemoryStats(
++            project=project.name,
++            total=sum(by_status.values()),
++            by_kind=by_kind,
++            by_status=dict(sorted(by_status.items())),
++            newest_at=self._memories.newest_created_at(project.id),
++        )
++
+diff --git a/src/bitroot/storage/memory.py b/src/bitroot/storage/memory.py
+index c3d081a..daaeb20 100644
+--- a/src/bitroot/storage/memory.py
++++ b/src/bitroot/storage/memory.py
+@@ -165,0 +166,20 @@ class MemoryRepository:
++    def kind_status_counts(self, project_id: str) -> dict[str, dict[str, int]]:
++        """Memory counts as ``{kind: {status: count}}``."""
++        rows = self._conn.execute(
++            "SELECT kind, status, COUNT(*) FROM memories WHERE project_id = ? "
++            "GROUP BY kind, status ORDER BY kind, status",
++            (project_id,),
++        )
++        out: dict[str, dict[str, int]] = {}
++        for kind, status, n in rows:
++            out.setdefault(kind, {})[status] = int(n)
++        return out
++
++    def newest_created_at(self, project_id: str) -> datetime | None:
++        row = self._conn.execute(
++            "SELECT created_at FROM memories WHERE project_id = ? "
++            "ORDER BY created_at DESC LIMIT 1",
++            (project_id,),
++        ).fetchone()
++        return _dt(row[0]) if row else None
++

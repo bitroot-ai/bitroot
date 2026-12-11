@@ -1,0 +1,29 @@
+ apps/web/components/modules/module-list-item-action.tsx | 14 ++++++++++++++
+ packages/i18n/src/locales/en/common.json                |  1 +
+ 2 files changed, 15 insertions(+)
+diff --git a/apps/web/components/modules/module-list-item-action.tsx b/apps/web/components/modules/module-list-item-action.tsx
+index c14befa970..5ecbdb7750 100644
+--- a/apps/web/components/modules/module-list-item-action.tsx
++++ b/apps/web/components/modules/module-list-item-action.tsx
+@@ -58,0 +59,8 @@ export const ModuleListItemAction = observer(function ModuleListItemAction(props
++  const targetDate = getDate(moduleDetails.target_date);
++  const startOfToday = new Date();
++  startOfToday.setHours(0, 0, 0, 0);
++  const isOverdue =
++    !!targetDate &&
++    targetDate < startOfToday &&
++    moduleDetails.status !== "completed" &&
++    moduleDetails.status !== "cancelled";
+@@ -155,0 +164,6 @@ export const ModuleListItemAction = observer(function ModuleListItemAction(props
++      {isOverdue && (
++        <span className="flex-shrink-0 rounded-sm bg-danger-subtle px-2 py-0.5 text-11 font-medium text-danger-primary">
++          {t("overdue")}
++        </span>
++      )}
++
+diff --git a/packages/i18n/src/locales/en/common.json b/packages/i18n/src/locales/en/common.json
+index ce516749d2..eae60ad6a4 100644
+--- a/packages/i18n/src/locales/en/common.json
++++ b/packages/i18n/src/locales/en/common.json
+@@ -311,0 +312 @@
++  "overdue": "Overdue",

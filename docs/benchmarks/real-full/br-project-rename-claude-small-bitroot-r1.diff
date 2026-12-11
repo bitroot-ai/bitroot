@@ -1,0 +1,57 @@
+ src/bitroot/interfaces/cli/app.py | 16 ++++++++++++++++
+ src/bitroot/services/projects.py  | 16 ++++++++++++++++
+ src/bitroot/storage/projects.py   |  6 ++++++
+ 3 files changed, 38 insertions(+)
+diff --git a/src/bitroot/interfaces/cli/app.py b/src/bitroot/interfaces/cli/app.py
+index eff6bfe..1dfbb43 100644
+--- a/src/bitroot/interfaces/cli/app.py
++++ b/src/bitroot/interfaces/cli/app.py
+@@ -564,0 +565,16 @@ def list_projects(as_json: JsonOption = False) -> None:
++@app.command("rename")
++def rename_project(
++    name: Annotated[str, typer.Argument(help="The new project name.")],
++    path: PathArgument = Path("."),
++    as_json: JsonOption = False,
++) -> None:
++    """Rename the project containing PATH. Project names must be unique."""
++    with open_core(as_json) as core:
++        project = core.projects.rename_project(path, name)
++
++        def render() -> None:
++            typer.echo(f"Renamed project to '{project.name}' ({project.root_path})")
++
++        emit(as_json, {"project": project}, render)
++
++
+diff --git a/src/bitroot/services/projects.py b/src/bitroot/services/projects.py
+index d30d6d7..2d83b2d 100644
+--- a/src/bitroot/services/projects.py
++++ b/src/bitroot/services/projects.py
+@@ -84,0 +85,16 @@ class ProjectService:
++    def rename_project(self, path: Path, new_name: str) -> Project:
++        """Rename the project containing ``path``; names are unique (case-insensitive)."""
++        clean = new_name.strip()
++        if not clean:
++            raise InvalidPathError("Project name must not be empty")
++        project = self.find_project(path)
++        for other in self._projects.list():
++            if other.id != project.id and other.name.casefold() == clean.casefold():
++                raise ProjectConflictError(
++                    f"A project named '{other.name}' already exists ({other.root_path})"
++                )
++        if clean == project.name:
++            return project
++        self._projects.rename(project.id, clean, self._clock())
++        return self.get_project(project.id)
++
+diff --git a/src/bitroot/storage/projects.py b/src/bitroot/storage/projects.py
+index b418212..e32f663 100644
+--- a/src/bitroot/storage/projects.py
++++ b/src/bitroot/storage/projects.py
+@@ -57,0 +58,6 @@ class ProjectRepository:
++    def rename(self, project_id: str, name: str, updated_at: datetime) -> None:
++        self._conn.execute(
++            "UPDATE projects SET name = ?, updated_at = ? WHERE id = ?",
++            (name, updated_at.isoformat(), project_id),
++        )
++

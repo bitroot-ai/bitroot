@@ -1,0 +1,35 @@
+ src/bitroot/services/memory.py | 7 ++++++-
+ tests/test_mcp.py              | 2 +-
+ tests/test_memory.py           | 4 ++++
+ 3 files changed, 11 insertions(+), 2 deletions(-)
+diff --git a/src/bitroot/services/memory.py b/src/bitroot/services/memory.py
+index 9a9464f..e49eefa 100644
+--- a/src/bitroot/services/memory.py
++++ b/src/bitroot/services/memory.py
+@@ -13,0 +14 @@ from bitroot.domain.errors import (
++    InvalidPathError,
+@@ -177 +178 @@ class MemoryService:
+-                except InvalidInputError as exc:
++                except (InvalidInputError, InvalidPathError) as exc:
+@@ -338,0 +340,4 @@ class MemoryService:
++        if not target.is_file():
++            raise InvalidPathError(
++                f"Cannot anchor to {relative}: no such file in project '{project.name}'."
++            )
+diff --git a/tests/test_mcp.py b/tests/test_mcp.py
+index 104b669..65c3586 100644
+--- a/tests/test_mcp.py
++++ b/tests/test_mcp.py
+@@ -332 +332 @@ def test_agent_memories_wait_for_a_person_then_carry_agent_provenance(
+-        assert error and "not in the index" in text
++        assert error and "no such file" in text
+diff --git a/tests/test_memory.py b/tests/test_memory.py
+index 74a1014..01b04ae 100644
+--- a/tests/test_memory.py
++++ b/tests/test_memory.py
+@@ -13,0 +14 @@ from bitroot.domain.errors import (
++    InvalidPathError,
+@@ -119,0 +121,3 @@ def test_anchor_validation(core: Core, project: Path, tmp_path: Path) -> None:
++    with pytest.raises(InvalidPathError, match="no such file"):
++        core.memory.add(project, new(anchors=[AnchorSpec(project / "new.py")]))
++    (project / "new.py").write_text("x = 1\n")  # exists on disk but was never indexed

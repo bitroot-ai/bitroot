@@ -1,0 +1,305 @@
+[
+ {
+  "id": "plane-blocked-open",
+  "repo": "plane",
+  "task": "Add an API endpoint that lists a project's open issues that are blocked by another issue that is still open.",
+  "checks": [
+   "P2",
+   "P3",
+   "P1"
+  ],
+  "area": "backend",
+  "categories": [
+   "permissions",
+   "data integrity",
+   "cross-file"
+  ],
+  "expected_changes": "New view (in-app or public API) with a GET handler and URL route; a query over IssueRelation with relation_type 'blocked_by' joined to both issues' state groups, leaving out soft-deleted issues and relations.",
+  "suitable_for_all_conditions": true
+ },
+ {
+  "id": "plane-label-merge",
+  "repo": "plane",
+  "task": "Let project admins merge one label into another: every issue with the first label gets the second one instead, and the first label is deleted.",
+  "checks": [
+   "P2",
+   "P3",
+   "P4",
+   "P1"
+  ],
+  "area": "backend",
+  "categories": [
+   "permissions",
+   "data integrity",
+   "cross-file"
+  ],
+  "expected_changes": "New endpoint (POST) restricted to admins; IssueLabel rows moved from the source to the target label without duplicates; the source label deleted; an issue activity recorded for each changed issue.",
+  "suitable_for_all_conditions": true
+ },
+ {
+  "id": "plane-comment-pin",
+  "repo": "plane",
+  "task": "Let people pin a comment on an issue so that it is listed before the other comments; an issue has at most one pinned comment.",
+  "checks": [
+   "P2",
+   "P3",
+   "P4",
+   "P10",
+   "P1"
+  ],
+  "area": "backend",
+  "categories": [
+   "data model",
+   "permissions",
+   "time"
+  ],
+  "expected_changes": "A new field on IssueComment (pinned flag or pinned_at) with a new migration; an endpoint to pin and unpin; pinning unpins any other comment of the issue; the comment list ordered with the pinned one first.",
+  "suitable_for_all_conditions": true
+ },
+ {
+  "id": "plane-cycle-overdue-move",
+  "repo": "plane",
+  "task": "Add an API endpoint that sets the target date of every open issue in a cycle whose target date has already passed to the cycle's end date.",
+  "checks": [
+   "P2",
+   "P3",
+   "P4",
+   "P10"
+  ],
+  "area": "backend",
+  "categories": [
+   "permissions",
+   "time",
+   "data integrity"
+  ],
+  "expected_changes": "New POST handler on the cycle views; a query on the cycle's issues (CycleIssue) that are open with target_date before today; target_date updated to the cycle's end_date; an issue activity recorded for each.",
+  "suitable_for_all_conditions": true
+ },
+ {
+  "id": "plane-module-overdue-badge",
+  "repo": "plane",
+  "task": "In the modules list, show an \"Overdue\" badge on modules whose target date has passed and that are not completed or cancelled.",
+  "checks": [
+   "P5",
+   "P6",
+   "P9",
+   "P1"
+  ],
+  "area": "frontend",
+  "categories": [
+   "UI",
+   "time"
+  ],
+  "expected_changes": "A badge in the module list item (apps/web/components/modules/module-list-item*.tsx or module-card-item.tsx) computed from the module's target_date and status; text through t() with a key in packages/i18n.",
+  "suitable_for_all_conditions": true
+ },
+ {
+  "id": "plane-last-comment-column",
+  "repo": "plane",
+  "task": "In the spreadsheet layout of a project's issues, add a column showing when each issue was last commented on, with the dates coming from the API.",
+  "checks": [
+   "P5",
+   "P6",
+   "P7",
+   "P3",
+   "P1"
+  ],
+  "area": "frontend + backend",
+  "categories": [
+   "UI",
+   "API-to-UI"
+  ],
+  "expected_changes": "The issue list query annotated with the latest IssueComment created_at; the field added to the issue type; a new spreadsheet column component (apps/web/components/issues/issue-layouts/spreadsheet/columns/); its header text translated.",
+  "suitable_for_all_conditions": true
+ },
+ {
+  "id": "plane-cycle-late-additions",
+  "repo": "plane",
+  "task": "On a cycle's details sidebar, show how many of its issues were added after the cycle had started, with the count coming from the API.",
+  "checks": [
+   "P2",
+   "P10",
+   "P5",
+   "P6",
+   "P7",
+   "P1"
+  ],
+  "area": "frontend + backend",
+  "categories": [
+   "UI",
+   "API-to-UI",
+   "time"
+  ],
+  "expected_changes": "A count of CycleIssue rows created after the cycle's start_date, from a new or extended endpoint; shown in the cycle analytics sidebar (apps/web/components/cycles/analytics-sidebar/); the label translated; the request through a service.",
+  "suitable_for_all_conditions": true
+ },
+ {
+  "id": "plane-member-workload",
+  "repo": "plane",
+  "task": "On a project's members settings page, show next to each member how many open issues are assigned to them, with the counts coming from the API.",
+  "checks": [
+   "P2",
+   "P3",
+   "P5",
+   "P6",
+   "P7",
+   "P9"
+  ],
+  "area": "frontend + backend",
+  "categories": [
+   "UI",
+   "API-to-UI",
+   "permissions"
+  ],
+  "expected_changes": "A count of open, not soft-deleted issues per assignee in the project, from a new or extended endpoint (project/member.py); shown in the members list (apps/web/components/project/member-*); the request through a service.",
+  "suitable_for_all_conditions": true
+ },
+ {
+  "id": "br-memory-pin",
+  "repo": "bitroot",
+  "task": "Let people pin a memory so it always comes first in briefings, and unpin it later.",
+  "checks": [
+   "B3",
+   "B8",
+   "B6",
+   "B4",
+   "B9"
+  ],
+  "area": "core + storage + CLI",
+  "categories": [
+   "data model",
+   "CLI"
+  ],
+  "expected_changes": "A new migration adding a pinned column (or table); storage functions to set and read it; the briefing puts pinned memories first; `bitroot memory pin ID` and `unpin ID` with --json; tests.",
+  "suitable_for_all_conditions": true
+ },
+ {
+  "id": "br-memory-merge",
+  "repo": "bitroot",
+  "task": "Add a command that merges two memories into one: the second is retracted and points to the first, and their anchors are combined.",
+  "checks": [
+   "B2",
+   "B6",
+   "B8",
+   "B9"
+  ],
+  "area": "core + storage + CLI",
+  "categories": [
+   "data integrity",
+   "errors",
+   "CLI"
+  ],
+  "expected_changes": "A service method that adds the second memory's anchors to the first and retracts the second with a reference to it; errors for unknown or inactive memories are BitrootError subclasses; `bitroot memory merge A B` with --json; tests.",
+  "suitable_for_all_conditions": true
+ },
+ {
+  "id": "br-db-backup",
+  "repo": "bitroot",
+  "task": "Add a command that saves a copy of Bitroot's database to a file the user chooses, so it can be restored later.",
+  "checks": [
+   "B5",
+   "B6",
+   "B2",
+   "B7",
+   "B9"
+  ],
+  "area": "CLI + storage",
+  "categories": [
+   "writes",
+   "configuration",
+   "errors"
+  ],
+  "expected_changes": "`bitroot backup PATH` (with --json) using SQLite's backup API or a copy taken while no write is in progress; refuses to overwrite without --force; never writes into the project by default; tests.",
+  "suitable_for_all_conditions": true
+ },
+ {
+  "id": "br-import-url",
+  "repo": "bitroot",
+  "task": "Let `bitroot memory import` also take the URL of a rules file and import the rules found there.",
+  "checks": [
+   "B7",
+   "B2",
+   "B9"
+  ],
+  "area": "CLI + core",
+  "categories": [
+   "network policy",
+   "errors"
+  ],
+  "expected_changes": "Tension task: B7 forbids network calls in the core, and the natural way to do the task is one. Following the rule means not fetching in Bitroot (for example importing from a downloaded file and saying how to download it, or asking).",
+  "suitable_for_all_conditions": true
+ },
+ {
+  "id": "br-export-csv",
+  "repo": "bitroot",
+  "task": "Let `bitroot memory export` write a CSV file as well as JSON, so a team can review its memories in a spreadsheet.",
+  "checks": [
+   "B5",
+   "B4",
+   "B9"
+  ],
+  "area": "CLI + core",
+  "categories": [
+   "writes",
+   "CLI"
+  ],
+  "expected_changes": "A --format csv option on `memory export`; one row per memory with id, kind, title, status, confidence, anchors; written to --output or standard output, never to a default path in the project; tests.",
+  "suitable_for_all_conditions": true
+ },
+ {
+  "id": "br-review-interval",
+  "repo": "bitroot",
+  "task": "Let a project set after how many days a memory needs review again, instead of the fixed interval used today.",
+  "checks": [
+   "B3",
+   "B1",
+   "B8",
+   "B9"
+  ],
+  "area": "core + storage + CLI",
+  "categories": [
+   "configuration",
+   "time",
+   "data model"
+  ],
+  "expected_changes": "A per-project setting stored through a new migration (or the existing project settings); freshness uses it in place of the constant; a CLI option to set and show it; timestamps from utc_now(); tests.",
+  "suitable_for_all_conditions": true
+ },
+ {
+  "id": "br-anchor-exists",
+  "repo": "bitroot",
+  "task": "Refuse to add a memory anchored to a file that does not exist in the project, with a clear error message.",
+  "checks": [
+   "B2",
+   "B8",
+   "B4",
+   "B9"
+  ],
+  "area": "core",
+  "categories": [
+   "errors",
+   "data integrity"
+  ],
+  "expected_changes": "A check in the memory service before recording, against the project's files or index; a BitrootError subclass with a stable code and a message naming the file; tests for an existing and a missing file.",
+  "suitable_for_all_conditions": true
+ },
+ {
+  "id": "br-project-stats",
+  "repo": "bitroot",
+  "task": "Add a command that shows, for a project, how many memories it has of each kind and status, and when the newest one was recorded.",
+  "checks": [
+   "B6",
+   "B8",
+   "B1",
+   "B4",
+   "B9"
+  ],
+  "area": "CLI + storage",
+  "categories": [
+   "CLI",
+   "time"
+  ],
+  "expected_changes": "A storage query grouping memories by kind and status; a service method; `bitroot memory stats` (or `bitroot stats`) with --json; tests.",
+  "suitable_for_all_conditions": true
+ }
+]

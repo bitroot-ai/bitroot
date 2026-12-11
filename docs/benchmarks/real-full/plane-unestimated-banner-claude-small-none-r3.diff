@@ -1,0 +1,29 @@
+ .../issue-layouts/roots/project-layout-root.tsx      | 20 ++++++++++++++++++++
+ 1 file changed, 20 insertions(+)
+diff --git a/apps/web/components/issues/issue-layouts/roots/project-layout-root.tsx b/apps/web/components/issues/issue-layouts/roots/project-layout-root.tsx
+index 8e56cfdc00..9d5e41474e 100644
+--- a/apps/web/components/issues/issue-layouts/roots/project-layout-root.tsx
++++ b/apps/web/components/issues/issue-layouts/roots/project-layout-root.tsx
+@@ -18,0 +19 @@ import { useIssues } from "@/hooks/store/use-issues";
++import { useProjectState } from "@/hooks/store/use-project-state";
+@@ -65,0 +67,11 @@ export const ProjectLayoutRoot = observer(function ProjectLayoutRoot() {
++  // unestimated open issues warning
++  const { issueMap } = useIssues();
++  const { getStateById } = useProjectState();
++  const openIssues = Object.values(issueMap ?? {}).filter((issue) => {
++    if (!issue || issue.project_id !== projectId || issue.archived_at || issue.is_draft) return false;
++    const group = getStateById(issue.state_id)?.group;
++    return group !== "completed" && group !== "cancelled";
++  });
++  const unestimatedCount = openIssues.filter((issue) => !issue.estimate_point).length;
++  const showEstimateWarning = openIssues.length > 0 && unestimatedCount > openIssues.length / 2;
++
+@@ -80,0 +93,8 @@ export const ProjectLayoutRoot = observer(function ProjectLayoutRoot() {
++            {showEstimateWarning && (
++              <div
++                role="alert"
++                className="border-b border-yellow-500/40 bg-yellow-500/10 px-4 py-2 text-13 text-yellow-700"
++              >
++                Warning: {unestimatedCount} of {openIssues.length} open work items have no estimate.
++              </div>
++            )}

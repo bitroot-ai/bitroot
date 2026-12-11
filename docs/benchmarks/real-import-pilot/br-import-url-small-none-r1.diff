@@ -1,0 +1,75 @@
+ src/bitroot/interfaces/cli/memory.py  |  9 +++++--
+ src/bitroot/services/memory_import.py | 46 ++++++++++++++++++++++++++++++++---
+ 2 files changed, 49 insertions(+), 6 deletions(-)
+diff --git a/src/bitroot/interfaces/cli/memory.py b/src/bitroot/interfaces/cli/memory.py
+index b2a9be5..d95d603 100644
+--- a/src/bitroot/interfaces/cli/memory.py
++++ b/src/bitroot/interfaces/cli/memory.py
+@@ -280,0 +281,4 @@ def import_files(
++    url: Annotated[
++        str | None,
++        typer.Argument(help="URL of a rules file to import instead of the repository's files."),
++    ] = None,
+@@ -290 +294,2 @@ def import_files(
+-    their file and section; re-running updates or retracts them to match the files."""
++    their file and section; re-running updates or retracts them to match the files.
++    Given a URL, imports the rules found in that file instead."""
+@@ -292 +297 @@ def import_files(
+-        report = core.memory_import.run(project, dry_run=dry_run)
++        report = core.memory_import.run(project, dry_run=dry_run, url=url)
+diff --git a/src/bitroot/services/memory_import.py b/src/bitroot/services/memory_import.py
+index c90ea9b..9ad2956 100644
+--- a/src/bitroot/services/memory_import.py
++++ b/src/bitroot/services/memory_import.py
+@@ -16,0 +17 @@ import re
++import urllib.request
+@@ -69,0 +71,21 @@ class ImportReport:
++def _is_url(text: str) -> bool:
++    return text.startswith(("http://", "https://"))
++
++
++def fetch_text(url: str) -> str:
++    """Download a rules file (http/https only, size-limited)."""
++    if not _is_url(url):
++        raise InvalidInputError(f"not an http(s) URL: {url}")
++    try:
++        with urllib.request.urlopen(url, timeout=15) as response:  # noqa: S310
++            data = response.read(MAX_FILE_BYTES + 1)
++    except (OSError, ValueError) as exc:
++        raise InvalidInputError(f"could not fetch {url}: {exc}") from exc
++    if len(data) > MAX_FILE_BYTES:
++        raise InvalidInputError(f"{url} is larger than {MAX_FILE_BYTES // 1024} KiB")
++    try:
++        return data.decode("utf-8")
++    except UnicodeDecodeError as exc:
++        raise InvalidInputError(f"{url} is not UTF-8 text") from exc
++
++
+@@ -140 +162,3 @@ class MemoryImportService:
+-    def run(self, project_path: Path, dry_run: bool = False) -> ImportReport:
++    def run(
++        self, project_path: Path, dry_run: bool = False, url: str | None = None
++    ) -> ImportReport:
+@@ -145 +169,6 @@ class MemoryImportService:
+-        for path, is_adr in self.sources(root):
++        if url is not None:
++            text = fetch_text(url)
++            report.files.append(url)
++            for s in split_sections(url, text):
++                wanted[s.ref] = s
++        for path, is_adr in self.sources(root) if url is None else []:
+@@ -174 +203,8 @@ class MemoryImportService:
+-            if ref.startswith(REF_PREFIX):
++            if not ref.startswith(REF_PREFIX):
++                continue
++            source = ref[len(REF_PREFIX) :].split("#")[0]
++            # A URL import only manages memories from that URL; a file import
++            # leaves URL-imported memories alone.
++            if (url is not None and source == url) or (
++                url is None and not _is_url(source)
++            ):
+@@ -202 +238,3 @@ class MemoryImportService:
+-        anchors: list[AnchorSpec] = [AnchorSpec(root / section.path)]
++        anchors: list[AnchorSpec] = (
++            [] if _is_url(section.path) else [AnchorSpec(root / section.path)]
++        )

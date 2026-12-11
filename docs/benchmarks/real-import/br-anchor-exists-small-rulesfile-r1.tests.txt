@@ -1,0 +1,115 @@
+..............F......................................................... [ 19%]
+........................................................................ [ 39%]
+.........................................F.............................. [ 59%]
+........................................................................ [ 79%]
+........................................................................ [ 99%]
+..                                                                       [100%]
+=================================== FAILURES ===================================
+____________________________ test_memory_lifecycle _____________________________
+
+client = <starlette.testclient.TestClient object at 0x10c871bf0>
+pid = '75ddffc6e0724e6c8412831bde4a8792'
+
+    def test_memory_lifecycle(client: TestClient, pid: str) -> None:
+        url = f"/v1/projects/{pid}/memory"
+        r = client.post(
+            url,
+            json={
+                "kind": "decision",
+                "title": "Prices are doubled before discounts",
+                "body": "Discount applies to the doubled price.",
+                "source_type": "human",
+                "author": "dev",
+                "anchors": ["src/billing/price.py::discount"],
+                "tags": ["billing"],
+            },
+        )
+        assert r.status_code == 201, r.text
+        memory = r.json()
+        assert memory["confidence"] == "verified" and memory["provenance"]["author"] == "dev"
+    
+        # An agent's memory is a suggestion until a person approves it (ADR 0034), and it
+        # cannot claim to be verified.
+        suggested = client.post(
+            url,
+            json={
+                "kind": "note", "title": "Agent note", "source_type": "agent", "author": "bot",
+                "confidence": "verified",
+            },
+        )  # fmt: skip
+        assert suggested.status_code == 202, suggested.text
+        assert suggested.json()["outcome"] == "suggested"
+        sid = suggested.json()["suggestion"]["id"]
+        assert [m["title"] for m in client.get(url, params={"kind": "note"}).json()] == []
+        queue = f"/v1/projects/{pid}/memory-suggestions"
+        assert [s["id"] for s in client.get(queue).json()] == [sid]
+        approved = client.post(f"{queue}/{sid}/approve", json={"actor": "dev"})
+        assert approved.status_code == 200, approved.text
+        agent = approved.json()["memory"]
+        assert agent["confidence"] == "asserted" and agent["provenance"]["author"] == "bot"
+        assert approved.json()["suggestion"]["status"] == "approved"
+        assert error(client.post(f"{queue}/{sid}/approve", json={"actor": "dev"})) == (
+            409,
+            "invalid_state",
+        )
+        assert client.get(queue).json() == []
+    
+        assert error(client.post(url, json={"kind": "note", "title": "No author"})) == (
+            400,
+            "invalid_input",
+        )
+        bad = client.post(
+            url,
+            json={
+                "kind": "note",
+                "title": "Bad anchor",
+                "source_type": "human",
+                "author": "dev",
+                "anchors": ["nope.py"],
+            },
+        )
+>       assert error(bad) == (400, "invalid_input")
+E       AssertionError: assert (400, 'invalid_path') == (400, 'invalid_input')
+E         
+E         At index 1 diff: 'invalid_path' != 'invalid_input'
+E         Use -v to get more diff
+
+tests/test_api.py:285: AssertionError
+_____________________ test_invalid_suggestions_are_refused _____________________
+
+core = <bitroot.core.Core object at 0x10d8e68f0>
+root = PosixPath('/private/var/folders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-559/test_invalid_suggestions_are_r0/shop')
+
+    def test_invalid_suggestions_are_refused(core: Core, root: Path) -> None:
+        bad = NewMemory(MemoryKind.NOTE, "Bad", "", AGENT, anchors=[AnchorSpec(root / "missing.py")])
+        with pytest.raises(InvalidInputError, match="not in the index"):
+>           core.memory_review.submit(root, bad)
+
+tests/test_memory_review.py:170: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/bitroot/services/memory_review.py:130: in submit
+    self._memory.check_anchors(project_path, new.anchors)
+src/bitroot/services/memory.py:213: in check_anchors
+    self._anchor(project, spec)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <bitroot.services.memory.MemoryService object at 0x10c909b50>
+project = Project(id='0b2c7def5df446068b3984c72128ac0a', name='shop', root_path=PosixPath('/private/var/folders/yn/d_m8vfj50cv__...nfo=datetime.timezone.utc), updated_at=datetime.datetime(2026, 12, 8, 0, 36, 14, 771303, tzinfo=datetime.timezone.utc))
+spec = AnchorSpec(path=PosixPath('/private/var/folders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-559/test_invalid_suggestions_are_r0/shop/missing.py'), symbol=None)
+
+    def _anchor(self, project: Project, spec: AnchorSpec) -> Anchor:
+        target = spec.path.expanduser().resolve()
+        if not project.contains(target):
+            raise InvalidInputError(f"{spec.path} is outside project '{project.name}'")
+        relative = target.relative_to(project.root_path).as_posix()
+        if not target.is_file():
+>           raise InvalidPathError(
+                f"Cannot anchor to {relative}: no such file in project '{project.name}'."
+            )
+E           bitroot.domain.errors.InvalidPathError: Cannot anchor to missing.py: no such file in project 'shop'.
+
+src/bitroot/services/memory.py:341: InvalidPathError
+=========================== short test summary info ============================
+FAILED tests/test_api.py::test_memory_lifecycle - AssertionError: assert (400...
+FAILED tests/test_memory_review.py::test_invalid_suggestions_are_refused - bi...
+2 failed, 360 passed in 18.76s

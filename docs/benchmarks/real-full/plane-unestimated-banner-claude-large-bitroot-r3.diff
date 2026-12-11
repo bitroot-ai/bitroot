@@ -1,0 +1,55 @@
+ .../issue-layouts/roots/project-layout-root.tsx    | 45 ++++++++++++++++++++++
+ 1 file changed, 45 insertions(+)
+diff --git a/apps/web/components/issues/issue-layouts/roots/project-layout-root.tsx b/apps/web/components/issues/issue-layouts/roots/project-layout-root.tsx
+index 8e56cfdc00..9493ff1f7b 100644
+--- a/apps/web/components/issues/issue-layouts/roots/project-layout-root.tsx
++++ b/apps/web/components/issues/issue-layouts/roots/project-layout-root.tsx
+@@ -17,0 +18 @@ import { WorkItemFiltersRow } from "@/components/work-item-filters/filters-row";
++import { useIssueDetail } from "@/hooks/store/use-issue-detail";
+@@ -18,0 +20 @@ import { useIssues } from "@/hooks/store/use-issues";
++import { useProjectState } from "@/hooks/store/use-project-state";
+@@ -44,0 +47,42 @@ function ProjectIssueLayout(props: { activeLayout: EIssueLayoutTypes | undefined
++const collectIssueIds = (value: unknown, acc: Set<string>): void => {
++  if (Array.isArray(value)) {
++    value.forEach((v) => {
++      if (typeof v === "string") acc.add(v);
++    });
++  } else if (value && typeof value === "object") {
++    Object.values(value).forEach((v) => collectIssueIds(v, acc));
++  }
++};
++
++const UnestimatedIssuesBanner = observer(function UnestimatedIssuesBanner(): JSX.Element | null {
++  const { issues } = useIssues(EIssuesStoreType.PROJECT);
++  const {
++    issue: { getIssueById },
++  } = useIssueDetail();
++  const { getStateById } = useProjectState();
++
++  const ids = new Set<string>();
++  collectIssueIds(issues?.groupedIssueIds, ids);
++
++  let open = 0;
++  let unestimated = 0;
++  ids.forEach((id) => {
++    const issue = getIssueById(id);
++    if (!issue) return;
++    const group = getStateById(issue.state_id)?.group;
++    if (group === "completed" || group === "cancelled") return;
++    open++;
++    if (!issue.estimate_point) unestimated++;
++  });
++
++  if (open === 0 || unestimated * 2 <= open) return null;
++  return (
++    <div
++      role="alert"
++      className="flex-shrink-0 border-b border-subtle bg-yellow-500/10 px-page-x py-2 text-13 text-yellow-600"
++    >
++      {unestimated} of {open} open work items have no estimate. Add estimates to improve planning.
++    </div>
++  );
++});
++
+@@ -81,0 +126 @@ export const ProjectLayoutRoot = observer(function ProjectLayoutRoot() {
++            <UnestimatedIssuesBanner />

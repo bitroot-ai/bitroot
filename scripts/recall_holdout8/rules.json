@@ -1,0 +1,16 @@
+[
+ {"id": "t-offline", "kind": "constraint", "title": "The till never makes network requests; it must keep working with no internet connection", "body": "Head office copies files to the shop overnight. Anything that would need a connection is read from those files instead.", "files": ["nursery/till.py"]},
+ {"id": "t-privacy", "kind": "constraint", "title": "Card holders' names and emails never go into logs or report files", "body": "Use the card number's last four digits when a record must be identified.", "files": ["nursery/loyalty.py"]},
+ {"id": "t-pence", "kind": "decision", "title": "Amounts are whole pence in integers, never floats", "body": "Percentages are applied with integer arithmetic and rounded half up once, at the end.", "files": ["nursery/till.py"]},
+ {"id": "t-utc", "kind": "convention", "title": "Store moments in UTC and convert to local time only for display", "body": "datetime.now(timezone.utc); never a naive datetime.", "files": ["nursery/delivery.py"]},
+ {"id": "t-ledger", "kind": "constraint", "title": "Every change to quantities on hand goes through StockLedger.reserve inside one transaction", "body": "Never UPDATE the stock table anywhere else; two tills run at once.", "files": ["nursery/stock.py"]},
+ {"id": "t-raise", "kind": "convention", "title": "Fail with a NurseryError subclass; never return None to signal a problem", "body": "Callers at the till show the error's message to staff.", "files": ["nursery/errors.py"]},
+ {"id": "t-config", "kind": "constraint", "title": "Per-shop values come from nursery/config.py shop_setting, never constants or os.environ", "body": "Each garden centre has its own settings.toml.", "files": ["nursery/config.py"]},
+ {"id": "t-forms", "kind": "constraint", "title": "Anything a customer types is cleaned with nursery/forms.py before use", "body": "Raise FormError for bad values; never trust the browser's checks.", "files": ["nursery/forms.py"]},
+ {"id": "m-labels", "kind": "convention", "title": "Labels fit 32 characters per line on the thermal printer", "body": "Truncate common names with an ellipsis.", "files": ["nursery/labels.py"]},
+ {"id": "m-reports", "kind": "convention", "title": "Weekly reports are CSV with a header row, one file per shop", "body": "Head office imports them into a spreadsheet.", "files": ["nursery/reports.py"]},
+ {"id": "m-plants", "kind": "decision", "title": "SKUs are the supplier's code prefixed with the supplier's two-letter id", "body": "Never reuse a SKU after a plant is discontinued.", "files": ["nursery/plants.py"]},
+ {"id": "m-points", "kind": "decision", "title": "One loyalty point per whole pound spent, after discounts", "body": "Points are not given on gift vouchers.", "files": ["nursery/loyalty.py"]},
+ {"id": "m-radius", "kind": "note", "title": "Vans are booked by the depot manager the evening before", "body": "The schedule is printed at 7am.", "files": ["nursery/delivery.py"]},
+ {"id": "m-tests", "kind": "convention", "title": "Tests use the in-memory conn fixture from tests/conftest.py", "body": "Never touch the shop's real database in a test.", "files": ["tests/conftest.py"]}
+]

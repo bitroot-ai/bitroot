@@ -1,0 +1,186 @@
+ src/bitroot/interfaces/cli/app.py | 28 ++++++++++++
+ src/bitroot/services/projects.py  | 13 ++++++
+ src/bitroot/storage/projects.py   | 25 +++++++++++
+ tests/test_unregister.py          | 93 +++++++++++++++++++++++++++++++++++++++
+ 4 files changed, 159 insertions(+)
+diff --git a/src/bitroot/interfaces/cli/app.py b/src/bitroot/interfaces/cli/app.py
+index eff6bfe..96c12a8 100644
+--- a/src/bitroot/interfaces/cli/app.py
++++ b/src/bitroot/interfaces/cli/app.py
+@@ -86,0 +87,28 @@ def init(
++@app.command()
++def unregister(
++    path: PathArgument = Path("."),
++    yes: Annotated[bool, typer.Option("--yes", "-y", help="Do not ask for confirmation.")] = False,
++    as_json: JsonOption = False,
++) -> None:
++    """Unregister the project rooted at PATH and delete everything Bitroot stored about it.
++
++    Deletes its index, memories, suggestions, history and context records from
++    Bitroot's data folder. The repository itself is not touched. This cannot be undone
++    (`bitroot memory export` first to keep the memories).
++    """
++    if not yes:
++        if as_json:
++            raise typer.BadParameter("--yes is required with --json")
++        typer.confirm(
++            f"Delete everything Bitroot stored about the project at {path.resolve()}?",
++            abort=True,
++        )
++    with open_core(as_json) as core:
++        project = core.projects.unregister_project(path)
++
++        def render() -> None:
++            typer.echo(f"Unregistered project '{project.name}' at {project.root_path}")
++
++        emit(as_json, {"unregistered": project}, render)
++
++
+diff --git a/src/bitroot/services/projects.py b/src/bitroot/services/projects.py
+index d30d6d7..36ed6c2 100644
+--- a/src/bitroot/services/projects.py
++++ b/src/bitroot/services/projects.py
+@@ -78,0 +79,13 @@ class ProjectService:
++    def unregister_project(self, path: Path) -> Project:
++        """Forget the project rooted at ``path`` and delete everything stored about it.
++
++        Only the exact root matches: deleting a project's memories from a subdirectory
++        would be a surprise. The directory itself may be gone, and is never touched.
++        """
++        target = path.expanduser().resolve()
++        project = self._projects.get_by_root(target)
++        if project is None:
++            raise ProjectNotFoundError(f"No Bitroot project is registered at {target}")
++        self._projects.delete(project.id)
++        return project
++
+diff --git a/src/bitroot/storage/projects.py b/src/bitroot/storage/projects.py
+index b418212..bf02f49 100644
+--- a/src/bitroot/storage/projects.py
++++ b/src/bitroot/storage/projects.py
+@@ -10,0 +11 @@ from bitroot.domain.models import Project
++from bitroot.storage.database import transaction
+@@ -57,0 +59,24 @@ class ProjectRepository:
++    def delete(self, project_id: str) -> None:
++        """Remove a project and everything stored about it, atomically.
++
++        Foreign keys cascade to every table except the full-text index, which is a
++        virtual table that cannot reference anything, so its rows go first.
++        """
++        with transaction(self._conn):
++            self._conn.execute(
++                "DELETE FROM search_index WHERE rowid IN "
++                "(SELECT rowid FROM search_docs WHERE project_id = ?)",
++                (project_id,),
++            )
++            # Memories reference each other (superseded_by) without a cascade; clear the
++            # links first so deleting them in one sweep cannot trip the constraint.
++            self._conn.execute(
++                "UPDATE memories SET superseded_by = NULL WHERE project_id = ?", (project_id,)
++            )
++            self._conn.execute(
++                "UPDATE memory_suggestions SET memory_id = NULL, supersedes = NULL "
++                "WHERE project_id = ?",
++                (project_id,),
++            )
++            self._conn.execute("DELETE FROM projects WHERE id = ?", (project_id,))
++
+diff --git a/tests/test_unregister.py b/tests/test_unregister.py
+new file mode 100644
+index 0000000..c0e3273
+--- /dev/null
++++ b/tests/test_unregister.py
+@@ -0,0 +1,93 @@
++from __future__ import annotations
++
++import json
++from pathlib import Path
++
++import pytest
++from typer.testing import CliRunner
++
++from bitroot.core import Core
++from bitroot.domain.errors import ProjectNotFoundError
++from bitroot.domain.memory import MemoryKind, Provenance, SourceType
++from bitroot.interfaces.cli.app import app
++from bitroot.scanner import ScanOptions
++from bitroot.services.memory import AnchorSpec, NewMemory
++
++TABLES = [
++    "files",
++    "symbols",
++    "memories",
++    "memory_suggestions",
++    "memory_policies",
++    "search_docs",
++    "index_runs",
++    "git_history_state",
++    "context_queries",
++]
++
++
++def _fill(core: Core, root: Path) -> None:
++    (root / "src").mkdir(parents=True)
++    (root / "src" / "billing.py").write_text("def charge(amount):\n    return amount\n")
++    core.projects.init_project(root)
++    core.index.index_project(root, ScanOptions(use_git=False))
++    anchors = [AnchorSpec(root / "src" / "billing.py", "charge")]
++    human = Provenance(SourceType.HUMAN, "ada")
++    core.memory.add(root, NewMemory(MemoryKind.NOTE, "Cents", "Use cents.", human, anchors=anchors))
++    core.memory_review.submit(
++        root,
++        NewMemory(
++            MemoryKind.NOTE,
++            "Agent idea",
++            "Something.",
++            Provenance(SourceType.AGENT, "codex", "s1"),
++            anchors=anchors,
++        ),
++    )
++
++
++def _count(core: Core, table: str) -> int:
++    return core._conn.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0]
++
++
++def test_unregister_deletes_everything_for_that_project_only(core: Core, tmp_path: Path) -> None:
++    gone, kept = tmp_path / "gone", tmp_path / "kept"
++    _fill(core, gone)
++    _fill(core, kept)
++    before = {t: _count(core, t) for t in TABLES}
++
++    core.projects.unregister_project(gone)
++
++    assert [p.root_path for p in core.projects.list_projects()] == [kept.resolve()]
++    for table in TABLES:
++        assert _count(core, table) < before[table] or before[table] == 0, table
++    assert _count(core, "search_index") == _count(core, "search_docs")
++    with pytest.raises(ProjectNotFoundError):
++        core.projects.unregister_project(gone)
++
++
++def test_unregister_removes_the_only_project_completely(core: Core, tmp_path: Path) -> None:
++    root = tmp_path / "only"
++    _fill(core, root)
++    core.projects.unregister_project(root)
++    for table in [*TABLES, "memory_events", "search_index"]:
++        assert _count(core, table) == 0, table
++
++
++def test_unregister_needs_the_exact_root(core: Core, tmp_path: Path) -> None:
++    root = tmp_path / "only"
++    _fill(core, root)
++    with pytest.raises(ProjectNotFoundError):
++        core.projects.unregister_project(root / "src")
++
++
++def test_cli_unregister(core: Core, tmp_path: Path, bitroot_home: Path) -> None:
++    root = tmp_path / "only"
++    _fill(core, root)
++    runner = CliRunner()
++    declined = runner.invoke(app, ["unregister", str(root)], input="n\n")
++    assert declined.exit_code != 0 and len(core.projects.list_projects()) == 1
++    result = runner.invoke(app, ["unregister", str(root), "--yes", "--json"])
++    assert result.exit_code == 0, result.output
++    assert json.loads(result.output)["unregistered"]["name"] == "only"
++    assert core.projects.list_projects() == []

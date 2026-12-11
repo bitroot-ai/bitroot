@@ -1,0 +1,88 @@
+ src/bitroot/interfaces/cli/memory.py | 21 +++++++++++++++++++++
+ src/bitroot/services/memory.py       | 21 +++++++++++++++++++++
+ tests/test_memory.py                 | 27 +++++++++++++++++++++++++++
+ 3 files changed, 69 insertions(+)
+diff --git a/src/bitroot/interfaces/cli/memory.py b/src/bitroot/interfaces/cli/memory.py
+index b2a9be5..5e5288f 100644
+--- a/src/bitroot/interfaces/cli/memory.py
++++ b/src/bitroot/interfaces/cli/memory.py
+@@ -278,0 +279,21 @@ def retract(
++@memory_app.command("merge")
++def merge(
++    keep_id: Annotated[str, typer.Argument(help="Memory to keep (id or unique prefix).")],
++    merge_id: Annotated[str, typer.Argument(help="Memory to fold into it; it is retracted.")],
++    author: AuthorOption = None,
++    project: ProjectOption = Path("."),
++    as_json: JsonOption = False,
++) -> None:
++    """Merge the second memory into the first: anchors are combined, the second is retracted."""
++    with open_core(as_json) as core:
++        memory = core.memory.merge(project, keep_id, merge_id, _author(author))
++        emit(
++            as_json,
++            memory,
++            lambda: typer.echo(
++                f"Merged {merge_id[:8]} into {memory.id[:8]}: {memory.title} "
++                f"({len(memory.anchors)} anchors)"
++            ),
++        )
++
++
+diff --git a/src/bitroot/services/memory.py b/src/bitroot/services/memory.py
+index 9a9464f..d7c3036 100644
+--- a/src/bitroot/services/memory.py
++++ b/src/bitroot/services/memory.py
+@@ -201,0 +202,21 @@ class MemoryService:
++    def merge(self, project_path: Path, keep_id: str, merge_id: str, actor: str) -> Memory:
++        """Fold ``merge_id`` into ``keep_id``: the first gains the second's anchors and the
++        second is retracted, pointing at the first. Returns the kept memory."""
++        project = self._projects.find_project(project_path)
++        now = self._clock()
++        with transaction(self._conn):
++            keep = self._active(project, keep_id)
++            other = self._active(project, merge_id)
++            if keep.id == other.id:
++                raise InvalidInputError("Cannot merge a memory into itself")
++            # Anchors keep their own baselines, so freshness stays truthful for each.
++            combined = self._dedupe([*keep.anchors, *other.anchors])
++            self._memories.replace_anchors(keep.id, combined)
++            self._memories.set_status(other.id, MemoryStatus.RETRACTED, now, superseded_by=keep.id)
++            # No "updated" action exists (the event table restricts actions), so the
++            # merge is recorded on the retracted memory only.
++            self._event(other.id, MemoryAction.RETRACTED, actor, now, f"merged into {keep.id}")
++            self._reindex(project, keep.id)
++            self._reindex(project, other.id)
++        return self.get(project_path, keep.id).memory
++
+diff --git a/tests/test_memory.py b/tests/test_memory.py
+index 74a1014..6f8cb76 100644
+--- a/tests/test_memory.py
++++ b/tests/test_memory.py
+@@ -318,0 +319,27 @@ def test_retract_keeps_the_memory_and_requires_reason(core: Core, project: Path)
++def test_merge_combines_anchors_and_retracts_the_second(core: Core, project: Path) -> None:
++    service = project / "billing" / "service.py"
++    first = core.memory.add(project, new("Charge in cents", anchors=[AnchorSpec(service)]))
++    second = core.memory.add(
++        project,
++        new("Cents for charges", anchors=[AnchorSpec(service), AnchorSpec(project / "README.md")]),
++    )
++    merged = core.memory.merge(project, first.id[:8], second.id[:8], "ada")
++    assert merged.id == first.id
++    assert [a.path for a in merged.anchors] == ["README.md", "billing/service.py"]
++    other = core.memory.get(project, second.id)
++    assert other.memory.status is MemoryStatus.RETRACTED
++    assert other.memory.superseded_by == first.id
++    assert other.events[-1].detail == f"merged into {first.id}"
++    assert [m.id for m in core.memory.list_memories(project)] == [first.id]
++
++
++def test_merge_rejects_itself_and_inactive_memories(core: Core, project: Path) -> None:
++    a = core.memory.add(project, new("A thing"))
++    b = core.memory.add(project, new("Another thing"))
++    with pytest.raises(InvalidInputError, match="itself"):
++        core.memory.merge(project, a.id, a.id, "ada")
++    core.memory.retract(project, b.id, "ada", "wrong")
++    with pytest.raises(InvalidStateError):
++        core.memory.merge(project, a.id, b.id, "ada")
++
++

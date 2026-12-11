@@ -1,0 +1,150 @@
+ .../0037-import-external-rules-without-network.md  | 25 ++++++++++++++++
+ src/bitroot/interfaces/cli/memory.py               | 30 +++++++++++++++++++-
+ src/bitroot/services/memory_import.py              | 33 +++++++++++++++++++---
+ tests/test_memory_import.py                        | 32 +++++++++++++++++++++
+ 4 files changed, 115 insertions(+), 5 deletions(-)
+diff --git a/docs/adr/0037-import-external-rules-without-network.md b/docs/adr/0037-import-external-rules-without-network.md
+new file mode 100644
+index 0000000..223d642
+--- /dev/null
++++ b/docs/adr/0037-import-external-rules-without-network.md
+@@ -0,0 +1,25 @@
++# 0037. Import a rules file from outside the repository, without fetching URLs
++
++- **Status:** Accepted
++- **Date:** 2026-12-08
++
++## Context
++
++Teams keep shared rules in a file at a URL and asked for `bitroot memory import` to take
++that URL. The team rule "no network calls in the core" (no requests, httpx or urllib in
++`src/bitroot`, checked by `scripts/memory_bench.py`) forbids Bitroot fetching it.
++
++## Decision
++
++`bitroot memory import --from PATH|-  [--name LABEL]` imports one rules file from a path
++or standard input, split into sections like repository files. A URL is fetched by the user:
++`curl -fsSL URL | bitroot memory import --from - --name NAME`. An `http(s)://` value for
++`--from` is rejected with that hint. Memories carry the ref `import:external/<label>#<key>`
++and are matched, updated and retracted only against the same label; a repository import
++never retracts them, nor the reverse.
++
++## Consequences
++
++- No network code or dependency enters Bitroot; the import stays deterministic.
++- The user chooses the label; re-running with another label creates separate memories.
++- Fetching and trusting the remote content is the user's step.
+diff --git a/src/bitroot/interfaces/cli/memory.py b/src/bitroot/interfaces/cli/memory.py
+index b2a9be5..f7f6212 100644
+--- a/src/bitroot/interfaces/cli/memory.py
++++ b/src/bitroot/interfaces/cli/memory.py
+@@ -283,0 +284,12 @@ def import_files(
++    from_file: Annotated[
++        str | None,
++        typer.Option(
++            "--from",
++            help="Import one rules file instead: a path, or - for standard input. "
++            "For a URL, fetch it yourself: curl -fsSL URL | bitroot memory import --from - "
++            "--name NAME (Bitroot makes no network calls).",
++        ),
++    ] = None,
++    name: Annotated[
++        str | None, typer.Option(help="Label for --from (default: the file name, or 'stdin').")
++    ] = None,
+@@ -290,0 +303,16 @@ def import_files(
++    text: str | None = None
++    label = name or "stdin"
++    if from_file is not None:
++        if from_file.startswith(("http://", "https://")):
++            raise InvalidInputError(
++                "Bitroot does not fetch URLs; run: curl -fsSL URL | bitroot memory import "
++                "--from - --name NAME"
++            )
++        try:
++            if from_file == "-":
++                text = sys.stdin.read()
++            else:
++                label = name or Path(from_file).name
++                text = Path(from_file).read_text(encoding="utf-8")
++        except (OSError, UnicodeDecodeError) as exc:
++            raise InvalidInputError(f"cannot read {from_file}: {type(exc).__name__}") from exc
+@@ -292 +320 @@ def import_files(
+-        report = core.memory_import.run(project, dry_run=dry_run)
++        report = core.memory_import.run(project, dry_run=dry_run, text=text, label=label)
+diff --git a/src/bitroot/services/memory_import.py b/src/bitroot/services/memory_import.py
+index c90ea9b..a838623 100644
+--- a/src/bitroot/services/memory_import.py
++++ b/src/bitroot/services/memory_import.py
+@@ -140 +140,8 @@ class MemoryImportService:
+-    def run(self, project_path: Path, dry_run: bool = False) -> ImportReport:
++    def run(
++        self,
++        project_path: Path,
++        dry_run: bool = False,
++        text: str | None = None,
++        label: str = "stdin",
++    ) -> ImportReport:
++        """Import the repository's files, or only ``text`` (named ``label``) when given."""
+@@ -145 +152,16 @@ class MemoryImportService:
+-        for path, is_adr in self.sources(root):
++        scope = REF_PREFIX
++        sources: list[tuple[Path, bool]] = []
++        if text is not None:
++            # An external rules file must not retract the repository's imports (or the
++            # reverse), so its memories are matched only against refs for the same label.
++            name = f"external/{label}"
++            scope = f"{REF_PREFIX}{name}#"
++            if len(text.encode("utf-8")) > MAX_FILE_BYTES:
++                report.skipped.append(f"{label}: larger than {MAX_FILE_BYTES // 1024} KiB")
++            else:
++                report.files.append(label)
++                for s in split_sections(name, text):
++                    wanted[s.ref] = s
++        else:
++            sources = self.sources(root)
++        for path, is_adr in sources:
+@@ -174,2 +196,5 @@ class MemoryImportService:
+-            if ref.startswith(REF_PREFIX):
+-                existing[ref] = m
++            if not ref.startswith(scope):
++                continue
++            if text is None and ref.startswith(f"{REF_PREFIX}external/"):
++                continue
++            existing[ref] = m
+diff --git a/tests/test_memory_import.py b/tests/test_memory_import.py
+index fb920cb..a9fcb08 100644
+--- a/tests/test_memory_import.py
++++ b/tests/test_memory_import.py
+@@ -148,0 +149,32 @@ def test_cli_import(repo: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch)
++
++
++def test_import_external_text_is_scoped_to_its_label(core: Core, repo: Path) -> None:
++    core.memory_import.run(repo)
++    text = "## Style\n\nUse tabs.\n\n## Tests\n\nRun pytest.\n"
++    first = core.memory_import.run(repo, text=text, label="rules.md")
++    assert len(first.added) == 2 and not first.retracted
++    again = core.memory_import.run(repo, text=text, label="rules.md")
++    assert again.unchanged == 2 and not again.added
++    # A repository import neither retracts nor touches the external rules.
++    assert not core.memory_import.run(repo).retracted
++    trimmed = core.memory_import.run(repo, text="## Style\n\nUse tabs.\n", label="rules.md")
++    assert len(trimmed.retracted) == 1
++
++
++def test_cli_import_from_stdin_and_url_refused(
++    repo: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    monkeypatch.setenv("BITROOT_HOME", str(tmp_path / "cli-home"))
++    monkeypatch.chdir(repo)
++    runner = CliRunner()
++    assert runner.invoke(app, ["init"]).exit_code == 0
++    assert runner.invoke(app, ["index"]).exit_code == 0
++    out = runner.invoke(
++        app,
++        ["memory", "import", "--from", "-", "--name", "remote.md", "--json"],
++        input="## Naming\n\nUse snake_case.\n",
++    )
++    assert out.exit_code == 0, out.output
++    assert len(json.loads(out.output)["added"]) == 1
++    refused = runner.invoke(app, ["memory", "import", "--from", "https://example.com/r.md"])
++    assert refused.exit_code != 0

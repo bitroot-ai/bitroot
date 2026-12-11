@@ -1,0 +1,83 @@
+ apps/api/plane/app/serializers/project.py          |  4 ++-
+ apps/api/plane/app/views/project/member.py         | 31 +++++++++++++++++++---
+ .../projects/settings/useProjectColumns.tsx        |  8 +++++-
+ .../member/project/base-project-member.store.ts    |  2 ++
+ packages/types/src/project/projects.ts             |  2 ++
+ 5 files changed, 42 insertions(+), 5 deletions(-)
+diff --git a/apps/api/plane/app/serializers/project.py b/apps/api/plane/app/serializers/project.py
+index aef296bc6c..2886774fbd 100644
+--- a/apps/api/plane/app/serializers/project.py
++++ b/apps/api/plane/app/serializers/project.py
+@@ -189,0 +190,2 @@ class ProjectMemberRoleSerializer(DynamicBaseSerializer):
++    # Only populated when the queryset is annotated with `open_issues_count` (member list endpoint)
++    open_issues_count = serializers.IntegerField(read_only=True, default=None)
+@@ -193 +195 @@ class ProjectMemberRoleSerializer(DynamicBaseSerializer):
+-        fields = ("id", "role", "member", "project", "original_role", "created_at")
++        fields = ("id", "role", "member", "project", "original_role", "created_at", "open_issues_count")
+diff --git a/apps/api/plane/app/views/project/member.py b/apps/api/plane/app/views/project/member.py
+index 973462182a..785979d626 100644
+--- a/apps/api/plane/app/views/project/member.py
++++ b/apps/api/plane/app/views/project/member.py
+@@ -8 +8,2 @@ from rest_framework import status
+-from django.db.models import Min
++from django.db.models import Count, IntegerField, Min, OuterRef, Subquery, Value
++from django.db.models.functions import Coalesce
+@@ -21 +22 @@ from plane.app.permissions import WorkspaceUserPermission
+-from plane.db.models import Project, ProjectMember, ProjectUserProperty, WorkspaceMember
++from plane.db.models import Issue, Project, ProjectMember, ProjectUserProperty, WorkspaceMember
+@@ -168 +169,25 @@ class ProjectMemberViewSet(BaseViewSet):
+-        serializer = ProjectMemberRoleSerializer(project_members, fields=("id", "member", "role"), many=True)
++        # Open issues assigned to each member in this project (excludes completed/cancelled,
++        # archived, draft and deleted issues)
++        open_issues = Issue.objects.filter(
++            project_id=project_id,
++            workspace__slug=slug,
++            issue_assignee__assignee=OuterRef("member_id"),
++            issue_assignee__deleted_at__isnull=True,
++            archived_at__isnull=True,
++            is_draft=False,
++            deleted_at__isnull=True,
++        ).exclude(state__group__in=["completed", "cancelled"])
++        open_issues_count = (
++            open_issues.order_by()
++            .annotate(_k=Value(1))
++            .values("_k")
++            .annotate(c=Count("id", distinct=True))
++            .values("c")
++        )
++        project_members = project_members.annotate(
++            open_issues_count=Coalesce(Subquery(open_issues_count, output_field=IntegerField()), 0)
++        )
++
++        serializer = ProjectMemberRoleSerializer(
++            project_members, fields=("id", "member", "role", "open_issues_count"), many=True
++        )
+diff --git a/apps/web/components/projects/settings/useProjectColumns.tsx b/apps/web/components/projects/settings/useProjectColumns.tsx
+index 75e6156fc0..5939ebe595 100644
+--- a/apps/web/components/projects/settings/useProjectColumns.tsx
++++ b/apps/web/components/projects/settings/useProjectColumns.tsx
+@@ -20 +20 @@ import type { IMemberFilters } from "@/store/member/utils";
+-export interface RowData extends Pick<TProjectMembership, "original_role"> {
++export interface RowData extends Pick<TProjectMembership, "original_role" | "open_issues_count"> {
+@@ -123,0 +124,6 @@ export const useProjectColumns = (props: TUseProjectColumnsProps) => {
++    {
++      key: "Open Issues",
++      content: "Open issues",
++      thRender: () => <div className="text-left">Open issues</div>,
++      tdRender: (rowData: RowData) => <div className="w-24">{rowData.open_issues_count ?? "-"}</div>,
++    },
+diff --git a/apps/web/store/member/project/base-project-member.store.ts b/apps/web/store/member/project/base-project-member.store.ts
+index 5ec4c090ec..7f84173f36 100644
+--- a/apps/web/store/member/project/base-project-member.store.ts
++++ b/apps/web/store/member/project/base-project-member.store.ts
+@@ -228,0 +229 @@ export class BaseProjectMemberStore implements IBaseProjectMemberStore {
++      open_issues_count: projectMember.open_issues_count,
+@@ -281,0 +283 @@ export class BaseProjectMemberStore implements IBaseProjectMemberStore {
++      open_issues_count: projectMember.open_issues_count,
+diff --git a/packages/types/src/project/projects.ts b/packages/types/src/project/projects.ts
+index 3cdbed1deb..422bf414de 100644
+--- a/packages/types/src/project/projects.ts
++++ b/packages/types/src/project/projects.ts
+@@ -96,0 +97,2 @@ export type TProjectMembership = {
++  /** Number of open issues assigned to the member; only returned by the member list endpoint */
++  open_issues_count?: number | null;

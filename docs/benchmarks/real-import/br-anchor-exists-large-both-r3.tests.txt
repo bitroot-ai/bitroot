@@ -1,0 +1,96 @@
+........................................................................ [ 19%]
+........................................................................ [ 39%]
+.F............F...........................F............................. [ 59%]
+........................................................................ [ 79%]
+........................................................................ [ 99%]
+...                                                                      [100%]
+=================================== FAILURES ===================================
+______ test_agent_memories_wait_for_a_person_then_carry_agent_provenance _______
+  + Exception Group Traceback (most recent call last):
+  |   File "~/.cache/bitroot-eval/import/trees/br-anchor-exists-large-both-r3/tests/test_mcp.py", line 334, in test_agent_memories_wait_for_a_person_then_carry_agent_provenance
+  |     with_client(shop, settings, body, allow_writes=True, client_name="test-agent")
+  |     ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "~/.cache/bitroot-eval/import/trees/br-anchor-exists-large-both-r3/tests/test_mcp.py", line 115, in with_client
+  |     asyncio.run(main())
+  |     ~~~~~~~~~~~^^^^^^^^
+  |   File "~/.local/share/uv/python/cpython-3.13.14-macos-aarch64-none/lib/python3.13/asyncio/runners.py", line 196, in run
+  |     return runner.run(main)
+  |            ~~~~~~~~~~^^^^^^
+  |   File "~/.local/share/uv/python/cpython-3.13.14-macos-aarch64-none/lib/python3.13/asyncio/runners.py", line 119, in run
+  |     return self._loop.run_until_complete(task)
+  |            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  |   File "~/.local/share/uv/python/cpython-3.13.14-macos-aarch64-none/lib/python3.13/asyncio/base_events.py", line 725, in run_until_complete
+  |     return future.result()
+  |            ~~~~~~~~~~~~~^^
+  |   File "~/.cache/bitroot-eval/import/trees/br-anchor-exists-large-both-r3/tests/test_mcp.py", line 106, in main
+  |     async with Client(server, client_info=info) as client:
+  |                ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "~/Downloads/BitRoot/.venv/lib/python3.13/site-packages/mcp/client/client.py", line 480, in __aexit__
+  |     await self._exit_stack.__aexit__(exc_type, exc_val, exc_tb)
+  |   File "~/.local/share/uv/python/cpython-3.13.14-macos-aarch64-none/lib/python3.13/contextlib.py", line 768, in __aexit__
+  |     raise exc
+  |   File "~/.local/share/uv/python/cpython-3.13.14-macos-aarch64-none/lib/python3.13/contextlib.py", line 751, in __aexit__
+  |     cb_suppress = await cb(*exc_details)
+  |                   ^^^^^^^^^^^^^^^^^^^^^^
+  |   File "~/Downloads/BitRoot/.venv/lib/python3.13/site-packages/anyio/_backends/_asyncio.py", line 871, in __aexit__
+  |     raise BaseExceptionGroup(
+  |         "unhandled errors in a TaskGroup", self._exceptions
+  |     ) from None
+  | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)
+  +-+---------------- 1 ----------------
+    | Exception Group Traceback (most recent call last):
+    |   File "~/.local/share/uv/python/cpython-3.13.14-macos-aarch64-none/lib/python3.13/contextlib.py", line 751, in __aexit__
+    |     cb_suppress = await cb(*exc_details)
+    |                   ^^^^^^^^^^^^^^^^^^^^^^
+    |   File "~/Downloads/BitRoot/.venv/lib/python3.13/site-packages/mcp/client/session.py", line 514, in __aexit__
+    |     result = await self._task_group.__aexit__(exc_type, exc_val, exc_tb)
+    |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "~/Downloads/BitRoot/.venv/lib/python3.13/site-packages/anyio/_backends/_asyncio.py", line 871, in __aexit__
+    |     raise BaseExceptionGroup(
+    |         "unhandled errors in a TaskGroup", self._exceptions
+    |     ) from None
+    | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)
+    +-+---------------- 1 ----------------
+      | Traceback (most recent call last):
+      |   File "~/.cache/bitroot-eval/import/trees/br-anchor-exists-large-both-r3/tests/test_mcp.py", line 113, in main
+      |     await body(client, call)
+      |   File "~/.cache/bitroot-eval/import/trees/br-anchor-exists-large-both-r3/tests/test_mcp.py", line 332, in body
+      |     assert error and "not in the index" in text
+      | AssertionError: assert (True and 'not in the index' in "Error executing tool record_engineering_memory: invalid_input: Cannot anchor to nope.py: no such file in project 'shop'.")
+      +------------------------------------
+____________________________ test_anchor_validation ____________________________
+
+core = <bitroot.core.Core object at 0x109403380>
+project = PosixPath('/private/var/folders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-659/test_anchor_validation0/shop')
+tmp_path = PosixPath('/private/var/folders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-659/test_anchor_validation0')
+
+    def test_anchor_validation(core: Core, project: Path, tmp_path: Path) -> None:
+        service = project / "billing" / "service.py"
+        with pytest.raises(InvalidInputError, match=r"No symbol 'PaymentService\.nope'"):
+            core.memory.add(project, new(anchors=[AnchorSpec(service, "PaymentService.nope")]))
+>       with pytest.raises(InvalidInputError, match="not in the index"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'not in the index'
+E         Actual message: "Cannot anchor to new.py: no such file in project 'shop'."
+
+tests/test_memory.py:120: AssertionError
+_____________________ test_invalid_suggestions_are_refused _____________________
+
+core = <bitroot.core.Core object at 0x10aa6e9c0>
+root = PosixPath('/private/var/folders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-659/test_invalid_suggestions_are_r0/shop')
+
+    def test_invalid_suggestions_are_refused(core: Core, root: Path) -> None:
+        bad = NewMemory(MemoryKind.NOTE, "Bad", "", AGENT, anchors=[AnchorSpec(root / "missing.py")])
+>       with pytest.raises(InvalidInputError, match="not in the index"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'not in the index'
+E         Actual message: "Cannot anchor to missing.py: no such file in project 'shop'."
+
+tests/test_memory_review.py:169: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_mcp.py::test_agent_memories_wait_for_a_person_then_carry_agent_provenance
+FAILED tests/test_memory.py::test_anchor_validation - AssertionError: Regex p...
+FAILED tests/test_memory_review.py::test_invalid_suggestions_are_refused - As...
+3 failed, 360 passed in 20.27s

@@ -1,0 +1,76 @@
+ apps/api/plane/api/urls/cycle.py     |  6 +++++
+ apps/api/plane/api/views/__init__.py |  1 +
+ apps/api/plane/api/views/cycle.py    | 49 ++++++++++++++++++++++++++++++++++++
+ 3 files changed, 56 insertions(+)
+diff --git a/apps/api/plane/api/urls/cycle.py b/apps/api/plane/api/urls/cycle.py
+index 633b5d5bc7..c4057eecdd 100644
+--- a/apps/api/plane/api/urls/cycle.py
++++ b/apps/api/plane/api/urls/cycle.py
+@@ -14,0 +15 @@ from plane.api.views.cycle import (
++    CycleArchiveCompletedIssuesAPIEndpoint,
+@@ -52,0 +54,5 @@ urlpatterns = [
++    path(
++        "workspaces/<str:slug>/projects/<uuid:project_id>/cycles/<uuid:cycle_id>/archive-completed-issues/",
++        CycleArchiveCompletedIssuesAPIEndpoint.as_view(http_method_names=["post"]),
++        name="cycle-archive-completed-issues",
++    ),
+diff --git a/apps/api/plane/api/views/__init__.py b/apps/api/plane/api/views/__init__.py
+index 5e4660a7b2..b30940be1d 100644
+--- a/apps/api/plane/api/views/__init__.py
++++ b/apps/api/plane/api/views/__init__.py
+@@ -43,0 +44 @@ from .cycle import (
++    CycleArchiveCompletedIssuesAPIEndpoint,
+diff --git a/apps/api/plane/api/views/cycle.py b/apps/api/plane/api/views/cycle.py
+index a6f2df0f96..aa5eaaa3b2 100644
+--- a/apps/api/plane/api/views/cycle.py
++++ b/apps/api/plane/api/views/cycle.py
+@@ -851,0 +852,49 @@ class CycleArchiveUnarchiveAPIEndpoint(BaseAPIView):
++class CycleArchiveCompletedIssuesAPIEndpoint(BaseAPIView):
++    """Archive all completed issues of a cycle in one call."""
++
++    permission_classes = [ProjectEntityPermission]
++    use_read_replica = False
++
++    @cycle_docs(
++        operation_id="archive_cycle_completed_issues",
++        summary="Archive completed cycle issues",
++        description="Archive every issue in the cycle whose state group is completed.",
++        request={},
++    )
++    def post(self, request, slug, project_id, cycle_id):
++        """Archive all issues in the cycle that are in the completed state group."""
++        if not Cycle.objects.filter(pk=cycle_id, project_id=project_id, workspace__slug=slug).exists():
++            return Response({"error": "Cycle not found"}, status=status.HTTP_404_NOT_FOUND)
++
++        issues = list(
++            Issue.issue_objects.filter(
++                workspace__slug=slug,
++                project_id=project_id,
++                issue_cycle__cycle_id=cycle_id,
++                issue_cycle__deleted_at__isnull=True,
++                state__group="completed",
++            ).distinct()
++        )
++
++        archived_at = timezone.now().date()
++        for issue in issues:
++            issue_activity.delay(
++                type="issue.activity.updated",
++                requested_data=json.dumps({"archived_at": str(archived_at), "automation": False}),
++                actor_id=str(request.user.id),
++                issue_id=str(issue.id),
++                project_id=str(project_id),
++                current_instance=json.dumps(IssueSerializer(issue).data, cls=DjangoJSONEncoder),
++                epoch=int(timezone.now().timestamp()),
++                notification=True,
++                origin=base_host(request=request),
++            )
++            issue.archived_at = archived_at
++        Issue.objects.bulk_update(issues, ["archived_at"])
++
++        return Response(
++            {"archived_at": str(archived_at), "archived_issues_count": len(issues)},
++            status=status.HTTP_200_OK,
++        )
++
++

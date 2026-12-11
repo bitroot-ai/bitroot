@@ -1,0 +1,452 @@
+{
+  "summary": {
+    "halo": {
+      "questions": 6,
+      "bitroot_hit@1": 0,
+      "bitroot_hit@3": 0,
+      "bitroot_hit@5": 1,
+      "bitroot_hit@10": 6,
+      "grep_hit@1": 2,
+      "grep_hit@3": 4,
+      "grep_hit@5": 4,
+      "grep_hit@10": 4,
+      "median_latency_s": 0.661
+    },
+    "ripgrep": {
+      "questions": 6,
+      "bitroot_hit@1": 1,
+      "bitroot_hit@3": 4,
+      "bitroot_hit@5": 5,
+      "bitroot_hit@10": 5,
+      "grep_hit@1": 3,
+      "grep_hit@3": 5,
+      "grep_hit@5": 5,
+      "grep_hit@10": 5,
+      "median_latency_s": 0.695
+    },
+    "all": {
+      "questions": 12,
+      "bitroot_hit@1": 1,
+      "bitroot_hit@3": 4,
+      "bitroot_hit@5": 6,
+      "bitroot_hit@10": 11,
+      "grep_hit@1": 5,
+      "grep_hit@3": 9,
+      "grep_hit@5": 9,
+      "grep_hit@10": 9,
+      "median_latency_s": 0.685
+    }
+  },
+  "questions": {
+    "halo": [
+      {
+        "aspect": "entry points",
+        "q": "Where is the Spring Boot application started?",
+        "expected": [
+          "application/src/main/java/run/halo/app/Application.java"
+        ],
+        "bitroot_files": [
+          "application/src/main/resources/static/js/main.js",
+          "ui/packages/components/src/components/tooltip/types.ts",
+          "ui/packages/shared/src/stores/types/actuator.ts",
+          "ui/packages/editor/src/extensions/table/table-controls.ts",
+          "ui/console-src/modules/system/plugins/composables/use-plugin.ts",
+          "ui/src/formkit/inputs/datepicker/use-date-picker-input.ts",
+          "ui/packages/editor/src/extensions/range-selection/index.ts",
+          "application/src/main/java/run/halo/app/plugin/event/SpringPluginStartedEvent.java",
+          "application/src/main/java/run/halo/app/plugin/event/SpringPluginStartingEvent.java",
+          "application/src/main/java/run/halo/app/Application.java"
+        ],
+        "bitroot_rank": 10,
+        "bitroot_files_total": 16,
+        "latency_s": 0.822,
+        "routes": [],
+        "grep_files": [
+          "application/src/main/java/run/halo/app/plugin/event/SpringPluginStartedEvent.java",
+          "application/src/main/java/run/halo/app/plugin/DefaultSpringPlugin.java",
+          "application/src/test/java/run/halo/app/theme/dialect/HaloSpringSecurityDialectTest.java",
+          "application/src/main/java/run/halo/app/plugin/DefaultPluginApplicationContextFactory.java",
+          "application/src/main/java/run/halo/app/infra/actuator/RestartEndpoint.java",
+          "application/src/main/java/run/halo/app/plugin/PluginStartedListener.java",
+          "application/src/main/java/run/halo/app/extension/index/IndexSnapshotManager.java",
+          "application/src/main/java/run/halo/app/plugin/event/HaloPluginStartedEvent.java",
+          "application/src/main/java/run/halo/app/security/preauth/SystemSetupEndpoint.java",
+          "application/build.gradle"
+        ],
+        "grep_rank": null
+      },
+      {
+        "aspect": "auth",
+        "q": "How is the web security filter chain configured?",
+        "expected": [
+          "application/src/main/java/run/halo/app/infra/config/WebServerSecurityConfig.java"
+        ],
+        "bitroot_files": [
+          "ui/packages/editor/src/editor-metadata/manifest.ts",
+          "ui/packages/components/src/components/filter/trigger.ts",
+          "ui/packages/components/src/components/filter/types.ts",
+          "ui/packages/components/src/components/filter/group.ts",
+          "application/src/main/java/run/halo/app/security/SecurityWebFiltersConfigurer.java",
+          "application/src/main/java/run/halo/app/infra/webfilter/AdditionalWebFilterChainProxy.java",
+          "application/src/main/java/run/halo/app/infra/config/WebServerSecurityConfig.java",
+          "api/src/main/java/run/halo/app/security/AdditionalWebFilter.java",
+          "application/src/main/java/run/halo/app/security/InitializeRedirectionWebFilter.java"
+        ],
+        "bitroot_rank": 7,
+        "bitroot_files_total": 9,
+        "latency_s": 0.69,
+        "routes": [],
+        "grep_files": [
+          "application/src/main/java/run/halo/app/security/SecurityWebFiltersConfigurer.java",
+          "application/src/test/java/run/halo/app/security/sudo/SudoModeWebFilterTest.java",
+          "application/src/test/java/run/halo/app/security/authentication/oauth2/MapOAuth2AuthenticationFilterChainSimulationTest.java",
+          "application/src/test/java/run/halo/app/security/InitializeRedirectionWebFilterTest.java",
+          "application/src/main/java/run/halo/app/infra/webfilter/AdditionalWebFilterChainProxy.java",
+          "application/src/main/java/run/halo/app/security/sudo/SudoModeWebFilter.java",
+          "application/src/main/java/run/halo/app/security/InitializeRedirectionWebFilter.java",
+          "application/src/test/java/run/halo/app/security/ProfileCompletionFilterTest.java",
+          "application/src/main/java/run/halo/app/security/authentication/oauth2/MapOAuth2AuthenticationFilter.java",
+          "application/src/main/java/run/halo/app/security/ProfileCompletionFilter.java"
+        ],
+        "grep_rank": null
+      },
+      {
+        "aspect": "data access",
+        "q": "How does the reactive extension client store and fetch extensions?",
+        "expected": [
+          "application/src/main/java/run/halo/app/extension/ReactiveExtensionClientImpl.java",
+          "application/src/main/java/run/halo/app/extension/store/ReactiveExtensionStoreClientImpl.java"
+        ],
+        "bitroot_files": [
+          "ui/packages/api-client/src/models/counter.ts",
+          "ui/packages/api-client/src/models/post.ts",
+          "ui/packages/api-client/src/models/snapshot.ts",
+          "ui/packages/api-client/src/models/user.ts",
+          "ui/packages/editor/src/extensions/format-brush/index.ts",
+          "ui/packages/api-client/src/models/single-page.ts",
+          "ui/console-src/modules/system/plugins/composables/use-extension-definition-fetch.ts",
+          "ui/src/composables/use-editor-extension-points.ts",
+          "application/src/main/java/run/halo/app/extension/store/ReactiveExtensionStoreClient.java",
+          "application/src/main/java/run/halo/app/extension/store/ReactiveExtensionStoreClientImpl.java"
+        ],
+        "bitroot_rank": 10,
+        "bitroot_files_total": 19,
+        "latency_s": 0.662,
+        "routes": [],
+        "grep_files": [
+          "application/src/main/java/run/halo/app/extension/store/ReactiveExtensionStoreClientImpl.java",
+          "application/src/test/java/run/halo/app/extension/store/ReactiveExtensionStoreClientImplTest.java",
+          "application/src/main/java/run/halo/app/extension/store/ReactiveExtensionStoreClient.java",
+          "application/src/main/java/run/halo/app/extension/store/ExtensionStoreClientJPAImpl.java",
+          "application/src/test/java/run/halo/app/extension/ReactiveExtensionClientTest.java",
+          "application/src/main/java/run/halo/app/extension/ReactiveExtensionClientImpl.java",
+          "application/src/main/java/run/halo/app/extension/store/ExtensionStoreClient.java",
+          "application/src/test/java/run/halo/app/extension/ReactiveExtensionClientCountIntegrationTest.java",
+          "api/src/main/java/run/halo/app/extension/ReactiveExtensionClient.java",
+          "api/src/main/java/run/halo/app/extension/ExtensionClient.java"
+        ],
+        "grep_rank": 1
+      },
+      {
+        "aspect": "key modules",
+        "q": "How are plugins loaded and started by the plugin manager?",
+        "expected": [
+          "application/src/main/java/run/halo/app/plugin/HaloPluginManager.java"
+        ],
+        "bitroot_files": [
+          "ui/src/setup/setupModules.ts",
+          "ui/console-src/modules/system/plugins/composables/use-plugin.ts",
+          "ui/packages/shared/src/plugin/types/backup.ts",
+          "application/src/main/java/run/halo/app/plugin/HaloPluginManager.java",
+          "ui/console-src/modules/system/plugins/PluginList.vue",
+          "application/src/main/java/run/halo/app/theme/engine/PluginClassloaderTemplateResolver.java",
+          "application/src/main/java/run/halo/app/plugin/DevPluginLoader.java",
+          "application/src/main/java/run/halo/app/plugin/PluginControllerManager.java",
+          "ui/console-src/modules/system/plugins/composables/__tests__/use-plugin.spec.ts"
+        ],
+        "bitroot_rank": 4,
+        "bitroot_files_total": 9,
+        "latency_s": 0.644,
+        "routes": [],
+        "grep_files": [
+          "application/src/main/java/run/halo/app/plugin/HaloPluginManager.java",
+          "application/src/main/java/run/halo/app/core/reconciler/PluginReconciler.java",
+          "application/src/main/java/run/halo/app/plugin/PluginServiceImpl.java",
+          "application/src/test/java/run/halo/app/plugin/HaloPluginManagerTest.java",
+          "application/src/test/java/run/halo/app/plugin/PluginServiceImplTest.java",
+          "application/src/test/java/run/halo/app/core/reconciler/PluginReconcilerTest.java",
+          "application/src/main/java/run/halo/app/plugin/PluginStartedListener.java",
+          "openspec/changes/archive/2026-08-07-support-esm-ui-plugins/design.md",
+          "application/src/test/java/run/halo/app/plugin/PluginScheduledTaskHolderTest.java",
+          "api/src/main/java/run/halo/app/plugin/SpringPluginManager.java"
+        ],
+        "grep_rank": 1
+      },
+      {
+        "aspect": "request flow",
+        "q": "How are custom API endpoints declared?",
+        "expected": [
+          "api/src/main/java/run/halo/app/core/extension/endpoint/CustomEndpoint.java"
+        ],
+        "bitroot_files": [
+          "ui/packages/api-client/src/models/user-endpoint-listed-user-list.ts",
+          "ui/packages/api-client/src/models/custom-templates.ts",
+          "ui/packages/api-client/src/models/policy-template.ts",
+          "ui/packages/api-client/src/models/auth-provider-spec.ts",
+          "ui/packages/api-client/src/models/template-descriptor.ts",
+          "ui/src/formkit/inputs/iconify/api.ts",
+          "ui/packages/api-client/src/models/reverse-proxy.ts",
+          "ui/packages/api-client/src/api/attachment-v1alpha1-console-api.ts",
+          "api/src/main/java/run/halo/app/core/extension/endpoint/CustomEndpoint.java",
+          "application/src/main/java/run/halo/app/core/endpoint/console/CustomEndpointsBuilder.java"
+        ],
+        "bitroot_rank": 9,
+        "bitroot_files_total": 18,
+        "latency_s": 0.628,
+        "routes": [],
+        "grep_files": [
+          "application/src/main/java/run/halo/app/core/endpoint/console/CustomEndpointsBuilder.java",
+          "api/src/main/java/run/halo/app/core/extension/endpoint/CustomEndpoint.java",
+          "api-docs/openapi/v3_0/aggregated.json",
+          "ui/packages/api-client/src/models/custom-templates.ts",
+          "api-docs/openapi/v3_0/apis_console.api_v1alpha1.json",
+          "api-docs/openapi/v3_0/apis_extension.api_v1alpha1.json",
+          "ui/packages/api-client/src/models/theme-spec.ts",
+          "openspec/changes/archive/2026-08-07-support-esm-ui-plugins/design.md",
+          "api-docs/openapi/v3_0/apis_public.api_v1alpha1.json",
+          "api-docs/openapi/v3_0/apis_uc.api_v1alpha1.json"
+        ],
+        "grep_rank": 2
+      },
+      {
+        "aspect": "architecture",
+        "q": "How does the console UI define its routes and route guards?",
+        "expected": [
+          "ui/console-src/router/index.ts",
+          "ui/console-src/router/routes.config.ts"
+        ],
+        "bitroot_files": [
+          "ui/console-src/router/guards/permission.ts",
+          "ui/console-src/router/guards/auth-check.ts",
+          "ui/src/router/process-bar.ts",
+          "ui/src/router/guards.spec.ts",
+          "ui/uc-src/router/guards/permission.ts",
+          "ui/uc-src/router/guards/auth-check.ts",
+          "ui/console-src/modules/interface/themes/layouts/__tests__/ThemeLayout.spec.ts",
+          "ui/console-src/router/index.ts"
+        ],
+        "bitroot_rank": 8,
+        "bitroot_files_total": 8,
+        "latency_s": 0.66,
+        "routes": [],
+        "grep_files": [
+          "ui/src/router/guards.spec.ts",
+          "openspec/changes/archive/2026-09-03-bind-menu-items-to-theme-routes/specs/menu-route-bindings/spec.md",
+          "ui/console-src/router/routes.config.ts",
+          "ui/console-src/router/index.ts",
+          "openspec/changes/archive/2026-09-03-bind-menu-items-to-theme-routes/proposal.md",
+          "ui/docs/routes-generation/README.md",
+          "ui/console-src/modules/interface/themes/layouts/__tests__/ThemeLayout.spec.ts",
+          "ui/console-src/router/guards/permission.ts",
+          "openspec/changes/archive/2026-09-03-bind-menu-items-to-theme-routes/design.md",
+          "ui/console-src/modules/interface/menus/components/__tests__/MenuItemEditingModal.spec.ts"
+        ],
+        "grep_rank": 3
+      }
+    ],
+    "ripgrep": [
+      {
+        "aspect": "entry points",
+        "q": "Where does ripgrep start and decide between single-threaded and parallel search?",
+        "expected": [
+          "crates/core/main.rs"
+        ],
+        "bitroot_files": [
+          "crates/core/flags/defs.rs",
+          "crates/ignore/src/walk.rs",
+          "FAQ.md",
+          "crates/core/flags/hiargs.rs",
+          "crates/core/main.rs"
+        ],
+        "bitroot_rank": 5,
+        "bitroot_files_total": 5,
+        "latency_s": 0.614,
+        "routes": [],
+        "grep_files": [
+          "crates/core/flags/defs.rs",
+          "crates/ignore/src/walk.rs",
+          "crates/core/main.rs",
+          "FAQ.md",
+          "crates/core/flags/hiargs.rs",
+          "CHANGELOG.md",
+          "crates/searcher/src/searcher/glue.rs",
+          "GUIDE.md",
+          "crates/core/flags/doc/template.rg.1",
+          "README.md"
+        ],
+        "grep_rank": 3
+      },
+      {
+        "aspect": "key modules",
+        "q": "How are command-line flags parsed into high-level arguments?",
+        "expected": [
+          "crates/core/flags/parse.rs",
+          "crates/core/flags/hiargs.rs"
+        ],
+        "bitroot_files": [
+          "crates/core/flags/defs.rs",
+          "crates/core/flags/parse.rs",
+          "crates/core/flags/hiargs.rs",
+          "crates/core/flags/lowargs.rs",
+          "GUIDE.md"
+        ],
+        "bitroot_rank": 2,
+        "bitroot_files_total": 5,
+        "latency_s": 0.683,
+        "routes": [],
+        "grep_files": [
+          "crates/core/flags/defs.rs",
+          "crates/core/flags/hiargs.rs",
+          "crates/core/flags/parse.rs",
+          "crates/core/flags/mod.rs",
+          "crates/core/flags/lowargs.rs",
+          "crates/core/flags/complete/rg.zsh",
+          "GUIDE.md",
+          "crates/core/flags/doc/template.rg.1",
+          "CHANGELOG.md",
+          "crates/core/flags/config.rs"
+        ],
+        "grep_rank": 2
+      },
+      {
+        "aspect": "architecture",
+        "q": "How does the parallel directory walker respect gitignore rules?",
+        "expected": [
+          "crates/ignore/src/walk.rs",
+          "crates/ignore/src/dir.rs"
+        ],
+        "bitroot_files": [
+          "crates/ignore/src/walk.rs",
+          "crates/ignore/src/gitignore.rs",
+          "crates/core/flags/defs.rs",
+          "GUIDE.md",
+          "CHANGELOG.md"
+        ],
+        "bitroot_rank": 1,
+        "bitroot_files_total": 5,
+        "latency_s": 0.688,
+        "routes": [],
+        "grep_files": [
+          "crates/ignore/src/walk.rs",
+          "crates/ignore/src/gitignore.rs",
+          "crates/core/flags/defs.rs",
+          "CHANGELOG.md",
+          "crates/ignore/src/dir.rs",
+          "crates/ignore/src/incremental.rs",
+          "GUIDE.md",
+          "crates/core/flags/doc/template.rg.1",
+          "crates/ignore/src/lib.rs",
+          "crates/core/flags/complete/rg.zsh"
+        ],
+        "grep_rank": 1
+      },
+      {
+        "aspect": "request flow",
+        "q": "How does the search worker search one file and print matches?",
+        "expected": [
+          "crates/core/search.rs"
+        ],
+        "bitroot_files": [
+          "crates/core/flags/hiargs.rs",
+          "crates/core/search.rs",
+          "crates/core/main.rs",
+          "crates/ignore/src/walk.rs",
+          "CHANGELOG.md"
+        ],
+        "bitroot_rank": 2,
+        "bitroot_files_total": 5,
+        "latency_s": 0.74,
+        "routes": [],
+        "grep_files": [
+          "crates/core/search.rs",
+          "crates/printer/src/standard.rs",
+          "crates/printer/src/summary.rs",
+          "crates/printer/src/json.rs",
+          "crates/core/flags/hiargs.rs",
+          "CHANGELOG.md",
+          "crates/printer/src/util.rs",
+          "crates/core/main.rs",
+          "crates/core/flags/defs.rs",
+          "GUIDE.md"
+        ],
+        "grep_rank": 1
+      },
+      {
+        "aspect": "data access",
+        "q": "How does the searcher read input with a line buffer or memory map?",
+        "expected": [
+          "crates/searcher/src/line_buffer.rs",
+          "crates/searcher/src/searcher/mod.rs",
+          "crates/searcher/src/searcher/mmap.rs"
+        ],
+        "bitroot_files": [
+          "crates/core/flags/defs.rs",
+          "crates/searcher/src/searcher/mod.rs",
+          "crates/core/flags/hiargs.rs",
+          "crates/core/flags/lowargs.rs",
+          "README.md"
+        ],
+        "bitroot_rank": 2,
+        "bitroot_files_total": 5,
+        "latency_s": 0.714,
+        "routes": [],
+        "grep_files": [
+          "crates/searcher/src/searcher/mod.rs",
+          "crates/searcher/src/line_buffer.rs",
+          "crates/core/flags/hiargs.rs",
+          "crates/core/flags/defs.rs",
+          "crates/searcher/src/searcher/mmap.rs",
+          "crates/searcher/src/searcher/glue.rs",
+          "crates/searcher/src/testutil.rs",
+          "FAQ.md",
+          "crates/searcher/src/sink.rs",
+          "crates/core/flags/lowargs.rs"
+        ],
+        "grep_rank": 1
+      },
+      {
+        "aspect": "major decisions",
+        "q": "Why does ripgrep use multiple crates and what does each do?",
+        "expected": [
+          "README.md",
+          "crates/grep/src/lib.rs",
+          "Cargo.toml"
+        ],
+        "bitroot_files": [
+          "crates/core/flags/defs.rs",
+          "GUIDE.md",
+          "crates/core/flags/hiargs.rs",
+          "crates/ignore/src/gitignore.rs",
+          "crates/cli/src/decompress.rs"
+        ],
+        "bitroot_rank": null,
+        "bitroot_files_total": 5,
+        "latency_s": 0.702,
+        "routes": [],
+        "grep_files": [
+          "crates/core/flags/defs.rs",
+          "crates/ignore/src/walk.rs",
+          "crates/globset/README.md",
+          "crates/globset/Cargo.toml",
+          "crates/core/flags/hiargs.rs",
+          "GUIDE.md",
+          "crates/core/main.rs",
+          "crates/core/flags/mod.rs",
+          "crates/ignore/src/dir.rs",
+          "crates/printer/src/standard.rs"
+        ],
+        "grep_rank": null
+      }
+    ]
+  }
+}

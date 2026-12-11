@@ -1,0 +1,22 @@
+........................................................................ [ 19%]
+........................................................................ [ 39%]
+........................................................................ [ 58%]
+........................................................................ [ 78%]
+........................................................................ [ 97%]
+..F.....                                                                 [100%]
+=================================== FAILURES ===================================
+______________ test_unregister_deletes_everything_for_the_project ______________
+
+core = <bitroot.core.Core object at 0x10e377d40>
+repo = PosixPath('/private/var/folders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-368/test_unregister_deletes_everyt0/sample-repo')
+
+    def test_unregister_deletes_everything_for_the_project(core: Core, repo: Path) -> None:
+        _populate(core, repo)
+>       assert all(_count(core, t) > 0 for t in PROJECT_TABLES)
+E       assert False
+E        +  where False = all(<generator object test_unregister_deletes_everything_for_the_project.<locals>.<genexpr> at 0x10f32d1c0>)
+
+tests/test_unregister.py:34: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_unregister.py::test_unregister_deletes_everything_for_the_project
+1 failed, 367 passed in 27.82s

@@ -1,0 +1,112 @@
+ src/bitroot/interfaces/cli/app.py          |  8 +++
+ src/bitroot/interfaces/cli/update_check.py | 82 ++++++++++++++++++++++++++++++
+ tests/conftest.py                          |  1 +
+ 3 files changed, 91 insertions(+)
+diff --git a/src/bitroot/interfaces/cli/app.py b/src/bitroot/interfaces/cli/app.py
+index eff6bfe..0e18d2a 100644
+--- a/src/bitroot/interfaces/cli/app.py
++++ b/src/bitroot/interfaces/cli/app.py
+@@ -33,0 +34 @@ from bitroot.interfaces.cli.setup import claude, setup
++from bitroot.interfaces.cli.update_check import available_update
+@@ -188,0 +190,7 @@ def status(path: PathArgument = Path("."), as_json: JsonOption = False) -> None:
++            newer = available_update(core.settings.home, __version__)
++            if newer:
++                typer.secho(
++                    f"Update:     Bitroot {newer} is available (you have {__version__}). "
++                    "Upgrade with `pip install -U bitroot`.",
++                    fg=typer.colors.YELLOW,
++                )
+diff --git a/src/bitroot/interfaces/cli/update_check.py b/src/bitroot/interfaces/cli/update_check.py
+new file mode 100644
+index 0000000..e3e2597
+--- /dev/null
++++ b/src/bitroot/interfaces/cli/update_check.py
+@@ -0,0 +1,82 @@
++"""Tell the user when a newer Bitroot release exists.
++
++This lives in the CLI, not the core: the core makes no network calls. The check asks PyPI
++for the latest release at most once a day, caches the answer in Bitroot's home folder, and
++never fails a command: offline, slow or odd answers just mean no notice. Set
++``BITROOT_UPDATE_CHECK=off`` to disable it.
++"""
++
++from __future__ import annotations
++
++import json
++import os
++import re
++import urllib.request
++from datetime import timedelta
++from pathlib import Path
++
++from bitroot.domain.models import utc_now
++
++UPDATE_ENV_VAR = "BITROOT_UPDATE_CHECK"
++PYPI_URL = "https://pypi.org/pypi/bitroot/json"
++CACHE_FILENAME = "update-check.json"
++CACHE_TTL = timedelta(hours=24)
++TIMEOUT_SECONDS = 2.0
++
++
++def _parse(version: str) -> tuple[tuple[int, ...], int] | None:
++    """(release numbers, 0 if pre-release else 1), or None when unparseable."""
++    match = re.match(r"^v?(\d+(?:\.\d+)*)(.*)$", version.strip())
++    if not match:
++        return None
++    numbers = tuple(int(n) for n in match.group(1).split("."))
++    pre = bool(re.search(r"(dev|a|b|rc|alpha|beta)\d*", match.group(2)))
++    return numbers, 0 if pre else 1
++
++
++def is_newer(latest: str, current: str) -> bool:
++    a, b = _parse(latest), _parse(current)
++    if a is None or b is None:
++        return False
++    width = max(len(a[0]), len(b[0]))
++    pad = lambda t: t[0] + (0,) * (width - len(t[0]))  # noqa: E731
++    return (pad(a), a[1]) > (pad(b), b[1])
++
++
++def _fetch_latest() -> str | None:
++    request = urllib.request.Request(PYPI_URL, headers={"Accept": "application/json"})
++    with urllib.request.urlopen(request, timeout=TIMEOUT_SECONDS) as response:  # noqa: S310
++        data = json.load(response)
++    version = data.get("info", {}).get("version")
++    return version if isinstance(version, str) else None
++
++
++def latest_release(home: Path) -> str | None:
++    """The newest released version, from the cache or PyPI; None if unknown."""
++    cache = home / CACHE_FILENAME
++    try:
++        cached = json.loads(cache.read_text())
++        checked = utc_now().fromisoformat(cached["checked_at"])
++        if utc_now() - checked < CACHE_TTL:
++            version = cached.get("latest")
++            return version if isinstance(version, str) else None
++    except (OSError, ValueError, KeyError, TypeError):
++        pass
++    try:
++        latest = _fetch_latest()
++    except Exception:  # noqa: BLE001 - an update notice must never break a command
++        latest = None
++    try:
++        home.mkdir(parents=True, exist_ok=True)
++        cache.write_text(json.dumps({"checked_at": utc_now().isoformat(), "latest": latest}))
++    except OSError:
++        pass
++    return latest
++
++
++def available_update(home: Path, current: str) -> str | None:
++    """The newer version to announce, or None."""
++    if os.environ.get(UPDATE_ENV_VAR, "").strip().lower() in {"off", "0", "false", "no"}:
++        return None
++    latest = latest_release(home)
++    return latest if latest and is_newer(latest, current) else None
+diff --git a/tests/conftest.py b/tests/conftest.py
+index 7a43886..ac210ff 100644
+--- a/tests/conftest.py
++++ b/tests/conftest.py
+@@ -17,0 +18 @@ def bitroot_home(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
++    monkeypatch.setenv("BITROOT_UPDATE_CHECK", "off")  # tests never touch the network

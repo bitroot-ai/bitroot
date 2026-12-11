@@ -1,0 +1,1052 @@
+........................................................................ [ 19%]
+................F....................................................... [ 39%]
+........................................................................ [ 59%]
+........................................................................ [ 79%]
+...........................................EEEEEEEEEEEEEEEEEEEEEEEEEEEEE [ 98%]
+EEEE                                                                     [100%]
+==================================== ERRORS ====================================
+_____________ ERROR at setup of test_setup_without_claude_explains _____________
+
+self = PosixPath('/private/var/folders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-344/claude-config350')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           OSError: [Errno 28] No space left on device: '/private/var/folders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-344/claude-config350'
+
+../../../../../.local/share/uv/python/cpython-3.13.14-macos-aarch64-none/lib/python3.13/pathlib/_local.py:722: OSError
+
+The above exception was the direct cause of the following exception:
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x107a4d0f0>, _basetemp=PosixPath...ders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-344'), _retention_count=3, _retention_policy='all')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10aa5bf50>
+
+    @pytest.fixture(autouse=True)
+    def isolated_agent_config(
+        tmp_path_factory: pytest.TempPathFactory, monkeypatch: pytest.MonkeyPatch
+    ) -> Path:
+        """Never let a test touch the real Claude Code or Codex settings (~/.claude,
+        ~/.codex). Returns the Claude Code folder; Codex's is ``codex_home``."""
+>       config = tmp_path_factory.mktemp("claude-config")
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       OSError: could not create numbered dir with prefix claude-config in /private/var/folders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-344 after 20 tries
+
+tests/conftest.py:41: OSError
+______ ERROR at setup of test_setup_print_shows_settings_for_other_agents ______
+
+self = PosixPath('/private/var/folders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-344/claude-config350')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           OSError: [Errno 28] No space left on device: '/private/var/folders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-344/claude-config350'
+
+../../../../../.local/share/uv/python/cpython-3.13.14-macos-aarch64-none/lib/python3.13/pathlib/_local.py:722: OSError
+
+The above exception was the direct cause of the following exception:
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x107a4d0f0>, _basetemp=PosixPath...ders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-344'), _retention_count=3, _retention_policy='all')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10965bd20>
+
+    @pytest.fixture(autouse=True)
+    def isolated_agent_config(
+        tmp_path_factory: pytest.TempPathFactory, monkeypatch: pytest.MonkeyPatch
+    ) -> Path:
+        """Never let a test touch the real Claude Code or Codex settings (~/.claude,
+        ~/.codex). Returns the Claude Code folder; Codex's is ``codex_home``."""
+>       config = tmp_path_factory.mktemp("claude-config")
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       OSError: could not create numbered dir with prefix claude-config in /private/var/folders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-344 after 20 tries
+
+tests/conftest.py:41: OSError
+__________ ERROR at setup of test_setup_none_only_sets_up_the_project __________
+
+self = PosixPath('/private/var/folders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-344/claude-config350')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           OSError: [Errno 28] No space left on device: '/private/var/folders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-344/claude-config350'
+
+../../../../../.local/share/uv/python/cpython-3.13.14-macos-aarch64-none/lib/python3.13/pathlib/_local.py:722: OSError
+
+The above exception was the direct cause of the following exception:
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x107a4d0f0>, _basetemp=PosixPath...ders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-344'), _retention_count=3, _retention_policy='all')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10965bee0>
+
+    @pytest.fixture(autouse=True)
+    def isolated_agent_config(
+        tmp_path_factory: pytest.TempPathFactory, monkeypatch: pytest.MonkeyPatch
+    ) -> Path:
+        """Never let a test touch the real Claude Code or Codex settings (~/.claude,
+        ~/.codex). Returns the Claude Code folder; Codex's is ``codex_home``."""
+>       config = tmp_path_factory.mktemp("claude-config")
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       OSError: could not create numbered dir with prefix claude-config in /private/var/folders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-344 after 20 tries
+
+tests/conftest.py:41: OSError
+_________ ERROR at setup of test_claude_sets_up_connects_and_launches __________
+
+self = PosixPath('/private/var/folders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-344/claude-config350')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           OSError: [Errno 28] No space left on device: '/private/var/folders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-344/claude-config350'
+
+../../../../../.local/share/uv/python/cpython-3.13.14-macos-aarch64-none/lib/python3.13/pathlib/_local.py:722: OSError
+
+The above exception was the direct cause of the following exception:
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x107a4d0f0>, _basetemp=PosixPath...ders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-344'), _retention_count=3, _retention_policy='all')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10965ac80>
+
+    @pytest.fixture(autouse=True)
+    def isolated_agent_config(
+        tmp_path_factory: pytest.TempPathFactory, monkeypatch: pytest.MonkeyPatch
+    ) -> Path:
+        """Never let a test touch the real Claude Code or Codex settings (~/.claude,
+        ~/.codex). Returns the Claude Code folder; Codex's is ``codex_home``."""
+>       config = tmp_path_factory.mktemp("claude-config")
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       OSError: could not create numbered dir with prefix claude-config in /private/var/folders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-344 after 20 tries
+
+tests/conftest.py:41: OSError
+____ ERROR at setup of test_claude_still_starts_when_connection_is_declined ____
+
+self = PosixPath('/private/var/folders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-344/claude-config350')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           OSError: [Errno 28] No space left on device: '/private/var/folders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-344/claude-config350'
+
+../../../../../.local/share/uv/python/cpython-3.13.14-macos-aarch64-none/lib/python3.13/pathlib/_local.py:722: OSError
+
+The above exception was the direct cause of the following exception:
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x107a4d0f0>, _basetemp=PosixPath...ders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-344'), _retention_count=3, _retention_policy='all')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10965af20>
+
+    @pytest.fixture(autouse=True)
+    def isolated_agent_config(
+        tmp_path_factory: pytest.TempPathFactory, monkeypatch: pytest.MonkeyPatch
+    ) -> Path:
+        """Never let a test touch the real Claude Code or Codex settings (~/.claude,
+        ~/.codex). Returns the Claude Code folder; Codex's is ``codex_home``."""
+>       config = tmp_path_factory.mktemp("claude-config")
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       OSError: could not create numbered dir with prefix claude-config in /private/var/folders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-344 after 20 tries
+
+tests/conftest.py:41: OSError
+________ ERROR at setup of test_claude_explains_when_claude_is_missing _________
+
+self = PosixPath('/private/var/folders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-344/claude-config350')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           OSError: [Errno 28] No space left on device: '/private/var/folders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-344/claude-config350'
+
+../../../../../.local/share/uv/python/cpython-3.13.14-macos-aarch64-none/lib/python3.13/pathlib/_local.py:722: OSError
+
+The above exception was the direct cause of the following exception:
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x107a4d0f0>, _basetemp=PosixPath...ders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-344'), _retention_count=3, _retention_policy='all')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10aa5bbd0>
+
+    @pytest.fixture(autouse=True)
+    def isolated_agent_config(
+        tmp_path_factory: pytest.TempPathFactory, monkeypatch: pytest.MonkeyPatch
+    ) -> Path:
+        """Never let a test touch the real Claude Code or Codex settings (~/.claude,
+        ~/.codex). Returns the Claude Code folder; Codex's is ``codex_home``."""
+>       config = tmp_path_factory.mktemp("claude-config")
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       OSError: could not create numbered dir with prefix claude-config in /private/var/folders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-344 after 20 tries
+
+tests/conftest.py:41: OSError
+____ ERROR at setup of test_setup_from_a_subfolder_uses_the_repository_root ____
+
+self = PosixPath('/private/var/folders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-344/claude-config350')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           OSError: [Errno 28] No space left on device: '/private/var/folders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-344/claude-config350'
+
+../../../../../.local/share/uv/python/cpython-3.13.14-macos-aarch64-none/lib/python3.13/pathlib/_local.py:722: OSError
+
+The above exception was the direct cause of the following exception:
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x107a4d0f0>, _basetemp=PosixPath...ders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-344'), _retention_count=3, _retention_policy='all')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10aa58590>
+
+    @pytest.fixture(autouse=True)
+    def isolated_agent_config(
+        tmp_path_factory: pytest.TempPathFactory, monkeypatch: pytest.MonkeyPatch
+    ) -> Path:
+        """Never let a test touch the real Claude Code or Codex settings (~/.claude,
+        ~/.codex). Returns the Claude Code folder; Codex's is ``codex_home``."""
+>       config = tmp_path_factory.mktemp("claude-config")
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       OSError: could not create numbered dir with prefix claude-config in /private/var/folders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-344 after 20 tries
+
+tests/conftest.py:41: OSError
+____ ERROR at setup of test_every_agent_has_an_adapter_and_printed_settings ____
+
+self = PosixPath('/private/var/folders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-344/claude-config350')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           OSError: [Errno 28] No space left on device: '/private/var/folders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-344/claude-config350'
+
+../../../../../.local/share/uv/python/cpython-3.13.14-macos-aarch64-none/lib/python3.13/pathlib/_local.py:722: OSError
+
+The above exception was the direct cause of the following exception:
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x107a4d0f0>, _basetemp=PosixPath...ders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-344'), _retention_count=3, _retention_policy='all')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10aa582f0>
+
+    @pytest.fixture(autouse=True)
+    def isolated_agent_config(
+        tmp_path_factory: pytest.TempPathFactory, monkeypatch: pytest.MonkeyPatch
+    ) -> Path:
+        """Never let a test touch the real Claude Code or Codex settings (~/.claude,
+        ~/.codex). Returns the Claude Code folder; Codex's is ``codex_home``."""
+>       config = tmp_path_factory.mktemp("claude-config")
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       OSError: could not create numbered dir with prefix claude-config in /private/var/folders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-344 after 20 tries
+
+tests/conftest.py:41: OSError
+___________ ERROR at setup of test_setup_connects_codex_and_its_hook ___________
+
+self = PosixPath('/private/var/folders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-344/claude-config350')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           OSError: [Errno 28] No space left on device: '/private/var/folders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-344/claude-config350'
+
+../../../../../.local/share/uv/python/cpython-3.13.14-macos-aarch64-none/lib/python3.13/pathlib/_local.py:722: OSError
+
+The above exception was the direct cause of the following exception:
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x107a4d0f0>, _basetemp=PosixPath...ders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-344'), _retention_count=3, _retention_policy='all')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x109c5def0>
+
+    @pytest.fixture(autouse=True)
+    def isolated_agent_config(
+        tmp_path_factory: pytest.TempPathFactory, monkeypatch: pytest.MonkeyPatch
+    ) -> Path:
+        """Never let a test touch the real Claude Code or Codex settings (~/.claude,
+        ~/.codex). Returns the Claude Code folder; Codex's is ``codex_home``."""
+>       config = tmp_path_factory.mktemp("claude-config")
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       OSError: could not create numbered dir with prefix claude-config in /private/var/folders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-344 after 20 tries
+
+tests/conftest.py:41: OSError
+_____ ERROR at setup of test_codex_connection_is_idempotent_and_asks_first _____
+
+self = PosixPath('/private/var/folders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-344/claude-config350')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           OSError: [Errno 28] No space left on device: '/private/var/folders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-344/claude-config350'
+
+../../../../../.local/share/uv/python/cpython-3.13.14-macos-aarch64-none/lib/python3.13/pathlib/_local.py:722: OSError
+
+The above exception was the direct cause of the following exception:
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x107a4d0f0>, _basetemp=PosixPath...ders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-344'), _retention_count=3, _retention_policy='all')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x109c5ef90>
+
+    @pytest.fixture(autouse=True)
+    def isolated_agent_config(
+        tmp_path_factory: pytest.TempPathFactory, monkeypatch: pytest.MonkeyPatch
+    ) -> Path:
+        """Never let a test touch the real Claude Code or Codex settings (~/.claude,
+        ~/.codex). Returns the Claude Code folder; Codex's is ``codex_home``."""
+>       config = tmp_path_factory.mktemp("claude-config")
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       OSError: could not create numbered dir with prefix claude-config in /private/var/folders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-344 after 20 tries
+
+tests/conftest.py:41: OSError
+_____ ERROR at setup of test_codex_is_reported_missing_without_its_command _____
+
+self = PosixPath('/private/var/folders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-344/claude-config350')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           OSError: [Errno 28] No space left on device: '/private/var/folders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-344/claude-config350'
+
+../../../../../.local/share/uv/python/cpython-3.13.14-macos-aarch64-none/lib/python3.13/pathlib/_local.py:722: OSError
+
+The above exception was the direct cause of the following exception:
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x107a4d0f0>, _basetemp=PosixPath...ders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-344'), _retention_count=3, _retention_policy='all')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x109c5c750>
+
+    @pytest.fixture(autouse=True)
+    def isolated_agent_config(
+        tmp_path_factory: pytest.TempPathFactory, monkeypatch: pytest.MonkeyPatch
+    ) -> Path:
+        """Never let a test touch the real Claude Code or Codex settings (~/.claude,
+        ~/.codex). Returns the Claude Code folder; Codex's is ``codex_home``."""
+>       config = tmp_path_factory.mktemp("claude-config")
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       OSError: could not create numbered dir with prefix claude-config in /private/var/folders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-344 after 20 tries
+
+tests/conftest.py:41: OSError
+________ ERROR at setup of test_migrations_are_contiguous_and_nonempty _________
+
+self = PosixPath('/private/var/folders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-344/claude-config350')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           OSError: [Errno 28] No space left on device: '/private/var/folders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-344/claude-config350'
+
+../../../../../.local/share/uv/python/cpython-3.13.14-macos-aarch64-none/lib/python3.13/pathlib/_local.py:722: OSError
+
+The above exception was the direct cause of the following exception:
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x107a4d0f0>, _basetemp=PosixPath...ders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-344'), _retention_count=3, _retention_policy='all')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x109c5c050>
+
+    @pytest.fixture(autouse=True)
+    def isolated_agent_config(
+        tmp_path_factory: pytest.TempPathFactory, monkeypatch: pytest.MonkeyPatch
+    ) -> Path:
+        """Never let a test touch the real Claude Code or Codex settings (~/.claude,
+        ~/.codex). Returns the Claude Code folder; Codex's is ``codex_home``."""
+>       config = tmp_path_factory.mktemp("claude-config")
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       OSError: could not create numbered dir with prefix claude-config in /private/var/folders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-344 after 20 tries
+
+tests/conftest.py:41: OSError
+______ ERROR at setup of test_connect_creates_database_and_applies_schema ______
+
+self = PosixPath('/private/var/folders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-344/claude-config350')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           OSError: [Errno 28] No space left on device: '/private/var/folders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-344/claude-config350'
+
+../../../../../.local/share/uv/python/cpython-3.13.14-macos-aarch64-none/lib/python3.13/pathlib/_local.py:722: OSError
+
+The above exception was the direct cause of the following exception:
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x107a4d0f0>, _basetemp=PosixPath...ders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-344'), _retention_count=3, _retention_policy='all')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x109c5f5b0>
+
+    @pytest.fixture(autouse=True)
+    def isolated_agent_config(
+        tmp_path_factory: pytest.TempPathFactory, monkeypatch: pytest.MonkeyPatch
+    ) -> Path:
+        """Never let a test touch the real Claude Code or Codex settings (~/.claude,
+        ~/.codex). Returns the Claude Code folder; Codex's is ``codex_home``."""
+>       config = tmp_path_factory.mktemp("claude-config")
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       OSError: could not create numbered dir with prefix claude-config in /private/var/folders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-344 after 20 tries
+
+tests/conftest.py:41: OSError
+________________ ERROR at setup of test_reconnect_is_idempotent ________________
+
+self = PosixPath('/private/var/folders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-344/claude-config350')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           OSError: [Errno 28] No space left on device: '/private/var/folders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-344/claude-config350'
+
+../../../../../.local/share/uv/python/cpython-3.13.14-macos-aarch64-none/lib/python3.13/pathlib/_local.py:722: OSError
+
+The above exception was the direct cause of the following exception:
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x107a4d0f0>, _basetemp=PosixPath...ders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-344'), _retention_count=3, _retention_policy='all')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x109c5f460>
+
+    @pytest.fixture(autouse=True)
+    def isolated_agent_config(
+        tmp_path_factory: pytest.TempPathFactory, monkeypatch: pytest.MonkeyPatch
+    ) -> Path:
+        """Never let a test touch the real Claude Code or Codex settings (~/.claude,
+        ~/.codex). Returns the Claude Code folder; Codex's is ``codex_home``."""
+>       config = tmp_path_factory.mktemp("claude-config")
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       OSError: could not create numbered dir with prefix claude-config in /private/var/folders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-344 after 20 tries
+
+tests/conftest.py:41: OSError
+________ ERROR at setup of test_newer_schema_is_refused_not_downgraded _________
+
+self = PosixPath('/private/var/folders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-344/claude-config350')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           OSError: [Errno 28] No space left on device: '/private/var/folders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-344/claude-config350'
+
+../../../../../.local/share/uv/python/cpython-3.13.14-macos-aarch64-none/lib/python3.13/pathlib/_local.py:722: OSError
+
+The above exception was the direct cause of the following exception:
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x107a4d0f0>, _basetemp=PosixPath...ders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-344'), _retention_count=3, _retention_policy='all')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x109c5fc40>
+
+    @pytest.fixture(autouse=True)
+    def isolated_agent_config(
+        tmp_path_factory: pytest.TempPathFactory, monkeypatch: pytest.MonkeyPatch
+    ) -> Path:
+        """Never let a test touch the real Claude Code or Codex settings (~/.claude,
+        ~/.codex). Returns the Claude Code folder; Codex's is ``codex_home``."""
+>       config = tmp_path_factory.mktemp("claude-config")
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       OSError: could not create numbered dir with prefix claude-config in /private/var/folders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-344 after 20 tries
+
+tests/conftest.py:41: OSError
+______________ ERROR at setup of test_settings_from_env_override _______________
+
+self = PosixPath('/private/var/folders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-344/claude-config350')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           OSError: [Errno 28] No space left on device: '/private/var/folders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-344/claude-config350'
+
+../../../../../.local/share/uv/python/cpython-3.13.14-macos-aarch64-none/lib/python3.13/pathlib/_local.py:722: OSError
+
+The above exception was the direct cause of the following exception:
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x107a4d0f0>, _basetemp=PosixPath...ders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-344'), _retention_count=3, _retention_policy='all')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x109c5c280>
+
+    @pytest.fixture(autouse=True)
+    def isolated_agent_config(
+        tmp_path_factory: pytest.TempPathFactory, monkeypatch: pytest.MonkeyPatch
+    ) -> Path:
+        """Never let a test touch the real Claude Code or Codex settings (~/.claude,
+        ~/.codex). Returns the Claude Code folder; Codex's is ``codex_home``."""
+>       config = tmp_path_factory.mktemp("claude-config")
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       OSError: could not create numbered dir with prefix claude-config in /private/var/folders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-344 after 20 tries
+
+tests/conftest.py:41: OSError
+_________________ ERROR at setup of test_settings_default_home _________________
+
+self = PosixPath('/private/var/folders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-344/claude-config350')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           OSError: [Errno 28] No space left on device: '/private/var/folders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-344/claude-config350'
+
+../../../../../.local/share/uv/python/cpython-3.13.14-macos-aarch64-none/lib/python3.13/pathlib/_local.py:722: OSError
+
+The above exception was the direct cause of the following exception:
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x107a4d0f0>, _basetemp=PosixPath...ders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-344'), _retention_count=3, _retention_policy='all')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x109c5d400>
+
+    @pytest.fixture(autouse=True)
+    def isolated_agent_config(
+        tmp_path_factory: pytest.TempPathFactory, monkeypatch: pytest.MonkeyPatch
+    ) -> Path:
+        """Never let a test touch the real Claude Code or Codex settings (~/.claude,
+        ~/.codex). Returns the Claude Code folder; Codex's is ``codex_home``."""
+>       config = tmp_path_factory.mktemp("claude-config")
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       OSError: could not create numbered dir with prefix claude-config in /private/var/folders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-344 after 20 tries
+
+tests/conftest.py:41: OSError
+________ ERROR at setup of test_failed_migration_rolls_back_completely _________
+
+self = PosixPath('/private/var/folders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-344/claude-config350')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           OSError: [Errno 28] No space left on device: '/private/var/folders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-344/claude-config350'
+
+../../../../../.local/share/uv/python/cpython-3.13.14-macos-aarch64-none/lib/python3.13/pathlib/_local.py:722: OSError
+
+The above exception was the direct cause of the following exception:
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x107a4d0f0>, _basetemp=PosixPath...ders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-344'), _retention_count=3, _retention_policy='all')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x109c5f150>
+
+    @pytest.fixture(autouse=True)
+    def isolated_agent_config(
+        tmp_path_factory: pytest.TempPathFactory, monkeypatch: pytest.MonkeyPatch
+    ) -> Path:
+        """Never let a test touch the real Claude Code or Codex settings (~/.claude,
+        ~/.codex). Returns the Claude Code folder; Codex's is ``codex_home``."""
+>       config = tmp_path_factory.mktemp("claude-config")
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       OSError: could not create numbered dir with prefix claude-config in /private/var/folders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-344 after 20 tries
+
+tests/conftest.py:41: OSError
+__________ ERROR at setup of test_concurrent_first_opens_migrate_once __________
+
+self = PosixPath('/private/var/folders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-344/claude-config350')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           OSError: [Errno 28] No space left on device: '/private/var/folders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-344/claude-config350'
+
+../../../../../.local/share/uv/python/cpython-3.13.14-macos-aarch64-none/lib/python3.13/pathlib/_local.py:722: OSError
+
+The above exception was the direct cause of the following exception:
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x107a4d0f0>, _basetemp=PosixPath...ders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-344'), _retention_count=3, _retention_policy='all')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x109c5e510>
+
+    @pytest.fixture(autouse=True)
+    def isolated_agent_config(
+        tmp_path_factory: pytest.TempPathFactory, monkeypatch: pytest.MonkeyPatch
+    ) -> Path:
+        """Never let a test touch the real Claude Code or Codex settings (~/.claude,
+        ~/.codex). Returns the Claude Code folder; Codex's is ``codex_home``."""
+>       config = tmp_path_factory.mktemp("claude-config")
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       OSError: could not create numbered dir with prefix claude-config in /private/var/folders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-344 after 20 tries
+
+tests/conftest.py:41: OSError
+_____ ERROR at setup of test_file_words_migration_resets_search_documents ______
+
+self = PosixPath('/private/var/folders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-344/claude-config350')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           OSError: [Errno 28] No space left on device: '/private/var/folders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-344/claude-config350'
+
+../../../../../.local/share/uv/python/cpython-3.13.14-macos-aarch64-none/lib/python3.13/pathlib/_local.py:722: OSError
+
+The above exception was the direct cause of the following exception:
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x107a4d0f0>, _basetemp=PosixPath...ders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-344'), _retention_count=3, _retention_policy='all')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x109c5c8a0>
+
+    @pytest.fixture(autouse=True)
+    def isolated_agent_config(
+        tmp_path_factory: pytest.TempPathFactory, monkeypatch: pytest.MonkeyPatch
+    ) -> Path:
+        """Never let a test touch the real Claude Code or Codex settings (~/.claude,
+        ~/.codex). Returns the Claude Code folder; Codex's is ``codex_home``."""
+>       config = tmp_path_factory.mktemp("claude-config")
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       OSError: could not create numbered dir with prefix claude-config in /private/var/folders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-344 after 20 tries
+
+tests/conftest.py:41: OSError
+_________ ERROR at setup of test_hook_migration_keeps_briefing_history _________
+
+self = PosixPath('/private/var/folders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-344/claude-config350')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           OSError: [Errno 28] No space left on device: '/private/var/folders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-344/claude-config350'
+
+../../../../../.local/share/uv/python/cpython-3.13.14-macos-aarch64-none/lib/python3.13/pathlib/_local.py:722: OSError
+
+The above exception was the direct cause of the following exception:
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x107a4d0f0>, _basetemp=PosixPath...ders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-344'), _retention_count=3, _retention_policy='all')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x109c5e3c0>
+
+    @pytest.fixture(autouse=True)
+    def isolated_agent_config(
+        tmp_path_factory: pytest.TempPathFactory, monkeypatch: pytest.MonkeyPatch
+    ) -> Path:
+        """Never let a test touch the real Claude Code or Codex settings (~/.claude,
+        ~/.codex). Returns the Claude Code folder; Codex's is ``codex_home``."""
+>       config = tmp_path_factory.mktemp("claude-config")
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       OSError: could not create numbered dir with prefix claude-config in /private/var/folders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-344 after 20 tries
+
+tests/conftest.py:41: OSError
+______ ERROR at setup of test_upgrades_keep_a_backup_of_the_old_database _______
+
+self = PosixPath('/private/var/folders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-344/claude-config350')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           OSError: [Errno 28] No space left on device: '/private/var/folders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-344/claude-config350'
+
+../../../../../.local/share/uv/python/cpython-3.13.14-macos-aarch64-none/lib/python3.13/pathlib/_local.py:722: OSError
+
+The above exception was the direct cause of the following exception:
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x107a4d0f0>, _basetemp=PosixPath...ders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-344'), _retention_count=3, _retention_policy='all')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x109c5e580>
+
+    @pytest.fixture(autouse=True)
+    def isolated_agent_config(
+        tmp_path_factory: pytest.TempPathFactory, monkeypatch: pytest.MonkeyPatch
+    ) -> Path:
+        """Never let a test touch the real Claude Code or Codex settings (~/.claude,
+        ~/.codex). Returns the Claude Code folder; Codex's is ``codex_home``."""
+>       config = tmp_path_factory.mktemp("claude-config")
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       OSError: could not create numbered dir with prefix claude-config in /private/var/folders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-344 after 20 tries
+
+tests/conftest.py:41: OSError
+____________ ERROR at setup of test_only_the_last_backups_are_kept _____________
+
+self = PosixPath('/private/var/folders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-344/claude-config350')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           OSError: [Errno 28] No space left on device: '/private/var/folders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-344/claude-config350'
+
+../../../../../.local/share/uv/python/cpython-3.13.14-macos-aarch64-none/lib/python3.13/pathlib/_local.py:722: OSError
+
+The above exception was the direct cause of the following exception:
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x107a4d0f0>, _basetemp=PosixPath...ders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-344'), _retention_count=3, _retention_policy='all')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x109c5fb60>
+
+    @pytest.fixture(autouse=True)
+    def isolated_agent_config(
+        tmp_path_factory: pytest.TempPathFactory, monkeypatch: pytest.MonkeyPatch
+    ) -> Path:
+        """Never let a test touch the real Claude Code or Codex settings (~/.claude,
+        ~/.codex). Returns the Claude Code folder; Codex's is ``codex_home``."""
+>       config = tmp_path_factory.mktemp("claude-config")
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       OSError: could not create numbered dir with prefix claude-config in /private/var/folders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-344 after 20 tries
+
+tests/conftest.py:41: OSError
+______________ ERROR at setup of test_no_upgrade_without_a_backup ______________
+
+self = PosixPath('/private/var/folders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-344/claude-config350')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           OSError: [Errno 28] No space left on device: '/private/var/folders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-344/claude-config350'
+
+../../../../../.local/share/uv/python/cpython-3.13.14-macos-aarch64-none/lib/python3.13/pathlib/_local.py:722: OSError
+
+The above exception was the direct cause of the following exception:
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x107a4d0f0>, _basetemp=PosixPath...ders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-344'), _retention_count=3, _retention_policy='all')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10965aac0>
+
+    @pytest.fixture(autouse=True)
+    def isolated_agent_config(
+        tmp_path_factory: pytest.TempPathFactory, monkeypatch: pytest.MonkeyPatch
+    ) -> Path:
+        """Never let a test touch the real Claude Code or Codex settings (~/.claude,
+        ~/.codex). Returns the Claude Code folder; Codex's is ``codex_home``."""
+>       config = tmp_path_factory.mktemp("claude-config")
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       OSError: could not create numbered dir with prefix claude-config in /private/var/folders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-344 after 20 tries
+
+tests/conftest.py:41: OSError
+_____________ ERROR at setup of test_index_parses_supported_files ______________
+
+self = PosixPath('/private/var/folders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-344/claude-config350')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           OSError: [Errno 28] No space left on device: '/private/var/folders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-344/claude-config350'
+
+../../../../../.local/share/uv/python/cpython-3.13.14-macos-aarch64-none/lib/python3.13/pathlib/_local.py:722: OSError
+
+The above exception was the direct cause of the following exception:
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x107a4d0f0>, _basetemp=PosixPath...ders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-344'), _retention_count=3, _retention_policy='all')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10aa5b5b0>
+
+    @pytest.fixture(autouse=True)
+    def isolated_agent_config(
+        tmp_path_factory: pytest.TempPathFactory, monkeypatch: pytest.MonkeyPatch
+    ) -> Path:
+        """Never let a test touch the real Claude Code or Codex settings (~/.claude,
+        ~/.codex). Returns the Claude Code folder; Codex's is ``codex_home``."""
+>       config = tmp_path_factory.mktemp("claude-config")
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       OSError: could not create numbered dir with prefix claude-config in /private/var/folders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-344 after 20 tries
+
+tests/conftest.py:41: OSError
+____________ ERROR at setup of test_only_changed_files_are_reparsed ____________
+
+self = PosixPath('/private/var/folders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-344/claude-config350')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           OSError: [Errno 28] No space left on device: '/private/var/folders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-344/claude-config350'
+
+../../../../../.local/share/uv/python/cpython-3.13.14-macos-aarch64-none/lib/python3.13/pathlib/_local.py:722: OSError
+
+The above exception was the direct cause of the following exception:
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x107a4d0f0>, _basetemp=PosixPath...ders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-344'), _retention_count=3, _retention_policy='all')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10a93c670>
+
+    @pytest.fixture(autouse=True)
+    def isolated_agent_config(
+        tmp_path_factory: pytest.TempPathFactory, monkeypatch: pytest.MonkeyPatch
+    ) -> Path:
+        """Never let a test touch the real Claude Code or Codex settings (~/.claude,
+        ~/.codex). Returns the Claude Code folder; Codex's is ``codex_home``."""
+>       config = tmp_path_factory.mktemp("claude-config")
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       OSError: could not create numbered dir with prefix claude-config in /private/var/folders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-344 after 20 tries
+
+tests/conftest.py:41: OSError
+_____________ ERROR at setup of test_parser_version_bump_reparses ______________
+
+self = PosixPath('/private/var/folders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-344/claude-config350')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           OSError: [Errno 28] No space left on device: '/private/var/folders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-344/claude-config350'
+
+../../../../../.local/share/uv/python/cpython-3.13.14-macos-aarch64-none/lib/python3.13/pathlib/_local.py:722: OSError
+
+The above exception was the direct cause of the following exception:
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x107a4d0f0>, _basetemp=PosixPath...ders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-344'), _retention_count=3, _retention_policy='all')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10a93c750>
+
+    @pytest.fixture(autouse=True)
+    def isolated_agent_config(
+        tmp_path_factory: pytest.TempPathFactory, monkeypatch: pytest.MonkeyPatch
+    ) -> Path:
+        """Never let a test touch the real Claude Code or Codex settings (~/.claude,
+        ~/.codex). Returns the Claude Code folder; Codex's is ``codex_home``."""
+>       config = tmp_path_factory.mktemp("claude-config")
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       OSError: could not create numbered dir with prefix claude-config in /private/var/folders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-344 after 20 tries
+
+tests/conftest.py:41: OSError
+_______ ERROR at setup of test_deleted_file_takes_its_structure_with_it ________
+
+self = PosixPath('/private/var/folders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-344/claude-config350')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           OSError: [Errno 28] No space left on device: '/private/var/folders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-344/claude-config350'
+
+../../../../../.local/share/uv/python/cpython-3.13.14-macos-aarch64-none/lib/python3.13/pathlib/_local.py:722: OSError
+
+The above exception was the direct cause of the following exception:
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x107a4d0f0>, _basetemp=PosixPath...ders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-344'), _retention_count=3, _retention_policy='all')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10a93d940>
+
+    @pytest.fixture(autouse=True)
+    def isolated_agent_config(
+        tmp_path_factory: pytest.TempPathFactory, monkeypatch: pytest.MonkeyPatch
+    ) -> Path:
+        """Never let a test touch the real Claude Code or Codex settings (~/.claude,
+        ~/.codex). Returns the Claude Code folder; Codex's is ``codex_home``."""
+>       config = tmp_path_factory.mktemp("claude-config")
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       OSError: could not create numbered dir with prefix claude-config in /private/var/folders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-344 after 20 tries
+
+tests/conftest.py:41: OSError
+______ ERROR at setup of test_language_losing_its_parser_clears_structure ______
+
+self = PosixPath('/private/var/folders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-344/claude-config350')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           OSError: [Errno 28] No space left on device: '/private/var/folders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-344/claude-config350'
+
+../../../../../.local/share/uv/python/cpython-3.13.14-macos-aarch64-none/lib/python3.13/pathlib/_local.py:722: OSError
+
+The above exception was the direct cause of the following exception:
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x107a4d0f0>, _basetemp=PosixPath...ders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-344'), _retention_count=3, _retention_policy='all')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10a93cfa0>
+
+    @pytest.fixture(autouse=True)
+    def isolated_agent_config(
+        tmp_path_factory: pytest.TempPathFactory, monkeypatch: pytest.MonkeyPatch
+    ) -> Path:
+        """Never let a test touch the real Claude Code or Codex settings (~/.claude,
+        ~/.codex). Returns the Claude Code folder; Codex's is ``codex_home``."""
+>       config = tmp_path_factory.mktemp("claude-config")
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       OSError: could not create numbered dir with prefix claude-config in /private/var/folders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-344 after 20 tries
+
+tests/conftest.py:41: OSError
+_________ ERROR at setup of test_syntax_errors_are_reported_not_fatal __________
+
+self = PosixPath('/private/var/folders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-344/claude-config350')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           OSError: [Errno 28] No space left on device: '/private/var/folders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-344/claude-config350'
+
+../../../../../.local/share/uv/python/cpython-3.13.14-macos-aarch64-none/lib/python3.13/pathlib/_local.py:722: OSError
+
+The above exception was the direct cause of the following exception:
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x107a4d0f0>, _basetemp=PosixPath...ders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-344'), _retention_count=3, _retention_policy='all')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10a93ff50>
+
+    @pytest.fixture(autouse=True)
+    def isolated_agent_config(
+        tmp_path_factory: pytest.TempPathFactory, monkeypatch: pytest.MonkeyPatch
+    ) -> Path:
+        """Never let a test touch the real Claude Code or Codex settings (~/.claude,
+        ~/.codex). Returns the Claude Code folder; Codex's is ``codex_home``."""
+>       config = tmp_path_factory.mktemp("claude-config")
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       OSError: could not create numbered dir with prefix claude-config in /private/var/folders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-344 after 20 tries
+
+tests/conftest.py:41: OSError
+___________ ERROR at setup of test_parser_crash_is_recorded_per_file ___________
+
+self = PosixPath('/private/var/folders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-344/claude-config350')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           OSError: [Errno 28] No space left on device: '/private/var/folders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-344/claude-config350'
+
+../../../../../.local/share/uv/python/cpython-3.13.14-macos-aarch64-none/lib/python3.13/pathlib/_local.py:722: OSError
+
+The above exception was the direct cause of the following exception:
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x107a4d0f0>, _basetemp=PosixPath...ders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-344'), _retention_count=3, _retention_policy='all')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10a93c910>
+
+    @pytest.fixture(autouse=True)
+    def isolated_agent_config(
+        tmp_path_factory: pytest.TempPathFactory, monkeypatch: pytest.MonkeyPatch
+    ) -> Path:
+        """Never let a test touch the real Claude Code or Codex settings (~/.claude,
+        ~/.codex). Returns the Claude Code folder; Codex's is ``codex_home``."""
+>       config = tmp_path_factory.mktemp("claude-config")
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       OSError: could not create numbered dir with prefix claude-config in /private/var/folders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-344 after 20 tries
+
+tests/conftest.py:41: OSError
+___ ERROR at setup of test_file_changed_between_scan_and_parse_is_left_stale ___
+
+self = PosixPath('/private/var/folders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-344/claude-config350')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           OSError: [Errno 28] No space left on device: '/private/var/folders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-344/claude-config350'
+
+../../../../../.local/share/uv/python/cpython-3.13.14-macos-aarch64-none/lib/python3.13/pathlib/_local.py:722: OSError
+
+The above exception was the direct cause of the following exception:
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x107a4d0f0>, _basetemp=PosixPath...ders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-344'), _retention_count=3, _retention_policy='all')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10a93c7c0>
+
+    @pytest.fixture(autouse=True)
+    def isolated_agent_config(
+        tmp_path_factory: pytest.TempPathFactory, monkeypatch: pytest.MonkeyPatch
+    ) -> Path:
+        """Never let a test touch the real Claude Code or Codex settings (~/.claude,
+        ~/.codex). Returns the Claude Code folder; Codex's is ``codex_home``."""
+>       config = tmp_path_factory.mktemp("claude-config")
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       OSError: could not create numbered dir with prefix claude-config in /private/var/folders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-344 after 20 tries
+
+tests/conftest.py:41: OSError
+____________________ ERROR at setup of test_outline_errors _____________________
+
+self = PosixPath('/private/var/folders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-344/claude-config350')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           OSError: [Errno 28] No space left on device: '/private/var/folders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-344/claude-config350'
+
+../../../../../.local/share/uv/python/cpython-3.13.14-macos-aarch64-none/lib/python3.13/pathlib/_local.py:722: OSError
+
+The above exception was the direct cause of the following exception:
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x107a4d0f0>, _basetemp=PosixPath...ders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-344'), _retention_count=3, _retention_policy='all')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x109c5f9a0>
+
+    @pytest.fixture(autouse=True)
+    def isolated_agent_config(
+        tmp_path_factory: pytest.TempPathFactory, monkeypatch: pytest.MonkeyPatch
+    ) -> Path:
+        """Never let a test touch the real Claude Code or Codex settings (~/.claude,
+        ~/.codex). Returns the Claude Code folder; Codex's is ``codex_home``."""
+>       config = tmp_path_factory.mktemp("claude-config")
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       OSError: could not create numbered dir with prefix claude-config in /private/var/folders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-344 after 20 tries
+
+tests/conftest.py:41: OSError
+=================================== FAILURES ===================================
+________________ test_excluded_folder_is_skipped_and_remembered ________________
+
+core = <bitroot.core.Core object at 0x10998b6c0>
+repo = PosixPath('/private/var/folders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-344/test_excluded_folder_is_skippe0/sample-repo')
+
+    def test_excluded_folder_is_skipped_and_remembered(core: Core, repo: Path) -> None:
+        core.projects.init_project(repo)
+        (repo / "vendor" / "lib").mkdir(parents=True)
+        (repo / "vendor" / "lib" / "x.py").write_text("x = 1\n")
+        (repo / "vendorish.py").write_text("y = 2\n")
+        project = core.projects.find_project(repo)
+    
+        core.index.index_project(repo, NO_GIT)
+>       assert "vendor/lib/x.py" in _indexed_paths(core, repo)
+E       AssertionError: assert 'vendor/lib/x.py' in {'src/main.py', 'vendorish.py'}
+E        +  where {'src/main.py', 'vendorish.py'} = _indexed_paths(<bitroot.core.Core object at 0x10998b6c0>, PosixPath('/private/var/folders/yn/d_m8vfj50cv__y907nhj_4bm0000gn/T/pytest-of-user/pytest-344/test_excluded_folder_is_skippe0/sample-repo'))
+
+tests/test_excludes.py:27: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_excludes.py::test_excluded_folder_is_skipped_and_remembered
+1 failed, 330 passed, 33 errors in 26.55s

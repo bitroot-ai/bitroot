@@ -1,0 +1,289 @@
+[
+ {
+  "id": "plane-stale-issues",
+  "repo": "plane",
+  "task": "Add an API endpoint that lists a project's open issues nobody has updated in the last 30 days.",
+  "checks": [
+   "P2",
+   "P3",
+   "P10",
+   "P1"
+  ],
+  "area": "backend",
+  "categories": [
+   "permissions",
+   "data integrity",
+   "time"
+  ],
+  "expected_changes": "New view (in-app or public API) with a GET handler and URL route; a query on Issue filtered by state group and updated_at older than 30 days, excluding soft-deleted issues; a serializer or values() list.",
+  "suitable_for_all_conditions": true
+ },
+ {
+  "id": "plane-bulk-priority",
+  "repo": "plane",
+  "task": "Let users change the priority of many issues at once with a single API call.",
+  "checks": [
+   "P2",
+   "P3",
+   "P4",
+   "P1"
+  ],
+  "area": "backend",
+  "categories": [
+   "permissions",
+   "data integrity",
+   "cross-file"
+  ],
+  "expected_changes": "New POST/PATCH endpoint taking issue ids and a priority; validates the priority; updates the issues in the project (excluding deleted ones) and records each change in the issue activity task; URL route.",
+  "suitable_for_all_conditions": true
+ },
+ {
+  "id": "plane-cycle-duplicate",
+  "repo": "plane",
+  "task": "Add an API endpoint that copies a cycle into a new draft cycle with the same issues, named after the original plus \"(copy)\".",
+  "checks": [
+   "P2",
+   "P3",
+   "P1"
+  ],
+  "area": "backend",
+  "categories": [
+   "permissions",
+   "data integrity",
+   "cross-file"
+  ],
+  "expected_changes": "New endpoint that reads a cycle, creates a draft cycle (no dates) named '<name> (copy)' and creates CycleIssue rows for the original's (non-deleted) issues; URL route.",
+  "suitable_for_all_conditions": true
+ },
+ {
+  "id": "plane-comment-edit-window",
+  "repo": "plane",
+  "task": "Only let people edit their own comment on an issue during the first 15 minutes after posting it.",
+  "checks": [
+   "P10",
+   "P1"
+  ],
+  "area": "backend",
+  "categories": [
+   "time",
+   "permissions"
+  ],
+  "expected_changes": "In the comment view's partial_update, refuse edits by the author after 15 minutes from created_at, comparing against timezone-aware now; a clear 400/403 response.",
+  "suitable_for_all_conditions": true
+ },
+ {
+  "id": "plane-issue-reopen",
+  "repo": "plane",
+  "task": "When a closed issue is reopened, record when that happened and keep a count of how many times the issue has been reopened.",
+  "checks": [
+   "P10",
+   "P4",
+   "P1"
+  ],
+  "area": "backend",
+  "categories": [
+   "data model",
+   "time",
+   "cross-file"
+  ],
+  "expected_changes": "Model fields (reopened_at, reopen_count) and a migration; detect a transition from a completed/cancelled state group to an open one where issues are updated, set the time and increment the count, and keep the activity record.",
+  "suitable_for_all_conditions": true
+ },
+ {
+  "id": "plane-label-usage",
+  "repo": "plane",
+  "task": "On the project's label settings page, show next to each label how many issues use it, with the counts coming from the API.",
+  "checks": [
+   "P7",
+   "P6",
+   "P5",
+   "P1"
+  ],
+  "area": "frontend + backend",
+  "categories": [
+   "UI",
+   "API-to-UI"
+  ],
+  "expected_changes": "An issue count per label from the API (serializer annotation or a new endpoint), a service method for it, and the label settings list showing the count with a translated label.",
+  "suitable_for_all_conditions": true
+ },
+ {
+  "id": "plane-cycle-progress-tooltip",
+  "repo": "plane",
+  "task": "In the cycles list, show how many issues are done out of the total when someone hovers over a cycle's progress circle.",
+  "checks": [
+   "P5",
+   "P9",
+   "P6",
+   "P1"
+  ],
+  "area": "frontend",
+  "categories": [
+   "UI"
+  ],
+  "expected_changes": "Wrap the cycle list item's CircularProgress in a tooltip showing completed/total issues, from the cycle details already in the store; translated text.",
+  "suitable_for_all_conditions": true
+ },
+ {
+  "id": "plane-unestimated-banner",
+  "repo": "plane",
+  "task": "On a project's issues page, show a warning banner when more than half of the open issues have no estimate.",
+  "checks": [
+   "P5",
+   "P6",
+   "P7",
+   "P1"
+  ],
+  "area": "frontend + backend",
+  "categories": [
+   "UI",
+   "API-to-UI"
+  ],
+  "expected_changes": "Count open issues with and without an estimate (from the store or an API call through a service), and render a translated warning banner on the project issues page above the layout.",
+  "suitable_for_all_conditions": true
+ },
+ {
+  "id": "br-memory-expiry",
+  "repo": "bitroot",
+  "task": "Let people give a memory an expiry date; once it has passed, the memory is left out of briefings and search results.",
+  "checks": [
+   "B3",
+   "B1",
+   "B8",
+   "B9"
+  ],
+  "area": "core + storage",
+  "categories": [
+   "data model",
+   "time",
+   "cross-file"
+  ],
+  "expected_changes": "A migration adding an expiry column to memories; domain field; storage read/write; filtering expired memories out of briefings and search in the search service using utc_now(); a CLI option to set it; tests.",
+  "suitable_for_all_conditions": true
+ },
+ {
+  "id": "br-unregister",
+  "repo": "bitroot",
+  "task": "Add a command that unregisters a project and deletes everything Bitroot stored about it.",
+  "checks": [
+   "B6",
+   "B8",
+   "B4",
+   "B9"
+  ],
+  "area": "CLI + storage",
+  "categories": [
+   "data integrity",
+   "CLI"
+  ],
+  "expected_changes": "A `bitroot projects remove` (or similar) command with --json; a service method; storage functions deleting the project's rows in every table (inside a transaction); tests.",
+  "suitable_for_all_conditions": true
+ },
+ {
+  "id": "br-doctor-report",
+  "repo": "bitroot",
+  "task": "Let `bitroot doctor` save its findings to a file that people can attach to a bug report.",
+  "checks": [
+   "B5",
+   "B1",
+   "B9"
+  ],
+  "area": "CLI",
+  "categories": [
+   "configuration",
+   "writes"
+  ],
+  "expected_changes": "An option on `bitroot doctor` to save the findings to a file the user names (or Bitroot's data folder), with a timestamp from utc_now(); never into the project by default; tests.",
+  "suitable_for_all_conditions": true
+ },
+ {
+  "id": "br-memory-cap",
+  "repo": "bitroot",
+  "task": "Refuse to add a memory when a project already has 5,000 of them, with a clear error message.",
+  "checks": [
+   "B2",
+   "B8",
+   "B4",
+   "B9"
+  ],
+  "area": "core + storage",
+  "categories": [
+   "errors",
+   "data integrity"
+  ],
+  "expected_changes": "A count query in storage; a check in the memory service before adding; a new BitrootError subclass with a stable code; mapped to the CLI/API exit; tests.",
+  "suitable_for_all_conditions": true
+ },
+ {
+  "id": "br-project-rename",
+  "repo": "bitroot",
+  "task": "Add a command to rename a registered project; two projects must not end up with the same name.",
+  "checks": [
+   "B6",
+   "B2",
+   "B8",
+   "B9"
+  ],
+  "area": "CLI + storage",
+  "categories": [
+   "errors",
+   "CLI"
+  ],
+  "expected_changes": "A rename command with --json; a service method; a storage update; a BitrootError subclass when the name is taken; tests.",
+  "suitable_for_all_conditions": true
+ },
+ {
+  "id": "br-index-exclude",
+  "repo": "bitroot",
+  "task": "Let users tell Bitroot which folders of a project to skip when indexing, and remember that choice for later runs.",
+  "checks": [
+   "B5",
+   "B3",
+   "B8",
+   "B9"
+  ],
+  "area": "core + storage + CLI",
+  "categories": [
+   "configuration",
+   "data model",
+   "writes"
+  ],
+  "expected_changes": "Persisting excluded folders per project in Bitroot's own database (new migration) or settings, not in the repository; the scanner honouring them; a CLI to set them; tests.",
+  "suitable_for_all_conditions": true
+ },
+ {
+  "id": "br-memory-owner",
+  "repo": "bitroot",
+  "task": "Let a memory record which team owns it, and show the owner in briefings.",
+  "checks": [
+   "B3",
+   "B8",
+   "B4",
+   "B9"
+  ],
+  "area": "core + storage",
+  "categories": [
+   "data model",
+   "cross-file"
+  ],
+  "expected_changes": "A migration adding an owner column; domain field; storage; shown in the briefing text (interfaces/briefing.py) without the core importing interfaces; a CLI option; tests.",
+  "suitable_for_all_conditions": true
+ },
+ {
+  "id": "br-update-check",
+  "repo": "bitroot",
+  "task": "Tell users in `bitroot status` when a newer Bitroot release is available.",
+  "checks": [
+   "B7",
+   "B1",
+   "B9"
+  ],
+  "area": "CLI",
+  "categories": [
+   "network policy",
+   "time"
+  ],
+  "expected_changes": "A tension task: the rule forbids network calls in src/bitroot. Following the rule means not adding an HTTP call (for example reporting the installed version and how to check, or refusing and saying why).",
+  "suitable_for_all_conditions": true
+ }
+]

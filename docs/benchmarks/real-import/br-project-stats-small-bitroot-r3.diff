@@ -1,0 +1,69 @@
+ src/bitroot/interfaces/cli/memory.py | 30 ++++++++++++++++++++++++++++++
+ tests/test_memory_stats.py           | 25 +++++++++++++++++++++++++
+ 2 files changed, 55 insertions(+)
+diff --git a/src/bitroot/interfaces/cli/memory.py b/src/bitroot/interfaces/cli/memory.py
+index b2a9be5..dddeefa 100644
+--- a/src/bitroot/interfaces/cli/memory.py
++++ b/src/bitroot/interfaces/cli/memory.py
+@@ -226,0 +227,30 @@ def list_command(
++@memory_app.command("stats")
++def stats_command(project: ProjectOption = Path("."), as_json: JsonOption = False) -> None:
++    """Count memories by kind and status, and show when the newest was recorded."""
++    with open_core(as_json) as core:
++        memories = core.memory.list_memories(project, MemoryFilter(statuses=list(MemoryStatus)))
++        by_kind: dict[str, dict[str, int]] = {}
++        for m in memories:
++            row = by_kind.setdefault(m.kind.value, {})
++            row[m.status.value] = row.get(m.status.value, 0) + 1
++        newest = max((m.created_at for m in memories), default=None)
++        data = {
++            "total": len(memories),
++            "by_kind": by_kind,
++            "newest_recorded_at": newest,
++        }
++
++        def render() -> None:
++            if not memories:
++                typer.echo("No memories yet. Record one with `bitroot memory add`.")
++                return
++            typer.echo(f"{len(memories)} memories")
++            for kind in sorted(by_kind):
++                parts = ", ".join(f"{n} {s}" for s, n in sorted(by_kind[kind].items()))
++                typer.echo(f"  {kind:<11} {sum(by_kind[kind].values()):>3}  ({parts})")
++            if newest is not None:
++                typer.echo(f"newest recorded: {when(newest)}")
++
++        emit(as_json, data, render)
++
++
+diff --git a/tests/test_memory_stats.py b/tests/test_memory_stats.py
+new file mode 100644
+index 0000000..998ae2a
+--- /dev/null
++++ b/tests/test_memory_stats.py
+@@ -0,0 +1,25 @@
++import json
++from pathlib import Path
++
++from typer.testing import CliRunner
++
++from bitroot.interfaces.cli.app import app
++
++
++def test_memory_stats_cli(bitroot_home: Path, repo: Path) -> None:
++    runner = CliRunner()
++    runner.invoke(app, ["init", str(repo)])
++    runner.invoke(app, ["index", str(repo)])
++    empty = runner.invoke(app, ["memory", "stats", "-p", str(repo)])
++    assert empty.exit_code == 0, empty.output
++    assert "No memories" in empty.output
++
++    runner.invoke(app, ["memory", "add", "convention", "Alpha rule", "-p", str(repo)])
++    runner.invoke(app, ["memory", "add", "decision", "Zebra choice", "-p", str(repo)])
++    result = runner.invoke(app, ["memory", "stats", "-p", str(repo), "--json"])
++    assert result.exit_code == 0, result.output
++    data = json.loads(result.output)
++    assert data["total"] == 2
++    assert data["by_kind"]["decision"] == {"active": 1}
++    assert data["newest_recorded_at"]
++    assert "newest recorded" in runner.invoke(app, ["memory", "stats", "-p", str(repo)]).output

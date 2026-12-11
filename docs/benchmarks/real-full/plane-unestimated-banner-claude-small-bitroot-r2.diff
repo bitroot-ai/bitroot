@@ -1,0 +1,71 @@
+ .../issue-layouts/roots/project-layout-root.tsx    |  2 +
+ .../issue-layouts/unestimated-issues-banner.tsx    | 54 ++++++++++++++++++++++
+ 2 files changed, 56 insertions(+)
+diff --git a/apps/web/components/issues/issue-layouts/roots/project-layout-root.tsx b/apps/web/components/issues/issue-layouts/roots/project-layout-root.tsx
+index 8e56cfdc00..63bf38f034 100644
+--- a/apps/web/components/issues/issue-layouts/roots/project-layout-root.tsx
++++ b/apps/web/components/issues/issue-layouts/roots/project-layout-root.tsx
+@@ -23,0 +24 @@ import { BaseGanttRoot } from "../gantt";
++import { UnestimatedIssuesBanner } from "../unestimated-issues-banner";
+@@ -81,0 +83 @@ export const ProjectLayoutRoot = observer(function ProjectLayoutRoot() {
++            <UnestimatedIssuesBanner />
+diff --git a/apps/web/components/issues/issue-layouts/unestimated-issues-banner.tsx b/apps/web/components/issues/issue-layouts/unestimated-issues-banner.tsx
+new file mode 100644
+index 0000000000..a58d7bbbe2
+--- /dev/null
++++ b/apps/web/components/issues/issue-layouts/unestimated-issues-banner.tsx
+@@ -0,0 +1,54 @@
++/**
++ * Copyright (c) 2023-present Plane Software, Inc. and contributors
++ * SPDX-License-Identifier: AGPL-3.0-only
++ * See the LICENSE file for details.
++ */
++
++import { observer } from "mobx-react";
++// plane imports
++import { EIssuesStoreType } from "@plane/types";
++// hooks
++import { useIssueDetail } from "@/hooks/store/use-issue-detail";
++import { useIssues } from "@/hooks/store/use-issues";
++import { useProjectState } from "@/hooks/store/use-project-state";
++
++const CLOSED_STATE_GROUPS = ["completed", "cancelled"];
++
++const collectIds = (value: unknown, acc: Set<string>) => {
++  if (Array.isArray(value)) {
++    value.forEach((id) => typeof id === "string" && acc.add(id));
++  } else if (value && typeof value === "object") {
++    Object.values(value).forEach((v) => collectIds(v, acc));
++  }
++};
++
++export const UnestimatedIssuesBanner = observer(function UnestimatedIssuesBanner() {
++  const { issues } = useIssues(EIssuesStoreType.PROJECT);
++  const { issue } = useIssueDetail();
++  const { getStateById } = useProjectState();
++
++  const ids = new Set<string>();
++  collectIds(issues?.groupedIssueIds, ids);
++
++  let open = 0;
++  let unestimated = 0;
++  ids.forEach((id) => {
++    const detail = issue.getIssueById(id);
++    if (!detail) return;
++    const group = getStateById(detail.state_id)?.group;
++    if (group && CLOSED_STATE_GROUPS.includes(group)) return;
++    open++;
++    if (!detail.estimate_point) unestimated++;
++  });
++
++  if (open === 0 || unestimated * 2 <= open) return null;
++
++  return (
++    <div
++      role="alert"
++      className="flex-shrink-0 border-b border-subtle bg-layer-1 px-page-x py-2 text-13 text-secondary"
++    >
++      Warning: {unestimated} of {open} open issues ({Math.round((unestimated / open) * 100)}%) have no estimate.
++    </div>
++  );
++});

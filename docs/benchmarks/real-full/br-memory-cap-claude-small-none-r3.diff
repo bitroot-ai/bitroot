@@ -1,0 +1,27 @@
+ src/bitroot/services/memory.py | 6 ++++++
+ src/bitroot/storage/memory.py  | 7 +++++++
+ 2 files changed, 13 insertions(+)
+diff --git a/src/bitroot/services/memory.py b/src/bitroot/services/memory.py
+index 9a9464f..ab095c1 100644
+--- a/src/bitroot/services/memory.py
++++ b/src/bitroot/services/memory.py
+@@ -55,0 +56 @@ MIN_ID_PREFIX = 4
++MAX_MEMORIES_PER_PROJECT = 5000
+@@ -134,0 +136,5 @@ class MemoryService:
++            if self._memories.count(project.id) >= MAX_MEMORIES_PER_PROJECT:
++                raise InvalidStateError(
++                    f"This project already has {MAX_MEMORIES_PER_PROJECT:,} memories, the "
++                    "maximum. Retract or clean up memories before adding more."
++                )
+diff --git a/src/bitroot/storage/memory.py b/src/bitroot/storage/memory.py
+index c3d081a..fde7d32 100644
+--- a/src/bitroot/storage/memory.py
++++ b/src/bitroot/storage/memory.py
+@@ -98,0 +99,7 @@ class MemoryRepository:
++    def count(self, project_id: str) -> int:
++        """All memories stored for the project, whatever their status."""
++        row = self._conn.execute(
++            "SELECT COUNT(*) FROM memories WHERE project_id = ?", (project_id,)
++        ).fetchone()
++        return int(row[0])
++

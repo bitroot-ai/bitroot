@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>BitRoot</title>
+<link rel="icon" href="/ui/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/ui/app.css">
+<script src="/ui/app.js" defer></script>
+</head>
+<body>
+<div class="shell">
+  <aside class="side" aria-label="Projects">
+    <a class="brand" href="#/"><img src="/ui/logo.svg" alt="" width="26" height="26"> BitRoot</a>
+    <div class="side-head"><span>Projects</span><button class="icon" id="add-project" type="button" aria-label="Add project" title="Add project">+</button></div>
+    <nav id="projects" class="projects"></nav>
+    <div class="side-foot" id="version"></div>
+  </aside>
+  <main id="main" class="main" tabindex="-1"></main>
+</div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

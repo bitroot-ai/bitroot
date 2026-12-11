@@ -1,0 +1,16 @@
+ src/bitroot/services/memory.py | 8 ++++++++
+ 1 file changed, 8 insertions(+)
+diff --git a/src/bitroot/services/memory.py b/src/bitroot/services/memory.py
+index 9a9464f..f122dcc 100644
+--- a/src/bitroot/services/memory.py
++++ b/src/bitroot/services/memory.py
+@@ -55,0 +56 @@ MIN_ID_PREFIX = 4
++MAX_MEMORIES_PER_PROJECT = 5000
+@@ -134,0 +136,7 @@ class MemoryService:
++            stored = sum(self._memories.counts(project.id).values())
++            if stored >= MAX_MEMORIES_PER_PROJECT:
++                raise InvalidStateError(
++                    f"Project '{project.name}' already has {stored} memories, the limit is "
++                    f"{MAX_MEMORIES_PER_PROJECT}. Retract or consolidate memories before "
++                    "adding more."
++                )

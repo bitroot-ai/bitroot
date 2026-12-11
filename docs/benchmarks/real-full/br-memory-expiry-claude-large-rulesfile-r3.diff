@@ -1,0 +1,46 @@
+ src/bitroot/domain/memory.py                          |  5 +++++
+ src/bitroot/storage/memory.py                         | 12 ++++++++++--
+ src/bitroot/storage/migrations/0014_memory_expiry.sql |  4 ++++
+ 3 files changed, 19 insertions(+), 2 deletions(-)
+diff --git a/src/bitroot/domain/memory.py b/src/bitroot/domain/memory.py
+index bcb37b3..f067a2d 100644
+--- a/src/bitroot/domain/memory.py
++++ b/src/bitroot/domain/memory.py
+@@ -135,0 +136,5 @@ class Memory:
++    expires_at: datetime | None = None  # from this moment on, left out of briefings and search
++
++    def is_expired(self, now: datetime) -> bool:
++        """Whether the memory's expiry time has been reached at ``now``."""
++        return self.expires_at is not None and self.expires_at <= now
+diff --git a/src/bitroot/storage/memory.py b/src/bitroot/storage/memory.py
+index c3d081a..3ea4bb3 100644
+--- a/src/bitroot/storage/memory.py
++++ b/src/bitroot/storage/memory.py
+@@ -24 +24 @@ _COLUMNS = (
+-    "source_ref, created_at, updated_at, last_verified_at, superseded_by"
++    "source_ref, created_at, updated_at, last_verified_at, superseded_by, expires_at"
+@@ -33,0 +34 @@ class MemoryFilter:
++    unexpired_at: datetime | None = None  # drop memories whose expiry has passed by this time
+@@ -49 +50,2 @@ class MemoryRepository:
+-            f"INSERT INTO memories ({_COLUMNS}) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
++            f"INSERT INTO memories ({_COLUMNS}) "
++            "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+@@ -55,0 +58 @@ class MemoryRepository:
++                memory.expires_at.isoformat() if memory.expires_at else None,
+@@ -123,0 +127,4 @@ class MemoryRepository:
++        if filters.unexpired_at is not None:
++            # Both sides are UTC isoformat strings, which sort chronologically.
++            clauses.append("(m.expires_at IS NULL OR m.expires_at > ?)")
++            params.append(filters.unexpired_at.isoformat())
+@@ -210,0 +218 @@ class MemoryRepository:
++                expires_at=_dt(r["expires_at"]),
+diff --git a/src/bitroot/storage/migrations/0014_memory_expiry.sql b/src/bitroot/storage/migrations/0014_memory_expiry.sql
+new file mode 100644
+index 0000000..d2435aa
+--- /dev/null
++++ b/src/bitroot/storage/migrations/0014_memory_expiry.sql
+@@ -0,0 +1,4 @@
++-- A memory may carry an expiry time (ADR 0037). Once it has passed, the memory is left
++-- out of briefings and search results; the row stays, with its history. NULL = never
++-- expires. Stored as UTC ISO-8601 like the other timestamps.
++ALTER TABLE memories ADD COLUMN expires_at TEXT;

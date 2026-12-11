@@ -1,0 +1,50 @@
+ apps/api/plane/app/serializers/issue.py                     |  4 ++++
+ apps/api/plane/app/views/issue/label.py                     | 13 +++++++++++++
+ apps/web/components/labels/label-block/label-item-block.tsx |  5 +++++
+ packages/types/src/issues.ts                                |  1 +
+ 4 files changed, 23 insertions(+)
+diff --git a/apps/api/plane/app/serializers/issue.py b/apps/api/plane/app/serializers/issue.py
+index 2e116cd661..f91d1ab726 100644
+--- a/apps/api/plane/app/serializers/issue.py
++++ b/apps/api/plane/app/serializers/issue.py
+@@ -361,0 +362,3 @@ class LabelSerializer(BaseSerializer):
++    # Populated by an annotation on the label list queryset; defaults to 0 elsewhere
++    issue_count = serializers.IntegerField(read_only=True, default=0)
++
+@@ -371,0 +375 @@ class LabelSerializer(BaseSerializer):
++            "issue_count",
+diff --git a/apps/api/plane/app/views/issue/label.py b/apps/api/plane/app/views/issue/label.py
+index 05033593e6..1d185b1e2f 100644
+--- a/apps/api/plane/app/views/issue/label.py
++++ b/apps/api/plane/app/views/issue/label.py
+@@ -9,0 +10 @@ from django.db import IntegrityError
++from django.db.models import Count, Q
+@@ -37,0 +39,12 @@ class LabelViewSet(BaseViewSet):
++            .annotate(
++                issue_count=Count(
++                    "label_issue__issue",
++                    filter=Q(
++                        label_issue__deleted_at__isnull=True,
++                        label_issue__issue__deleted_at__isnull=True,
++                        label_issue__issue__archived_at__isnull=True,
++                        label_issue__issue__is_draft=False,
++                    ),
++                    distinct=True,
++                )
++            )
+diff --git a/apps/web/components/labels/label-block/label-item-block.tsx b/apps/web/components/labels/label-block/label-item-block.tsx
+index d64918d9ee..744559b5d8 100644
+--- a/apps/web/components/labels/label-block/label-item-block.tsx
++++ b/apps/web/components/labels/label-block/label-item-block.tsx
+@@ -77,0 +78,5 @@ export function LabelItemBlock(props: ILabelItemBlock) {
++        {label.issue_count !== undefined && (
++          <span className="ml-2 text-11 text-tertiary" title={`${label.issue_count} issues`}>
++            {label.issue_count}
++          </span>
++        )}
+diff --git a/packages/types/src/issues.ts b/packages/types/src/issues.ts
+index 50bc807c3e..c08d8a509e 100644
+--- a/packages/types/src/issues.ts
++++ b/packages/types/src/issues.ts
+@@ -69,0 +70 @@ export interface IIssueLabel {
++  issue_count?: number;

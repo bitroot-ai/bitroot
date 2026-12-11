@@ -1,0 +1,160 @@
+ docs/adr/0037-per-project-review-interval.md       | 23 ++++++++++++++++++
+ src/bitroot/interfaces/cli/memory.py               | 27 ++++++++++++++++++++++
+ src/bitroot/services/memory.py                     | 22 +++++++++++++++++-
+ src/bitroot/storage/memory.py                      | 23 ++++++++++++++++++
+ .../storage/migrations/0014_review_interval.sql    |  7 ++++++
+ tests/test_memory.py                               | 16 +++++++++++++
+ 6 files changed, 117 insertions(+), 1 deletion(-)
+diff --git a/docs/adr/0037-per-project-review-interval.md b/docs/adr/0037-per-project-review-interval.md
+new file mode 100644
+index 0000000..bf0456a
+--- /dev/null
++++ b/docs/adr/0037-per-project-review-interval.md
+@@ -0,0 +1,23 @@
++# ADR 0037: A project sets its own review interval
++
++- **Status:** Accepted
++- **Date:** 2026-12-08
++
++## Context
++
++A memory was flagged `aged` when it had gone 180 days without verification. The value
++was fixed in code, though how fast knowledge goes stale differs between projects.
++
++## Decision
++
++Each project may store `review_after_days` (migration 0014, table
++`project_memory_settings`). Without a row, the 180-day default applies. Freshness reads
++the value on every check, so a change takes effect at once for all memories.
++`bitroot memory review-interval [DAYS] [--reset] [--json]` shows, sets or resets it.
++Values must be 1 to 3650 days; anything else is an `InvalidInputError`.
++
++## Consequences
++
++- Shortening the interval can put many memories into the review queue immediately.
++- The setting is per project, not per memory kind.
++- The setting is not yet exposed over the HTTP API or MCP.
+diff --git a/src/bitroot/interfaces/cli/memory.py b/src/bitroot/interfaces/cli/memory.py
+index b2a9be5..242f475 100644
+--- a/src/bitroot/interfaces/cli/memory.py
++++ b/src/bitroot/interfaces/cli/memory.py
+@@ -480,0 +481,27 @@ def reject_command(
++@memory_app.command("review-interval")
++def review_interval_command(
++    days: Annotated[
++        int | None,
++        typer.Argument(help="Days after which an unverified memory needs review again."),
++    ] = None,
++    reset: Annotated[
++        bool, typer.Option("--reset", help="Go back to the default interval.")
++    ] = False,
++    project: ProjectOption = Path("."),
++    as_json: JsonOption = False,
++) -> None:
++    """Show or set after how many days memories in this project need review."""
++    with open_core(as_json) as core:
++        if reset:
++            current = core.memory.set_review_after_days(project, None)
++        elif days is not None:
++            current = core.memory.set_review_after_days(project, days)
++        else:
++            current = core.memory.review_after_days(project)
++        emit(
++            as_json,
++            {"review_after_days": current},
++            lambda: typer.echo(f"Memories need review after {current} days without verification."),
++        )
++
++
+diff --git a/src/bitroot/services/memory.py b/src/bitroot/services/memory.py
+index 9a9464f..4e7d621 100644
+--- a/src/bitroot/services/memory.py
++++ b/src/bitroot/services/memory.py
+@@ -53,0 +54 @@ DEFAULT_REVIEW_AFTER = timedelta(days=180)
++MAX_REVIEW_AFTER_DAYS = 3650
+@@ -292 +293 @@ class MemoryService:
+-        if now - reference > self._review_after:
++        if now - reference > self._review_interval(project):
+@@ -296,0 +298,15 @@ class MemoryService:
++    def review_after_days(self, project_path: Path) -> int:
++        """Days after which an unverified memory in this project needs review."""
++        return self._review_interval(self._projects.find_project(project_path)).days
++
++    def set_review_after_days(self, project_path: Path, days: int | None) -> int:
++        """Set the project's review interval in days (None restores the default)."""
++        if days is not None and not 1 <= days <= MAX_REVIEW_AFTER_DAYS:
++            raise InvalidInputError(
++                f"Review interval must be between 1 and {MAX_REVIEW_AFTER_DAYS} days"
++            )
++        project = self._projects.find_project(project_path)
++        with transaction(self._conn):
++            self._memories.set_review_after_days(project.id, days)
++        return self._review_interval(project).days
++
+@@ -298,0 +315,4 @@ class MemoryService:
++    def _review_interval(self, project: Project) -> timedelta:
++        days = self._memories.review_after_days(project.id)
++        return timedelta(days=days) if days is not None else self._review_after
++
+diff --git a/src/bitroot/storage/memory.py b/src/bitroot/storage/memory.py
+index c3d081a..e628fd1 100644
+--- a/src/bitroot/storage/memory.py
++++ b/src/bitroot/storage/memory.py
+@@ -43,0 +44,23 @@ class MemoryRepository:
++    # -- per-project review interval ------------------------------------------------
++
++    def review_after_days(self, project_id: str) -> int | None:
++        """Days after which the project's memories need review; None → use the default."""
++        row = self._conn.execute(
++            "SELECT review_after_days FROM project_memory_settings WHERE project_id = ?",
++            (project_id,),
++        ).fetchone()
++        return int(row[0]) if row else None
++
++    def set_review_after_days(self, project_id: str, days: int | None) -> None:
++        """Set the interval, or clear it (None) to fall back to the default."""
++        if days is None:
++            self._conn.execute(
++                "DELETE FROM project_memory_settings WHERE project_id = ?", (project_id,)
++            )
++            return
++        self._conn.execute(
++            "INSERT INTO project_memory_settings (project_id, review_after_days) VALUES (?, ?) "
++            "ON CONFLICT (project_id) DO UPDATE SET review_after_days = excluded.review_after_days",
++            (project_id, days),
++        )
++
+diff --git a/src/bitroot/storage/migrations/0014_review_interval.sql b/src/bitroot/storage/migrations/0014_review_interval.sql
+new file mode 100644
+index 0000000..81d8abf
+--- /dev/null
++++ b/src/bitroot/storage/migrations/0014_review_interval.sql
+@@ -0,0 +1,7 @@
++-- Per-project memory settings. A project without a row uses the default review
++-- interval; review_after_days is the number of days after which an unverified memory
++-- is flagged for review (ADR 0037).
++CREATE TABLE project_memory_settings (
++    project_id        TEXT PRIMARY KEY REFERENCES projects(id) ON DELETE CASCADE,
++    review_after_days INTEGER NOT NULL CHECK (review_after_days > 0)
++) STRICT, WITHOUT ROWID;
+diff --git a/tests/test_memory.py b/tests/test_memory.py
+index 74a1014..27a5176 100644
+--- a/tests/test_memory.py
++++ b/tests/test_memory.py
+@@ -216,0 +217,16 @@ def test_memories_age_without_verification(bitroot_home: Path, project: Path) ->
++def test_project_sets_its_own_review_interval(bitroot_home: Path, project: Path) -> None:
++    clock = [datetime(2026, 1, 1, tzinfo=UTC)]
++    with Core.open(Settings(home=bitroot_home)) as core:
++        core.memory._clock = lambda: clock[0]
++        assert core.memory.review_after_days(project) == 180
++        memory = core.memory.add(project, new())
++        assert core.memory.set_review_after_days(project, 30) == 30
++        clock[0] += timedelta(days=31)
++        assert issues(core, project, memory.id) == [FreshnessIssue.AGED]
++        core.memory.set_review_after_days(project, 60)
++        assert issues(core, project, memory.id) == []
++        assert core.memory.set_review_after_days(project, None) == 180
++        with pytest.raises(InvalidInputError):
++            core.memory.set_review_after_days(project, 0)
++
++

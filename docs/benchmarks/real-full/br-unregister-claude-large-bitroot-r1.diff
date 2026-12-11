@@ -1,0 +1,94 @@
+ src/bitroot/core.py               |  2 +-
+ src/bitroot/interfaces/cli/app.py | 31 +++++++++++++++++++++++++++++++
+ src/bitroot/services/projects.py  | 23 ++++++++++++++++++++++-
+ src/bitroot/storage/projects.py   |  8 ++++++++
+ 4 files changed, 62 insertions(+), 2 deletions(-)
+diff --git a/src/bitroot/core.py b/src/bitroot/core.py
+index 0a14923..b47637a 100644
+--- a/src/bitroot/core.py
++++ b/src/bitroot/core.py
+@@ -59 +59 @@ class Core:
+-        self.projects = ProjectService(ProjectRepository(conn))
++        self.projects = ProjectService(ProjectRepository(conn), conn, search)
+diff --git a/src/bitroot/interfaces/cli/app.py b/src/bitroot/interfaces/cli/app.py
+index eff6bfe..52dd470 100644
+--- a/src/bitroot/interfaces/cli/app.py
++++ b/src/bitroot/interfaces/cli/app.py
+@@ -564,0 +565,31 @@ def list_projects(as_json: JsonOption = False) -> None:
++@app.command("remove")
++def remove(
++    path: PathArgument = Path("."),
++    yes: Annotated[
++        bool, typer.Option("--yes", "-y", help="Don't ask for confirmation.")
++    ] = False,
++    as_json: JsonOption = False,
++) -> None:
++    """Unregister the project containing PATH and delete everything Bitroot stored about it.
++
++    Deletes its index, memories, suggestions, history and search data. The repository
++    itself is never touched. This cannot be undone.
++    """
++    with open_core(as_json) as core:
++        project = core.projects.find_project(path)
++        # JSON callers are scripts that can't answer a prompt, so they must pass --yes.
++        if not yes:
++            if as_json:
++                raise typer.BadParameter("--yes is required with --json")
++            typer.confirm(
++                f"Delete all Bitroot data for '{project.name}' ({project.root_path})?",
++                abort=True,
++            )
++        core.projects.remove_project(project.root_path)
++
++        def render() -> None:
++            typer.echo(f"Removed project '{project.name}' and all its stored data.")
++
++        emit(as_json, {"removed": project}, render)
++
++
+diff --git a/src/bitroot/services/projects.py b/src/bitroot/services/projects.py
+index d30d6d7..d04c62e 100644
+--- a/src/bitroot/services/projects.py
++++ b/src/bitroot/services/projects.py
+@@ -4,0 +5 @@ from __future__ import annotations
++import sqlite3
+@@ -16,0 +18 @@ from bitroot.domain.models import (
++from bitroot.storage.database import transaction
+@@ -17,0 +20 @@ from bitroot.storage.projects import ProjectRepository
++from bitroot.storage.search import SearchRepository
+@@ -32 +35,5 @@ class ProjectService:
+-        self, projects: ProjectRepository, clock: Callable[[], datetime] = utc_now
++        self,
++        projects: ProjectRepository,
++        conn: sqlite3.Connection,
++        search: SearchRepository,
++        clock: Callable[[], datetime] = utc_now,
+@@ -34,0 +42,2 @@ class ProjectService:
++        self._conn = conn
++        self._search = search
+@@ -84,0 +94,12 @@ class ProjectService:
++    def remove_project(self, path: Path) -> Project:
++        """Unregister the project containing ``path`` and delete all stored data about it.
++
++        The repository's own files are never touched.
++        """
++        project = self.find_project(path)
++        with transaction(self._conn):
++            # FTS rows have no foreign key, so they would otherwise be orphaned.
++            self._search.delete_project(project.id)
++            self._projects.delete(project.id)
++        return project
++
+diff --git a/src/bitroot/storage/projects.py b/src/bitroot/storage/projects.py
+index b418212..a28de17 100644
+--- a/src/bitroot/storage/projects.py
++++ b/src/bitroot/storage/projects.py
+@@ -57,0 +58,8 @@ class ProjectRepository:
++    def delete(self, project_id: str) -> None:
++        """Delete the project row; every project-owned table cascades from it.
++
++        The FTS5 ``search_index`` has no foreign key, so callers must remove its rows
++        first (SearchRepository.delete_project).
++        """
++        self._conn.execute("DELETE FROM projects WHERE id = ?", (project_id,))
++

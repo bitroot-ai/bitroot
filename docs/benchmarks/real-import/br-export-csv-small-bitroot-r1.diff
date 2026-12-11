@@ -1,0 +1,143 @@
+ src/bitroot/interfaces/cli/memory.py    | 24 ++++++++++----
+ src/bitroot/services/memory_transfer.py | 58 +++++++++++++++++++++++++++++++++
+ tests/test_memory_transfer_csv.py       | 39 ++++++++++++++++++++++
+ 3 files changed, 115 insertions(+), 6 deletions(-)
+diff --git a/src/bitroot/interfaces/cli/memory.py b/src/bitroot/interfaces/cli/memory.py
+index b2a9be5..e7cd8f4 100644
+--- a/src/bitroot/interfaces/cli/memory.py
++++ b/src/bitroot/interfaces/cli/memory.py
+@@ -327,0 +328,4 @@ def export_command(
++    fmt: Annotated[
++        str,
++        typer.Option("--format", "-f", help="json (loadable backup) or csv (for spreadsheets)."),
++    ] = "json",
+@@ -330,5 +334,8 @@ def export_command(
+-    """Export the project's memories as JSON, with who recorded each one and how.
+-
+-    Keep it as a backup, or load it on another machine or a teammate's with
+-    `bitroot memory load`. The export can contain anything your team wrote down:
+-    treat it like the source code."""
++    """Export the project's memories as JSON or CSV, with who recorded each one and how.
++
++    Keep JSON as a backup, or load it on another machine or a teammate's with
++    `bitroot memory load`. CSV is for reviewing in a spreadsheet and cannot be loaded.
++    The export can contain anything your team wrote down: treat it like the source code."""
++    fmt = fmt.lower()
++    if fmt not in ("json", "csv"):
++        raise InvalidInputError(f"Unknown format {fmt!r}; use json or csv")
+@@ -339 +346,6 @@ def export_command(
+-    text = json.dumps(document, indent=2, ensure_ascii=False) + "\n"
++    if fmt == "csv":
++        from bitroot.services.memory_transfer import memories_to_csv
++
++        text = memories_to_csv(document)
++    else:
++        text = json.dumps(document, indent=2, ensure_ascii=False) + "\n"
+diff --git a/src/bitroot/services/memory_transfer.py b/src/bitroot/services/memory_transfer.py
+index 6bb9e54..68bf05a 100644
+--- a/src/bitroot/services/memory_transfer.py
++++ b/src/bitroot/services/memory_transfer.py
+@@ -73,0 +74,58 @@ def _memory_json(memory: Memory) -> dict[str, Any]:
++CSV_COLUMNS = (
++    "id",
++    "kind",
++    "title",
++    "body",
++    "status",
++    "confidence",
++    "source_type",
++    "author",
++    "source_ref",
++    "tags",
++    "anchors",
++    "created_at",
++    "last_verified_at",
++    "superseded_by",
++)
++
++
++def _csv_cell(value: object) -> str:
++    text = "" if value is None else str(value)
++    # Stop a spreadsheet from running recorded text as a formula.
++    if text and text[0] in "=+-@\t\r":
++        return "'" + text
++    return text
++
++
++def memories_to_csv(document: dict[str, Any]) -> str:
++    """Render an export document as CSV: one row per memory, for review in a
++    spreadsheet. Tags are joined with ';' and anchors written as path or path::symbol."""
++    import csv
++    import io
++
++    buffer = io.StringIO()
++    writer = csv.writer(buffer, lineterminator="\n")
++    writer.writerow(CSV_COLUMNS)
++    for m in document["memories"]:
++        p = m["provenance"]
++        anchors = [a["path"] + (f"::{a['symbol']}" if a["symbol"] else "") for a in m["anchors"]]
++        row = [
++            m["id"],
++            m["kind"],
++            m["title"],
++            m["body"],
++            m["status"],
++            m["confidence"],
++            p["source_type"],
++            p["author"],
++            p["source_ref"],
++            ";".join(m["tags"]),
++            ";".join(anchors),
++            m["created_at"],
++            m["last_verified_at"],
++            m["superseded_by"],
++        ]
++        writer.writerow([_csv_cell(v) for v in row])
++    return buffer.getvalue()
++
++
+diff --git a/tests/test_memory_transfer_csv.py b/tests/test_memory_transfer_csv.py
+new file mode 100644
+index 0000000..0d6666b
+--- /dev/null
++++ b/tests/test_memory_transfer_csv.py
+@@ -0,0 +1,39 @@
++"""CSV export of memories, for review in a spreadsheet."""
++
++from __future__ import annotations
++
++import csv
++import io
++from pathlib import Path
++
++from typer.testing import CliRunner
++
++from bitroot.core import Core
++from bitroot.domain.memory import MemoryKind, Provenance, SourceType
++from bitroot.interfaces.cli.app import app
++from bitroot.services.memory import AnchorSpec, NewMemory
++from tests.test_memory_transfer import make_project
++
++HUMAN = Provenance(SourceType.HUMAN, "ada")
++
++
++def test_cli_export_csv(core: Core, tmp_path: Path) -> None:
++    root = make_project(core, tmp_path / "a")
++    core.memory.add(
++        root,
++        NewMemory(
++            MemoryKind.NOTE, "=SUM(A1)", "line one\nline, two", HUMAN,
++            tags=["x", "y"], anchors=[AnchorSpec(root / "src" / "billing.py", "charge")],
++        ),
++    )  # fmt: skip
++    runner = CliRunner()
++    out = tmp_path / "m.csv"
++    result = runner.invoke(app, ["memory", "export", "-p", str(root), "-f", "csv", "-o", str(out)])
++    assert result.exit_code == 0, result.output
++    rows = list(csv.DictReader(io.StringIO(out.read_text(encoding="utf-8"))))
++    assert len(rows) == 1
++    assert rows[0]["title"] == "'=SUM(A1)" and rows[0]["body"] == "line one\nline, two"
++    assert rows[0]["tags"] == "x;y" and rows[0]["anchors"] == "src/billing.py::charge"
++    assert rows[0]["author"] == "ada"
++    bad = runner.invoke(app, ["memory", "export", "-p", str(root), "-f", "xml"])
++    assert bad.exit_code != 0

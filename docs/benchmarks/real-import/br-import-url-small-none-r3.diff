@@ -1,0 +1,68 @@
+ src/bitroot/interfaces/cli/memory.py  |  6 ++++-
+ src/bitroot/services/memory_import.py | 44 ++++++++++++++++++++++++++++++++---
+ 2 files changed, 46 insertions(+), 4 deletions(-)
+diff --git a/src/bitroot/interfaces/cli/memory.py b/src/bitroot/interfaces/cli/memory.py
+index b2a9be5..ba90e0c 100644
+--- a/src/bitroot/interfaces/cli/memory.py
++++ b/src/bitroot/interfaces/cli/memory.py
+@@ -280,0 +281,4 @@ def import_files(
++    url: Annotated[
++        str | None,
++        typer.Argument(help="URL of a rules file to import instead of the repository's files."),
++    ] = None,
+@@ -292 +296 @@ def import_files(
+-        report = core.memory_import.run(project, dry_run=dry_run)
++        report = core.memory_import.run(project, dry_run=dry_run, url=url)
+diff --git a/src/bitroot/services/memory_import.py b/src/bitroot/services/memory_import.py
+index c90ea9b..0bd6283 100644
+--- a/src/bitroot/services/memory_import.py
++++ b/src/bitroot/services/memory_import.py
+@@ -16,0 +17,2 @@ import re
++import urllib.request
++from urllib.parse import urlparse
+@@ -140 +142,18 @@ class MemoryImportService:
+-    def run(self, project_path: Path, dry_run: bool = False) -> ImportReport:
++    @staticmethod
++    def fetch(url: str) -> str:
++        """Download a rules file; only http(s), size-limited, UTF-8 text."""
++        if urlparse(url).scheme not in ("http", "https"):
++            raise InvalidInputError("Only http:// and https:// URLs can be imported.")
++        try:
++            with urllib.request.urlopen(url, timeout=15) as response:  # noqa: S310
++                data = response.read(MAX_FILE_BYTES + 1)
++        except (OSError, ValueError) as exc:
++            raise InvalidInputError(f"Could not fetch {url}: {exc}") from exc
++        if len(data) > MAX_FILE_BYTES:
++            raise InvalidInputError(f"{url} is larger than {MAX_FILE_BYTES // 1024} KiB")
++        try:
++            return data.decode("utf-8")
++        except UnicodeDecodeError as exc:
++            raise InvalidInputError(f"{url} is not UTF-8 text") from exc
++
++    def run(self, project_path: Path, dry_run: bool = False, url: str | None = None) -> ImportReport:
+@@ -145 +164,11 @@ class MemoryImportService:
+-        for path, is_adr in self.sources(root):
++        scope = REF_PREFIX
++        sources: list[tuple[Path, bool]] = []
++        if url is not None:
++            text = self.fetch(url)
++            report.files.append(url)
++            scope = f"{REF_PREFIX}{url}#"
++            for s in split_sections(url, text):
++                wanted[s.ref] = s
++        else:
++            sources = self.sources(root)
++        for path, is_adr in sources:
+@@ -174 +203 @@ class MemoryImportService:
+-            if ref.startswith(REF_PREFIX):
++            if ref.startswith(scope):
+@@ -201,0 +231,9 @@ class MemoryImportService:
++        if urlparse(section.path).scheme in ("http", "https"):
++            return NewMemory(
++                kind=section.kind,
++                title=section.title,
++                body=section.body,
++                provenance=Provenance(SourceType.SYSTEM, AUTHOR, section.ref),
++                confidence=Confidence.ASSERTED,
++                tags=[TAG],
++            )

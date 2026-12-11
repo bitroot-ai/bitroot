@@ -1,0 +1,53 @@
+ apps/api/plane/app/views/cycle/base.py                    | 15 +++++++++++++++
+ .../cycles/analytics-sidebar/sidebar-details.tsx          | 10 ++++++++++
+ packages/i18n/src/locales/en/common.json                  |  1 +
+ packages/types/src/cycle/cycle.ts                         |  1 +
+ 4 files changed, 27 insertions(+)
+diff --git a/apps/api/plane/app/views/cycle/base.py b/apps/api/plane/app/views/cycle/base.py
+index cb10c5d024..26fb4efeed 100644
+--- a/apps/api/plane/app/views/cycle/base.py
++++ b/apps/api/plane/app/views/cycle/base.py
+@@ -416,0 +417,14 @@ class CycleViewSet(BaseViewSet):
++            .annotate(
++                # Issues linked to the cycle after its start date
++                late_added_issues=Count(
++                    "issue_cycle__issue__id",
++                    distinct=True,
++                    filter=Q(
++                        issue_cycle__created_at__gt=F("start_date"),
++                        issue_cycle__issue__archived_at__isnull=True,
++                        issue_cycle__issue__is_draft=False,
++                        issue_cycle__deleted_at__isnull=True,
++                        issue_cycle__issue__deleted_at__isnull=True,
++                    ),
++                )
++            )
+@@ -449,0 +464 @@ class CycleViewSet(BaseViewSet):
++                "late_added_issues",
+diff --git a/apps/web/components/cycles/analytics-sidebar/sidebar-details.tsx b/apps/web/components/cycles/analytics-sidebar/sidebar-details.tsx
+index 44ece0bfa6..12a0e3cd77 100644
+--- a/apps/web/components/cycles/analytics-sidebar/sidebar-details.tsx
++++ b/apps/web/components/cycles/analytics-sidebar/sidebar-details.tsx
+@@ -131,0 +132,10 @@ export const CycleSidebarDetails = observer(function CycleSidebarDetails(props:
++        <div className="flex items-center justify-start gap-1">
++          <div className="flex w-2/5 items-center justify-start gap-2 text-tertiary">
++            <WorkItemsOutline className="h-4 w-4" />
++            <span className="text-14">{t("added_after_start")}</span>
++          </div>
++          <div className="flex w-3/5 items-center">
++            <span className="px-1.5 text-13 text-tertiary">{cycleDetails?.late_added_issues ?? 0}</span>
++          </div>
++        </div>
++
+diff --git a/packages/i18n/src/locales/en/common.json b/packages/i18n/src/locales/en/common.json
+index ce516749d2..e135e13c9b 100644
+--- a/packages/i18n/src/locales/en/common.json
++++ b/packages/i18n/src/locales/en/common.json
+@@ -346,0 +347 @@
++  "added_after_start": "Added after start",
+diff --git a/packages/types/src/cycle/cycle.ts b/packages/types/src/cycle/cycle.ts
+index b6ec359c06..e8095dc2f2 100644
+--- a/packages/types/src/cycle/cycle.ts
++++ b/packages/types/src/cycle/cycle.ts
+@@ -102,0 +103 @@ export interface ICycle extends TProgressSnapshot {
++  late_added_issues?: number;

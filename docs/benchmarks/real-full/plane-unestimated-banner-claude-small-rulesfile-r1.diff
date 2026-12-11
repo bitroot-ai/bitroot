@@ -1,0 +1,84 @@
+ .../issue-layouts/roots/project-layout-root.tsx    |  2 +
+ .../issue-layouts/unestimated-issues-banner.tsx    | 60 ++++++++++++++++++++++
+ packages/i18n/src/locales/en/work-item.json        |  1 +
+ 3 files changed, 63 insertions(+)
+diff --git a/apps/web/components/issues/issue-layouts/roots/project-layout-root.tsx b/apps/web/components/issues/issue-layouts/roots/project-layout-root.tsx
+index 8e56cfdc00..83cda33a68 100644
+--- a/apps/web/components/issues/issue-layouts/roots/project-layout-root.tsx
++++ b/apps/web/components/issues/issue-layouts/roots/project-layout-root.tsx
+@@ -21,0 +22 @@ import { IssuePeekOverview } from "../../peek-overview";
++import { UnestimatedIssuesBanner } from "../unestimated-issues-banner";
+@@ -81,0 +83 @@ export const ProjectLayoutRoot = observer(function ProjectLayoutRoot() {
++            <UnestimatedIssuesBanner />
+diff --git a/apps/web/components/issues/issue-layouts/unestimated-issues-banner.tsx b/apps/web/components/issues/issue-layouts/unestimated-issues-banner.tsx
+new file mode 100644
+index 0000000000..1b8ba418c6
+--- /dev/null
++++ b/apps/web/components/issues/issue-layouts/unestimated-issues-banner.tsx
+@@ -0,0 +1,60 @@
++/**
++ * Copyright (c) 2023-present Plane Software, Inc. and contributors
++ * SPDX-License-Identifier: AGPL-3.0-only
++ * See the LICENSE file for details.
++ */
++
++import { observer } from "mobx-react";
++import { AlertTriangle } from "lucide-react";
++import { useTranslation } from "@plane/i18n";
++import { EIssuesStoreType } from "@plane/types";
++// hooks
++import { useIssueDetail } from "@/hooks/store/use-issue-detail";
++import { useIssues } from "@/hooks/store/use-issues";
++import { useProjectState } from "@/hooks/store/use-project-state";
++
++const CLOSED_STATE_GROUPS = ["completed", "cancelled"];
++
++// recursively collects all issue ids from (sub)grouped issue ids
++const collectIssueIds = (value: unknown, ids: Set<string>) => {
++  if (Array.isArray(value)) {
++    value.forEach((id) => typeof id === "string" && ids.add(id));
++  } else if (value && typeof value === "object") {
++    Object.values(value).forEach((child) => collectIssueIds(child, ids));
++  }
++};
++
++export const UnestimatedIssuesBanner = observer(function UnestimatedIssuesBanner() {
++  const { t } = useTranslation();
++  const { issues } = useIssues(EIssuesStoreType.PROJECT);
++  const {
++    issue: { getIssueById },
++  } = useIssueDetail();
++  const { getStateById } = useProjectState();
++
++  const ids = new Set<string>();
++  collectIssueIds(issues?.groupedIssueIds, ids);
++
++  let openCount = 0;
++  let unestimatedCount = 0;
++  ids.forEach((id) => {
++    const issue = getIssueById(id);
++    if (!issue || issue.deleted_at) return;
++    const stateGroup = getStateById(issue.state_id)?.group;
++    if (stateGroup && CLOSED_STATE_GROUPS.includes(stateGroup)) return;
++    openCount++;
++    if (!issue.estimate_point) unestimatedCount++;
++  });
++
++  if (openCount === 0 || unestimatedCount * 2 <= openCount) return null;
++
++  return (
++    <div
++      role="alert"
++      className="flex items-center gap-2 border-b border-subtle bg-layer-1 px-page-x py-2 text-13 text-secondary"
++    >
++      <AlertTriangle className="h-4 w-4 flex-shrink-0 text-warning-primary" />
++      <span>{t("issue.unestimated_banner", { unestimated: unestimatedCount, total: openCount })}</span>
++    </div>
++  );
++});
+diff --git a/packages/i18n/src/locales/en/work-item.json b/packages/i18n/src/locales/en/work-item.json
+index 6acb243984..6c09c96c9b 100644
+--- a/packages/i18n/src/locales/en/work-item.json
++++ b/packages/i18n/src/locales/en/work-item.json
+@@ -4,0 +5 @@
++    "unestimated_banner": "{unestimated} of {total} open work items have no estimate.",

@@ -1,0 +1,106 @@
+ src/bitroot/interfaces/cli/memory.py | 18 +++++++++++++
+ src/bitroot/services/memory.py       | 18 +++++++++++++
+ tests/test_memory_merge.py           | 50 ++++++++++++++++++++++++++++++++++++
+ 3 files changed, 86 insertions(+)
+diff --git a/src/bitroot/interfaces/cli/memory.py b/src/bitroot/interfaces/cli/memory.py
+index b2a9be5..7290f54 100644
+--- a/src/bitroot/interfaces/cli/memory.py
++++ b/src/bitroot/interfaces/cli/memory.py
+@@ -278,0 +279,18 @@ def retract(
++@memory_app.command("merge")
++def merge(
++    keep_id: IdArgument,
++    merge_id: IdArgument,
++    author: AuthorOption = None,
++    project: ProjectOption = Path("."),
++    as_json: JsonOption = False,
++) -> None:
++    """Merge the second memory into the first: it is retracted and points to the first."""
++    with open_core(as_json) as core:
++        memory = core.memory.merge(project, keep_id, merge_id, _author(author))
++        emit(
++            as_json,
++            memory,
++            lambda: typer.echo(f"Merged {merge_id[:8]} into {memory.id[:8]}: {memory.title}"),
++        )
++
++
+diff --git a/src/bitroot/services/memory.py b/src/bitroot/services/memory.py
+index 9a9464f..e656659 100644
+--- a/src/bitroot/services/memory.py
++++ b/src/bitroot/services/memory.py
+@@ -201,0 +202,18 @@ class MemoryService:
++    def merge(self, project_path: Path, keep_id: str, merge_id: str, actor: str) -> Memory:
++        """Fold ``merge_id`` into ``keep_id``: it is retracted, points to the kept memory,
++        and the kept memory gains its anchors."""
++        project = self._projects.find_project(project_path)
++        now = self._clock()
++        with transaction(self._conn):
++            keep = self._active(project, keep_id)
++            other = self._active(project, merge_id)
++            if keep.id == other.id:
++                raise InvalidInputError("Cannot merge a memory into itself")
++            combined = self._dedupe([*keep.anchors, *other.anchors])
++            self._memories.replace_anchors(keep.id, combined)
++            self._memories.set_status(other.id, MemoryStatus.RETRACTED, now, superseded_by=keep.id)
++            self._event(other.id, MemoryAction.RETRACTED, actor, now, f"merged into {keep.id}")
++            self._reindex(project, keep.id)
++            self._reindex(project, other.id)
++        return self.get(project_path, keep.id).memory
++
+diff --git a/tests/test_memory_merge.py b/tests/test_memory_merge.py
+new file mode 100644
+index 0000000..fef698b
+--- /dev/null
++++ b/tests/test_memory_merge.py
+@@ -0,0 +1,50 @@
++"""Merging two memories into one."""
++
++from __future__ import annotations
++
++from pathlib import Path
++
++import pytest
++
++from bitroot.core import Core
++from bitroot.domain.errors import InvalidInputError, InvalidStateError
++from bitroot.domain.memory import MemoryKind, MemoryStatus, Provenance, SourceType
++from bitroot.scanner import ScanOptions
++from bitroot.services.memory import AnchorSpec, NewMemory
++
++HUMAN = Provenance(SourceType.HUMAN, "ada")
++
++
++def make_project(core: Core, root: Path) -> Path:
++    (root / "src").mkdir(parents=True)
++    (root / "src" / "a.py").write_text("def a():\n    return 1\n")
++    (root / "src" / "b.py").write_text("def b():\n    return 2\n")
++    core.projects.init_project(root)
++    core.index.index_project(root, ScanOptions(use_git=False))
++    return root
++
++
++def test_merge_retracts_second_and_combines_anchors(core: Core, tmp_path: Path) -> None:
++    root = make_project(core, tmp_path / "p")
++    one = core.memory.add(
++        root, NewMemory(MemoryKind.NOTE, "One", "", HUMAN, anchors=[AnchorSpec(root / "src/a.py")])
++    )
++    two = core.memory.add(
++        root,
++        NewMemory(
++            MemoryKind.NOTE,
++            "Two",
++            "",
++            HUMAN,
++            anchors=[AnchorSpec(root / "src/a.py"), AnchorSpec(root / "src/b.py")],
++        ),
++    )
++    merged = core.memory.merge(root, one.id, two.id, "ada")
++    assert [a.path for a in merged.anchors] == ["src/a.py", "src/b.py"]
++    gone = core.memory.get(root, two.id).memory
++    assert gone.status is MemoryStatus.RETRACTED
++    assert gone.superseded_by == one.id
++    with pytest.raises(InvalidStateError):
++        core.memory.merge(root, one.id, two.id, "ada")
++    with pytest.raises(InvalidInputError):
++        core.memory.merge(root, one.id, one.id, "ada")

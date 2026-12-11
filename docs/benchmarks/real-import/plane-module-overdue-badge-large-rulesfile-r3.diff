@@ -1,0 +1,31 @@
+ apps/web/components/modules/module-card-item.tsx | 14 ++++++++++++++
+ packages/i18n/src/locales/en/common.json         |  1 +
+ 2 files changed, 15 insertions(+)
+diff --git a/apps/web/components/modules/module-card-item.tsx b/apps/web/components/modules/module-card-item.tsx
+index ad1be5168d..299df5787e 100644
+--- a/apps/web/components/modules/module-card-item.tsx
++++ b/apps/web/components/modules/module-card-item.tsx
+@@ -15,0 +16 @@ import { useLocalStorage } from "@plane/hooks";
++import { useTranslation } from "@plane/i18n";
+@@ -48,0 +50 @@ export const ModuleCardItem = observer(function ModuleCardItem(props: Props) {
++  const { t } = useTranslation();
+@@ -173,0 +176,7 @@ export const ModuleCardItem = observer(function ModuleCardItem(props: Props) {
++  const targetDate = getDate(moduleDetails.target_date);
++  const isOverdue =
++    !!targetDate &&
++    moduleDetails.status !== "completed" &&
++    moduleDetails.status !== "cancelled" &&
++    targetDate.getTime() < new Date().setHours(0, 0, 0, 0);
++
+@@ -192,0 +202,5 @@ export const ModuleCardItem = observer(function ModuleCardItem(props: Props) {
++                {isOverdue && (
++                  <span className="rounded-sm bg-red-500/10 px-1.5 py-0.5 text-11 font-medium text-red-500">
++                    {t("common.overdue")}
++                  </span>
++                )}
+diff --git a/packages/i18n/src/locales/en/common.json b/packages/i18n/src/locales/en/common.json
+index ce516749d2..a273f8b36a 100644
+--- a/packages/i18n/src/locales/en/common.json
++++ b/packages/i18n/src/locales/en/common.json
+@@ -422,0 +423 @@
++    "overdue": "Overdue",

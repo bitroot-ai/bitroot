@@ -1,0 +1,91 @@
+ apps/api/plane/app/urls/project.py                 |  5 +++++
+ apps/api/plane/app/views/project/member.py         | 24 ++++++++++++++++++++--
+ .../projects/settings/useProjectColumns.tsx        | 16 +++++++++++++++
+ .../web/services/project/project-member.service.ts |  8 ++++++++
+ packages/i18n/src/locales/en/common.json           |  1 +
+ 5 files changed, 52 insertions(+), 2 deletions(-)
+diff --git a/apps/api/plane/app/urls/project.py b/apps/api/plane/app/urls/project.py
+index ee850af1d6..1d2ffc1477 100644
+--- a/apps/api/plane/app/urls/project.py
++++ b/apps/api/plane/app/urls/project.py
+@@ -86,0 +87,5 @@ urlpatterns = [
++    path(
++        "workspaces/<str:slug>/projects/<uuid:project_id>/members/workload/",
++        ProjectMemberViewSet.as_view({"get": "workload"}),
++        name="project-member-workload",
++    ),
+diff --git a/apps/api/plane/app/views/project/member.py b/apps/api/plane/app/views/project/member.py
+index 973462182a..ff848629ec 100644
+--- a/apps/api/plane/app/views/project/member.py
++++ b/apps/api/plane/app/views/project/member.py
+@@ -8 +8 @@ from rest_framework import status
+-from django.db.models import Min
++from django.db.models import Count, Min
+@@ -21 +21,2 @@ from plane.app.permissions import WorkspaceUserPermission
+-from plane.db.models import Project, ProjectMember, ProjectUserProperty, WorkspaceMember
++from plane.db.models import Issue, IssueAssignee, Project, ProjectMember, ProjectUserProperty, WorkspaceMember
++from plane.db.models.state import StateGroup
+@@ -170,0 +172,19 @@ class ProjectMemberViewSet(BaseViewSet):
++    @allow_permission([ROLE.ADMIN, ROLE.MEMBER, ROLE.GUEST])
++    def workload(self, request, slug, project_id):
++        # Open issues (not completed/cancelled) assigned to each member of the project
++        open_issues = Issue.issue_objects.filter(
++            project_id=project_id,
++            workspace__slug=slug,
++        ).exclude(state__group__in=[StateGroup.COMPLETED.value, StateGroup.CANCELLED.value])
++        counts = (
++            IssueAssignee.objects.filter(
++                project_id=project_id,
++                workspace__slug=slug,
++                issue__in=open_issues,
++            )
++            .values("assignee_id")
++            .annotate(open_issue_count=Count("issue_id", distinct=True))
++        )
++        data = {str(item["assignee_id"]): item["open_issue_count"] for item in counts}
++        return Response(data, status=status.HTTP_200_OK)
++
+diff --git a/apps/web/components/projects/settings/useProjectColumns.tsx b/apps/web/components/projects/settings/useProjectColumns.tsx
+index 75e6156fc0..bfebb6735c 100644
+--- a/apps/web/components/projects/settings/useProjectColumns.tsx
++++ b/apps/web/components/projects/settings/useProjectColumns.tsx
+@@ -7,0 +8 @@ import { useState } from "react";
++import useSWR from "swr";
+@@ -9,0 +11,2 @@ import { EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
++import { useTranslation } from "@plane/i18n";
++import projectMemberService from "@/services/project/project-member.service";
+@@ -30,0 +34 @@ export const useProjectColumns = (props: TUseProjectColumnsProps) => {
++  const { t } = useTranslation();
+@@ -53,0 +58,6 @@ export const useProjectColumns = (props: TUseProjectColumnsProps) => {
++  // open issue counts per member, from the API
++  const { data: workload } = useSWR(
++    workspaceSlug && projectId ? `PROJECT_MEMBER_WORKLOAD_${workspaceSlug}_${projectId}` : null,
++    () => projectMemberService.fetchProjectMemberWorkload(workspaceSlug.toString(), projectId.toString())
++  );
++
+@@ -123,0 +134,6 @@ export const useProjectColumns = (props: TUseProjectColumnsProps) => {
++    {
++      key: "Open Issues",
++      content: t("open_issues"),
++      thRender: () => <div>{t("open_issues")}</div>,
++      tdRender: (rowData: RowData) => <div>{workload?.[rowData.member.id] ?? 0}</div>,
++    },
+diff --git a/apps/web/services/project/project-member.service.ts b/apps/web/services/project/project-member.service.ts
+index 037fc1fd78..5ebbb9dc29 100644
+--- a/apps/web/services/project/project-member.service.ts
++++ b/apps/web/services/project/project-member.service.ts
+@@ -25,0 +26,8 @@ export class ProjectMemberService extends APIService {
++  async fetchProjectMemberWorkload(workspaceSlug: string, projectId: string): Promise<Record<string, number>> {
++    return this.get(`/api/workspaces/${workspaceSlug}/projects/${projectId}/members/workload/`)
++      .then((response) => response?.data)
++      .catch((error) => {
++        throw error?.response?.data;
++      });
++  }
++
+diff --git a/packages/i18n/src/locales/en/common.json b/packages/i18n/src/locales/en/common.json
+index ce516749d2..5b6201b8a1 100644
+--- a/packages/i18n/src/locales/en/common.json
++++ b/packages/i18n/src/locales/en/common.json
+@@ -355,0 +356 @@
++  "open_issues": "Open issues",

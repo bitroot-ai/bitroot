@@ -1,0 +1,96 @@
+ docs/adr/0037-memory-limit-per-project.md | 22 ++++++++++++++++++++++
+ src/bitroot/domain/errors.py              |  6 ++++++
+ src/bitroot/interfaces/api/app.py         |  1 +
+ src/bitroot/services/memory.py            |  7 +++++++
+ src/bitroot/storage/memory.py             |  7 +++++++
+ tests/test_memory.py                      | 12 ++++++++++++
+ 6 files changed, 55 insertions(+)
+diff --git a/docs/adr/0037-memory-limit-per-project.md b/docs/adr/0037-memory-limit-per-project.md
+new file mode 100644
+index 0000000..62299ff
+--- /dev/null
++++ b/docs/adr/0037-memory-limit-per-project.md
+@@ -0,0 +1,22 @@
++# ADR 0037: A project holds at most 5,000 memories
++
++- **Status:** Accepted
++- **Date:** 2026-12-05
++
++## Context
++
++Briefings, overlap checks and review queues read a project's memories on every request.
++Nothing bounded how many a project could accumulate.
++
++## Decision
++
++`MemoryService.add` refuses to record a memory when the project already has 5,000
++(`MAX_MEMORIES_PER_PROJECT`), counting every status. It raises `MemoryLimitError`
++(code `memory_limit_reached`, HTTP 409) with a message telling the user to retract
++memories that are no longer useful.
++
++## Consequences
++
++- Superseded and retracted memories still count, since they stay in the database.
++- Approving a suggestion goes through `add`, so it is limited too.
++- The limit is a constant; changing it is a one-line change.
+diff --git a/src/bitroot/domain/errors.py b/src/bitroot/domain/errors.py
+index 08bd859..5539fa5 100644
+--- a/src/bitroot/domain/errors.py
++++ b/src/bitroot/domain/errors.py
+@@ -56,0 +57,6 @@ class ProjectConflictError(BitrootError):
++class MemoryLimitError(BitrootError):
++    """The project already holds the maximum number of memories."""
++
++    code = "memory_limit_reached"
++
++
+diff --git a/src/bitroot/interfaces/api/app.py b/src/bitroot/interfaces/api/app.py
+index 4d80f18..fd5eb6b 100644
+--- a/src/bitroot/interfaces/api/app.py
++++ b/src/bitroot/interfaces/api/app.py
+@@ -73,0 +74 @@ STATUS_FOR_CODE = {
++    "memory_limit_reached": 409,
+diff --git a/src/bitroot/services/memory.py b/src/bitroot/services/memory.py
+index 9a9464f..ce973fb 100644
+--- a/src/bitroot/services/memory.py
++++ b/src/bitroot/services/memory.py
+@@ -14,0 +15 @@ from bitroot.domain.errors import (
++    MemoryLimitError,
+@@ -54,0 +56 @@ MAX_TITLE_CHARS = 200
++MAX_MEMORIES_PER_PROJECT = 5000
+@@ -115,0 +118,5 @@ class MemoryService:
++        if self._memories.count_all(project.id) >= MAX_MEMORIES_PER_PROJECT:
++            raise MemoryLimitError(
++                f"This project already has {MAX_MEMORIES_PER_PROJECT} memories, the maximum. "
++                "Retract memories that are no longer useful before adding more."
++            )
+diff --git a/src/bitroot/storage/memory.py b/src/bitroot/storage/memory.py
+index c3d081a..2735c1b 100644
+--- a/src/bitroot/storage/memory.py
++++ b/src/bitroot/storage/memory.py
+@@ -158,0 +159,7 @@ class MemoryRepository:
++    def count_all(self, project_id: str) -> int:
++        """Every memory of the project, whatever its status."""
++        row = self._conn.execute(
++            "SELECT COUNT(*) FROM memories WHERE project_id = ?", (project_id,)
++        ).fetchone()
++        return int(row[0])
++
+diff --git a/tests/test_memory.py b/tests/test_memory.py
+index 74a1014..196a5eb 100644
+--- a/tests/test_memory.py
++++ b/tests/test_memory.py
+@@ -12,0 +13 @@ from bitroot.domain.errors import (
++    MemoryLimitError,
+@@ -115,0 +117,11 @@ def test_add_validates_input(core: Core, project: Path) -> None:
++def test_add_refuses_past_the_project_limit(
++    core: Core, project: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    monkeypatch.setattr("bitroot.services.memory.MAX_MEMORIES_PER_PROJECT", 2)
++    core.memory.add(project, new("One"))
++    core.memory.add(project, new("Two"))
++    with pytest.raises(MemoryLimitError, match="maximum"):
++        core.memory.add(project, new("Three"))
++    assert len(core.memory.list_memories(project)) == 2
++
++

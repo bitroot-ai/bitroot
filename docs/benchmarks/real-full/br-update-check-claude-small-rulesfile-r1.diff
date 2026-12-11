@@ -1,0 +1,121 @@
+ docs/adr/0037-update-notice-in-status.md | 22 ++++++++++++++++++++++
+ src/bitroot/domain/updates.py            | 28 ++++++++++++++++++++++++++++
+ src/bitroot/interfaces/cli/app.py        | 21 +++++++++++++++++++++
+ tests/test_updates.py                    | 19 +++++++++++++++++++
+ 4 files changed, 90 insertions(+)
+diff --git a/docs/adr/0037-update-notice-in-status.md b/docs/adr/0037-update-notice-in-status.md
+new file mode 100644
+index 0000000..0cb148f
+--- /dev/null
++++ b/docs/adr/0037-update-notice-in-status.md
+@@ -0,0 +1,22 @@
++# ADR 0037: Update notice in `bitroot status`
++
++- **Status:** Accepted
++- **Date:** 2026-12-05
++
++## Context
++
++Users should learn when a newer Bitroot release exists. Bitroot's core is local and
++deterministic and makes no network calls, so it cannot query a package index itself.
++
++## Decision
++
++`bitroot status` prints an `Update:` line when a newer version is recorded locally. The
++latest version is read from `$BITROOT_LATEST_VERSION`, or from a `latest-version` file in
++Bitroot's data folder, which an installer or script may write. Comparison is a pure
++function in `domain/updates.py`. Missing or unparseable values show nothing.
++
++## Consequences
++
++- No network access and no writes to the user's repository.
++- Without something recording the latest version, no notice appears.
++- The notice is human output only; `--json` is unchanged.
+diff --git a/src/bitroot/domain/updates.py b/src/bitroot/domain/updates.py
+new file mode 100644
+index 0000000..759442e
+--- /dev/null
++++ b/src/bitroot/domain/updates.py
+@@ -0,0 +1,28 @@
++"""Comparing Bitroot release versions. Pure and offline: no network in the core."""
++
++from __future__ import annotations
++
++import re
++
++_RELEASE = re.compile(r"^v?(\d+(?:\.\d+)*)")
++
++
++def _parse(version: str) -> tuple[int, ...] | None:
++    match = _RELEASE.match(version.strip())
++    if match is None:
++        return None
++    parts = [int(p) for p in match.group(1).split(".")]
++    while len(parts) > 1 and parts[-1] == 0:
++        parts.pop()
++    return tuple(parts)
++
++
++def newer_release(current: str, latest: str) -> str | None:
++    """Return ``latest`` (without a leading "v") if it is a newer release than ``current``.
++
++    Returns None when it is the same or older, or when either is unparseable.
++    """
++    cur, new = _parse(current), _parse(latest)
++    if cur is None or new is None or new <= cur:
++        return None
++    return latest.strip().removeprefix("v")
+diff --git a/src/bitroot/interfaces/cli/app.py b/src/bitroot/interfaces/cli/app.py
+index eff6bfe..09f9cc2 100644
+--- a/src/bitroot/interfaces/cli/app.py
++++ b/src/bitroot/interfaces/cli/app.py
+@@ -8,0 +9 @@ from __future__ import annotations
++import os
+@@ -19,0 +21 @@ from bitroot.domain.search import ResultKind
++from bitroot.domain.updates import newer_release
+@@ -122,0 +125,13 @@ def index(
++def _available_update(home: Path) -> str | None:
++    """A newer release, if one is recorded. Bitroot makes no network calls itself, so the
++    latest version comes from $BITROOT_LATEST_VERSION or a ``latest-version`` file in the
++    data folder (written by your installer or a script)."""
++    latest = os.environ.get("BITROOT_LATEST_VERSION")
++    if not latest:
++        try:
++            latest = (home / "latest-version").read_text().strip()
++        except OSError:
++            return None
++    return newer_release(__version__, latest)
++
++
+@@ -130,0 +146,6 @@ def status(path: PathArgument = Path("."), as_json: JsonOption = False) -> None:
++            update = _available_update(core.settings.home)
++            if update:
++                typer.secho(
++                    f"Update:     Bitroot {update} is available (you have {__version__})",
++                    fg=typer.colors.YELLOW,
++                )
+diff --git a/tests/test_updates.py b/tests/test_updates.py
+new file mode 100644
+index 0000000..caf22d4
+--- /dev/null
++++ b/tests/test_updates.py
+@@ -0,0 +1,19 @@
++from __future__ import annotations
++
++import pytest
++
++from bitroot.domain.updates import newer_release
++
++
++@pytest.mark.parametrize(
++    ("current", "latest", "expected"),
++    [
++        ("0.1.0", "0.2.0", "0.2.0"),
++        ("0.9.0", "v0.10.0", "0.10.0"),
++        ("1.0", "1.0.0", None),
++        ("0.2.0", "0.1.0", None),
++        ("0.2.0", "garbage", None),
++    ],
++)
++def test_newer_release(current: str, latest: str, expected: str | None) -> None:
++    assert newer_release(current, latest) == expected

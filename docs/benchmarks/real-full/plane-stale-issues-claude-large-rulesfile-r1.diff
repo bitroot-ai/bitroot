@@ -1,0 +1,86 @@
+ apps/api/plane/app/urls/issue.py        |  6 ++++
+ apps/api/plane/app/views/__init__.py    |  1 +
+ apps/api/plane/app/views/issue/stale.py | 58 +++++++++++++++++++++++++++++++++
+ 3 files changed, 65 insertions(+)
+diff --git a/apps/api/plane/app/urls/issue.py b/apps/api/plane/app/urls/issue.py
+index 436d227705..5f5c9fbd81 100644
+--- a/apps/api/plane/app/urls/issue.py
++++ b/apps/api/plane/app/urls/issue.py
+@@ -17,0 +18 @@ from plane.app.views import (
++    StaleIssueListEndpoint,
+@@ -41,0 +43,5 @@ urlpatterns = [
++    path(
++        "workspaces/<str:slug>/projects/<uuid:project_id>/issues/stale/",
++        StaleIssueListEndpoint.as_view(),
++        name="project-issue-stale",
++    ),
+diff --git a/apps/api/plane/app/views/__init__.py b/apps/api/plane/app/views/__init__.py
+index 84f7872ec8..7c945fb63c 100644
+--- a/apps/api/plane/app/views/__init__.py
++++ b/apps/api/plane/app/views/__init__.py
+@@ -117,0 +118 @@ from .asset.v2 import (
++from .issue.stale import StaleIssueListEndpoint
+diff --git a/apps/api/plane/app/views/issue/stale.py b/apps/api/plane/app/views/issue/stale.py
+new file mode 100644
+index 0000000000..ed841160ab
+--- /dev/null
++++ b/apps/api/plane/app/views/issue/stale.py
+@@ -0,0 +1,58 @@
++# Copyright (c) 2023-present Plane Software, Inc. and contributors
++# SPDX-License-Identifier: AGPL-3.0-only
++# See the LICENSE file for details.
++
++# Python imports
++from datetime import timedelta
++
++# Django imports
++from django.utils import timezone
++
++# Third Party imports
++from rest_framework import status
++from rest_framework.request import Request
++from rest_framework.response import Response
++
++# Module imports
++from plane.app.permissions import ROLE, allow_permission
++from plane.app.serializers import IssueSerializer
++from plane.db.models import Issue, ProjectMember
++
++from .. import BaseAPIView
++
++STALE_ISSUE_DAYS = 30
++CLOSED_STATE_GROUPS = ["completed", "cancelled"]
++
++
++class StaleIssueListEndpoint(BaseAPIView):
++    @allow_permission([ROLE.ADMIN, ROLE.MEMBER, ROLE.GUEST])
++    def get(self, request: Request, slug: str, project_id: str) -> Response:
++        """List open issues in a project not updated in the last 30 days."""
++        cutoff = timezone.now() - timedelta(days=STALE_ISSUE_DAYS)
++
++        queryset = (
++            Issue.issue_objects.filter(
++                workspace__slug=slug,
++                project_id=project_id,
++                deleted_at__isnull=True,
++                updated_at__lt=cutoff,
++            )
++            .exclude(state__group__in=CLOSED_STATE_GROUPS)
++            .select_related("state", "project", "workspace")
++            .order_by("updated_at")
++        )
++
++        # Guests without full feature access only see their own issues,
++        # mirroring IssueViewSet.list.
++        is_restricted_guest = ProjectMember.objects.filter(
++            workspace__slug=slug,
++            project_id=project_id,
++            member=request.user,
++            role=ROLE.GUEST.value,
++            is_active=True,
++            project__guest_view_all_features=False,
++        ).exists()
++        if is_restricted_guest:
++            queryset = queryset.filter(created_by=request.user)
++
++        return Response(IssueSerializer(queryset, many=True).data, status=status.HTTP_200_OK)
