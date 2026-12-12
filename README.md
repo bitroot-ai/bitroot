@@ -75,7 +75,7 @@ anchored to them (ADR 0030). Rules in a briefing are chosen by what the request 
 the modules it imports (ADR 0031).
 
 The installer asks before installing uv if it is missing, downloads the package from
-the website (current version: 0.1.0b3) and checks its SHA-256, and installs the `bitroot` command with
+the website (current version: 0.1.0b20) and checks its SHA-256, and installs the `bitroot` command with
 `uv tool install` (no sudo). Run the same line to upgrade; add `| sh -s -- --remove` instead of
 `| sh` to uninstall (data in `~/.bitroot` is kept). From a clone, `./install.sh` installs
 that checkout instead. Releasing: `uv run python scripts/build_installer.py`, then deploy

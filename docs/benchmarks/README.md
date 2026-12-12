@@ -98,6 +98,19 @@ benchmarks, are kept locally outside the repository.
 - `cochange-pilot.jsonl`, `cochange-pilot-report.txt`: files usually committed together
   named in briefings (ADR 0088). Failing tests 3/3 → 2/3, broken prompts 1/12 → 4/12,
   tokens 0.92×. **Bars missed; reverted.**
+- `rulescap/baseline/`, `rulescap/after/`: offline recall, 28 runs, with the per-file
+  cap no longer counting the rules file imported rules come from
+  (`scripts/real_eval/RULESCAP_PLAN.md`, ADR 0091). Target 186 → 195, applicable
+  654 → 701, false positives 1252 → 1439. **False-positive bar missed; reverted.**
+- `pathwords/baseline/`, `pathwords/after/`: offline recall, 28 runs, with file paths
+  left out of rules' search text (`scripts/real_eval/PATHWORDS_PLAN.md`, ADR 0090).
+  Target 186 → 185, applicable 654 → 654, false positives 1252 → 1239. **Target bar
+  missed; reverted.** The baseline is a fresh run at c5095ab.
+- `pointers/dead-*.json`, `const-*.json`, `final-*.json`, `bases.txt`: commit-benchmark
+  replays (Plane dev; excalidraw, nest, polar held out, 40 commits each) for ADR 0089.
+  Held out: unreferenced-code demotion precision 27.2% → 26.3% (**rejected**); constants
+  as pointers, at least one right 67.5% → 65.8% (**rejected**); constants indexed but not
+  briefed 26.8% / 67.5% (shipped). Score with `scripts/pointer_eval/score_deadcode.py`.
 - `qa-2026-12/`: recall evaluation before and after ADR 0087 (words in any script, shared
   scores for look-alike rules without anchors). `before-*`/`after-*` per suite and
   variant; `*-import-bare|named` are the imported-rules runs. Anchored mode: unchanged in

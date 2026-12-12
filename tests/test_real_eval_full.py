@@ -102,7 +102,10 @@ def test_diagnose_names_the_stage_that_drops_a_rule(full: ModuleType, tmp_path: 
     assert found["_meta"]["per_file"] == 3
 
 
-def test_a_task_subset_is_never_confirmatory(full: ModuleType, tmp_path: Path) -> None:
+def test_a_task_subset_is_never_confirmatory(
+    full: ModuleType, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(full, "pin_claude", lambda work: None)  # not installed in CI
     out = tmp_path / "out.jsonl"
     out.write_text(json.dumps({"label": "exploratory"}) + "\n")
     with pytest.raises(SystemExit, match="exploratory"):

@@ -36,7 +36,14 @@ from bitroot.domain.changes import (
 )
 from bitroot.domain.errors import InvalidInputError
 from bitroot.domain.memory import Memory
-from bitroot.domain.models import CodeSymbol, ParseStatus, Project, SourceFile
+from bitroot.domain.models import (
+    CodeSymbol,
+    ParsedFile,
+    ParseStatus,
+    Project,
+    SourceFile,
+    SymbolKind,
+)
 from bitroot.domain.relationships import Link, RelationKind, Resolution, is_test_path
 from bitroot.parser import get_parser
 from bitroot.scanner.languages import detect_language
@@ -200,6 +207,15 @@ def _touches_own(
         and not _trivial(text, n)
         for n in lines
     )
+
+
+def _code_symbols(parsed: ParsedFile | None) -> list[CodeSymbol]:
+    """Symbols for change analysis. Constants are left out (ADR 0089): nothing records
+    who reads a constant, so an edit to one stays a module-level change, which flags
+    the module's importers as before."""
+    if parsed is None:
+        return []
+    return [s for s in parsed.symbols if s.kind is not SymbolKind.CONSTANT]
 
 
 def _inside(line: int, symbols: Sequence[CodeSymbol]) -> bool:
@@ -368,8 +384,8 @@ class ChangeService:
         symbols, module, imports = compare_symbols(
             diff.old_path,
             diff.new_path,
-            old_parse.symbols if old_parse else [],
-            new_parse.symbols if new_parse else [],
+            _code_symbols(old_parse),
+            _code_symbols(new_parse),
             diff.hunks,
             old_bytes.decode("utf-8", errors="replace").splitlines(),
             new_bytes.decode("utf-8", errors="replace").splitlines(),

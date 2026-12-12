@@ -16,3 +16,9 @@ holds the clones and the output JSON. Then run
 files are the truth) for any repository with history. `score_commits.py` compares
 pointer strategies at the briefing's limit of 5. Results are in section 12 of the
 audit.
+
+`deadcode.py` records a deeper pool (30 code hits) with each symbol's kind and whether
+anything refers to it; `score_deadcode.py` compares unreferenced-code demotion factors.
+Plan, bars and results: `DEADCODE_PLAN.md` (ADR 0089). The clones must hold full file
+contents at the base commit (check it out once in the source clone if it is blobless).
+

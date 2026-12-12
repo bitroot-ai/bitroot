@@ -9,7 +9,14 @@ from functools import cache
 
 import tree_sitter as ts
 
-from bitroot.domain.models import CodeReference, ParsedFile, ParseStatus, ReferenceKind
+from bitroot.domain.models import (
+    CodeReference,
+    CodeSymbol,
+    ParsedFile,
+    ParseStatus,
+    ReferenceKind,
+    SymbolKind,
+)
 
 MAX_SIGNATURE_CHARS = 200
 _WHITESPACE = re.compile(r"\s+")
@@ -43,6 +50,34 @@ def header(source: bytes, node: ts.Node, stop: ts.Node | None) -> str:
     end = stop.start_byte if stop is not None else node.end_byte
     raw = source[node.start_byte : end].decode("utf-8", errors="replace")
     return collapse(_BODY_OPENER.sub("", raw))
+
+
+_CONSTANT_NAME = re.compile(r"^_?[A-Z][A-Z0-9]*(_[A-Z0-9]+)*$")
+
+
+def is_constant_name(name: str | None) -> bool:
+    """UPPER_CASE names of two or more characters: the convention for constants."""
+    return (
+        name is not None and len(name.lstrip("_")) >= 2 and _CONSTANT_NAME.match(name) is not None
+    )
+
+
+def constant_symbol(
+    name: str, parent: str | None, span: ts.Node, value: ts.Node, source: bytes
+) -> CodeSymbol:
+    """A module-level constant (ADR 0089). Its signature is the start of the declaration,
+    so the words in its value (labels, keys, messages) are searchable."""
+    raw = source[span.start_byte : value.end_byte].decode("utf-8", errors="replace")
+    return CodeSymbol(
+        kind=SymbolKind.CONSTANT,
+        name=name,
+        qualified_name=f"{parent}.{name}" if parent else name,
+        parent=parent,
+        start_line=span.start_point.row + 1,
+        end_line=span.end_point.row + 1,
+        signature=collapse(raw),
+        content_hash=span_hash(source, span.start_byte, span.end_byte),
+    )
 
 
 def span_hash(source: bytes, start_byte: int, end_byte: int) -> str:

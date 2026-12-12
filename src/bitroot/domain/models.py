@@ -90,6 +90,7 @@ class SymbolKind(StrEnum):
     TYPE = "type"
     ENUM = "enum"
     SECTION = "section"  # a headed part of a markup page (HTML), ADR 0071
+    CONSTANT = "constant"  # module-level UPPER_CASE value, ADR 0089
 
 
 @dataclass(frozen=True, slots=True)

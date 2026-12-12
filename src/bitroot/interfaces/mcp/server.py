@@ -13,6 +13,7 @@ which owns the SQLite connection.
 from __future__ import annotations
 
 import asyncio
+import inspect
 import json
 import re
 import time
@@ -314,7 +315,16 @@ def build_server(
         return _json(value) + _rules_note(rules, worker.shown_rules)
 
     def tool(annotations: ToolAnnotations) -> Callable[[Callable[..., Any]], Any]:
-        return server.tool(annotations=annotations, structured_output=False)
+        def register(fn: Callable[..., Any]) -> Any:
+            # Python 3.12 keeps docstring indentation (3.13 strips it): agents would
+            # read the same descriptions with hundreds of extra spaces.
+            return server.tool(
+                description=inspect.cleandoc(fn.__doc__ or ""),
+                annotations=annotations,
+                structured_output=False,
+            )(fn)
+
+        return register
 
     # -- orientation -------------------------------------------------------------------
 

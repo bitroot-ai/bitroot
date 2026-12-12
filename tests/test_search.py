@@ -838,3 +838,20 @@ def test_non_latin_words_are_searchable(core: Core, tmp_path: Path) -> None:
     assert any("型" in t for t in titles("型ヒント"))
     assert any("नियम" in t for t in titles("लॉगिंग"))
     assert any("привет" in t for t in titles("привет"))
+
+
+def test_constants_are_searchable_but_not_briefed(core: Core, tmp_path: Path) -> None:
+    """ADR 0089: constants make values such as plan names findable, but are kept out of
+    briefing pointers, where they cost held-out tasks their only right file."""
+    root = tmp_path / "site"
+    (root / "billing").mkdir(parents=True)
+    (root / "billing" / "plans.py").write_text(
+        'PRICING = {"starter": 9, "team": 29, "enterprise": None}\n\n'
+        "def render_pricing_page(plans):\n    return plans\n"
+    )
+    core.projects.init_project(root)
+    core.index.index_project(root, NO_GIT)
+    found = core.search.search(root, "enterprise plan", kinds=[ResultKind.SYMBOL]).hits
+    assert found[0].title == "PRICING" and found[0].symbol_kind == "constant"
+    package = core.search.context(root, "change the enterprise pricing", max_related=0)
+    assert package.code and all(h.symbol_kind != "constant" for h in package.code)

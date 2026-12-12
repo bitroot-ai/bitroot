@@ -13,7 +13,7 @@ self-learning memory it promises.
 | Getting team rules followed | 8 | Core-tools evaluation, 16 real tasks: 24% of checked rules broken with no help, 4–5% with BitRoot (`docs/benchmarks/real-tools.md`). On a private web project, a recorded rule reached Claude and was followed. |
 | Setup and agent support | 8 | One-paste install. Seven agents connected and checked live (`docs/CROSS_AGENT_VALIDATION.md`). Rough edges: an identical rule recorded twice was not called a duplicate (fixed in `c0552a5`). |
 | Trust and safety | 8 | Provenance on every memory; people approve suggestions; anchored rules are flagged when code changes; secrets refused; local only. |
-| Pointing to the right code | 4 | Agents read 16% of the files the briefing names; precision 12–29% (`docs/TOKEN_EFFICIENCY_AUDIT.md`). On a private web project it named an unused `home()`, and it cannot see HTML pages or text constants such as `PRICING`. |
+| Pointing to the right code | 4 | Agents read 16% of the files the briefing names (`docs/TOKEN_EFFICIENCY_AUDIT.md`). On 120 held-out real commits, ~27% of briefed files are ones the commit changed and 68% of briefings name at least one (ADR 0089). HTML pages are indexed (ADR 0071); constants are searchable but not briefed, and demoting unreferenced code did not help (ADR 0089). |
 | Token cost | 3 | Median input 115k tokens with no rules, 164–169k with BitRoot. The core tool set cuts each turn by 8.8% but not the total (ADR 0057). Over 4-prompt sessions (ADR 0084): 1.03× no rules, 0.74× a rules file, 0.33× GrapeRoot. |
 | Self-learning | 6 | Second held-out evaluation (ADR 0076, pre-registered, 4 rules agents break without memory): with BitRoot hearing the rule once in a prompt, the next session broke it 0/12 times vs 11/12 without memory, at no measurable token cost (+3%, within noise). Asking the agent at Stop (ADR 0075): 3/12 vs 10/12, +9% tokens. Limits: rules must be stated in a prompt to be heard; 4 pairs picked by a pilot where agents broke them; a reviewer approved everything; same author wrote rules, prompts and extractor. |
 
@@ -24,11 +24,13 @@ self-learning memory it promises.
    Lessons the agent discovers itself (not stated by a person) still need the Stop ask.
 2. **ADRs crowd out rules** (fixed in ADR 0066: ADRs take at most half the slots). On BitRoot's own tree, 36 imported ADRs filled the
    briefing's 8 rule slots ahead of a directly relevant constraint.
-3. **No HTML.** Briefings cannot point at hand-built pages (a private site's hand-built page).
+3. **No HTML** (fixed in ADR 0071): hand-built pages are indexed by heading.
 4. **Dead code is pointed at.** An unused function (`next/pages.py::home`) was the
-   first pointer.
-5. **Constants are not pointed at.** `PRICING` in `next/build_site.py` is a text
-   constant, not a symbol.
+   first pointer. Demoting unreferenced code was measured and rejected (ADR 0089): on
+   held-out commits it lowered precision, because framework-called code looks unused.
+5. **Constants are not pointed at.** `PRICING` in `next/build_site.py` is now a
+   searchable `constant` symbol (ADR 0089), but briefings leave constants out: as
+   pointers they cost held-out tasks their only right file.
 6. **Wrong rules are repeated faithfully.** This is by design: approval and staleness
    flags are the guard. Worth a reminder in onboarding that rules need checking.
 7. **Cost above no rules.** BitRoot still adds about 40–50% input tokens on these
