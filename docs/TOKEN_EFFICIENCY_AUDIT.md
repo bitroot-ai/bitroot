@@ -306,3 +306,20 @@ Better pointers need a different signal than text match. The next candidates are
 - the agent's own earlier edits in the session.
 
 Both should be measured on this commit benchmark first.
+
+## 13. Dead-code demotion and constants (offline, ADR 0089)
+
+Measured on 2026-12-12 with `scripts/pointer_eval/deadcode.py` and `score_deadcode.py`
+on fresh clones (bases in `docs/benchmarks/pointers/bases.txt`). Plane for development,
+excalidraw, nest and polar held out (120 commits), bars written first
+(`scripts/pointer_eval/DEADCODE_PLAN.md`).
+
+| Held out, pooled (120) | Precision | Recall | At least one right |
+|---|---|---|---|
+| Current (parsers v4) | 27.2% | 27.6% | 67.5% |
+| Unreferenced code ×0.5 | 26.3% | 26.5% | 67.5% |
+| Constants as pointers | 27.0% | 27.9% | 65.8% |
+| Constants indexed, not briefed (shipped) | 26.8% | 27.6% | 67.5% |
+
+Neither signal improves briefing pointers. Constants are kept for search only.
+

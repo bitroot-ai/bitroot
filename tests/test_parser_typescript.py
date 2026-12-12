@@ -141,3 +141,19 @@ def test_syntax_errors_give_partial_results() -> None:
     result = ts("function ok() {}\nfunction broken( {\n")
     assert result.status is ParseStatus.PARTIAL
     assert result.symbols[0].name == "ok"
+
+
+def test_module_level_constants() -> None:
+    result = ts("""
+        export const API_ROUTES = { refund: "/refund" };
+        const MAX_ITEMS = 50;
+        const lower = 1;
+        let NOT_CONST = 2;
+        const handler = () => 1;
+        function g() { const INNER = 3; }
+    """)
+    constants = [
+        (s.qualified_name, s.start_line) for s in result.symbols if s.kind.value == "constant"
+    ]
+    assert constants == [("API_ROUTES", 1), ("MAX_ITEMS", 2)]
+    assert ("function", "handler", 5, 5) in summary(result)

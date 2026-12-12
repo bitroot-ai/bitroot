@@ -33,9 +33,11 @@ from bitroot.domain.models import (
 from bitroot.parser.common import (
     ReferenceCollector,
     callee_name,
+    constant_symbol,
     dotted_name,
     first_line,
     header,
+    is_constant_name,
     parser_for,
     run_extractor,
     span_hash,
@@ -43,7 +45,8 @@ from bitroot.parser.common import (
 )
 from bitroot.parser.routes import python_routes
 
-VERSION = 4  # 2: symbol content hashes; 3: references (calls, bases, attribute types); 4: routes
+VERSION = 5  # 2: symbol content hashes; 3: references (calls, bases, attribute types); 4: routes;
+# 5: module-level constants (ADR 0089)
 
 _IMPORT_TYPES = frozenset({"import_statement", "import_from_statement", "future_import_statement"})
 
@@ -91,6 +94,16 @@ def _extract(root: ts.Node, source: bytes) -> ParsedFile:
                     (arguments.child_by_field_name("arguments") or arguments, parent, parent_kind)
                 )
             continue
+
+        if parent is None and node.type == "expression_statement" and node.named_children:
+            assignment = node.named_children[0]
+            left = (
+                assignment.child_by_field_name("left") if assignment.type == "assignment" else None
+            )
+            name = text(left) if left is not None and left.type == "identifier" else None
+            if is_constant_name(name):
+                assert name is not None
+                symbols.append(constant_symbol(name, None, node, assignment, source))
 
         definition = node
         if node.type == "decorated_definition":

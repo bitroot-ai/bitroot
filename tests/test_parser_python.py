@@ -136,3 +136,22 @@ def test_deeply_nested_code_does_not_recurse() -> None:
     symbols = parse_python("deep.py", code.encode()).symbols
     assert len(symbols) == depth
     assert symbols[-1].kind is SymbolKind.FUNCTION
+
+
+def test_module_level_constants() -> None:
+    result = parse("""
+        PRICING = {"starter": 9, "team": 29}
+        _CACHE_TTL = 60
+        x = 1
+        Foo = 2
+        A: int = 3
+
+        def f():
+            LOCAL = 1
+
+        class C:
+            LIMIT = 5
+    """)
+    constants = [s for s in result.symbols if s.kind is SymbolKind.CONSTANT]
+    assert [(s.name, s.start_line) for s in constants] == [("PRICING", 1), ("_CACHE_TTL", 2)]
+    assert constants[0].signature == 'PRICING = {"starter": 9, "team": 29}'

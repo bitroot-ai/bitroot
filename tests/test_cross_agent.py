@@ -634,7 +634,8 @@ def test_mcp_reads_answer_while_another_process_writes(
     memories, context = ok(results)
     assert "Checkout never double charges" in memories
     assert "Checkout never double charges" in context
-    assert elapsed < 15, elapsed
+    # The bug waited 30 s for the lock and failed; shared CI runners take ~20 s here.
+    assert elapsed < 28, elapsed
 
 
 # -- the index follows the agents' edits (Core.refresh_before_reading) --------------------

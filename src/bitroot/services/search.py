@@ -41,7 +41,7 @@ from bitroot.domain.memory import (
     find_overlaps,
     is_rules_file,
 )
-from bitroot.domain.models import IndexRunStatus, Project, utc_now
+from bitroot.domain.models import IndexRunStatus, Project, SymbolKind, utc_now
 from bitroot.domain.relationships import is_test_path
 from bitroot.domain.scope import ChangeKind, rule_scope, talks_about_changes, task_kinds
 from bitroot.domain.search import (
@@ -232,7 +232,17 @@ class SearchService:
         def top(kind: ResultKind, limit: int) -> list[SearchHit]:
             return self._search_project(project, query, [kind], limit).hits if limit else []
 
-        code = top(ResultKind.SYMBOL, max_code)
+        # Constants are searchable but not briefed: as pointers they cost held-out tasks
+        # their only right file (ADR 0089).
+        code = (
+            [
+                h
+                for h in top(ResultKind.SYMBOL, min(max_code * 3, MAX_LIMIT))
+                if h.symbol_kind != SymbolKind.CONSTANT.value
+            ][:max_code]
+            if max_code
+            else []
+        )
         files = top(ResultKind.FILE, max_files)
         memories = (
             self._briefing_memories(project, task, [*code, *files], max_memories)

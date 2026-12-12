@@ -42,9 +42,11 @@ from bitroot.domain.models import (
 from bitroot.parser.common import (
     ReferenceCollector,
     callee_name,
+    constant_symbol,
     dotted_name,
     first_line,
     header,
+    is_constant_name,
     parser_for,
     run_extractor,
     span_hash,
@@ -52,7 +54,8 @@ from bitroot.parser.common import (
 )
 from bitroot.parser.routes import file_routes, js_routes
 
-VERSION = 4  # 2: symbol content hashes; 3: references (calls, renders, heritage); 4: routes
+VERSION = 5  # 2: symbol content hashes; 3: references (calls, renders, heritage); 4: routes;
+# 5: module-level constants (ADR 0089)
 
 _DECLARATION_KINDS: dict[str, SymbolKind] = {
     "class_declaration": SymbolKind.CLASS,
@@ -208,6 +211,20 @@ def _extract(root: ts.Node, source: bytes) -> ParsedFile:
                         references.add(ReferenceKind.CALL, symbol.qualified_name, callee, wrapper)
                     push_body(body, symbol)
                     continue
+            holder = node.parent
+            keyword = holder.child(0) if holder is not None else None
+            if (
+                parent is None
+                and value is not None
+                and name_node is not None
+                and name_node.type == "identifier"
+                and holder is not None
+                and holder.type == "lexical_declaration"
+                and keyword is not None
+                and keyword.type == "const"
+                and is_constant_name(text(name_node))
+            ):
+                symbols.append(constant_symbol(text(name_node), None, holder, node, source))
 
         if symbol is None:
             push_children(node, parent, parent_kind)
