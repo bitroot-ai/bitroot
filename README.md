@@ -2,6 +2,8 @@
 
 **Your team's rules, briefed to every coding agent: only the ones that apply.**
 
+![BitRoot setup, then a prompt: the agent is briefed with 3 of 5 team rules](docs/assets/demo.gif)
+
 Say a rule once and BitRoot keeps it, with who said it, and briefs Claude Code, Codex,
 Cursor and four other agents with the rules and code each task needs, instead of a
 whole rules file every time. In our tests on two real repositories that kept rules
