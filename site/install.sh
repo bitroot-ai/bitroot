@@ -19,8 +19,8 @@ set -eu
 BASE="${BITROOT_INSTALL_BASE:-https://bitroot-delta.vercel.app}"
 VERSION="0.1.0b20"
 WHEEL="bitroot-0.1.0b20-py3-none-any.whl"
-URL_PATH="dl/283329cb6e74b8a0/bitroot-0.1.0b20-py3-none-any.whl"
-SHA256="283329cb6e74b8a0616324f66882ea30892a5743a255124ffbc8d27d6d581c23"
+URL_PATH="dl/65513e47b64c1d23/bitroot-0.1.0b20-py3-none-any.whl"
+SHA256="65513e47b64c1d23653f83f6d03403cc30f93a5e3c2f9cc4c54e70f9fea22111"
 
 say() { printf '%s\n' "$*"; }
 fail() { printf 'bitroot install: %s\n' "$*" >&2; exit 1; }
