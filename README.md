@@ -8,7 +8,7 @@ Say a rule once and BitRoot keeps it, with who said it, and briefs Claude Code, 
 Cursor and four other agents with the rules and code each task needs, instead of a
 whole rules file every time. In our tests on two real repositories that kept rules
 broken about the same as a full CLAUDE.md (7% vs 8%) with 46% fewer input tokens, and
-used 2.6 times fewer tokens than CodeGraphTool for similar accuracy
+used 2.6 times fewer tokens than a code-graph token-saving tool for similar accuracy
 ([benchmarks](docs/benchmarks/README.md); one-prompt tasks, ~300 rules, one model).
 It runs on your machine: no account, no model in the core. `bitroot savings` shows how
 much smaller your briefings were than your rules.

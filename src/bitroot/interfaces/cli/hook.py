@@ -484,8 +484,8 @@ def install_tool_hooks(exe: str) -> str:
     _write_settings(path, data)
     return (
         f"Added BitRoot's tool hooks to {path}. Turn on what they do with "
-        "BITROOT_SAVE=on (fewer repeat reads) or BITROOT_CAPTURE=notice (lessons from "
-        "failed commands)."
+        "BITROOT_SAVE=on (fewer repeat reads), BITROOT_CAPTURE=notice (lessons from "
+        "failed commands) or BITROOT_HANDOVER=on (notes for the next session)."
     )
 
 

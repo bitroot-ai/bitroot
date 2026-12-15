@@ -46,9 +46,9 @@
 <header id="top">
   <div class="band hero">
     <div class="wrap top">
-      <a class="badge" href="#testers"><i>Early testers wanted</i> Put your name on the tester wall <b aria-hidden="true">→</b></a>
-      <h1>Give your coding agents the context they keep missing.</h1>
-      <p class="lede">BitRoot maps what each file calls, which tests cover it, the routes it serves, the decisions behind it and the commits that shaped it, and keeps that map on your machine. You and your agents never start from zero.</p>
+      <a class="badge" href="#testers"><i>Early testers wanted</i> Try it on your code, tell us what broke <b aria-hidden="true">→</b></a>
+      <h1>Engineering memory for your coding agents.</h1>
+      <p class="lede">BitRoot briefs each agent with only the team rules that apply, and remembers a rule you state once. In our tests, ~300 rules were kept as well as with a full CLAUDE.md on 46% fewer input tokens. Code maps and change impact are still being improved.</p>
       <p class="pickcap">Pick your agent <span>· each checked live</span></p>
       <div class="agentpick" role="tablist" aria-label="Your agent">
         <button type="button" role="tab" aria-selected="true" data-agent="claude">Claude Code<small>every prompt</small></button><button type="button" role="tab" aria-selected="false" data-agent="codex">Codex<small>every prompt</small></button><button type="button" role="tab" aria-selected="false" data-agent="cursor">Cursor<small>every prompt</small></button><button type="button" role="tab" aria-selected="false" data-agent="gemini">Gemini CLI<small>every prompt</small></button><button type="button" role="tab" aria-selected="false" data-agent="copilot">Copilot CLI<small>every prompt</small></button><button type="button" role="tab" aria-selected="false" data-agent="windsurf">Windsurf<small>MCP tools</small></button><button type="button" role="tab" aria-selected="false" data-agent="opencode">OpenCode<small>MCP tools</small></button>
@@ -170,10 +170,10 @@ $ bitroot approve 1</pre>
         <p class="ln"><b>rule</b>Day keys come from todayStr(), never toISOString()</p>
         <p class="ok ln">✓ the agent uses todayStr()</p></li>
     </ol>
-    <div class="learncmp" role="img" aria-label="Later sessions that broke the rule: 11 of 12 without memory, 0 of 12 with the saved memory">
-      <p class="lc-title">Later sessions that broke the rule</p>
-      <div class="lc-row"><span class="lc-k">Without memory</span><span class="lc-bar"><i class="lc-bad" style="--n:11"></i></span><b>11 of 12</b></div>
-      <div class="lc-row"><span class="lc-k">With the saved memory</span><span class="lc-bar"><i class="lc-good"></i></span><b class="lc-zero">0 of 12 <em>✓ not broken once</em></b></div>
+    <div class="learncmp" role="img" aria-label="Later sessions that kept the rule: 1 of 12 without memory, 12 of 12 with the saved memory">
+      <p class="lc-title">Later sessions that kept the rule</p>
+      <div class="lc-row"><span class="lc-k">Without memory</span><span class="lc-bar"><i class="lc-bad" style="--n:1"></i></span><b>1 of 12</b></div>
+      <div class="lc-row"><span class="lc-k">With the saved memory</span><span class="lc-bar"><i class="lc-good" style="--n:12"></i></span><b class="lc-win">12 of 12 <em>✓ every session</em></b></div>
       <small>4 rules on a real Next.js app, 3 runs each, pre-registered</small>
     </div>
     <p class="legend-roots">The example is one of the four rules we tested. Limits: rules were stated plainly, which is the easy case; the rules were chosen because agents broke them without memory; a script that approves every suggestion stood in for a person. A rules file containing the rule does as well; the gain is that nobody had to write it. <a href="/benchmarks#learning">How we measured</a></p>
@@ -230,12 +230,12 @@ $ bitroot approve 1</pre>
         </ul>
       </div>
       <div>
-        <h3><small>With BitRoot</small>Every session starts informed.</h3>
+        <h3><small>With BitRoot</small>Every session starts with your rules.</h3>
         <ul>
-          <li><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" stroke="var(--red)" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span>The repository is indexed once and kept current; agents get a briefing, not a scavenger hunt.</span></li>
+          <li><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" stroke="var(--red)" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Each task is briefed with the team rules that apply to it, not every rule you have.</span></li>
           <li><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" stroke="var(--red)" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Decisions and constraints are stored next to the code they describe, with who said them.</span></li>
-          <li><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" stroke="var(--red)" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span>A change report lists dependents, related tests and notes to recheck.</span></li>
-          <li><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" stroke="var(--red)" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Every link is labelled resolved or inferred, so you know what to trust.</span></li>
+          <li><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" stroke="var(--red)" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span>A rule you state once in a prompt is suggested, and once approved, later sessions are briefed with it.</span></li>
+          <li><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" stroke="var(--red)" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span>A change report lists dependents, related tests and notes to recheck, each link labelled resolved or inferred. How well it points to the right code is still being improved.</span></li>
         </ul>
       </div>
     </div>
@@ -245,7 +245,7 @@ $ bitroot approve 1</pre>
 <section class="band tint" id="how">
   <div class="wrap">
     <h2>One brain between your code and every agent.</h2>
-    <p class="soft intro">BitRoot runs on your machine. It reads your repositories, builds a lasting model of them, and answers questions from that model instead of re-reading files.</p>
+    <p class="soft intro">BitRoot runs on your machine. It indexes your repositories and keeps your team's rules and decisions next to the code they describe. Agents can ask it instead of searching; how often that saves them reading files is still being measured.</p>
     <div class="arch">
       <div class="col">
         <span>Your code</span>
@@ -273,7 +273,6 @@ $ bitroot approve 1</pre>
         <div class="chip"><b>You</b><small>command line with JSON output</small></div>
         <div class="chip"><b>AI agents</b><small>through a local MCP server</small></div>
         <div class="chip"><b>Your browser</b><small>local UI and HTTP API</small></div>
-        <div class="chip next"><b>Desktop app</b><small>the same, as a native app</small></div>
       </div>
     </div>
     <div class="steps">
@@ -289,7 +288,7 @@ $ bitroot approve 1</pre>
   <div class="wrap agents">
     <div>
       <h2>Plug it into your coding agent.</h2>
-      <p class="lead">BitRoot speaks MCP, the open protocol coding agents use for tools. Your agent asks BitRoot for a briefing, the dependents of a function or the impact of its edit, and reads only what matters.</p>
+      <p class="lead">BitRoot speaks MCP, the open protocol coding agents use for tools. Your agent asks BitRoot for a briefing, the dependents of a function or the impact of its edit.</p>
       <div class="tools" aria-label="Main MCP tools">
         <code>retrieve_context</code><code>analyze_change_impact</code><code>get_relationships</code><code>retrieve_memory</code><code>search_code</code><code class="w">record_engineering_memory</code>
       </div>
@@ -332,14 +331,12 @@ bitroot setup --agent print
         <li><b>2</b><span>Use it on your own code</span></li>
         <li><b>3</b><span>Tell us what got in the way, in a one-minute form</span></li>
       </ol>
-      <div class="cta left"><a class="btn" href="/testers#join">Become an early tester</a><a class="btn line" href="/testers#wall">See the wall</a></div>
+      <div class="cta left"><a class="btn" href="/testers#join">Become an early tester</a></div>
       <p class="small">One minute. No sign-up form. The site counts page visits anonymously, with no cookies.</p>
     </div>
     <div class="twall" aria-label="Tester wall preview">
       <!-- testers:home -->
-    <h3>Tester wall <small>Opening with the first report</small></h3>
-      <p class="first">The first developer to send a report goes to the top of the wall, with their team and a one-line quote.</p>
-      <a class="all" href="/testers#join">Be the first →</a>
+    <!-- none yet -->
     <!-- /testers:home -->
     </div>
   </div>
@@ -349,21 +346,34 @@ bitroot setup --agent print
   <div class="wrap">
     <h2>What we've measured, including what didn't work.</h2>
     <div class="nums">
-      <div><b>0 vs 11</b><span>of 12 later sessions broke a rule stated once: with BitRoot's saved memory vs without</span><small>4 rules on a real Next.js app, 3 runs each, pre-registered</small></div>
+      <div><b>12 of 12</b><span>later sessions kept a rule stated once, with BitRoot's saved memory; without it, 1 of 12 did</span><small>4 rules on a real Next.js app, 3 runs each, pre-registered</small></div>
       <div><b>46% fewer</b><span>input tokens than the same ~300 rules in CLAUDE.md, with rules broken about the same (7% vs 8%)</span><small>288 Claude Code runs on two real repositories; with 10 rules, no saving</small></div>
       <div><b>76%</b><span>of 127 past commits had a changed file in BitRoot's top five results; plain grep: 69%</span><small>BlueBottleCap; the commit message as the query</small></div>
     </div>
     <div class="vs">
-      <h3>Against CodeGraphTool</h3>
+      <h3>Against a code-graph token-saving tool</h3>
       <table>
         <thead><tr><th></th><th>Input tokens (median)</th><th>Runs that broke a rule</th><th>Runs with failing tests</th><th>Cost, 48 runs</th></tr></thead>
         <tbody>
           <tr class="us"><td>BitRoot</td><td>158k</td><td>13</td><td>4</td><td>$8.14</td></tr>
-          <tr><td>CodeGraphTool 3.10</td><td>434k</td><td>12</td><td>6</td><td>$14.05</td></tr>
+          <tr><td>Code-graph tool</td><td>434k</td><td>12</td><td>6</td><td>$14.05</td></tr>
           <tr><td>Rules in CLAUDE.md</td><td>316k</td><td>14</td><td>7</td><td>$12.62</td></tr>
         </tbody>
       </table>
-      <small>Same 16 tasks on two real repositories, 3 runs each, Claude Code 2.1 with Sonnet, about 300 rules, plan written before the runs. Accuracy was about the same; CodeGraphTool used 2.6× BitRoot's input tokens on matched tasks.</small>
+      <small>One-prompt tasks: same 16 tasks on two real repositories, 3 runs each, Claude Code 2.1 with Sonnet, about 300 rules, plan written before the runs. Accuracy was about the same; the tool used 2.6× BitRoot's input tokens on matched tasks. <a href="/benchmarks#sessions">How we ran it</a></small>
+    </div>
+    <div class="vs">
+      <h3>Over four-prompt sessions</h3>
+      <table>
+        <thead><tr><th></th><th>Input tokens a session (median)</th><th>Prompts that broke a rule</th><th>Cost, 12 sessions</th></tr></thead>
+        <tbody>
+          <tr class="us"><td>BitRoot</td><td>1.34M</td><td>10 of 48</td><td>$19.30</td></tr>
+          <tr><td>Code-graph tool</td><td>4.13M</td><td>7 of 48</td><td>$46.02</td></tr>
+          <tr><td>Rules in CLAUDE.md</td><td>1.68M</td><td>11 of 48</td><td>$24.50</td></tr>
+          <tr><td>No rules</td><td>1.23M</td><td>27 of 48</td><td>$18.89</td></tr>
+        </tbody>
+      </table>
+      <small>The same tasks chained four to a session, 48 sessions. BitRoot used a third of the tool's tokens and a quarter fewer than the rules file. The tool broke 3 fewer rules than BitRoot; our plan allowed at most 2, so we make no lead claim from this test. No path-scoped rules arm. <a href="/benchmarks#sessions">Details</a></small>
     </div>
     <p class="note">Our own runs, small samples. A first test on real code failed (22% of rules broken with BitRoot vs 3% with CLAUDE.md), which led to importing rules from CLAUDE.md. Everyday use still costs more input tokens than no rules at all. <a href="/benchmarks">All benchmarks, including what didn't work →</a></p>
   </div>

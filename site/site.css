@@ -437,6 +437,8 @@ main code{font:14px "JetBrains Mono",ui-monospace,monospace}
 .twall blockquote small{display:block;margin-top:6px;color:var(--soft);font-size:13px}
 .twall .all{display:inline-block;margin-top:14px;font-size:14px;font-weight:600;color:var(--ink)}
 @media (max-width:860px){.tband{grid-template-columns:1fr}}
+.twall:not(:has(*)){display:none}
+.tband:not(:has(.twall *)){grid-template-columns:minmax(0,1fr)}
 .quick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 20px;margin-top:22px;max-width:820px;padding:24px;border:1px solid var(--line);border-radius:16px;background:var(--panel)}
 .quick label,.quick fieldset{display:grid;gap:6px;font-weight:600;font-size:15px;border:0;margin:0;padding:0}
 .quick legend{font-weight:600;font-size:15px;margin-bottom:6px;padding:0}
@@ -677,7 +679,7 @@ nav{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--bg)}
 @media(max-width:760px){.learn{grid-template-columns:minmax(0,1fr);gap:18px}.learn li:not(:last-child)::after{top:auto;bottom:-15px;right:auto;left:28px;width:2px;height:12px}}
 .twall p.first{margin:14px 0 6px;padding-top:12px;border-top:1px solid var(--line);color:var(--soft);font-size:15px;line-height:1.5}
 
-/* CodeGraphTool comparison table */
+/* Comparison table against another tool */
 .vs{margin:28px 0 8px}
 .vs h3{font-size:18px;margin:0 0 10px}
 .vs table{width:100%;border-collapse:collapse;font-size:14px}
@@ -719,9 +721,9 @@ nav{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--bg)}
 .lc-bar{height:14px;border-radius:7px;background:rgba(0,0,0,.06);overflow:hidden;display:block}
 .lc-bar i{display:block;height:100%;border-radius:7px}
 .lc-bad{width:calc(var(--n)/12*100%);background:#c8473b}
-.lc-good{width:0}
+.lc-good{width:calc(var(--n)/12*100%);background:#1f7a3a}
 .lc-row b{font:600 20px/1 "JetBrains Mono",monospace;white-space:nowrap}
-.lc-row .lc-zero{color:#1f7a3a}
-.lc-zero em{font:500 14px/1 "Instrument Sans",sans-serif;font-style:normal;margin-left:10px}
+.lc-row .lc-win{color:#1f7a3a}
+.lc-win em{font:500 14px/1 "Instrument Sans",sans-serif;font-style:normal;margin-left:10px}
 .learncmp small{font-size:13px;color:var(--soft)}
-@media(max-width:560px){.lc-row{grid-template-columns:minmax(0,1fr) 120px}.lc-row .lc-k{grid-column:1/-1}.lc-zero em{display:block;margin:6px 0 0}}
+@media(max-width:560px){.lc-row{grid-template-columns:minmax(0,1fr) 120px}.lc-row .lc-k{grid-column:1/-1}.lc-win em{display:block;margin:6px 0 0}}

@@ -63,3 +63,21 @@ Prompts that broke a rule, by position in the session (1-4):
 - 4 sessions, 2 repositories, one model; rules, prompts and checks by the same author.
 - Rule checks are automated and only cover rules that apply to each prompt.
 - Two accounts were used (Amendment 1); the agent version and model were the same.
+
+## Why BitRoot sessions ended with failing tests (looked into 2026-12-15)
+
+Two patterns, from the test logs of the 6 sessions per condition on BitRoot's repo:
+
+- **Session bitroot-b, all 3 BitRoot runs (4 tests each).** Prompt 3 asks to refuse
+  memories anchored to files that do not exist. Four older tests add such anchors and
+  must be updated with the change. The agent has no shell, so it cannot run them; it has
+  to find them. Every run that edited `tests/test_mcp.py`, `tests/test_memory.py` and
+  `tests/test_memory_review.py` passed (rules file r3, no rules r2). All three BitRoot
+  runs wrote a new test file for the new rule and left the older tests alone. Likely
+  cause: the briefing points at the code to change but not at the tests that depend
+  on it, so the agent explores less and misses them. BitRoot already knows which tests
+  cover a file (change impact); the briefing does not use it.
+- **Session bitroot-a, prompt 1 (pin a memory).** The agent's own new test fails
+  ("a pinned memory leads a briefing it does not match"). Seen with no rules (2/3),
+  BitRoot (2/3) and CodeGraphTool (2/3), not with the rules file (0/3): a task-level miss,
+  not specific to BitRoot.

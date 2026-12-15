@@ -73,6 +73,9 @@ leaderboard was "how much tokens they saved".
    - The hero's announcement pill, "Early testers wanted", jumps to a section right after the hero:
      the pitch, three steps, "Become an early tester", and the top five of the wall.
      Until five testers are listed, the remaining places show as open.
+   - Amended 2026-12-15: until the first tester is listed, the preview is left out
+     and the pitch takes the full width, because an empty wall reads as nobody uses
+     BitRoot. The pill now asks visitors to try it rather than pointing to the wall.
    - `scripts/build_testers.py` fills that preview too, so it updates with each deploy.
    - Every page's navigation and footer has a *Testers* link, and the install section
      ends with `bitroot report --open`.

@@ -254,7 +254,7 @@ def test_names_workplaces_and_quotes_are_optional_and_escaped() -> None:
 def test_the_home_page_previews_the_wall_with_open_places() -> None:
     b = _builder()
     empty = b.render_home([], 0)
-    assert "Be the first" in empty and 'class="open"' not in empty  # no empty slots
+    assert empty == "<!-- none yet -->"  # no empty wall: the page hides the preview
     issues = [
         _issue(1, "ada", ["tester-report", "wall"], _form(
             wall=True, lagging=[], name="Ada L", company="Acme", quote="Useful.",

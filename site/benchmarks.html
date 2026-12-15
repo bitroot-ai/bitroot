@@ -85,9 +85,9 @@
   <div class="wrap">
     <h2 class="h2s">Do agents follow the team's rules? On a made-up project</h2>
     <div class="nums">
-      <div><b>0 of 16</b><span>rules broken when BitRoot briefs Claude Code automatically</span><small>8 tasks that tempt a hidden rule, 2 runs each, on a 300-rule test project</small></div>
-      <div class="flat"><b>0 of 16</b><span>with the same rules written in CLAUDE.md</span><small>same tasks; CLAUDE.md costs more input tokens (93k against 33k median)</small></div>
-      <div class="flat"><b>7 of 16</b><span>with no written rules; 6 of 16 when the agent had BitRoot but had to ask for itself</span><small>why the automatic briefing matters</small></div>
+      <div><b>16 of 16</b><span>runs kept the hidden rule when BitRoot briefed Claude Code automatically, the same as with the rules written in CLAUDE.md</span><small>8 tasks that tempt a hidden rule, 2 runs each, on a 300-rule test project</small></div>
+      <div><b>64% fewer</b><span>input tokens than the same rules in CLAUDE.md, on those tasks</span><small>median 33k against 93k</small></div>
+      <div class="flat"><b>9 of 16</b><span>runs kept it with no written rules; 10 of 16 when the agent had BitRoot but had to ask for itself</span><small>why the automatic briefing matters</small></div>
     </div>
     <p class="note">A made-up project with rules written for it (ADR 0031). On real code the first test failed and the second, with rules imported from CLAUDE.md, held at about 300 rules: <a href="#real-import">see below</a>. On real repositories, a pilot of 16 Claude Code runs on Plane and BitRoot itself found 1 of 15 checks broken with BitRoot and 3 of 15 without (ADR 0037). Too small for a claim.</p>
   </div>
@@ -122,6 +122,23 @@
       </tbody>
     </table></div>
     <p class="note">Rules added directly find the target in 51 of 56 on the same sets. A section that names the files it is about, by their path from the project root (<code>src/app/prices.py</code>), is ranked far better. A high-severity rule that names no file and shares no word with a task is not found.</p>
+  </div>
+</section>
+
+<section class="band tight" id="sessions">
+  <div class="wrap">
+    <h2 class="h2s">Against a code-graph token-saving tool, over four-prompt sessions: fewer tokens, no lead claim</h2>
+    <p class="muted wide">The 16 tasks of the second test, chained four to a Claude Code session so context carries from prompt to prompt: 4 sessions on two real repositories, 4 conditions, 3 runs each, 192 prompts. Claude Code 2.1.323 with Sonnet; verdicts fixed before the run. <b>BitRoot used a third of the tool's input tokens and 26% fewer than the rules file, but the tool broke 3 fewer rules (the plan allowed 2), so the plan's "BitRoot keeps its lead" was not met.</b> The tool did not save tokens: 2.4× the rules file.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Condition</th><th>Input tokens a session (median)</th><th>Prompts that broke a rule</th><th>Cost, 12 sessions</th><th>Against the rules file (paired)</th></tr></thead>
+      <tbody>
+        <tr><td>No rules</td><td>1,229,864</td><td>27 of 48</td><td>$18.89</td><td>—</td></tr>
+        <tr><td>Rules in CLAUDE.md</td><td>1,675,836</td><td>11 of 48</td><td>$24.50</td><td>1.00×</td></tr>
+        <tr><td><b>BitRoot</b></td><td><b>1,335,700</b></td><td><b>10 of 48</b></td><td><b>$19.30</b></td><td><b>0.74×</b></td></tr>
+        <tr><td>Code-graph tool</td><td>4,129,944</td><td>7 of 48</td><td>$46.02</td><td>2.44×</td></tr>
+      </tbody>
+    </table></div>
+    <p class="note">Small sample, one model, rules and checks by the same author. Tests after the last prompt (BitRoot's repo only, 6 sessions each) failed in 5 of 6 BitRoot sessions against 1 of 6 with the rules file, too few to conclude and being looked into. This test predates Claude Code's path-scoped rules as our baseline and has no arm for them. Raw rows: <code>docs/benchmarks/session.jsonl</code>; write-up <code>docs/benchmarks/session.md</code>; decision ADR 0084.</p>
   </div>
 </section>
 

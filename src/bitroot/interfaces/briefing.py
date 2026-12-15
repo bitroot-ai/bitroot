@@ -35,6 +35,11 @@ from bitroot.services.search import HIGH_TITLE_REASON
 MIN_WORDS = 3
 MAX_CHARS = 2500
 MAX_CODE = 5
+# A project with this many rules or fewer gets all of them in the first briefing, the
+# matched ones first: they fit, and matching by words misses rules a task needs when
+# its prompt uses other words (ADR 0094).
+SMALL_RULE_SET = 8
+ALL_RULES_REASON = "one of the project's few rules"
 TITLE_RESERVE = 90  # room kept for each later rule's title line
 STATE_DAYS = 7
 HEADER = "BitRoot briefing for this request (from the local index of this repository)."
@@ -90,6 +95,8 @@ def prompt_briefing(
             log_error(settings, "briefing not recorded in the history: BitRoot was busy writing")
         shown = set(state.rules)
         fresh = [item for item in package.memories if item.memory.id not in shown]
+        if first:
+            fresh += _rest_of_small_set(core.memory.list_memories(root), fresh)
         # Rules already stale when the session began are not this session's doing.
         stale = _anchor_stale(core, root)
         seen = set(state.stale or ())
@@ -209,6 +216,15 @@ def _review_reminder(core: Core, root: Path, settings: Settings) -> str | None:
         "(rules they stated, or lessons agents reported). Review with `bitroot memory "
         "suggestions`; nothing is used until approved."
     )
+
+
+def _rest_of_small_set(rules: list[Memory], briefed: list[ContextMemory]) -> list[ContextMemory]:
+    """The project's other rules when it has few enough to brief them all (ADR 0094)."""
+    if len(rules) > SMALL_RULE_SET:
+        return []
+    have = {item.memory.id for item in briefed}
+    rest = sorted((m for m in rules if m.id not in have), key=lambda m: m.created_at)
+    return [ContextMemory(m, ALL_RULES_REASON) for m in rest]
 
 
 def _anchor_stale(core: Core, root: Path) -> list[Memory]:

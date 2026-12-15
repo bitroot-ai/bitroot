@@ -53,6 +53,46 @@ def test_first_prompt_gets_a_briefing_with_the_rule(project: Path, bitroot_home:
     assert "src/main.py:" in text  # a compact code pointer
 
 
+def test_a_project_with_few_rules_is_briefed_all_of_them(
+    core: Core, project: Path, bitroot_home: Path
+) -> None:
+    """A rule whose words the prompt does not share still reaches the agent when the
+    project has only a few rules (ADR 0094); a later prompt does not repeat it."""
+    core.memory.add(
+        project,
+        NewMemory(
+            kind=MemoryKind.CONSTRAINT,
+            title="Every schema change gets a migration",
+            body="Add a revision under migrations/ for any table change.",
+            provenance=Provenance(SourceType.HUMAN, "team"),
+        ),
+    )
+    text = briefing_for(event(project), Settings(home=bitroot_home)) or ""
+    assert "Greeting printed by main comes from the config" in text
+    assert "Every schema change gets a migration" in text
+    assert text.index("Greeting printed") < text.index("Every schema change")  # matched first
+    later = briefing_for(event(project, "now also print the date"), Settings(home=bitroot_home))
+    assert "Every schema change" not in (later or "")
+
+
+def test_only_a_small_rule_set_is_added_in_full(core: Core, project: Path) -> None:
+    rules = core.memory.list_memories(project)
+    assert len(briefing_module._rest_of_small_set(rules, [])) == len(rules)
+    for i in range(briefing_module.SMALL_RULE_SET):
+        core.memory.add(
+            project,
+            NewMemory(
+                kind=MemoryKind.CONSTRAINT,
+                title=f"Invoices round rule {i}",
+                body="Invoices round to whole cents before tax.",
+                provenance=Provenance(SourceType.HUMAN, "team"),
+            ),
+        )
+    many = core.memory.list_memories(project)
+    assert len(many) > briefing_module.SMALL_RULE_SET
+    assert briefing_module._rest_of_small_set(many, []) == []
+
+
 def test_long_rules_never_push_out_code_pointers(
     core: Core, project: Path, bitroot_home: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

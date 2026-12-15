@@ -297,13 +297,8 @@ def render_home(testers: list[Tester], reports: int) -> str:
         if testers
         else "First places open"
     )
-    if not testers:  # no empty "Your name here" rows: they read as nobody uses it
-        return (
-            "<h3>Tester wall <small>Opening with the first report</small></h3>\n"
-            '      <p class="first">The first developer to send a report goes to the top of '
-            "the wall, with their team and a one-line quote.</p>\n"
-            '      <a class="all" href="/testers#join">Be the first →</a>'
-        )
+    if not testers:  # an empty wall reads as nobody uses it: the page hides the preview
+        return "<!-- none yet -->"
     rows = []
     for rank, t in enumerate(testers[:HOME_ROWS], 1):
         r = t.reports[-1]
