@@ -17,6 +17,7 @@
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="preload" href="/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/site.css?v=6">
+<script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -55,6 +56,7 @@
         <div class="line light"><code><b>$</b><span id="setup-install">curl -LsSf https://bitroot-delta.vercel.app/install.sh | sh</span></code><button type="button" data-copy="setup-install">Copy</button></div>
         <p><b>That is usually all.</b> When it has installed, it asks you to drag your project folder into the terminal and pick your agent, then runs step 2 for you. It still asks before changing your agent's settings. Install only: add <code>-s -- --no-setup</code> after <code>sh</code>.</p>
         <p>macOS and Linux (on Windows, use WSL). No sudo. It installs <a href="https://docs.astral.sh/uv/">uv</a> if you agree, downloads BitRoot from this site, checks its SHA-256 and installs the <code>bitroot</code> command. <a href="/install.sh">Read the script</a>.</p>
+        <p><b>Already use uv?</b> BitRoot is <a href="https://pypi.org/project/bitroot/">on PyPI</a>: <code>uv tool install bitroot</code>, then <code>bitroot setup</code> in your project (or <code>pip install bitroot</code>). It is also in the <a href="https://registry.modelcontextprotocol.io/v0/servers?search=bitroot">official MCP Registry</a>.</p>
         <p>BitRoot parses Python, TypeScript, JavaScript and Go into symbols, imports and routes. In other languages (Java, Rust, C#, …) files are indexed and found by path only, and rules still work.</p>
       </li>
       <li><h2><span>2</span> Connect your agent</h2>

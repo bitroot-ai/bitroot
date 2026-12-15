@@ -1,0 +1,19 @@
+BitRoot briefing for this request (from the local index of this repository).
+
+Team rules that apply. Follow them; [needs review] may be out of date:
+- instruction: CLAUDE.md: No module-level mutable state in apps/web/components/readonly/date.tsx — Shared state there broke parallel tests once. Applies to `apps/web/components/readonly/date.tsx`.
+- instruction: CLAUDE.md: Exported functions in apps/web/components/readonly/date.tsx have explicit return types — Inferred types changed silently when the code changed. Applies to `apps/web/components/readonly/date.tsx`.
+- instruction: CLAUDE.md: Prefer early returns over nested conditionals in apps/api/plane/authentication/views/space/password_management.py — Deep nesting there has hidden bugs before. Applies to `apps/api/plane/authentication/views/space/password_management.py`.
+- instruction: AGENTS.md: Code Style — - **Imports**: Use `workspace:*` for internal packages, `catalog:` for external deps - **TypeScript**: Strict mode enabled, all files must be typed - **Formatting**: oxfmt, run `pnpm fix:format` (more in AGENTS.md)
+- instruction: AGENTS.md: Commands — - `pnpm dev` - Start all dev servers (web:3000, admin:3001) - `pnpm build` - Build all packages and apps - `pnpm check` - Run all checks (format, lint, types) - `pnpm check:lint` - OxLint across all packages - `pnpm check:types` (more in AGENTS.md)
+- instruction: CLAUDE.md: Props of components in apps/web/components/modules/modal.tsx are a named type — Inline prop types are hard to reuse and to read in reviews. Applies to `apps/web/components/modules/modal.tsx`.
+- instruction: CLAUDE.md: Components never call fetch or axios; HTTP goes through a service extending APIService
+- instruction: CLAUDE.md: Components that read MobX stores are wrapped in observer()
+
+Code to look at first (path:line symbol):
+- apps/web/components/modules/dropdowns/filters/target-date.tsx:39 FilterTargetDate.handleCustomDate, :17 Props
+- apps/web/components/issues/issue-detail-widgets/sub-issues/issues-list/properties.tsx:62 SubIssuesListItemProperties.handleTargetDate
+- apps/web/components/modules/analytics-sidebar/root.tsx:205 ModuleAnalyticsSidebar.handleDateChange
+- apps/web/components/issues/issue-detail/issue-activity/activity/actions/target_date.tsx:16 TIssueTargetDateActivity
+
+If you find a non-obvious cause, constraint or workflow, suggest it with record_engineering_memory, citing the evidence.

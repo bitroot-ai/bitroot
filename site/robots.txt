@@ -1,2 +1,4 @@
 User-agent: *
 Allow: /
+
+Sitemap: https://bitroot-delta.vercel.app/sitemap.xml

@@ -18,7 +18,8 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="preload" href="/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/site.css?v=17">
+<link rel="stylesheet" href="/site.css?v=19">
+<script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -54,7 +55,7 @@
       </div>
       <div class="install"><code><b>$</b><span id="oneline">curl -LsSf https://bitroot-delta.vercel.app/install.sh | sh</span></code><button type="button" data-copy="oneline" data-hint="hint-hero">Copy</button></div>
       <div class="hint" id="hint-hero" hidden aria-live="polite"></div>
-      <p class="under">Installs and sets up your project in about a minute. <a href="/setup">Other ways</a></p>
+      <p class="under">Installs and sets up your project in about a minute. Already use uv? <code>uv tool install bitroot &amp;&amp; bitroot setup</code> · <a href="/setup">Other ways</a></p>
       <div class="then" id="then-claude"><span class="step">Then, in any project</span><div class="install sm"><code><b>$</b><span id="start">bitroot claude</span></code><button type="button" data-copy="start">Copy</button></div></div>
       <p class="under" id="then-text">Starts Claude Code with BitRoot connected. Plain <code>claude</code> works too, once set up.</p>
       <ul class="facts" aria-label="In short">
@@ -169,8 +170,11 @@ $ bitroot approve 1</pre>
         <p class="ln"><b>rule</b>Day keys come from todayStr(), never toISOString()</p>
         <p class="ok ln">✓ the agent uses todayStr()</p></li>
     </ol>
-    <div class="nums learnnums">
-      <div><b>0 of 12</b><span>later sessions broke the rule with the saved memory</span><small>11 of 12 broke it without; 4 rules on a real Next.js app, 3 runs each, pre-registered</small></div>
+    <div class="learncmp" role="img" aria-label="Later sessions that broke the rule: 11 of 12 without memory, 0 of 12 with the saved memory">
+      <p class="lc-title">Later sessions that broke the rule</p>
+      <div class="lc-row"><span class="lc-k">Without memory</span><span class="lc-bar"><i class="lc-bad" style="--n:11"></i></span><b>11 of 12</b></div>
+      <div class="lc-row"><span class="lc-k">With the saved memory</span><span class="lc-bar"><i class="lc-good"></i></span><b class="lc-zero">0 of 12 <em>✓ not broken once</em></b></div>
+      <small>4 rules on a real Next.js app, 3 runs each, pre-registered</small>
     </div>
     <p class="legend-roots">The example is one of the four rules we tested. Limits: rules were stated plainly, which is the easy case; the rules were chosen because agents broke them without memory; a script that approves every suggestion stood in for a person. A rules file containing the rule does as well; the gain is that nobody had to write it. <a href="/benchmarks#learning">How we measured</a></p>
   </div>
@@ -329,7 +333,7 @@ bitroot setup --agent print
         <li><b>3</b><span>Tell us what got in the way, in a one-minute form</span></li>
       </ol>
       <div class="cta left"><a class="btn" href="/testers#join">Become an early tester</a><a class="btn line" href="/testers#wall">See the wall</a></div>
-      <p class="small">One minute. No sign-up form, no tracking.</p>
+      <p class="small">One minute. No sign-up form. The site counts page visits anonymously, with no cookies.</p>
     </div>
     <div class="twall" aria-label="Tester wall preview">
       <!-- testers:home -->

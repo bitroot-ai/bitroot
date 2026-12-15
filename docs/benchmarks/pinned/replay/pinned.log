@@ -1,0 +1,6 @@
+setup exit 0 
+Traceback (most recent call last):
+  File "/private/tmp/claude-501/s/708222252978/scratchpad/replay/replay_pinned.py", line 22, in <module>
+    print("pin", want[:40], mid[:1], subprocess.run([*bit, "memory", "pin", mid[0]], cwd=tree, env=env, capture_output=True, text=True).stdout.strip())
+                                                                            ~~~^^^
+IndexError: list index out of range

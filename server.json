@@ -1,0 +1,15 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.bitroot-ai/bitroot",
+  "description": "Local engineering memory for coding agents: team rules, code index and task briefings over MCP.",
+  "repository": {"url": "https://github.com/bitroot-ai/bitroot", "source": "github"},
+  "version": "0.1.0b21",
+  "packages": [{
+    "registryType": "pypi",
+    "identifier": "bitroot",
+    "version": "0.1.0b21",
+    "runtimeHint": "uvx",
+    "transport": {"type": "stdio"},
+    "packageArguments": [{"type": "positional", "value": "mcp"}]
+  }]
+}

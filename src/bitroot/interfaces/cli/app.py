@@ -32,6 +32,7 @@ from bitroot.interfaces.cli.common import (
     when,
 )
 from bitroot.interfaces.cli.graph import graph_app
+from bitroot.interfaces.cli.handover import handover_app
 from bitroot.interfaces.cli.history import history_app
 from bitroot.interfaces.cli.hook import hook
 from bitroot.interfaces.cli.memory import ProjectOption, memory_app
@@ -55,6 +56,7 @@ app.command("claude", context_settings={"allow_extra_args": True, "ignore_unknow
 app.add_typer(memory_app, name="memory")
 app.add_typer(graph_app, name="graph")
 app.add_typer(history_app, name="history")
+app.add_typer(handover_app, name="handover")
 app.command("changes")(changes)
 
 

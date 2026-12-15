@@ -1,0 +1,22 @@
+BitRoot briefing for this request (from the local index of this repository).
+
+Team rules that apply. Follow them; [needs review] may be out of date:
+- instruction: CLAUDE.md: Views that change an issue record it with issue_activity.delay — After saving a change to an issue, call issue_activity.delay(type=..., requested_data=..., actor_id=..., issue_id=..., project_id=..., current_instance=..., epoch=...) so the activity feed and notifications see it. (more in CLAUDE.md)
+- instruction: CLAUDE.md: UI primitives come from @makeplane/propel and @plane/blocks — Buttons, toasts and tooltips come from @makeplane/propel (or @plane/blocks/toast for toasts); do not add another UI or toast library or hand-roll a <button>. Applies to `packages/blocks/src/toast/index.ts`.
+- instruction: CLAUDE.md: No module-level mutable state in apps/web/components/readonly/date.tsx — Shared state there broke parallel tests once. Applies to `apps/web/components/readonly/date.tsx`.
+- instruction: CLAUDE.md: Exported functions in apps/web/components/readonly/date.tsx have explicit return types — Inferred types changed silently when the code changed. Applies to `apps/web/components/readonly/date.tsx`.
+- instruction: CLAUDE.md: Prefer early returns over nested conditionals in apps/api/plane/authentication/views/space/password_management.py
+- instruction: AGENTS.md: Code Style
+- instruction: AGENTS.md: Commands
+- instruction: CLAUDE.md: Props of components in apps/web/components/modules/modal.tsx are a named type
+- instruction: CLAUDE.md: Components never call fetch or axios; HTTP goes through a service extending APIService
+- instruction: CLAUDE.md: Components that read MobX stores are wrapped in observer()
+- instruction: CLAUDE.md: No hard-coded English in the UI: use t() and add the key to packages/i18n
+
+Code to look at first (path:line symbol):
+- apps/web/components/modules/dropdowns/filters/target-date.tsx:39 FilterTargetDate.handleCustomDate, :17 Props
+- apps/web/components/issues/issue-detail-widgets/sub-issues/issues-list/properties.tsx:62 SubIssuesListItemProperties.handleTargetDate
+- apps/web/components/modules/analytics-sidebar/root.tsx:205 ModuleAnalyticsSidebar.handleDateChange
+- apps/web/components/issues/issue-detail/issue-activity/activity/actions/target_date.tsx:16 TIssueTargetDateActivity
+
+If you find a non-obvious cause, constraint or workflow, suggest it with record_engineering_memory, citing the evidence.

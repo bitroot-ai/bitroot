@@ -29,6 +29,7 @@ from bitroot.domain.history import Interface
 from bitroot.domain.memory import FreshnessIssue, Memory, possible_contradictions, rule_body
 from bitroot.domain.models import utc_now
 from bitroot.domain.search import ContextMemory, SearchHit
+from bitroot.interfaces import handover
 from bitroot.services.search import HIGH_TITLE_REASON
 
 MIN_WORDS = 3
@@ -104,6 +105,9 @@ def prompt_briefing(
         rules = core.memory.list_memories(root) if first else []
     if first:
         text = _first_briefing(package.code, fresh)
+        carried = handover.briefing_section(root, settings)  # ADR 0093
+        if carried:
+            text = f"{text}\n\n{carried}" if text else carried
         if waiting:
             text = f"{text}\n\n{waiting}" if text else waiting
         size = BriefingSize(
@@ -320,6 +324,11 @@ def _load_state(settings: Settings, session: str) -> _State:
         except (OSError, ValueError):
             pass
     return _State()
+
+
+def briefed_rule_ids(settings: Settings, session: str) -> list[str]:
+    """The rules this session's briefings have given so far (for reminders, ADR 0092)."""
+    return list(_load_state(settings, session).rules) if session else []
 
 
 def _save_state(settings: Settings, session: str, state: _State) -> None:

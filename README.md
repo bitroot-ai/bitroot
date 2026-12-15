@@ -34,6 +34,12 @@ repository contains that **Engineering Intelligence Core**.
 curl -LsSf https://bitroot-delta.vercel.app/install.sh | sh   # macOS and Linux
 ```
 
+Already use [uv](https://docs.astral.sh/uv/)? BitRoot is on PyPI:
+
+```sh
+uv tool install bitroot && bitroot setup   # or: pip install bitroot
+```
+
 In a terminal, the installer then asks for your project folder (drag it in) and your
 agent (or name it: `… | sh -s cursor`), and runs `bitroot setup` there. After that, start
 Claude Code with `bitroot claude` in your project; plain `claude` gets BitRoot too. It also runs

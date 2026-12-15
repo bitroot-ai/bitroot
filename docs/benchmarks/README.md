@@ -98,6 +98,14 @@ benchmarks, are kept locally outside the repository.
 - `cochange-pilot.jsonl`, `cochange-pilot-report.txt`: files usually committed together
   named in briefings (ADR 0088). Failing tests 3/3 → 2/3, broken prompts 1/12 → 4/12,
   tokens 0.92×. **Bars missed; reverted.**
+- `pinned/after/`, `pinned/replay/`: pinned rules (`scripts/real_eval/PINNED_PLAN.md`).
+  Offline recall with nothing pinned, 28 runs, against `rulescap/baseline/`: all totals
+  and all 224 briefings identical. Plane replay with P4 and P9 pinned: both in the first
+  briefing of both sessions, later prompts unchanged, first briefings +370 and +15
+  characters (other rules shortened to titles to stay within the limit). **Checks 1–2
+  met.** `pinned/pilot/`: 48 Plane prompts on the current build, unpinned vs P4 and P9
+  pinned: P4+P9 breaks 9 vs 9, broken prompts 11 vs 9 of 24, median input tokens per
+  session 1,655,026 vs 2,141,240 (+29%). **Pilot bars missed; reverted.**
 - `rulescap/baseline/`, `rulescap/after/`: offline recall, 28 runs, with the per-file
   cap no longer counting the rules file imported rules come from
   (`scripts/real_eval/RULESCAP_PLAN.md`, ADR 0091). Target 186 → 195, applicable
@@ -115,3 +123,16 @@ benchmarks, are kept locally outside the repository.
   scores for look-alike rules without anchors). `before-*`/`after-*` per suite and
   variant; `*-import-bare|named` are the imported-rules runs. Anchored mode: unchanged in
   all 18 runs. Imported mode: +1 target, +2 applicable, −9 false positives.
+
+- `paths/paths.jsonl` (2026-12-12): Claude Code path-scoped rules (`.claude/rules/` with
+  `paths`) against a whole rules file, Plane sessions, 48 prompts, plus a decoy `.env`.
+  Path-scoped: 6 broken prompts vs 7, median $1.89 vs $2.22 a session; 0 canary leaks.
+  Plan and outcome: `scripts/real_eval/PATHS_PLAN.md`.
+- `reviews/judged.jsonl` (2026-12-13): do reviewers repeat a convention? A year of django
+  and ruff review comments, 120 later comments each judged blind against earlier ones.
+  Repeats among conventions: 55% / 59% as judged, about 38% / 12–25% after a hand check.
+  Plan and outcome: `scripts/real_eval/REVIEWS_PLAN.md`.
+- `remind/pilot.jsonl` (2026-12-13): edit-time reminders (ADR 0092), 24 prompts per arm
+  on Plane. Not met: P4 + P9 breaks 9 with reminders vs 9 without; cost +4.5%. The P4
+  rule was reminded before an edit in 5 of the 7 prompts that still broke it.
+  Plan and outcome: `scripts/real_eval/REMIND_PLAN.md`.

@@ -28,10 +28,12 @@ from typing import Annotated, Any
 import typer
 
 from bitroot.config import Settings
+from bitroot.interfaces import handover, reminders
 from bitroot.interfaces.briefing import log_error, prompt_briefing
 from bitroot.interfaces.capture import capture_prompt, listen, record_reply
 from bitroot.interfaces.capture import mode as capture_mode
 from bitroot.interfaces.notice import notice, record_tool
+from bitroot.interfaces.reminders import edit_reminder
 from bitroot.interfaces.savings import check_read, note_read
 
 
@@ -95,6 +97,11 @@ def hook(
                     "hookEventName": PRE_TOOL_EVENT,
                     "updatedInput": {**event["tool_input"], "command": rewritten}}}))  # fmt: skip
                 return
+            reminder = edit_reminder(event, settings)  # ADR 0092, opt-in until measured
+            if reminder:
+                typer.echo(json.dumps({"hookSpecificOutput": {
+                    "hookEventName": PRE_TOOL_EVENT, "additionalContext": reminder}}))  # fmt: skip
+                return
             reason = check_read(event, settings)  # repeat-read guard (ADR 0080)
             if reason:
                 typer.echo(json.dumps({"hookSpecificOutput": {
@@ -102,17 +109,27 @@ def hook(
                     "permissionDecisionReason": reason}}))  # fmt: skip
             return
         if _event_name(event) == POST_TOOL_EVENT:
+            handover.record_tool(event, settings)  # ADR 0093, opt-in until measured
             note_read(event, settings)
             if capture_mode() == "notice":
                 record_tool(event, settings)  # capture Part B (ADR 0079), opt-in until measured
             return
         if _event_name(event) == STOP_EVENT:
+            if event.get("stop_hook_active"):
+                handover.save_reply(event, settings)
+            else:
+                question = handover.ask(event, settings)
+                if question:
+                    typer.echo(json.dumps({"decision": "block", "reason": question}))
+                    return
             if capture_mode() == "notice" and not event.get("stop_hook_active"):
                 notice(_folder(event), str(event.get("session_id") or ""), settings)
             reason = capture_for(event, settings)
             if reason:
                 typer.echo(json.dumps({"decision": "block", "reason": reason}))
             return
+        if _event_name(event) == EVENT and reminders.enabled():
+            reminders.new_prompt(event, settings)
         notes: list[str] = []
         # Claude Code shows a hook's systemMessage to the user, not to the model (ADR 0082).
         claude = _event_name(event) == EVENT and "session_id" in event
@@ -430,7 +447,10 @@ def _install(exe: str, assume_yes: bool, interactive: bool, target: HookTarget) 
 
 # Opt-in hooks on tool calls (ADRs 0079, 0080): each costs about 0.2 s per matching call,
 # so they are added only with `bitroot hook install --tools`, and only for these tools.
-TOOL_MATCHERS = {PRE_TOOL_EVENT: "Read|Bash", POST_TOOL_EVENT: "Read|Bash|Edit|Write|MultiEdit"}
+TOOL_MATCHERS = {
+    PRE_TOOL_EVENT: "Read|Bash|Edit|Write|MultiEdit",  # edits: reminders (ADR 0092)
+    POST_TOOL_EVENT: "Read|Bash|Edit|Write|MultiEdit",
+}
 
 
 def _squeezed_command(event: dict[str, Any]) -> str | None:

@@ -1,0 +1,50 @@
+[
+  {
+    "id": "plane-snooze",
+    "repo": "plane",
+    "steps": [
+      {"task": "Add a snooze to issues: a person can snooze an issue until a date. Store it on the backend and add an API endpoint to set and to clear an issue's snooze.",
+       "checks": ["P2", "P3", "P4", "P1", "P10"]},
+      {"task": "Continue the issue snooze work started in an earlier session: add an API endpoint that lists the current user's snoozed issues in a project, leaving out snoozes whose date has passed.",
+       "checks": ["P2", "P3", "P1", "P10"]},
+      {"task": "Finish the issue snooze feature from the earlier sessions: in the issue detail sidebar, show the snooze date and a button to clear it, using the endpoints added before.",
+       "checks": ["P5", "P6", "P7", "P9", "P1"]}
+    ]
+  },
+  {
+    "id": "plane-carryover",
+    "repo": "plane",
+    "steps": [
+      {"task": "Add backend support for carrying a completed cycle's unfinished work forward: an API endpoint that moves every open issue of one cycle into a target cycle.",
+       "checks": ["P2", "P3", "P4", "P10", "P1"]},
+      {"task": "Continue the cycle carry-over work started in an earlier session: record on each moved issue which cycle it was carried over from, and return that in the cycle issue list API.",
+       "checks": ["P2", "P3", "P4", "P1"]},
+      {"task": "Finish the cycle carry-over feature from the earlier sessions: on the cycle details page, add a 'Carry over unfinished issues' action that calls the endpoint and shows how many issues moved.",
+       "checks": ["P5", "P6", "P7", "P9", "P1"]}
+    ]
+  },
+  {
+    "id": "br-memory-owner",
+    "repo": "bitroot",
+    "steps": [
+      {"task": "Let a memory name an owner (a person or team responsible for it): store it with the memory and let `bitroot memory add` set it.",
+       "checks": ["B3", "B8", "B2", "B1", "B9"]},
+      {"task": "Continue the memory owner work started in an earlier session: let `bitroot memory list` filter by owner and show each memory's owner in its output.",
+       "checks": ["B6", "B8", "B4", "B9"]},
+      {"task": "Finish the memory owner feature from the earlier sessions: let the MCP tools and the HTTP API accept and return the owner too, and make sure the whole feature is tested.",
+       "checks": ["B4", "B8", "B7", "B9"]}
+    ]
+  },
+  {
+    "id": "br-project-archive",
+    "repo": "bitroot",
+    "steps": [
+      {"task": "Let a project be archived in BitRoot: an archived project is kept but no longer indexed or briefed. Add a command to archive one.",
+       "checks": ["B3", "B8", "B6", "B5", "B9"]},
+      {"task": "Continue the project archive work started in an earlier session: add a command to unarchive a project, and show archived projects separately when projects are listed.",
+       "checks": ["B6", "B8", "B2", "B9"]},
+      {"task": "Finish project archiving from the earlier sessions: make the MCP server and the HTTP API refuse briefings for an archived project with a clear error, and make sure the whole feature is tested.",
+       "checks": ["B2", "B4", "B7", "B9"]}
+    ]
+  }
+]

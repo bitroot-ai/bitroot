@@ -64,7 +64,7 @@ def test_tool_hooks_install_only_on_request(
     result = runner.invoke(app, ["hook", "install", "--tools"])
     assert result.exit_code == 0, result.output
     hooks = json.loads((tmp_path / "settings.json").read_text())["hooks"]
-    assert hooks["PreToolUse"][0]["matcher"] == "Read|Bash"
+    assert hooks["PreToolUse"][0]["matcher"] == "Read|Bash|Edit|Write|MultiEdit"
     assert "Bash" in hooks["PostToolUse"][0]["matcher"]
     runner.invoke(app, ["hook", "uninstall"])
     left = json.loads((tmp_path / "settings.json").read_text()).get("hooks", {})
