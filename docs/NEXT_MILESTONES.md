@@ -30,7 +30,11 @@ Testers are recruited in the background throughout. They gate only the team prod
   comes from testers). This is the claim a rules file cannot make.
 - Compare against Claude Code's path-scoped rules (the baseline in `docs/CLAIMS.md`):
   fewer tokens, or fewer human edits, for the same rule-following.
-- **Done when** both are measured and on the site, losses included.
+- Cold fourth prompt: re-run the fourth session prompt in a fresh session on the same
+  tree, three times on each of the 12 trees, against the three warm runs, with the bar
+  written before the first run. It separates drift from the code the agent wrote from
+  drift from a long context (promised on dev.to, 16 Dec).
+- **Done when** all three are measured and on the site, losses included.
 
 ## Phase 3, Jan–Feb: real users
 

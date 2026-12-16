@@ -58,11 +58,13 @@ esac
 
 if [ "${1:-}" = "--remove" ]; then
   command -v uv >/dev/null 2>&1 || fail "uv is not installed, so neither is bitroot."
-  if ! uv tool list 2>/dev/null | grep -q '^bitroot '; then
+  # The package was named bitroot until 0.1.0b23, then bitroot-ai.
+  if ! uv tool list 2>/dev/null | grep -qE '^bitroot(-ai)? '; then
     say "BitRoot is not installed; nothing to remove."
     exit 0
   fi
-  uv tool uninstall bitroot
+  uv tool uninstall bitroot-ai >/dev/null 2>&1 || true
+  uv tool uninstall bitroot >/dev/null 2>&1 || true
   say "Removed the bitroot command. Data in ${BITROOT_HOME:-$HOME/.bitroot} was kept."
   say "Agents you connected still list it; remove it in each one (for Claude Code: 'claude mcp remove bitroot')."
   exit 0
@@ -103,7 +105,9 @@ fi
 [ "$got" = "$SHA256" ] || fail "the download's checksum does not match; nothing was installed."
 
 say "Installing… (uv fetches Python and the dependencies if needed)"
-uv tool install --force --reinstall --quiet --python ">=3.12" "bitroot[mcp,api] @ file://$tmp/$WHEEL" \
+# Before 0.1.0b23 the package was named bitroot; remove it so the bitroot command is not owned twice.
+uv tool uninstall bitroot >/dev/null 2>&1 || true
+uv tool install --force --reinstall --quiet --python ">=3.12" "bitroot-ai[mcp,api] @ file://$tmp/$WHEEL" \
   || fail "uv could not install BitRoot."
 
 bin_dir="$(uv tool dir --bin)"

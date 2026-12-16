@@ -29,9 +29,10 @@
       <text x="22" y="158" fill="#e8e8e3" font-size="24" font-weight="700">the real baseline</text>
       <text x="22" y="200" fill="#c9cbc6">• Tell Claude Code once →</text>
       <text x="22" y="228" fill="#c9cbc6">   does Gemini CLI follow it?</text>
-      <text x="22" y="256" fill="#c9cbc6">• Head-to-head with</text>
-      <text x="22" y="284" fill="#c9cbc6">   path-scoped rules</text>
-      <text x="22" y="330" fill="#7fc4a6" font-size="16">DONE WHEN both measured,</text>
+      <text x="22" y="252" fill="#c9cbc6">• Head-to-head with</text>
+      <text x="22" y="276" fill="#c9cbc6">   path-scoped rules</text>
+      <text x="22" y="304" fill="#c9cbc6">• Cold 4th-prompt re-run</text>
+      <text x="22" y="330" fill="#7fc4a6" font-size="16">DONE WHEN all 3 measured,</text>
       <text x="22" y="354" fill="#7fc4a6" font-size="16">losses included, on the site</text>
     </g>
     <g transform="translate(712,150)">

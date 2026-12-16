@@ -63,3 +63,13 @@ audit's path (`docs/ENGINEERING_MEMORY_AUDIT.md` section 10):
 evaluation succeeds the first time. Steps 3, 5 and 6 are research. Any of them can
 fail and need a second design, which would add 2–4 weeks each. Tester recruiting
 sets the pace of step 2.
+
+## Weekly log
+
+Newest first. Goal written Monday, result written Friday, as measured.
+
+### Week of 14 Dec 2026
+
+- **Goal:** run the CAPTURE5 pilot (scheduled 18 Dec, after Claude Code usage resets)
+  and record its rows in `docs/benchmarks/`, pass or fail.
+- **Result (Fri 18 Dec):** _to fill in._

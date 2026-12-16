@@ -24,7 +24,7 @@ def main() -> None:
         subprocess.run(
             ["uv", "build", "--wheel", "--out-dir", out, "--quiet"], cwd=ROOT, check=True
         )
-        (wheel,) = Path(out).glob("bitroot-*.whl")
+        (wheel,) = Path(out).glob("bitroot_ai-*.whl")
         digest = hashlib.sha256(wheel.read_bytes()).hexdigest()
         # Each build gets its own folder, so a cached older package can never be
         # served for a newer installer.

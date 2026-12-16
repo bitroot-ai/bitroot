@@ -37,7 +37,7 @@ curl -LsSf https://bitroot-delta.vercel.app/install.sh | sh   # macOS and Linux
 Already use [uv](https://docs.astral.sh/uv/)? BitRoot is on PyPI:
 
 ```sh
-uv tool install bitroot && bitroot setup   # or: pip install bitroot
+uv tool install bitroot-ai && bitroot setup   # or: pip install bitroot-ai
 ```
 
 In a terminal, the installer then asks for your project folder (drag it in) and your
