@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="900" viewBox="0 0 1400 900" font-family="Inter, -apple-system, Helvetica, Arial, sans-serif">
+  <rect width="1400" height="900" fill="#121413"/>
+  <text x="60" y="78" fill="#e8e8e3" font-size="40" font-weight="700">BitRoot plan · 8 weeks from 16 Dec 2026</text>
+  <text x="60" y="118" fill="#9a9e9a" font-size="21">Goal: prove that BitRoot learns, beyond the easy case and across agents. Everything else waits.</text>
+
+  <!-- timeline line -->
+  <line x1="60" y1="170" x2="1340" y2="170" stroke="#2a2d2b" stroke-width="4"/>
+
+  <!-- phase cards -->
+  <g font-size="18">
+    <g transform="translate(60,150)">
+      <circle cx="12" cy="20" r="12" fill="#e8754a"/>
+      <rect y="50" width="300" height="330" rx="14" fill="#1b1e1c" stroke="#e8754a" stroke-width="2"/>
+      <text x="22" y="92" fill="#e8754a" font-size="16" font-weight="700" letter-spacing="1">PHASE 1 · 16–31 DEC · NOW</text>
+      <text x="22" y="128" fill="#e8e8e3" font-size="24" font-weight="700">Learning beyond</text>
+      <text x="22" y="158" fill="#e8e8e3" font-size="24" font-weight="700">the easy case</text>
+      <text x="22" y="200" fill="#c9cbc6">• Run CAPTURE5</text>
+      <text x="22" y="228" fill="#c9cbc6">   (pilot: 18 Dec, scheduled)</text>
+      <text x="22" y="256" fill="#c9cbc6">• Release 0.1.0b23</text>
+      <text x="22" y="284" fill="#c9cbc6">• Recruit testers on the side</text>
+      <text x="22" y="330" fill="#7fc4a6" font-size="16">DONE WHEN results are on</text>
+      <text x="22" y="354" fill="#7fc4a6" font-size="16">/benchmarks, pass or fail</text>
+    </g>
+    <g transform="translate(386,150)">
+      <circle cx="12" cy="20" r="12" fill="#9a9e9a"/>
+      <rect y="50" width="300" height="330" rx="14" fill="#1b1e1c" stroke="#2a2d2b" stroke-width="2"/>
+      <text x="22" y="92" fill="#9a9e9a" font-size="16" font-weight="700" letter-spacing="1">PHASE 2 · 1–21 JAN</text>
+      <text x="22" y="128" fill="#e8e8e3" font-size="24" font-weight="700">Across agents, vs</text>
+      <text x="22" y="158" fill="#e8e8e3" font-size="24" font-weight="700">the real baseline</text>
+      <text x="22" y="200" fill="#c9cbc6">• Tell Claude Code once →</text>
+      <text x="22" y="228" fill="#c9cbc6">   does Gemini CLI follow it?</text>
+      <text x="22" y="256" fill="#c9cbc6">• Head-to-head with</text>
+      <text x="22" y="284" fill="#c9cbc6">   path-scoped rules</text>
+      <text x="22" y="330" fill="#7fc4a6" font-size="16">DONE WHEN both measured,</text>
+      <text x="22" y="354" fill="#7fc4a6" font-size="16">losses included, on the site</text>
+    </g>
+    <g transform="translate(712,150)">
+      <circle cx="12" cy="20" r="12" fill="#9a9e9a"/>
+      <rect y="50" width="300" height="330" rx="14" fill="#1b1e1c" stroke="#2a2d2b" stroke-width="2"/>
+      <text x="22" y="92" fill="#9a9e9a" font-size="16" font-weight="700" letter-spacing="1">PHASE 3 · JAN–FEB</text>
+      <text x="22" y="128" fill="#e8e8e3" font-size="24" font-weight="700">Real users</text>
+      <text x="22" y="200" fill="#c9cbc6">• 5 testers, one week each,</text>
+      <text x="22" y="228" fill="#c9cbc6">   on real code</text>
+      <text x="22" y="256" fill="#c9cbc6">• Fix only what they hit</text>
+      <text x="22" y="330" fill="#7fc4a6" font-size="16">DONE WHEN 5 reports in,</text>
+      <text x="22" y="354" fill="#7fc4a6" font-size="16">3+ keep using it</text>
+    </g>
+    <g transform="translate(1038,150)">
+      <circle cx="12" cy="20" r="12" fill="#9a9e9a"/>
+      <rect y="50" width="302" height="330" rx="14" fill="#1b1e1c" stroke="#2a2d2b" stroke-width="2" stroke-dasharray="8 6"/>
+      <text x="22" y="92" fill="#9a9e9a" font-size="16" font-weight="700" letter-spacing="1">PHASE 4 · ONLY AFTER 1–3</text>
+      <text x="22" y="128" fill="#e8e8e3" font-size="24" font-weight="700">Team product</text>
+      <text x="22" y="200" fill="#c9cbc6">• Team sync beta with</text>
+      <text x="22" y="228" fill="#c9cbc6">   3–5 design partners</text>
+      <text x="22" y="256" fill="#c9cbc6">• Charge (~$15/dev/month)</text>
+      <text x="22" y="284" fill="#c9cbc6">   only if they keep using it</text>
+      <text x="22" y="330" fill="#7fc4a6" font-size="16">Local tool stays free, MIT</text>
+    </g>
+  </g>
+
+  <!-- change course -->
+  <text x="60" y="590" fill="#e8e8e3" font-size="24" font-weight="700">Change course if</text>
+  <g font-size="17" fill="#c9cbc6">
+    <text x="60" y="628">Agents' own lessons aren't captured → make "rules you say once" excellent</text>
+    <text x="60" y="658">Gemini CLI doesn't follow a Claude-learned rule → fix delivery first</text>
+    <text x="60" y="688">Path-scoped rules match BitRoot everywhere → rethink, say so publicly</text>
+    <text x="60" y="718">Fewer than 3 testers by mid-Feb → stop building, sell for 2 weeks</text>
+  </g>
+
+  <!-- rules -->
+  <text x="760" y="590" fill="#e8e8e3" font-size="24" font-weight="700">How we work</text>
+  <g font-size="17" fill="#c9cbc6">
+    <text x="760" y="628">Site frozen: changes only with benchmark results</text>
+    <text x="760" y="658">One session per area, own branch, one merge at a time</text>
+    <text x="760" y="688">One goal a week: set Monday, measured Friday</text>
+    <text x="760" y="718">No feature without its measurement · no new plan docs</text>
+  </g>
+
+  <line x1="60" y1="770" x2="1340" y2="770" stroke="#2a2d2b" stroke-width="2"/>
+  <text x="60" y="815" fill="#9a9e9a" font-size="17">Stopped: site redesigns · pricing/Pro work · several sessions on main · token work outside phase 2</text>
+  <text x="60" y="850" fill="#6e726e" font-size="15">Full plan: docs/NEXT_MILESTONES.md · working rules: CLAUDE.md · first result to beat: rule said once, broken 0/12 vs 11/12 (ADR 0076)</text>
+</svg>

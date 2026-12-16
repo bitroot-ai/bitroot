@@ -35,3 +35,13 @@ also asked for a guest option with a small sign-up form and avatars.
 Moving a report along is now part of triage: add `confirmed`, then `in-progress`, then
 close it (or add `fixed`). Guest reports count in "what's lagging" but carry less weight
 as evidence, since nobody's identity stands behind them.
+
+## Amendment, 2026-12-16: guest sign-in switched off
+
+The rate limits on `/api/guest` and `/api/note` are kept in memory per serverless
+instance, so a new instance or a new IP resets them. With guest sign-in, anyone could
+file public GitHub issues in `bitroot-feedback` with no account behind them. Guest
+sign-in is now off: the button and form are removed from `/testers`, `/api/guest`
+refuses new guests, and `/api/note` refuses reports from existing guest sessions.
+Both turn back on with the `GUEST_SIGNIN=on` environment variable, which should wait
+for a rate limit shared across instances (for example a hosted key-value store).

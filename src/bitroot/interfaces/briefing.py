@@ -45,7 +45,12 @@ TITLE_RESERVE = 90  # room kept for each later rule's title line
 STATE_DAYS = 7
 HEADER = "BitRoot briefing for this request (from the local index of this repository)."
 RULES_TITLE = "Team rules that apply. Follow them; [needs review] may be out of date:"
-CODE_TITLE = "Code to look at first (path:line symbol):"
+# Pointers come from word matching and are often wrong (QA2-2, ADR 0105): say so, so the
+# agent treats them as hints. The opening words stay; evaluation scripts look for them.
+CODE_TITLE = (
+    "Code to look at first, matched by words, not checked; often wrong, so verify before"
+    " relying on it (path:line symbol):"
+)
 # Tests that reach the pointed-at code (ADR 0101): in long sessions agents wrote new test
 # files and left these failing (docs/benchmarks/session.md).
 TESTS_TITLE = "Tests that cover that code; run them, and update them if behaviour changes:"
@@ -295,7 +300,8 @@ def _first_briefing(
     tail += ["", CAPTURE]
     room = MAX_CHARS - len("\n".join([HEADER, *tail])) - len(RULES_TITLE) - 2
     # Room for the contradiction notes first; only rules that fit are named in them.
-    room -= len("\n".join(_conflict_lines([item.memory for item in rules])))
+    notes = _conflict_lines([item.memory for item in rules])
+    room -= len("\n".join(notes)) + (1 if notes else 0)  # and the line break before them
     lines: list[str] = []
     for index, item in enumerate(rules):
         rest = len(rules) - index - 1

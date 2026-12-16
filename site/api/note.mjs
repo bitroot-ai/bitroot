@@ -41,6 +41,9 @@ export default async function handler(req, res) {
   let who = null;
   try { who = readSession(req); } catch { who = null; }
   if (!who) return res.status(401).json({ error: 'Please sign in first.' });
+  if (who.provider === 'guest' && process.env.GUEST_SIGNIN !== 'on') {
+    return res.status(403).json({ error: 'Guest reports are off. Please sign in with GitHub or Google.' });
+  }
   if (limited(`ip:${clientIp(req)}`, 5) || limited(`who:${testerRef(who)}`, 5)) {
     return res.status(429).json({ error: 'Too many reports; try again in a minute.' });
   }

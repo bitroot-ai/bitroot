@@ -597,3 +597,10 @@ def test_ask_struggle_ignores_a_failure_never_fixed(
     edited = _transcript(tmp_path, "Read", "Edit")
     post_bash(project, "npx tsc -p .", "error TS2304: Cannot find name", session="stuck")
     assert stop(project, edited, session="stuck") == ""
+
+
+def test_code_pointers_are_labelled_as_unchecked_hints() -> None:
+    from bitroot.interfaces.briefing import CODE_TITLE
+
+    assert CODE_TITLE.startswith("Code to look at first")  # evaluation scripts parse this
+    assert "not checked" in CODE_TITLE and "verify" in CODE_TITLE

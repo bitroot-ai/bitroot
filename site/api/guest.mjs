@@ -8,6 +8,8 @@ import { SESSION_MAX_AGE, avatarOf, clientIp, limited, sessionCookie, sessionTok
 export default function handler(req, res) {
   res.setHeader('cache-control', 'no-store');
   if (req.method !== 'POST') return res.status(405).json({ error: 'POST only' });
+  // Off until reports have a rate limit shared across instances (ADR 0072 amended).
+  if (process.env.GUEST_SIGNIN !== 'on') return res.status(403).json({ error: 'Guest sign-in is off. Please sign in with GitHub or Google.' });
   if (limited(`guest:${clientIp(req)}`, 3)) {
     return res.status(429).json({ error: 'Too many sign-ups; try again in a minute.' });
   }

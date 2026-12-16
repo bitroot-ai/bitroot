@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <script src="/theme.js?v=1"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="BitRoot is engineering memory for AI coding agents: it indexes your code, keeps team decisions, learns from each task, and briefs each agent with what the task needs. Measured on 16 real tasks: 24% of rules broken with no help, 4–5% with BitRoot. Local, MIT, no account.">
+<meta name="description" content="BitRoot is engineering memory for AI coding agents: it indexes your code, keeps team decisions, learns from each task, and briefs each agent with what the task needs. Measured: a rule said once was broken in 0 of 12 next sessions, against 11 of 12 with no memory. Local, MIT, no account.">
 <title>BitRoot: engineering memory for AI coding agents</title>
 <meta property="og:type" content="website">
 <meta property="og:title" content="BitRoot: engineering memory for AI coding agents">
-<meta property="og:description" content="Engineering memory for your coding agents: indexes your code, keeps team decisions, learns from each task, briefs only what the task needs. Measured: 24% → 4–5% rules broken on 16 real tasks.">
+<meta property="og:description" content="Tell your agent once; the next session remembers. Engineering memory for coding agents. Measured: a rule said once, broken in 0 of 12 next sessions vs 11 of 12 with no memory.">
 <link rel="canonical" href="https://bitroot-delta.vercel.app/">
 <meta property="og:url" content="https://bitroot-delta.vercel.app/">
 <meta property="og:image" content="https://bitroot-delta.vercel.app/og.png">
@@ -102,15 +102,16 @@ footer{padding:36px 0 60px;font:13px var(--mono);color:var(--mute)}
 <section class="hero">
 <div class="hero-l">
 <p class="lab">// local · MIT · every coding agent</p>
-<h1>Engineering memory for your coding agents.</h1>
-<p class="mute">BitRoot indexes your code, keeps your team's decisions, learns from each task, and briefs every agent with only what the task needs: a few hundred tokens instead of the whole rulebook.</p>
-<p class="mute"><small>Measured so far: rules broken fell from 24% to 4–5% on 16 real tasks. Learning and cost savings are still being measured.</small></p>
+<h1>Tell your agent once. The next session remembers.</h1>
+<p class="mute">BitRoot is engineering memory for coding agents. It keeps what you tell an agent while you work, with where it came from, and briefs it to the next session, in Claude Code, Codex, Cursor or any other agent you connect. It also indexes your code and your team's decisions.</p>
+<p class="mute"><small>Measured in the easy case, a rule said plainly in a prompt. Lessons an agent works out for itself, and cost savings, are still being measured.</small></p>
 <div class="btns"><a class="btn main" href="/setup">Set up in 2 minutes</a><a class="btn" href="/benchmarks">Read the benchmarks</a></div>
 </div>
 <div class="hero-r">
 <p class="lab">// measured result</p>
-<div class="big"><span class="n from">24%</span><span class="arrow">→</span><span class="n to">4–5%</span></div>
-<p class="cap">rules broken, 16 real tasks, no help vs BitRoot · <a href="/benchmarks#core-tools">method and raw rows</a></p>
+<div class="big"><span class="n from">11/12</span><span class="arrow">→</span><span class="n to">0/12</span></div>
+<p class="cap">next sessions that broke a rule said once, no memory vs BitRoot · Claude Code on a real Next.js app · <a href="/benchmarks#learning">method and raw rows</a></p>
+<p class="cap">also measured: team rules broken 24% → 4–5% on 16 real tasks · <a href="/benchmarks#core-tools">rows</a></p>
 <div class="term"><span class="p">$</span> curl -LsSf https://bitroot-delta.vercel.app/install.sh | sh</div>
 <p class="agents">checked live with <span>Claude Code</span><span>Codex</span><span>Gemini</span><span>Copilot</span><span>Cursor</span><span>Windsurf</span><span>OpenCode</span></p>
 </div>
@@ -118,8 +119,8 @@ footer{padding:36px 0 60px;font:13px var(--mono);color:var(--mute)}
 
 <section>
 <p class="lab">// the problem</p>
-<h2>The rule is in the repo. The agent skips it anyway.</h2>
-<p class="mute">A real rule from our benchmark, on BitRoot's own code: <b>“Every new feature gets tests in tests/test_&lt;area&gt;.py.”</b> Eight feature tasks, Claude Code, three runs each.</p>
+<h2>Every session, your agent starts with no memory.</h2>
+<p class="mute">It doesn't know what your team decided, what it learned on the last task, or what a change will touch, so it rereads the repo and still misses things. Memory fixes that. Here is the part we have measured: a team rule written in the repo, on BitRoot's own code, <b>“Every new feature gets tests in tests/test_&lt;area&gt;.py.”</b> Eight feature tasks, Claude Code, three runs each.</p>
 <div class="diff">
 <div><h4 class="no">no help — broken 22 of 24 times</h4><pre><span class="p">task:</span> add a command that saves a copy of
       the database to a file the user chooses
@@ -139,8 +140,8 @@ footer{padding:36px 0 60px;font:13px var(--mono);color:var(--mute)}
 <h2>Three steps, all on your machine</h2>
 <ol class="steps">
 <li><b>Index.</b> It reads your code, CLAUDE.md, AGENTS.md and ADRs into a local store.</li>
-<li><b>Brief.</b> On each prompt it picks the rules that apply and gives the agent only those, with their sources.</li>
-<li><b>Learn.</b> It suggests new rules from what happens in a session. You approve them before they count.</li>
+<li><b>Brief.</b> On each prompt it picks the decisions, lessons and code that apply and gives the agent only those, with their sources.</li>
+<li><b>Learn.</b> It remembers what you tell it and suggests what a session taught. You approve before anything counts.</li>
 </ol>
 
 </section>
@@ -179,7 +180,7 @@ footer{padding:36px 0 60px;font:13px var(--mono);color:var(--mute)}
 <h2>Local, auditable, yours</h2>
 <table>
 <tr><td>Runs locally</td><td class="mute">index and memories stay in ~/.bitroot</td></tr>
-<tr><td>Every rule has a source</td><td class="mute">file, ADR or session it came from</td></tr>
+<tr><td>Every memory has a source</td><td class="mute">file, ADR or session it came from</td></tr>
 <tr><td>People approve</td><td class="mute">agents suggest; only you verify</td></tr>
 <tr><td>Secrets refused</td><td class="mute">never stored in memory or handover notes</td></tr>
 <tr><td>MIT licensed</td><td class="mute"><a href="https://github.com/bitroot-ai/bitroot">read the source</a></td></tr>
@@ -197,7 +198,7 @@ footer{padding:36px 0 60px;font:13px var(--mono);color:var(--mute)}
     <!-- none yet -->
     <!-- /testers:home -->
 </div>
-<div class="btns"><a class="btn" href="/testers">Become a tester</a></div>
+<div class="btns"><a class="btn" href="/testers">Become a tester</a><a class="btn" href="https://discord.gg/wGMQpWqgJe">Join the Discord</a></div>
 </section>
 
 <section>
@@ -209,6 +210,6 @@ footer{padding:36px 0 60px;font:13px var(--mono);color:var(--mute)}
 </section>
 </div>
 </div>
-<div class="wrap wide"><footer>bitroot · MIT · <a href="https://github.com/bitroot-ai/bitroot">source</a> · <a href="/benchmarks">benchmarks</a> · <a href="/method">method</a> · <a href="/terms">terms</a></footer></div>
+<div class="wrap wide"><footer>bitroot · MIT · <a href="https://github.com/bitroot-ai/bitroot">source</a> · <a href="https://discord.gg/wGMQpWqgJe">discord</a> · <a href="/benchmarks">benchmarks</a> · <a href="/method">method</a> · <a href="/terms">terms</a></footer></div>
 </body>
 </html>

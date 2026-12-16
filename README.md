@@ -106,6 +106,10 @@ Open an issue at https://github.com/bitroot-ai/bitroot-feedback/issues/new/choos
 
 Tried it for a few days? `bitroot report --open` opens a *Tester report* with a counts-only summary filled in (files, languages, briefings and their speed, rules by source; no paths, names, prompts or code). Add what lagged, ratings and screenshots; testers who agree are listed at https://bitroot-delta.vercel.app/testers. Nothing is sent unless you submit the form.
 
+## Community
+
+Ask questions, share what BitRoot did on your code, and follow what is being built on Discord: https://discord.gg/wGMQpWqgJe
+
 ## Quick start (from a clone, for development)
 
 ```bash

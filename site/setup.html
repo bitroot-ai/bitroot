@@ -17,7 +17,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="preload" href="/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/site.css?v=26">
+<link rel="stylesheet" href="/site.css?v=27">
 <script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
@@ -137,7 +137,7 @@
       </div>
       <p class="lvl">MCP tools only</p>
       <div class="line light"><code><b>$</b><span id="setup-windsurf">bitroot setup --agent windsurf</span></code><button type="button" data-copy="setup-windsurf">Copy</button></div>
-      <p>Adds BitRoot to <code>~/.codeium/windsurf/mcp_config.json</code> (newer Windsurf builds install as <i>Devin</i> and still read this file). The agent fetches the team rules through MCP when it chooses to.</p>
+      <p>Adds BitRoot to <code>~/.codeium/windsurf/mcp_config.json</code> (newer Windsurf builds install as <i>Devin</i> and still read this file). The agent fetches its briefing (rules, decisions and code) through MCP when it chooses to.</p>
       <p class="rm"><b>Remove:</b> Delete the <code>bitroot</code> entry from <code>~/.codeium/windsurf/mcp_config.json</code>.</p>
     </article>
     <article class="agent" id="opencode">
@@ -147,7 +147,7 @@
       </div>
       <p class="lvl">MCP tools only</p>
       <div class="line light"><code><b>$</b><span id="setup-opencode">bitroot setup --agent opencode</span></code><button type="button" data-copy="setup-opencode">Copy</button></div>
-      <p>Adds BitRoot to <code>~/.config/opencode/opencode.json</code> (as <code>mcp.bitroot</code>). OpenCode puts BitRoot's server instructions into the model's prompt, which ask it to fetch the team rules before a task.</p>
+      <p>Adds BitRoot to <code>~/.config/opencode/opencode.json</code> (as <code>mcp.bitroot</code>). OpenCode puts BitRoot's server instructions into the model's prompt, which ask it to fetch its briefing before a task.</p>
       <p class="rm"><b>Remove:</b> Delete the <code>bitroot</code> entry from <code>~/.config/opencode/opencode.json</code>.</p>
     </article>
     <article class="agent" id="other">
@@ -167,7 +167,7 @@
   <div class="wrap narrow">
     <h2 class="h2s">What the levels mean</h2>
     <dl class="defs">
-      <dt>Briefing on every prompt</dt><dd>A hook gives the agent the team rules and code that apply to each new task before it starts. In our runs this kept Claude Code to the team's rules as well as a CLAUDE.md did (<a href="/benchmarks">benchmarks</a>).</dd>
+      <dt>Briefing on every prompt</dt><dd>A hook gives the agent the team rules, remembered decisions and code that apply to each new task before it starts. In our runs this kept Claude Code to the team's rules as well as a CLAUDE.md did (<a href="/benchmarks">benchmarks</a>).</dd>
       <dt>Briefing at the start of a session</dt><dd>The first task of a session is briefed; later ones rely on the agent calling BitRoot's tools.</dd>
       <dt>MCP tools only</dt><dd>The agent gets BitRoot's tools and is asked to call <code>retrieve_context</code> before a task. When an agent had to ask for itself, it broke more rules (6 of 16 against 0 of 16 with the briefing).</dd>
     </dl>
@@ -190,11 +190,11 @@
 <footer class="band foot">
   <div class="wrap">
     <span><b>BitRoot</b>: local engineering memory for humans and AI agents.</span>
-    <span class="flinks"><a href="/setup">Setup</a><a href="/docs">Docs</a><a href="/benchmarks">Benchmarks</a><a href="/about">About</a><a href="/testers">Testers</a><a href="https://github.com/bitroot-ai/bitroot">GitHub</a><a href="https://github.com/bitroot-ai/bitroot-feedback/issues/new/choose">Feedback</a><a href="/install.sh">install.sh</a></span>
+    <span class="flinks"><a href="/setup">Setup</a><a href="/docs">Docs</a><a href="/benchmarks">Benchmarks</a><a href="/about">About</a><a href="/testers">Testers</a><a href="https://github.com/bitroot-ai/bitroot">GitHub</a><a href="https://discord.gg/wGMQpWqgJe">Discord</a><a href="https://github.com/bitroot-ai/bitroot-feedback/issues/new/choose">Feedback</a><a href="/install.sh">install.sh</a></span>
     <span>Local-first. Early development.</span>
   </div>
 </footer>
 
-<script src="/site.js?v=13" defer></script>
+<script src="/site.js?v=14" defer></script>
 </body>
 </html>
