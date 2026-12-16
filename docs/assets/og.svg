@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <style>
+    @font-face{font-family:IS;src:url(../../site/fonts/instrument-sans.woff2)}
+    @font-face{font-family:JM;src:url(../../site/fonts/jetbrains-mono.woff2)}
+    .s{font-family:IS,Helvetica,Arial,sans-serif}.m{font-family:JM,Menlo,monospace}
+  </style>
+  <rect width="1200" height="630" fill="#121413"/>
+  <g transform="translate(72,58) scale(5)" shape-rendering="crispEdges">
+    <g fill="#e8e8e3"><rect x="1.5" y="0" width="1" height="1"/><rect x="6.5" y="0" width="1" height="1"/><rect x="2.5" y="1" width="1" height="1"/><rect x="5.5" y="1" width="1" height="1"/><rect x="3.5" y="2" width="2" height="1"/></g>
+    <g fill="#e8754a"><rect x="2.5" y="3" width="4" height="1"/><rect x="1.5" y="4" width="6" height="3"/><rect x="2.5" y="7" width="4" height="1"/><rect x="3.5" y="8" width="2" height="1"/><rect x="4.5" y="9" width="1" height="1"/></g>
+    <rect x="2.5" y="4" width="1" height="1" fill="#fff"/>
+  </g>
+  <text x="128" y="96" class="s" fill="#e8e8e3" font-size="34" font-weight="700">BitRoot</text>
+  <text x="72" y="210" class="s" fill="#e8e8e3" font-size="68" font-weight="700" letter-spacing="-1.5">Tell your agent once.</text>
+  <text x="72" y="290" class="s" fill="#e8e8e3" font-size="68" font-weight="700" letter-spacing="-1.5">The next session remembers.</text>
+  <text x="72" y="345" class="s" fill="#9a9e9a" font-size="25">Engineering memory for Claude Code, Codex, Cursor and other coding agents.</text>
+  <line x1="72" y1="398" x2="1128" y2="398" stroke="#2a2d2b" stroke-width="2"/>
+  <text x="72" y="490" class="m" font-size="76" font-weight="500"><tspan fill="#e07a6a">11/12</tspan><tspan fill="#6e726e" dx="22">→</tspan><tspan fill="#7fc4a6" dx="22">0/12</tspan></text>
+  <text x="640" y="452" class="m" fill="#c9cbc6" font-size="20">next sessions that broke a</text>
+  <text x="640" y="480" class="m" fill="#c9cbc6" font-size="20">rule said once: no memory</text>
+  <text x="640" y="508" class="m" fill="#c9cbc6" font-size="20">vs BitRoot (measured)</text>
+  <text x="72" y="580" class="m" fill="#6e726e" font-size="19">local · MIT · bitroot-delta.vercel.app</text>
+</svg>
