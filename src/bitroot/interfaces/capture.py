@@ -12,6 +12,8 @@ answers in its reply, not with a tool call: one extra model call instead of two.
 the second stop the hook reads the LESSON lines from the agent's last message and
 files each as a suggestion.
 ``BITROOT_CAPTURE=ask-tool`` keeps the ADR 0068 tool-call ask for comparison.
+``BITROOT_CAPTURE=ask-struggle`` listens, and asks at Stop only when the session failed
+at a command and later got the same tool to work (ADR 0103).
 """
 
 from __future__ import annotations
@@ -34,6 +36,7 @@ from bitroot.domain.memory import (
     SuggestionStatus,
     parse_evidence,
 )
+from bitroot.interfaces.notice import session_rows, struggled
 from bitroot.services.memory import AnchorSpec, NewMemory
 
 EDIT_TOOLS = frozenset({"Edit", "Write", "MultiEdit", "NotebookEdit"})
@@ -98,7 +101,7 @@ def rule_sentences(prompt: str) -> list[str]:
 def listen(prompt: str, cwd: Path, session: str, settings: Settings) -> int:
     """File the standing rules stated in this prompt as suggestions a person reviews
     (ADR 0034), anchored to the files they name. No model is used. Returns how many."""
-    if mode() not in ("listen", "notice"):
+    if mode() not in ("listen", "notice", "ask-struggle"):
         return 0
     sentences = rule_sentences(prompt)
     if not sentences:
@@ -148,7 +151,12 @@ def listen(prompt: str, cwd: Path, session: str, settings: Settings) -> int:
 
 
 def enabled() -> bool:
-    return mode() in ("ask", "ask-tool")
+    return mode() in ("ask", "ask-tool", "ask-struggle")
+
+
+def logs_commands() -> bool:
+    """Whether the PostToolUse hook keeps the session's command log."""
+    return mode() in ("notice", "ask-struggle")
 
 
 def capture_prompt(
@@ -166,6 +174,8 @@ def capture_prompt(
     edited, recorded = found if found is not None else (_tree_changed(cwd), False)
     if not edited or recorded:
         return None
+    if mode() == "ask-struggle" and not struggled(session_rows(settings, session)):
+        return None  # an easy session: asking would only cost tokens
     with Core.open(settings) as core:
         try:
             core.projects.find_project(cwd)
@@ -196,7 +206,7 @@ def parse_lessons(text: str) -> list[tuple[MemoryKind, str, str, str | None]]:
 def record_reply(message: str, cwd: Path, session: str, settings: Settings) -> int:
     """On the stop after the ask, file the reply's LESSON lines as suggestions a person
     reviews (ADR 0034). Returns how many were filed. Runs once per session."""
-    if mode() != "ask" or not session:
+    if mode() not in ("ask", "ask-struggle") or not session:
         return 0
     marker = _marker(settings, session)
     if not marker.exists() or marker.read_text() != "asked":

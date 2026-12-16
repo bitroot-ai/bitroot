@@ -33,6 +33,7 @@ from bitroot.domain.models import Project
 from bitroot.services.memory import MAX_TITLE_CHARS, AnchorSpec, NewMemory
 from bitroot.services.memory_review import MemoryReviewService
 from bitroot.services.projects import ProjectService
+from bitroot.services.review_comments import ReviewComment, is_guidance, title_of
 from bitroot.storage.git_history import GitHistoryRepository
 from bitroot.storage.structure import StructureRepository
 
@@ -46,6 +47,8 @@ FIX_SUBJECT = re.compile(
     re.IGNORECASE,
 )
 MAX_FIX_FILES = 5  # larger commits are not one focused fix
+# A "fix" that changed only prose (plans, notes, articles) is an edit, not a code lesson.
+DOC_SUFFIXES = (".md", ".mdx", ".rst", ".txt", ".adoc")
 COMMITS_SCANNED = 300
 
 
@@ -148,8 +151,14 @@ class MemoryObserveService:
         self._structure = structure
         self._history = history
 
-    def observe(self, project_path: Path, dry_run: bool = False) -> ObserveReport:
-        """Suggest what the build files and recent fix commits show."""
+    def observe(
+        self,
+        project_path: Path,
+        dry_run: bool = False,
+        reviews: list[ReviewComment] | None = None,
+    ) -> ObserveReport:
+        """Suggest what the build files, recent fix commits and, when given, code-review
+        comments show."""
         project = self._projects.find_project(project_path)
         report = ObserveReport()
         # Anything suggested before, including what a person rejected, is not re-suggested.
@@ -157,7 +166,12 @@ class MemoryObserveService:
             (s.kind, s.title)
             for s in self._review.list_suggestions(project.root_path, list(SuggestionStatus))
         }
-        for candidate in [*self._build_commands(project), *self._fix_commits(project)]:
+        candidates = [
+            *self._build_commands(project),
+            *self._fix_commits(project),
+            *self._review_guidance(project, reviews or []),
+        ]
+        for candidate in candidates:
             if (candidate.kind, candidate.title) in seen:
                 report.already += 1
                 continue
@@ -207,7 +221,7 @@ class MemoryObserveService:
             if not FIX_SUBJECT.search(subject):
                 continue
             anchors = tuple(p for p in paths if p in indexed)
-            if not anchors:
+            if not anchors or all(p.lower().endswith(DOC_SUFFIXES) for p in paths):
                 continue
             title = subject[:MAX_TITLE_CHARS]
             out.append(
@@ -219,6 +233,31 @@ class MemoryObserveService:
                     "keeping; reject it otherwise.",
                     anchors,
                     (Evidence(EvidenceKind.COMMIT, commit.sha),),
+                )
+            )
+        return out
+
+    def _review_guidance(self, project: Project, comments: list[ReviewComment]) -> list[_Candidate]:
+        """Reviewer comments that read like guidance, anchored to the file they were on."""
+        indexed = self._indexed(project)
+        out: list[_Candidate] = []
+        titles: set[str] = set()
+        for c in comments:
+            if c.path not in indexed or not is_guidance(c):
+                continue
+            title = title_of(c.body, MAX_TITLE_CHARS)
+            if title in titles:
+                continue
+            titles.add(title)
+            quoted = "\n".join(f"> {line}" for line in c.body.strip().splitlines())
+            out.append(
+                _Candidate(
+                    MemoryKind.CONVENTION,
+                    title,
+                    f"{quoted}\n\nFrom {c.author or 'a reviewer'}'s review on pull request "
+                    f"#{c.pr}, on {c.path}. Approve it if it applies beyond that change.",
+                    (c.path,),
+                    (Evidence(EvidenceKind.URL, c.url),),
                 )
             )
         return out

@@ -528,3 +528,72 @@ def test_savings_report_totals_first_briefings(
     assert "Kept out of context" in text and "context size only" in text
     other = json.loads(runner.invoke(app, ["savings", "--json", "-p", "/elsewhere"]).output)
     assert other["first_briefings"] == 0
+
+
+def test_first_briefing_names_the_tests_that_cover_the_pointed_code(
+    core: Core, repo: Path, bitroot_home: Path
+) -> None:
+    """ADR 0101: agents left existing tests failing because the briefing named the code
+    but not its tests."""
+    (repo / "src" / "main.py").write_text("def print_greeting():\n    print('hi')\n")
+    (repo / "tests").mkdir()
+    (repo / "tests" / "test_output.py").write_text(
+        "from src import main\n\n\ndef test_it():\n    main.print_greeting()\n"
+    )
+    core.projects.init_project(repo)
+    core.index.index_project(repo)
+    text = briefing_for(event(repo), Settings(home=bitroot_home))
+    assert text is not None and "src/main.py:" in text
+    assert briefing_module.TESTS_TITLE in text
+    assert "- tests/test_output.py" in text
+    assert text.count("tests/test_output.py") == 1  # not also a code pointer
+    assert len(text) <= briefing_module.MAX_CHARS
+
+
+def test_no_tests_line_when_nothing_covers_the_code(project: Path, bitroot_home: Path) -> None:
+    text = briefing_for(event(project), Settings(home=bitroot_home))
+    assert text is not None and briefing_module.TESTS_TITLE not in text
+
+
+def post_bash(repo: Path, command: str, output: str, session: str = "s1") -> None:
+    payload = {
+        "hook_event_name": "PostToolUse",
+        "cwd": str(repo),
+        "session_id": session,
+        "tool_name": "Bash",
+        "tool_input": {"command": command},
+        "tool_response": {"stdout": output},
+    }
+    runner.invoke(app, ["hook"], input=json.dumps(payload))
+
+
+def test_ask_struggle_asks_only_after_a_failure_the_session_got_past(
+    project: Path, bitroot_home: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """ADR 0103: the Stop ask costs a model call, so it is spent only on sessions that
+    debugged something."""
+    monkeypatch.setenv("BITROOT_CAPTURE", "ask-struggle")
+    edited = _transcript(tmp_path, "Read", "Edit")
+
+    post_bash(project, "uv run pytest -q", "5 passed", session="easy")
+    assert stop(project, edited, session="easy") == ""  # nothing failed: no ask
+
+    post_bash(project, "uv run pytest -q", "Traceback (most recent call last):\n...", "hard")
+    post_bash(project, "uv run pytest -q", "6 passed", session="hard")
+    out = json.loads(stop(project, edited, session="hard"))
+    assert out["decision"] == "block" and "LESSON:" in out["reason"]
+
+    said = "LESSON: constraint | Greeting comes from config | tests read it | src/main.py"
+    assert stop(project, edited, session="hard", active=True, said=said) == ""
+    with Core.open(Settings(home=bitroot_home)) as core:
+        titles = [s.title for s in core.memory_review.list_suggestions(project)]
+    assert "Greeting comes from config" in titles
+
+
+def test_ask_struggle_ignores_a_failure_never_fixed(
+    project: Path, bitroot_home: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("BITROOT_CAPTURE", "ask-struggle")
+    edited = _transcript(tmp_path, "Read", "Edit")
+    post_bash(project, "npx tsc -p .", "error TS2304: Cannot find name", session="stuck")
+    assert stop(project, edited, session="stuck") == ""

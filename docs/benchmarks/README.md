@@ -119,6 +119,11 @@ benchmarks, are kept locally outside the repository.
   Held out: unreferenced-code demotion precision 27.2% → 26.3% (**rejected**); constants
   as pointers, at least one right 67.5% → 65.8% (**rejected**); constants indexed but not
   briefed 26.8% / 67.5% (shipped). Score with `scripts/pointer_eval/score_deadcode.py`.
+- Path-word pointer test (QA2-2, 2026-12-16): re-scores `pointers/final-*.json` with
+  `scripts/pointer_eval/score_layers.py`; pre-registered bars missed on the held-out repos
+  (`scripts/pointer_eval/LAYERS_PLAN.md`). Confidence cutoff 0.7 (`score_gate.py`): fewer
+  wrong files (2.30 → 1.59) but 8 of 120 tasks lost their only right file; bars missed
+  (`GATE_PLAN.md`).
 - `qa-2026-12/`: recall evaluation before and after ADR 0087 (words in any script, shared
   scores for look-alike rules without anchors). `before-*`/`after-*` per suite and
   variant; `*-import-bare|named` are the imported-rules runs. Anchored mode: unchanged in

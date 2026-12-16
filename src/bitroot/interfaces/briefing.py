@@ -28,6 +28,7 @@ from bitroot.domain.errors import BitrootError
 from bitroot.domain.history import Interface
 from bitroot.domain.memory import FreshnessIssue, Memory, possible_contradictions, rule_body
 from bitroot.domain.models import utc_now
+from bitroot.domain.relationships import is_test_path
 from bitroot.domain.search import ContextMemory, SearchHit
 from bitroot.interfaces import handover
 from bitroot.services.search import HIGH_TITLE_REASON
@@ -45,6 +46,10 @@ STATE_DAYS = 7
 HEADER = "BitRoot briefing for this request (from the local index of this repository)."
 RULES_TITLE = "Team rules that apply. Follow them; [needs review] may be out of date:"
 CODE_TITLE = "Code to look at first (path:line symbol):"
+# Tests that reach the pointed-at code (ADR 0101): in long sessions agents wrote new test
+# files and left these failing (docs/benchmarks/session.md).
+TESTS_TITLE = "Tests that cover that code; run them, and update them if behaviour changes:"
+MAX_TESTS = 3
 # The capture prompt (ADR 0060): one line, so agents propose what a task taught them.
 CAPTURE = (
     "If you find a non-obvious cause, constraint or workflow, suggest it with "
@@ -109,9 +114,10 @@ def prompt_briefing(
         )
         _save_state(settings, session, state)
         waiting = _review_reminder(core, root, settings) if first else None
+        tests = _covering_tests(core, root, package.code[:MAX_CODE]) if first else []
         rules = core.memory.list_memories(root) if first else []
     if first:
-        text = _first_briefing(package.code, fresh)
+        text = _first_briefing(package.code, fresh, tests)
         carried = handover.briefing_section(root, settings)  # ADR 0093
         if carried:
             text = f"{text}\n\n{carried}" if text else carried
@@ -251,7 +257,29 @@ def _line(item: ContextMemory) -> str:
     return _rule_line(item.memory, with_body=item.reason != HIGH_TITLE_REASON)
 
 
-def _first_briefing(code: list[SearchHit], rules: list[ContextMemory]) -> str | None:
+def _covering_tests(core: Core, root: Path, code: list[SearchHit]) -> list[str]:
+    """Test files that reach the pointed-at symbols: those reaching more of them first,
+    then the nearest, at most MAX_TESTS. A failure here never blocks the briefing."""
+    reach: dict[str, int] = {}
+    near: dict[str, int] = {}
+    pointed = {hit.path for hit in code if hit.path}
+    for hit in code:
+        if not hit.path or is_test_path(hit.path):
+            continue
+        try:
+            result = core.relationships.tests_for(root, root / hit.path, hit.title, limit=10)
+        except BitrootError:
+            continue
+        for path in {e.path for e in result.results} - pointed:
+            reach[path] = reach.get(path, 0) + 1
+        for entity in result.results:
+            near[entity.path] = min(entity.distance, near.get(entity.path, entity.distance))
+    return sorted(reach, key=lambda p: (-reach[p], near[p], p))[:MAX_TESTS]
+
+
+def _first_briefing(
+    code: list[SearchHit], rules: list[ContextMemory], tests: list[str] | None = None
+) -> str | None:
     """Compact on purpose: it is resent with every turn of the session (ADR 0030).
 
     Only the rules (the part that changes what the agent does) and a few pointers;
@@ -260,6 +288,8 @@ def _first_briefing(code: list[SearchHit], rules: list[ContextMemory]) -> str | 
     (ADR 0031), so a long rule cannot push later rules out."""
     pointers = _code_lines(code[:MAX_CODE])
     tail = ["", CODE_TITLE, *pointers] if pointers else []
+    if pointers and tests:
+        tail += [TESTS_TITLE, *(f"- {path}" for path in tests)]
     if not rules and not tail:
         return None
     tail += ["", CAPTURE]

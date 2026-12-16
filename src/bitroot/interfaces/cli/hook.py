@@ -30,7 +30,7 @@ import typer
 from bitroot.config import Settings
 from bitroot.interfaces import handover, reminders
 from bitroot.interfaces.briefing import log_error, prompt_briefing
-from bitroot.interfaces.capture import capture_prompt, listen, record_reply
+from bitroot.interfaces.capture import capture_prompt, listen, logs_commands, record_reply
 from bitroot.interfaces.capture import mode as capture_mode
 from bitroot.interfaces.notice import notice, record_tool
 from bitroot.interfaces.reminders import edit_reminder
@@ -111,7 +111,7 @@ def hook(
         if _event_name(event) == POST_TOOL_EVENT:
             handover.record_tool(event, settings)  # ADR 0093, opt-in until measured
             note_read(event, settings)
-            if capture_mode() == "notice":
+            if logs_commands():
                 record_tool(event, settings)  # capture Part B (ADR 0079), opt-in until measured
             return
         if _event_name(event) == STOP_EVENT:

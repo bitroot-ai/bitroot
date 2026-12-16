@@ -2,24 +2,39 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script src="/theme.js?v=1"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Not found · BitRoot</title>
 <meta name="robots" content="noindex">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="preload" href="/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-body{margin:0;min-height:100vh;display:grid;place-items:center;font:18px/1.5 system-ui,-apple-system,sans-serif;color:#1a1a1a;background:#fff}
-main{max-width:32em;padding:24px}
-h1{font-size:40px;line-height:1.1;margin:18px 0 10px}
-p{color:#5c5650}
-a{color:#ff4a1c;font-weight:600}
+@font-face{font-family:"Instrument Sans";font-weight:400 700;font-display:swap;src:url(/fonts/instrument-sans.woff2) format("woff2")}
+@font-face{font-family:"JetBrains Mono";font-weight:400 500;font-display:swap;src:url(/fonts/jetbrains-mono.woff2) format("woff2")}
+body{margin:0;min-height:100vh;display:grid;place-items:center;font:18px/1.55 "Instrument Sans",system-ui,-apple-system,sans-serif;color:#111;background:#fff radial-gradient(circle,#e4ddd7 1px,transparent 1.3px) 0 0/24px 24px;-webkit-font-smoothing:antialiased}
+main{max-width:34em;padding:24px;text-align:center;display:grid;justify-items:center}
+.code{font:500 12px/1 "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:#5a5551;background:#fff;border:1px solid #e7e2de;border-radius:999px;padding:7px 12px}
+.code b{color:#ff4a1c;font-weight:500}
+.lost{width:120px;height:120px;margin:26px 0 8px;overflow:visible}
+.lost .f{animation:fall 1.6s cubic-bezier(.5,0,.75,0) both;animation-delay:calc(.6s + var(--d))}
+@keyframes fall{0%{transform:none;opacity:1}100%{transform:translate(var(--x),14px) rotate(var(--r));opacity:0}}
+h1{font-size:clamp(34px,6vw,48px);line-height:1.05;letter-spacing:-.045em;font-weight:600;margin:14px 0 10px}
+p{color:#5a5551;margin:0}
+.btn{display:inline-flex;margin-top:26px;align-items:center;gap:8px;padding:12px 20px;border-radius:10px;background:#ff4a1c;color:#fff;font-weight:600;font-size:15px;text-decoration:none;transition:transform .2s}
+.btn:hover{transform:translateY(-1px)}
+.alt{margin-top:16px;font-size:14.5px}.alt a{color:#111;margin:0 8px;text-underline-offset:3px}
+@media (prefers-reduced-motion:reduce){.lost .f{animation:none;opacity:.25}}
 </style>
 <script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
 <main>
-<img src="/favicon.svg" width="44" height="44" alt="">
+<span class="code"><b>404</b> · not in the index</span>
+<svg class="lost" viewBox="0.5 0 10 10" shape-rendering="crispEdges" aria-hidden="true"><rect x="2" y="0" width="1" height="1" fill="#111" style="--r:-30deg;--d:0.36s;--x:-2px"/><rect x="7" y="0" width="1" height="1" fill="#111" style="--r:-13deg;--d:0.55s;--x:0px"/><rect x="3" y="1" width="1" height="1" fill="#111" style="--r:20deg;--d:0.35s;--x:1px"/><rect x="6" y="1" width="1" height="1" fill="#111" style="--r:-59deg;--d:0.55s;--x:0px"/><rect x="4" y="2" width="1" height="1" fill="#111" style="--r:-27deg;--d:0.33s;--x:-2px"/><rect x="5" y="2" width="1" height="1" fill="#111" style="--r:31deg;--d:0.28s;--x:3px"/><rect x="3" y="3" width="1" height="1" fill="#ff4a1c" style="--r:10deg;--d:0.29s;--x:2px"/><rect x="4" y="3" width="1" height="1" fill="#ff4a1c" style="--r:50deg;--d:0.09s;--x:2px"/><rect x="5" y="3" width="1" height="1" fill="#ff4a1c" style="--r:-41deg;--d:0.52s;--x:1px"/><rect x="6" y="3" width="1" height="1" fill="#ff4a1c" style="--r:-11deg;--d:0.44s;--x:2px"/><rect x="2" y="4" width="1" height="1" fill="#ff4a1c" style="--r:39deg;--d:0.04s;--x:3px"/><rect x="2" y="5" width="1" height="1" fill="#ff4a1c" style="--r:15deg;--d:0.03s;--x:3px"/><rect x="2" y="6" width="1" height="1" fill="#ff4a1c" style="--r:-57deg;--d:0.49s;--x:-1px"/><rect x="3" y="4" width="1" height="1" fill="#fff" style="--r:0deg;--d:0.36s;--x:0px"/><rect x="3" y="5" width="1" height="1" fill="#ff4a1c" style="--r:31deg;--d:0.47s;--x:0px"/><rect x="3" y="6" width="1" height="1" fill="#ff4a1c" style="--r:-10deg;--d:0.44s;--x:1px"/><rect x="4" y="4" width="1" height="1" fill="#ff4a1c" style="--r:-4deg;--d:0.58s;--x:-2px"/><rect x="4" y="5" width="1" height="1" fill="#ff4a1c" style="--r:52deg;--d:0.22s;--x:-3px"/><rect x="4" y="6" width="1" height="1" fill="#ff4a1c" style="--r:-43deg;--d:0.30s;--x:-1px"/><rect x="5" y="4" width="1" height="1" fill="#ff4a1c" style="--r:26deg;--d:0.26s;--x:2px"/><rect x="5" y="5" width="1" height="1" fill="#ff4a1c" style="--r:49deg;--d:0.18s;--x:1px"/><rect x="5" y="6" width="1" height="1" fill="#ff4a1c" style="--r:46deg;--d:0.23s;--x:-1px"/><rect x="6" y="4" width="1" height="1" fill="#ff4a1c" style="--r:8deg;--d:0.35s;--x:1px"/><rect x="6" y="5" width="1" height="1" fill="#ff4a1c" style="--r:-31deg;--d:0.54s;--x:2px"/><rect x="6" y="6" width="1" height="1" fill="#ff4a1c" style="--r:57deg;--d:0.56s;--x:3px"/><rect x="7" y="4" width="1" height="1" fill="#ff4a1c" style="--r:-25deg;--d:0.59s;--x:2px"/><rect x="7" y="5" width="1" height="1" fill="#ff4a1c" style="--r:29deg;--d:0.10s;--x:3px"/><rect x="7" y="6" width="1" height="1" fill="#ff4a1c" style="--r:-19deg;--d:0.58s;--x:1px"/><rect class="f" x="3" y="7" width="1" height="1" fill="#ff4a1c" style="--r:12deg;--d:0.06s;--x:2px"/><rect class="f" x="4" y="7" width="1" height="1" fill="#ff4a1c" style="--r:-33deg;--d:0.38s;--x:1px"/><rect class="f" x="5" y="7" width="1" height="1" fill="#ff4a1c" style="--r:-26deg;--d:0.17s;--x:-3px"/><rect class="f" x="6" y="7" width="1" height="1" fill="#ff4a1c" style="--r:1deg;--d:0.51s;--x:0px"/><rect class="f" x="4" y="8" width="1" height="1" fill="#ff4a1c" style="--r:-49deg;--d:0.21s;--x:-3px"/><rect class="f" x="5" y="8" width="1" height="1" fill="#ff4a1c" style="--r:-8deg;--d:0.54s;--x:-3px"/><rect class="f" x="5" y="9" width="1" height="1" fill="#ff4a1c" style="--r:-23deg;--d:0.26s;--x:0px"/></svg>
 <h1>This root leads nowhere.</h1>
-<p>The page you asked for isn't here. <a href="/">Back to BitRoot</a></p>
+<p>The page you asked for isn't here. It may have moved, or the link may be wrong.</p>
+<a class="btn" href="/">Back to BitRoot →</a>
+<p class="alt"><a href="/setup">Setup</a><a href="/docs">Docs</a><a href="/benchmarks">Benchmarks</a></p>
 </main>
 </body>
 </html>

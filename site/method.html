@@ -2,8 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script src="/theme.js?v=1"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light">
+<meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#ffffff">
 <title>BitRoot evaluation method</title>
 <meta name="description" content="The pre-registered method of BitRoot's 240-run evaluation against a rules file, published before the results.">
@@ -16,7 +17,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="preload" href="/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/site.css?v=6">
+<link rel="stylesheet" href="/site.css?v=26">
 <script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
@@ -25,7 +26,7 @@
 <nav aria-label="Main">
   <div class="wrap">
     <a class="logo" href="/" aria-label="BitRoot home">
-      <svg width="28" height="28" viewBox="0.5 0 10 10" shape-rendering="crispEdges" aria-hidden="true"><g fill="var(--ink)"><rect x="2" y="0" width="1" height="1"/><rect x="7" y="0" width="1" height="1"/><rect x="3" y="1" width="1" height="1"/><rect x="6" y="1" width="1" height="1"/><rect x="4" y="2" width="2" height="1"/></g><g fill="var(--red)"><rect x="3" y="3" width="4" height="1"/><rect x="2" y="4" width="6" height="3"/><rect x="3" y="7" width="4" height="1"/><rect x="4" y="8" width="2" height="1"/><rect x="5" y="9" width="1" height="1"/></g><rect x="3" y="4" width="1" height="1" fill="#fff"/></svg>
+      <svg width="28" height="28" viewBox="0.5 0 10 10" shape-rendering="crispEdges" aria-hidden="true"><g fill="var(--ink)"><rect x="2" y="0" width="1" height="1"/><rect x="7" y="0" width="1" height="1"/><rect x="3" y="1" width="1" height="1"/><rect x="6" y="1" width="1" height="1"/><rect x="4" y="2" width="2" height="1"/></g><g fill="var(--brand)"><rect x="3" y="3" width="4" height="1"/><rect x="2" y="4" width="6" height="3"/><rect x="3" y="7" width="4" height="1"/><rect x="4" y="8" width="2" height="1"/><rect x="5" y="9" width="1" height="1"/></g><rect x="3" y="4" width="1" height="1" fill="#fff"/></svg>
       BitRoot
     </a>
     <div class="links">
@@ -37,16 +38,27 @@
         <a href="/setup">Setup</a><a href="/docs">Docs</a><a href="/benchmarks" aria-current="page">Benchmarks</a><a href="/about">About</a><a href="/testers">Testers</a>
       </div>
     </details>
+    <button class="theme" type="button" data-theme-toggle aria-label="Switch light or dark theme"><span class="sun">☀</span><span class="moon">☾</span></button>
     <a class="btn" href="/setup#install">Install</a>
   </div>
 </nav>
 
 <main id="main">
-<header class="band phead">
-  <div class="wrap">
-    <p class="eyebrow"><a href="/benchmarks">Benchmarks</a> · Method</p>
-    <h1>BitRoot against a rules file: the plan, fixed before the runs.</h1>
-    <p class="lede">The full method of our 240-run evaluation on real code, published before the results so you can check that we didn't move the bar after seeing them.</p>
+<header class="band phead pv-on">
+    <div class="hbg" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+  <div class="wrap pgrid">
+    <div class="pcopy">
+      <p class="eyebrow"><a href="/benchmarks">Benchmarks</a> · Method</p>
+      <h1>BitRoot against a rules file: the plan, fixed before the runs.</h1>
+      <p class="lede">The full method of our 240-run evaluation on real code, published before the results so you can check that we didn't move the bar after seeing them.</p>
+    </div>
+    <div class="pv pv-card pv-time" data-seq="900" role="img" aria-label="Timeline: plan frozen on 5 December 2026 at 08:12 UTC, commit 0e6cc6b; first run at 09:56 UTC the same day; all 240 runs scored on 7 December; result: the claim was not supported, and the bar was not moved.">
+        <p class="pv-k">The bar was set before the runs</p>
+        <div class="sq"><i></i><div><b>Plan frozen</b><span>5 Dec 2026, 08:12 UTC · <code>0e6cc6b</code></span></div></div>
+        <div class="sq"><i></i><div><b>First run</b><span>5 Dec, 09:56 UTC</span></div></div>
+        <div class="sq"><i></i><div><b>240 runs scored</b><span>7 Dec, results looked at only then</span></div></div>
+        <div class="sq no"><i></i><div><b>Claim not supported</b><span>published as measured, bar unchanged</span></div></div>
+      </div>
   </div>
 </header>
 <section class="band tight">
@@ -191,6 +203,6 @@ b9e629a0a7bf788dbdefc8744bb73e39b841b84204c6df767d93e38b0b9fc9bb  <span>agent_be
   </div>
 </footer>
 
-<script src="/site.js?v=5" defer></script>
+<script src="/site.js?v=13" defer></script>
 </body>
 </html>

@@ -208,6 +208,37 @@ def _is_config(path: str) -> bool:
     return name in CONFIG_FILES or name.startswith(".env") or name.endswith(".lock")
 
 
+def session_rows(settings: Settings, session: str) -> list[dict[str, Any]]:
+    """The session's command log, oldest first; empty when there is none."""
+    try:
+        text = _log_path(settings, session).read_text()
+        return [json.loads(line) for line in text.splitlines() if line.strip()]
+    except (OSError, ValueError):
+        return []
+
+
+def struggled(rows: list[dict[str, Any]]) -> bool:
+    """A command failed and the same tool later worked, edits in between allowed: the
+    session debugged something, so it may have learned what the code does not show
+    (ADR 0103). Plain inspection commands do not count."""
+    for i, row in enumerate(rows):
+        if not row.get("failed") or "cmd" not in row:
+            continue
+        tool = tool_of(core_command(row["cmd"]))
+        if not tool:
+            continue
+        # Any command in a later working line counts: agents fix with one-liners such as
+        # `node scripts/build.js && npm test`, where the first command is the setup.
+        if any(
+            "cmd" in later
+            and not later.get("failed")
+            and any(tool_of(part) == tool for part in segments(later["cmd"]))
+            for later in rows[i + 1 :]
+        ):
+            return True
+    return False
+
+
 def notice(cwd: Path, session: str, settings: Settings) -> int:
     """At Stop: file the session's lessons as suggestions. Returns how many."""
     if not session:

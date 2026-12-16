@@ -245,7 +245,25 @@ class _Server(MCPServer[Any]):
     ) -> Any:
         if self._worker.client == (None, None):
             self._worker.client = _client_info(context)
+        _reject_unknown_arguments(self._tool_manager.get_tool(name), arguments)
         return await super().call_tool(name, arguments, context)
+
+
+def _reject_unknown_arguments(tool: Any, arguments: dict[str, Any]) -> None:
+    """An argument the tool does not take is an error, not silently dropped: a
+    misnamed one (``symbol=`` for ``spec=``) otherwise runs a different query and its
+    empty result reads as "nothing found" (QA2-5). Checked against the full signature,
+    so the hidden ``project`` argument is still accepted."""
+    if tool is None or not arguments:
+        return
+    accepted = {n for n in inspect.signature(tool.fn).parameters if n != tool.context_kwarg}
+    unknown = sorted(set(arguments) - accepted)
+    if unknown:
+        visible = sorted(tool.parameters.get("properties", {})) or sorted(accepted)
+        raise ToolError(
+            f"invalid_input: {tool.name} does not take {', '.join(unknown)}; "
+            f"its arguments are: {', '.join(visible) or 'none'}"
+        )
 
 
 # Agents briefed by a hook already get what retrieve_context would return with every
@@ -568,18 +586,27 @@ def build_server(
     ) -> str:
         """Changed symbols of a git change, and code, tests and memories it may affect:
         candidates to check, not predicted failures."""
-        return _json(
-            await worker.call(
-                lambda core: core.changes.analyse(
-                    base(project),
-                    spec,
-                    staged=staged,
-                    depth=depth,
-                    include_inferred=not resolved_only,
-                    limit=limit,
-                )
+        report = await worker.call(
+            lambda core: core.changes.analyse(
+                base(project),
+                spec,
+                staged=staged,
+                depth=depth,
+                include_inferred=not resolved_only,
+                limit=limit,
             )
         )
+        if report.files:
+            return _json(report)
+        # An empty impact must not read as "nothing depends on it" (QA2-5 follow-up).
+        what = spec or ("staged changes" if staged else "the working tree against HEAD")
+        data = to_jsonable(report)
+        data["note"] = (
+            f"No changed files in {what}, so nothing was analysed. This says nothing about "
+            "what depends on the code: pass spec (a commit or range) or staged=true, or use "
+            "get_relationships for one file or symbol."
+        )
+        return _json(data)
 
     @tool(RATE)
     async def rate_context(

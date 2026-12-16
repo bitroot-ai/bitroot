@@ -121,48 +121,6 @@
   }
 }
 {
-  // hero demo: type the request, then light each step; loops while on screen.
-  // Without JS, or with reduced motion, all three steps are simply shown.
-  const demo = document.querySelector('.demo');
-  if (demo && !matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
-    const q = demo.querySelector('.q');
-    const text = q.textContent;
-    const cards = [...demo.querySelectorAll('li')];
-    const lines = cards.map(c => [...c.querySelectorAll('.ln')]);
-    let visible = false, wake = null;
-    const ready = () => (visible && !document.hidden) ? Promise.resolve() : new Promise(r => { wake = r; });
-    const check = () => { if (wake && visible && !document.hidden) { wake(); wake = null; } };
-    const step = async ms => { await new Promise(r => setTimeout(r, ms)); await ready(); };
-    q.style.minHeight = q.offsetHeight + 'px';
-    demo.classList.add('anim');
-    const loop = async () => {
-      for (;;) {
-        await ready();
-        cards.forEach(c => c.classList.remove('on', 'done'));
-        lines.flat().forEach(l => l.classList.remove('on'));
-        q.textContent = '';
-        await step(600);
-        cards[0].classList.add('on');
-        q.classList.add('typing');
-        for (let i = 1; i <= text.length; i++) { q.textContent = text.slice(0, i); await step(38); }
-        await step(300);
-        q.classList.remove('typing');
-        for (let c = 1; c < cards.length; c++) {
-          cards[c - 1].classList.add('done');
-          await step(350);
-          cards[c].classList.add('on');
-          for (const l of lines[c]) { await step(380); l.classList.add('on'); }
-          await step(500);
-        }
-        await step(3800);
-      }
-    };
-    new IntersectionObserver(es => { visible = es[0].isIntersecting; check(); }).observe(demo);
-    document.addEventListener('visibilitychange', check);
-    loop();
-  }
-}
-{
   // `bitroot changes` walk: light the graph one step at a time, in step with the report.
   // Plays while on screen; clicking a step jumps there and pauses. Without JS, or
   // with reduced motion, the whole graph, the edit and the report are simply shown.
@@ -470,3 +428,234 @@
       : `Then ${next[agent]}: BitRoot is connected. <a href="/setup#${agent}">Details</a>`;
   }));
 })();
+{
+  // First impression (ADR 0095): the hero's live session, scroll reveals, counting
+  // figures and the nav's shadow. html.motion turns the motion styles on; without JS
+  // or with reduced motion, everything is simply shown.
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const nav = document.querySelector('nav');
+  if (nav) {
+    const shade = () => nav.classList.toggle('scrolled', scrollY > 8);
+    addEventListener('scroll', shade, { passive: true }); shade();
+  }
+  if (false) { // no entrance motion (ADR 0100)
+    document.documentElement.classList.add('motion');
+
+    // the session window: type the request, brief it, write the code, hold, repeat
+    const win = document.querySelector('.hwin');
+    if (win) {
+      const q = win.querySelector('.hq'), text = q.textContent;
+      const lines = [...win.querySelectorAll('.hl')].filter(l => !l.classList.contains('you'));
+      const you = win.querySelector('.you');
+      let visible = false, wake = null;
+      const ready = () => (visible && !document.hidden) ? Promise.resolve() : new Promise(r => { wake = r; });
+      const check = () => { if (wake && visible && !document.hidden) { wake(); wake = null; } };
+      const wait = async ms => { await new Promise(r => setTimeout(r, ms)); await ready(); };
+      const beat = { hbrief: 500, hr: 360, ag: 650, hcode: 520, hok: 600 };
+      const chip = win.querySelector('.hc-rules'), n = chip && chip.querySelector('.hc-n'), of = chip && chip.querySelector('.hc-of');
+      const rules = (all, k) => {  // the rules card: all of them, then only the ones that apply
+        if (!chip) return;
+        n.textContent = all ? '48' : '2'; of.textContent = all ? ' rules' : ' of 48 apply';
+        chip.style.setProperty('--fill', all ? '100%' : '4.2%');
+        if (k) { chip.classList.add('bump'); setTimeout(() => chip.classList.remove('bump'), 350); }
+      };
+      win.classList.add('play');
+      rules(true);
+      // the window and its cards drift a little with the pointer, without tilting
+      const hero = document.querySelector('.hero');
+      if (hero && matchMedia('(pointer: fine)').matches) {
+        hero.addEventListener('pointermove', e => {
+          const r = hero.getBoundingClientRect();
+          win.style.setProperty('--px', ((e.clientX - r.left) / r.width - 0.5).toFixed(3));
+          win.style.setProperty('--py', ((e.clientY - r.top) / r.height - 0.5).toFixed(3));
+        });
+        hero.addEventListener('pointerleave', () => { win.style.setProperty('--px', 0); win.style.setProperty('--py', 0); });
+      }
+      (async () => {
+        await wait(1100);  // let the entrance finish first
+        for (;;) {
+          await ready();
+          win.classList.remove('fade', 'briefed');
+          rules(true);
+          [you, ...lines].forEach(l => l.classList.remove('on'));
+          q.textContent = '';
+          you.classList.add('on');
+          await wait(350);
+          q.classList.add('typing');
+          for (let i = 1; i <= text.length; i++) { q.textContent = text.slice(0, i); await wait(32 + Math.random() * 30); }
+          await wait(380);
+          q.classList.remove('typing');
+          for (const l of lines) {
+            const kind = Object.keys(beat).find(k => l.classList.contains(k));
+            await wait(beat[kind] || 400);
+            l.classList.add('on');
+            if (kind === 'hbrief') { win.classList.add('briefed'); rules(false, true); }
+          }
+          await wait(4600);
+          win.classList.add('fade');
+          await wait(600);
+        }
+      })();
+      new IntersectionObserver(es => { visible = es[0].isIntersecting; check(); }).observe(win);
+      document.addEventListener('visibilitychange', check);
+    }
+
+    // scroll reveals: each section's blocks, with grid items in turn
+    const groups = '.learn>li,.nums>div,.steps>.step,.split>div,.eng>div,.road>div,.rules>div,.tsteps>li,.flowsteps>li,.agents-list>.agent,.faq>details';
+    const marks = new Set();
+    document.querySelectorAll('main .band .wrap>*, .stage>.wrap').forEach(el => {
+      if (el.querySelector(groups) && el.matches('.learn,.nums,.steps,.split,.road,.rules')) return;  // its items reveal instead
+      marks.add(el);
+    });
+    document.querySelectorAll(groups).forEach(el => {
+      el.style.setProperty('--rd', (([...el.parentElement.children].indexOf(el)) * 0.09) + 's');
+      marks.add(el);
+    });
+    const top = innerHeight;
+    const seen = new IntersectionObserver(es => es.forEach(e => {
+      if (!e.isIntersecting) return;
+      e.target.classList.add('in');
+      seen.unobserve(e.target);
+      e.target.querySelectorAll?.('.nums b').forEach(count);
+      if (e.target.matches('.nums>div')) e.target.querySelectorAll('b').forEach(count);
+    }), { rootMargin: '0px 0px -8% 0px', threshold: 0.12 });
+    const waiting = [];
+    marks.forEach(el => {
+      if (el.getBoundingClientRect().top < top * 0.92) return;  // already on screen: leave it be
+      el.setAttribute('data-rv', '');
+      seen.observe(el);
+      waiting.push(el);
+    });
+    // a second way in, by position on scroll, so nothing can stay hidden if the observer is late
+    let busy = false;
+    const sweep = () => {
+      busy = false;
+      for (const el of waiting) if (!el.classList.contains('in') && el.getBoundingClientRect().top < innerHeight * 0.96) {
+        el.classList.add('in');
+        if (el.matches('.nums>div')) el.querySelectorAll('b').forEach(count);
+      }
+    };
+    addEventListener('scroll', () => { if (!busy) { busy = true; setTimeout(sweep, 80); } }, { passive: true });
+    addEventListener('resize', sweep);
+
+    // headline figures count up the first time they are seen
+    function count(b) {
+      if (b.dataset.counted) return;
+      b.dataset.counted = '1';
+      const m = b.textContent.match(/^(\d+)(.*)$/s);
+      if (!m) return;
+      const end = +m[1], rest = m[2], from = Math.max(1, Math.round(end * 0.35)), t0 = performance.now(), dur = 1100;
+      const tick = t => {
+        const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+        b.textContent = Math.round(from + (end - from) * e) + rest;
+        if (k < 1) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    }
+  }
+}
+{
+  // Every page (ADR 0095): sequences in the page-header visuals, the reading bar and the
+  // table of contents that follows the reader.
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!calm && 'IntersectionObserver' in window) {
+    document.querySelectorAll('[data-seq]').forEach(box => {
+      const items = [...box.querySelectorAll('.sq')], gap = +box.dataset.seq || 800;
+      let visible = false, timer = null, k = 0;
+      box.setAttribute('data-seq-on', '');
+      const tick = () => {
+        if (!visible || document.hidden) { timer = null; return; }
+        if (k < items.length) { items[k++].classList.add('on'); timer = setTimeout(tick, gap); }
+        else { timer = setTimeout(() => { items.forEach(i => i.classList.remove('on')); k = 0; timer = setTimeout(tick, 500); }, 3200); }
+      };
+      const go = () => { if (!timer && visible && !document.hidden) timer = setTimeout(tick, k ? gap : 900); };
+      new IntersectionObserver(es => { visible = es[0].isIntersecting; go(); }).observe(box);
+      document.addEventListener('visibilitychange', go);
+    });
+  }
+  const prose = document.querySelector('.prose');
+  if (prose && document.querySelector('.toc')) {
+    const bar = document.createElement('div');
+    bar.className = 'readbar'; bar.setAttribute('aria-hidden', 'true');
+    document.body.append(bar);
+    const links = [...document.querySelectorAll('.toc a[href^="#"]')];
+    const heads = links.map(a => document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean);
+    let ticking = false;
+    const update = () => {
+      ticking = false;
+      const r = prose.getBoundingClientRect(), span = r.height - innerHeight * 0.6;
+      bar.style.setProperty('--read', Math.min(1, Math.max(0, -r.top / Math.max(1, span))).toFixed(4));
+      let cur = heads[0];
+      for (const h of heads) if (h.getBoundingClientRect().top < innerHeight * 0.3) cur = h;
+      links.forEach(a => a.classList.toggle('cur', cur && a.getAttribute('href') === '#' + cur.id));
+    };
+    addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+    update();
+  }
+}
+
+
+{
+  // Hero (ADR 0097): ask, pick the few rules that apply out of 48, start with those.
+  // Each loop shows a different example task, so the idea is seen more than once.
+  const f = document.querySelector('.hflow');
+  if (f && document.documentElement.classList.contains('motion')) {
+    const examples = [
+      { ask: 'Add a shipping fee to the checkout total.', hits: [9, 30],
+        rules: ['Charge in integer cents, never floats', 'Prices include VAT; never add tax at checkout'], read: 'app/checkout.py' },
+      { ask: 'Count how many flashcards a student reviews each day.', hits: [21],
+        rules: ['Day keys come from todayStr(), never toISOString()'], read: 'src/lib/streak.ts' },
+      { ask: 'Add rate limiting to the login endpoint.', hits: [4, 26, 41],
+        rules: ['Return 429 with a Retry-After header', 'Never log passwords or tokens', 'Auth routes live in app/auth/'], read: 'app/auth/routes.py' },
+      { ask: 'Rename the email column on the users table.', hits: [14, 35],
+        rules: ['Every schema change ships with a migration', 'Never edit a migration that has run'], read: 'db/migrations/' },
+    ];
+    const q = f.querySelector('.hf-q'), tiles = [...f.querySelectorAll('.hf-grid i')];
+    const list = f.querySelector('.hf-out ul'), note = f.querySelector('.hf-note');
+    let visible = false, wake = null, n = 0;
+    const ready = () => (visible && !document.hidden) ? Promise.resolve() : new Promise(r => { wake = r; });
+    const check = () => { if (wake && visible && !document.hidden) { wake(); wake = null; } };
+    const wait = async ms => { await new Promise(r => setTimeout(r, ms)); await ready(); };
+    const state = s => { f.classList.remove('s1', 's2', 's3', 's4'); f.classList.add(s); };
+    const esc = t => t.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+    const load = ex => {
+      tiles.forEach((t, k) => t.classList.toggle('hit', ex.hits.includes(k)));
+      const k = ex.rules.length;
+      note.innerHTML = `<b>${k} appl${k === 1 ? 'ies' : 'y'}</b> to this task · ${48 - k} left out`;
+      list.innerHTML = ex.rules.map(r => `<li><b>rule</b>${esc(r)}</li>`).join('') + `<li class="rd"><b>read</b>${esc(ex.read)}</li>`;
+      [...list.children].forEach((li, i) => li.style.transitionDelay = (i * 0.22) + 's');
+    };
+    f.classList.add('play');
+    new IntersectionObserver(es => { visible = es[0].isIntersecting; check(); }).observe(f);
+    document.addEventListener('visibilitychange', check);
+    (async () => {
+      await wait(900);
+      for (;;) {
+        const ex = examples[n++ % examples.length];
+        state('s1'); load(ex);
+        q.textContent = ''; q.classList.add('hq-typing');
+        await wait(350);
+        for (let i = 1; i <= ex.ask.length; i++) { q.textContent = ex.ask.slice(0, i); await wait(34); }
+        q.classList.remove('hq-typing'); await wait(450);
+        state('s2');
+        for (let c = 0; c < 12; c++) {  // a sweep across the rules, column by column
+          tiles.forEach((t, k) => t.classList.toggle('scan', k % 12 === c));
+          await wait(100);
+        }
+        tiles.forEach(t => t.classList.remove('scan'));
+        state('s3'); await wait(1500);
+        state('s4'); await wait(4300);
+      }
+    })();
+  }
+}
+{
+  // phones read tables as cards: each cell is labelled with its column's heading (ADR 0096)
+  document.querySelectorAll('.tablewrap:not(.stack)').forEach(w => {
+    const t = w.querySelector('table'), heads = t && [...t.querySelectorAll('thead th')].map(th => th.textContent.trim());
+    if (!heads || !heads.length) return;
+    t.querySelectorAll('tbody tr').forEach(tr => [...tr.children].forEach((td, i) => { if (heads[i]) td.dataset.label = heads[i]; }));
+    w.classList.add('cards');
+  });
+}
+

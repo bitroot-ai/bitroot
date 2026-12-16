@@ -2,8 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script src="/theme.js?v=1"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light">
+<meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#ffffff">
 <title>Early testers · BitRoot</title>
 <meta name="description" content="Test BitRoot on your own code for a week, share a counts-only report and what got in the way, and join the tester wall.">
@@ -16,7 +17,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="preload" href="/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/site.css?v=7">
+<link rel="stylesheet" href="/site.css?v=26">
 <script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
@@ -25,7 +26,7 @@
 <nav aria-label="Main">
   <div class="wrap">
     <a class="logo" href="/" aria-label="BitRoot home">
-      <svg width="28" height="28" viewBox="0.5 0 10 10" shape-rendering="crispEdges" aria-hidden="true"><g fill="var(--ink)"><rect x="2" y="0" width="1" height="1"/><rect x="7" y="0" width="1" height="1"/><rect x="3" y="1" width="1" height="1"/><rect x="6" y="1" width="1" height="1"/><rect x="4" y="2" width="2" height="1"/></g><g fill="var(--red)"><rect x="3" y="3" width="4" height="1"/><rect x="2" y="4" width="6" height="3"/><rect x="3" y="7" width="4" height="1"/><rect x="4" y="8" width="2" height="1"/><rect x="5" y="9" width="1" height="1"/></g><rect x="3" y="4" width="1" height="1" fill="#fff"/></svg>
+      <svg width="28" height="28" viewBox="0.5 0 10 10" shape-rendering="crispEdges" aria-hidden="true"><g fill="var(--ink)"><rect x="2" y="0" width="1" height="1"/><rect x="7" y="0" width="1" height="1"/><rect x="3" y="1" width="1" height="1"/><rect x="6" y="1" width="1" height="1"/><rect x="4" y="2" width="2" height="1"/></g><g fill="var(--brand)"><rect x="3" y="3" width="4" height="1"/><rect x="2" y="4" width="6" height="3"/><rect x="3" y="7" width="4" height="1"/><rect x="4" y="8" width="2" height="1"/><rect x="5" y="9" width="1" height="1"/></g><rect x="3" y="4" width="1" height="1" fill="#fff"/></svg>
       BitRoot
     </a>
     <div class="links">
@@ -37,19 +38,48 @@
         <a href="/setup">Setup</a><a href="/docs">Docs</a><a href="/benchmarks">Benchmarks</a><a href="/about">About</a><a href="/testers" aria-current="page">Testers</a>
       </div>
     </details>
+    <button class="theme" type="button" data-theme-toggle aria-label="Switch light or dark theme"><span class="sun">☀</span><span class="moon">☾</span></button>
     <a class="btn" href="/setup#install">Install</a>
   </div>
 </nav>
 
 <main id="main">
-<header class="band phead">
-  <div class="wrap">
-    <p class="eyebrow">Early testers</p>
-    <h1>Try BitRoot on your own code. Tell us what broke.</h1>
-    <p class="lede">BitRoot sends nothing back to us, so we only learn how it does on real projects when you tell us. Use it with your agent for a week, run one command, and add what got in the way. Every report is public, and testers who want it go on the wall below.</p>
-    <div class="cta left"><a class="btn" href="#report">Open the tester portal</a><a class="btn line" href="#wall">See the wall</a></div>
+<header class="band phead pv-on">
+    <div class="hbg" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+  <div class="wrap pgrid">
+    <div class="pcopy">
+      <p class="eyebrow">Early testers</p>
+      <h1>Try BitRoot on your own code. Tell us what broke.</h1>
+      <p class="lede">BitRoot sends nothing back to us, so we only learn how it does on real projects when you tell us. Use it with your agent for a week, run one command, and add what got in the way. Every report is public, and testers who want it go on the wall below.</p>
+      <div class="cta left"><a class="btn" href="#report">Open the tester portal</a><a class="btn line" href="#wall">See the wall</a></div>
+    </div>
+    <div class="pv pv-card pv-report" data-seq="1000" aria-hidden="true">
+        <p class="pv-k">Your report, in public</p>
+        <div class="pv-lines"><u style="--w:86%"></u><u style="--w:64%"></u><u style="--w:72%"></u></div>
+        <ol class="pv-stage"><li class="sq">📥 Received</li><li class="sq">🔍 Confirmed</li><li class="sq">🛠️ Being fixed</li><li class="sq">✅ Fixed</li></ol>
+      </div>
   </div>
 </header>
+
+<section class="band tight" id="before">
+  <div class="wrap">
+    <h2>Before you start: what to expect.</h2>
+    <p class="note">We'd rather you hear the weak spots from us than find them alone. These are measured, and they are what we most want your reports on.</p>
+    <ul>
+      <li><b>Code pointers are often wrong.</b> The briefing names files to start from; in our tests agents used about one in six, and in full-stack repos they can point at the wrong half of the code.</li>
+      <li><b>It adds input tokens compared with no rules at all.</b> It uses fewer than a large rules file. Tell us if you notice the difference.</li>
+      <li><b>Some features are off by default</b> because they aren't measured yet, such as session handover. You don't need them.</li>
+      <li><b>Nothing leaves your machine</b> unless you send it: your code and memories stay in <code>~/.bitroot</code>.</li>
+    </ul>
+    <h3>A week, roughly</h3>
+    <ol>
+      <li><b>Day 1:</b> install, run <code>bitroot setup</code> in your repo, do one real task. Note anything confusing.</li>
+      <li><b>Days 2–6:</b> work as usual. If the agent breaks a rule you care about, say the rule once in a prompt, then approve it with <code>bitroot memory suggestions</code>. Before a risky edit, try <code>bitroot changes</code>.</li>
+      <li><b>Day 7:</b> run <code>bitroot report --open</code>, check it, and send it below with what got in the way.</li>
+    </ol>
+    <p class="note">Short reports are welcome any day: “day 3, pointer went to the wrong file, here's the prompt.”</p>
+  </div>
+</section>
 
 <section class="band tight" id="report">
   <div class="wrap">
@@ -122,7 +152,7 @@
               <select name="agent"><option value="">Choose</option><option>Claude Code</option><option>Codex</option><option>Cursor</option><option>Gemini CLI</option><option>GitHub Copilot</option><option>Windsurf</option><option>OpenCode</option><option>Other MCP client</option></select></label>
             <label>Your system
               <select name="system"><option value="">Choose</option><option>macOS</option><option>Linux</option><option>Windows (WSL)</option><option>Other</option></select></label>
-            <label>BitRoot version <small>bitroot --version</small><input name="version" maxlength="40" placeholder="0.1.0b20"></label>
+            <label>BitRoot version <small>bitroot --version</small><input name="version" maxlength="40" placeholder="0.1.0b22"></label>
             <fieldset><legend>How easy was setup? <small>1 = gave up, 5 = no help</small></legend>
               <span class="rate"><label><input type="radio" name="setup_rating" value="1">1</label><label><input type="radio" name="setup_rating" value="2">2</label><label><input type="radio" name="setup_rating" value="3">3</label><label><input type="radio" name="setup_rating" value="4">4</label><label><input type="radio" name="setup_rating" value="5">5</label></span></fieldset>
             <label class="wide">Where you work <small>shown on the wall</small><input name="company" autocomplete="organization" maxlength="80"></label>
@@ -217,6 +247,6 @@
   </div>
 </footer>
 
-<script src="/site.js?v=8" defer></script>
+<script src="/site.js?v=13" defer></script>
 </body>
 </html>

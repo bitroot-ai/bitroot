@@ -5,6 +5,10 @@ it takes to reach 9/10. Update it when a measurement changes a score.
 
 ## 2026-12-09: 5.5 / 10
 
+_Scores set 2026-12-09; evidence rows last updated 2026-12-16 (ADRs 0084, 0089, and the
+pointer tests in `scripts/pointer_eval/LAYERS_PLAN.md` and `GATE_PLAN.md`, which changed
+no score)._
+
 BitRoot is a good tool for getting agents to follow team rules, but not yet the
 self-learning memory it promises.
 
@@ -50,7 +54,7 @@ audit's path (`docs/ENGINEERING_MEMORY_AUDIT.md` section 10):
 |---|---|---|---|
 | 1. ~~Finish the multi-session evaluation~~ (done, ADR 0065); release b10 | — | Report as measured | 1 day |
 | 2. Testers, E1–E7 | Real-world data on all six areas | At least 5 testers for one week | 2–3 weeks (recruiting is the slow part) |
-| 3. Capture that works | Problem 1 | T1 captures the fact in ≥ 60% of runs; carry beats cold in ≥ 9 of 10 pairs | 1–2 weeks (design, then a new frozen evaluation) |
+| 3. Capture that works (met for rules stated in a prompt, ADR 0076: 0/12 vs 11/12; lessons the agent finds itself still need the Stop ask) | Problem 1 | T1 captures the fact in ≥ 60% of runs; carry beats cold in ≥ 9 of 10 pairs | 1–2 weeks (design, then a new frozen evaluation) |
 | 4. Briefing ranking (crowding done, ADR 0066; cue words tried in ADR 0067 and did not generalise: held-out 2/8) | Problem 2 | Oracle memory briefed in ≥ 90% of runs on trees with many ADRs | ~1 week |
 | 5. Code pointers | Problems 3–5 | Pointer precision ≥ 50%, agents read ≥ 40% of named files | 2–3 weeks |
 | 6. Net token saving | Problem 7 | Total input at or below no rules on paired tasks, with rules still kept | 2–4 weeks; uncertain, may need fewer pointers or a shorter briefing |

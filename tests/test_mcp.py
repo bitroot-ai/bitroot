@@ -276,6 +276,36 @@ def test_errors_are_tool_errors_with_stable_codes(shop: Path, settings: Settings
     with_client(shop, settings, body)
 
 
+def test_unknown_arguments_are_errors_naming_the_valid_ones(shop: Path, settings: Settings) -> None:
+    """QA2-5: a misnamed argument used to be dropped, so `analyze_change_impact(symbol=…)`
+    analysed the working tree and returned an empty impact with no warning."""
+
+    async def body(_: Client, call: Session) -> None:
+        error, text = await call("analyze_change_impact", {"symbol": "price"})
+        assert error and "invalid_input:" in text and "does not take symbol" in text
+        assert "spec" in text and "staged" in text
+
+        error, text = await call("search_code", {"query": "price", "limt": 3})
+        assert error and "limt" in text
+
+        # the hidden project argument and correct calls still work
+        error, _ = await call("get_project_structure", {"project": str(shop)})
+        assert not error
+        error, _ = await call("analyze_change_impact", {"staged": False})
+        assert not error
+
+    with_client(shop, settings, body)
+
+
+def test_an_empty_change_impact_says_nothing_was_analysed(shop: Path, settings: Settings) -> None:
+    async def body(_: Client, call: Session) -> None:
+        error, text = await call("analyze_change_impact", {})
+        assert not error
+        assert "nothing was analysed" in json.loads(text)["note"]
+
+    with_client(shop, settings, body)
+
+
 def test_project_argument_and_absolute_paths(shop: Path, settings: Settings) -> None:
     async def body(_: Client, call: Session) -> None:
         absolute = str(shop / "src/billing/checkout.py")

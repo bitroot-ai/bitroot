@@ -6,7 +6,7 @@
 # Install only:        curl -LsSf https://bitroot-delta.vercel.app/install.sh | sh -s -- --no-setup
 # Uninstall:           curl -LsSf https://bitroot-delta.vercel.app/install.sh | sh -s -- --remove
 #
-# What it does: checks for uv (asks before installing it), downloads BitRoot 0.1.0b20
+# What it does: checks for uv (asks before installing it), downloads BitRoot 0.1.0b22
 # from this site, checks its SHA-256, and installs the `bitroot` command with
 # `uv tool install`. If that command's folder is not on your PATH, it runs
 # `uv tool update-shell` so new terminals find it (BITROOT_NO_MODIFY_PATH=1 skips this).
@@ -17,10 +17,10 @@
 set -eu
 
 BASE="${BITROOT_INSTALL_BASE:-https://bitroot-delta.vercel.app}"
-VERSION="0.1.0b20"
-WHEEL="bitroot-0.1.0b20-py3-none-any.whl"
-URL_PATH="dl/65513e47b64c1d23/bitroot-0.1.0b20-py3-none-any.whl"
-SHA256="65513e47b64c1d23653f83f6d03403cc30f93a5e3c2f9cc4c54e70f9fea22111"
+VERSION="0.1.0b22"
+WHEEL="bitroot-0.1.0b22-py3-none-any.whl"
+URL_PATH="dl/c4dbf8110ecc42d7/bitroot-0.1.0b22-py3-none-any.whl"
+SHA256="c4dbf8110ecc42d7f4c20904295bc149810990aa56023aebcb4fa8961364f0c1"
 
 say() { printf '%s\n' "$*"; }
 fail() { printf 'bitroot install: %s\n' "$*" >&2; exit 1; }

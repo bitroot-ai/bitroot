@@ -495,3 +495,22 @@ def test_tests_changed_with_the_code_are_related_tests(core: Core, shop: Path) -
     assert not tests["tests/test_checkout.py::test_pay"].changed_in_diff
     # changed non-test code is listed as changed, not as its own dependent
     assert "app/checkout.py::checkout" not in labels(report.known)
+
+
+def test_a_stuck_blob_reader_raises_instead_of_hanging(
+    shop: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A `git cat-file --batch` that never answers once hung the suite; reads now give up."""
+    import time
+
+    from bitroot import vcs
+
+    monkeypatch.setattr(vcs, "BLOB_TIMEOUT_S", 0.5)
+    repo = GitRepository(shop)
+    # A reader that accepts requests and never answers.
+    repo._batch = subprocess.Popen(["sleep", "30"], stdin=subprocess.PIPE, stdout=subprocess.PIPE)
+    started = time.monotonic()
+    with pytest.raises(GitError, match="no answer"):
+        repo._blob("HEAD:./app/legacy.py")
+    assert time.monotonic() - started < 10
+    assert repo._batch is None  # the stuck reader was stopped

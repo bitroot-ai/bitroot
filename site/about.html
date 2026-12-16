@@ -2,8 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script src="/theme.js?v=1"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light">
+<meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#ffffff">
 <title>About BitRoot</title>
 <meta name="description" content="Why BitRoot exists, the principles it is built on, what's next, and common questions.">
@@ -16,7 +17,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="preload" href="/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/site.css?v=6">
+<link rel="stylesheet" href="/site.css?v=26">
 <script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
@@ -25,7 +26,7 @@
 <nav aria-label="Main">
   <div class="wrap">
     <a class="logo" href="/" aria-label="BitRoot home">
-      <svg width="28" height="28" viewBox="0.5 0 10 10" shape-rendering="crispEdges" aria-hidden="true"><g fill="var(--ink)"><rect x="2" y="0" width="1" height="1"/><rect x="7" y="0" width="1" height="1"/><rect x="3" y="1" width="1" height="1"/><rect x="6" y="1" width="1" height="1"/><rect x="4" y="2" width="2" height="1"/></g><g fill="var(--red)"><rect x="3" y="3" width="4" height="1"/><rect x="2" y="4" width="6" height="3"/><rect x="3" y="7" width="4" height="1"/><rect x="4" y="8" width="2" height="1"/><rect x="5" y="9" width="1" height="1"/></g><rect x="3" y="4" width="1" height="1" fill="#fff"/></svg>
+      <svg width="28" height="28" viewBox="0.5 0 10 10" shape-rendering="crispEdges" aria-hidden="true"><g fill="var(--ink)"><rect x="2" y="0" width="1" height="1"/><rect x="7" y="0" width="1" height="1"/><rect x="3" y="1" width="1" height="1"/><rect x="6" y="1" width="1" height="1"/><rect x="4" y="2" width="2" height="1"/></g><g fill="var(--brand)"><rect x="3" y="3" width="4" height="1"/><rect x="2" y="4" width="6" height="3"/><rect x="3" y="7" width="4" height="1"/><rect x="4" y="8" width="2" height="1"/><rect x="5" y="9" width="1" height="1"/></g><rect x="3" y="4" width="1" height="1" fill="#fff"/></svg>
       BitRoot
     </a>
     <div class="links">
@@ -37,16 +38,25 @@
         <a href="/setup">Setup</a><a href="/docs">Docs</a><a href="/benchmarks">Benchmarks</a><a href="/about" aria-current="page">About</a><a href="/testers">Testers</a>
       </div>
     </details>
+    <button class="theme" type="button" data-theme-toggle aria-label="Switch light or dark theme"><span class="sun">☀</span><span class="moon">☾</span></button>
     <a class="btn" href="/setup#install">Install</a>
   </div>
 </nav>
 
 <main id="main">
-<header class="band phead">
-  <div class="wrap">
-    <p class="eyebrow">About</p>
-    <h1>Engineering knowledge that outlives any one agent.</h1>
-    <p class="lede">Code tells you what it does. It rarely tells you why: the decision behind it, the constraint it protects, the bug it once caused. That knowledge sits in people's heads and in chat logs, and every new AI session starts without it.</p>
+<header class="band phead pv-on">
+    <div class="hbg" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+  <div class="wrap pgrid">
+    <div class="pcopy">
+      <p class="eyebrow">About</p>
+      <h1>Engineering knowledge that outlives any one agent.</h1>
+      <p class="lede">Code tells you what it does. It rarely tells you why: the decision behind it, the constraint it protects, the bug it once caused. That knowledge sits in people's heads and in chat logs, and every new AI session starts without it.</p>
+    </div>
+    <div class="pv pv-orbit" role="img" aria-label="One BitRoot memory, shared by seven coding agents: Claude Code, Codex, Cursor, Gemini CLI, Copilot CLI, Windsurf and OpenCode.">
+        <svg class="pv-wires" viewBox="0 0 460 360" preserveAspectRatio="none" aria-hidden="true"><line x1="230" y1="40" x2="230" y2="180"/><line x1="377" y1="93" x2="230" y2="180"/><line x1="413" y1="211" x2="230" y2="180"/><line x1="312" y1="306" x2="230" y2="180"/><line x1="148" y1="306" x2="230" y2="180"/><line x1="47" y1="211" x2="230" y2="180"/><line x1="83" y1="93" x2="230" y2="180"/></svg>
+        <div class="pv-core" aria-hidden="true"><svg class="pv-logo" viewBox="0.5 0 10 10" shape-rendering="crispEdges"><rect x="2" y="0" width="1" height="1" fill="var(--ink)" style="--dx:-4;--dy:-8;--i:0"/><rect x="7" y="0" width="1" height="1" fill="var(--ink)" style="--dx:-2;--dy:8;--i:1"/><rect x="3" y="1" width="1" height="1" fill="var(--ink)" style="--dx:-13;--dy:-10;--i:2"/><rect x="6" y="1" width="1" height="1" fill="var(--ink)" style="--dx:12;--dy:5;--i:3"/><rect x="4" y="2" width="1" height="1" fill="var(--ink)" style="--dx:-11;--dy:-1;--i:4"/><rect x="5" y="2" width="1" height="1" fill="var(--ink)" style="--dx:4;--dy:-11;--i:5"/><rect x="3" y="3" width="1" height="1" fill="var(--red)" style="--dx:2;--dy:-6;--i:6"/><rect x="4" y="3" width="1" height="1" fill="var(--red)" style="--dx:-13;--dy:-10;--i:7"/><rect x="5" y="3" width="1" height="1" fill="var(--red)" style="--dx:-1;--dy:1;--i:8"/><rect x="6" y="3" width="1" height="1" fill="var(--red)" style="--dx:-12;--dy:-5;--i:9"/><rect x="2" y="4" width="1" height="1" fill="var(--red)" style="--dx:-12;--dy:5;--i:10"/><rect x="2" y="5" width="1" height="1" fill="var(--red)" style="--dx:-1;--dy:-11;--i:11"/><rect x="2" y="6" width="1" height="1" fill="var(--red)" style="--dx:12;--dy:6;--i:12"/><rect x="3" y="4" width="1" height="1" fill="#fff" style="--dx:-11;--dy:-5;--i:13"/><rect x="3" y="5" width="1" height="1" fill="var(--red)" style="--dx:6;--dy:8;--i:14"/><rect x="3" y="6" width="1" height="1" fill="var(--red)" style="--dx:4;--dy:-11;--i:15"/><rect x="4" y="4" width="1" height="1" fill="var(--red)" style="--dx:4;--dy:6;--i:16"/><rect x="4" y="5" width="1" height="1" fill="var(--red)" style="--dx:-2;--dy:-11;--i:17"/><rect x="4" y="6" width="1" height="1" fill="var(--red)" style="--dx:-7;--dy:-11;--i:18"/><rect x="5" y="4" width="1" height="1" fill="var(--red)" style="--dx:3;--dy:-8;--i:19"/><rect x="5" y="5" width="1" height="1" fill="var(--red)" style="--dx:-5;--dy:1;--i:20"/><rect x="5" y="6" width="1" height="1" fill="var(--red)" style="--dx:-10;--dy:5;--i:21"/><rect x="6" y="4" width="1" height="1" fill="var(--red)" style="--dx:-11;--dy:6;--i:22"/><rect x="6" y="5" width="1" height="1" fill="var(--red)" style="--dx:-5;--dy:5;--i:23"/><rect x="6" y="6" width="1" height="1" fill="var(--red)" style="--dx:12;--dy:9;--i:24"/><rect x="7" y="4" width="1" height="1" fill="var(--red)" style="--dx:-9;--dy:-9;--i:25"/><rect x="7" y="5" width="1" height="1" fill="var(--red)" style="--dx:4;--dy:6;--i:26"/><rect x="7" y="6" width="1" height="1" fill="var(--red)" style="--dx:6;--dy:-6;--i:27"/><rect x="3" y="7" width="1" height="1" fill="var(--red)" style="--dx:-3;--dy:-9;--i:28"/><rect x="4" y="7" width="1" height="1" fill="var(--red)" style="--dx:3;--dy:10;--i:29"/><rect x="5" y="7" width="1" height="1" fill="var(--red)" style="--dx:-12;--dy:6;--i:30"/><rect x="6" y="7" width="1" height="1" fill="var(--red)" style="--dx:-13;--dy:7;--i:31"/><rect x="4" y="8" width="1" height="1" fill="var(--red)" style="--dx:-8;--dy:3;--i:32"/><rect x="5" y="8" width="1" height="1" fill="var(--red)" style="--dx:7;--dy:5;--i:33"/><rect x="5" y="9" width="1" height="1" fill="var(--red)" style="--dx:-1;--dy:12;--i:34"/></svg></div>
+        <span class="pv-ag" style="left:50.0%;top:11.1%;--i:0">Claude Code</span><span class="pv-ag" style="left:82.0%;top:25.8%;--i:1">Codex</span><span class="pv-ag" style="left:89.8%;top:58.7%;--i:2">Cursor</span><span class="pv-ag" style="left:67.7%;top:85.0%;--i:3">Gemini CLI</span><span class="pv-ag" style="left:32.3%;top:85.0%;--i:4">Copilot CLI</span><span class="pv-ag" style="left:10.2%;top:58.7%;--i:5">Windsurf</span><span class="pv-ag" style="left:18.0%;top:25.8%;--i:6">OpenCode</span>
+      </div>
   </div>
 </header>
 <section class="band tight">
@@ -107,6 +117,6 @@
   </div>
 </footer>
 
-<script src="/site.js?v=5" defer></script>
+<script src="/site.js?v=13" defer></script>
 </body>
 </html>

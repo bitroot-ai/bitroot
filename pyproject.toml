@@ -1,6 +1,6 @@
 [project]
 name = "bitroot"
-version = "0.1.0b20"
+version = "0.1.0b22"
 description = "BitRoot Engineering Intelligence Core — persistent, shared understanding of software projects for humans and AI agents."
 readme = "README.md"
 requires-python = ">=3.12"

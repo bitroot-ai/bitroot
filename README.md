@@ -81,7 +81,7 @@ anchored to them (ADR 0030). Rules in a briefing are chosen by what the request 
 the modules it imports (ADR 0031).
 
 The installer asks before installing uv if it is missing, downloads the package from
-the website (current version: 0.1.0b20) and checks its SHA-256, and installs the `bitroot` command with
+the website (current version: 0.1.0b22) and checks its SHA-256, and installs the `bitroot` command with
 `uv tool install` (no sudo). Run the same line to upgrade; add `| sh -s -- --remove` instead of
 `| sh` to uninstall (data in `~/.bitroot` is kept). From a clone, `./install.sh` installs
 that checkout instead. Releasing: `uv run python scripts/build_installer.py`, then deploy
@@ -93,6 +93,12 @@ own `claude mcp add --scope local`, so the setting applies to that folder only a
 stays out of the repository. With `--yes` it connects without asking. `bitroot claude`
 does the same (quickly, when nothing changed) and then starts Claude Code in the project
 root; run either from anywhere inside the repository. See ADR 0028.
+
+## Try the MCP server on Glama
+
+BitRoot's MCP server is listed on Glama: https://glama.ai/mcp/servers/bitroot-ai/bitroot. There you can browse its tools, check its quality score, and try it in the MCP Inspector before installing.
+
+[![BitRoot MCP server on Glama](https://glama.ai/mcp/servers/bitroot-ai/bitroot/badge)](https://glama.ai/mcp/servers/bitroot-ai/bitroot)
 
 ## Feedback and bug reports
 

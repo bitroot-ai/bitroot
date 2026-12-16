@@ -112,3 +112,41 @@ def test_make_targets_are_observed(core: Core, repo: Path) -> None:
     core.memory_observe.observe(repo)
     (make,) = [s for s in core.memory_review.list_suggestions(repo) if "Makefile" in s.title]
     assert "`make test`" in make.body and "`make lint`" in make.body and "X" not in make.body
+
+
+def test_review_comments_that_read_like_guidance_become_suggestions(core: Core, repo: Path) -> None:
+    from bitroot.services.review_comments import parse_comments
+
+    raw = [
+        {"path": "src/price.py", "user": {"login": "maya"}, "html_url": "https://x/1",
+         "body": "Always round prices with the money helper. Floats drift."},
+        {"path": "src/price.py", "user": {"login": "maya"}, "html_url": "https://x/2",
+         "body": "lgtm, thanks for doing this so quickly!"},
+        {"path": "src/tax.py", "user": {"login": "dependabot[bot]"}, "html_url": "https://x/3",
+         "body": "You should never bump this without a changelog entry."},
+        {"path": "not/indexed.py", "user": {"login": "maya"}, "html_url": "https://x/4",
+         "body": "Don't import the database layer from the views."},
+        {"path": "src/tax.py", "user": {"login": "li"}, "html_url": "https://x/5",
+         "body": "Why is this doubled here?"},
+    ]  # fmt: skip
+    report = core.memory_observe.observe(repo, reviews=parse_comments(raw, 7))
+    assert "Always round prices with the money helper" in report.suggested
+    assert len([t for t in report.suggested if "lgtm" in t or "never bump" in t]) == 0
+    s = {x.title: x for x in core.memory_review.list_suggestions(repo)}[
+        "Always round prices with the money helper"
+    ]
+    assert s.kind is MemoryKind.CONVENTION and s.status is SuggestionStatus.PENDING
+    assert [a.path for a in s.anchors] == ["src/price.py"]
+    assert [(e.kind, e.ref) for e in s.evidence] == [(EvidenceKind.URL, "https://x/1")]
+    assert "pull request #7" in s.body
+    assert core.memory.list_memories(repo) == []
+    again = core.memory_observe.observe(repo, reviews=parse_comments(raw, 7))
+    assert "Always round prices with the money helper" not in again.suggested
+
+
+def test_fix_commits_that_change_only_docs_are_not_suggested(core: Core, repo: Path) -> None:
+    commit(repo, "Fix the wording of the release plan", {"docs/PLAN.md": "# Plan\n\nBetter.\n"})
+    core.index.index_project(repo)
+    report = core.memory_observe.observe(repo, dry_run=True)
+    assert "Fix the wording of the release plan" not in report.suggested
+    assert "Fix rounding of negative prices" in report.suggested

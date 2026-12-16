@@ -84,3 +84,22 @@ def test_hook_records_commands_and_files_lessons_at_stop(
         found = fresh.memory_review.list_suggestions(repo)
     assert [s.title for s in found] == ["Use `uv run pytest -q` instead of `pytest -q`"]
     assert [e.ref for e in found[0].evidence] == ["pyproject.toml"]
+
+
+def test_struggled_needs_a_failure_then_the_same_tool_working() -> None:
+    from bitroot.interfaces.notice import struggled
+
+    assert not struggled([{"cmd": "uv run pytest", "failed": False}])
+    assert not struggled([{"cmd": "uv run pytest", "failed": True}])
+    assert struggled([
+        {"cmd": "uv run pytest -q", "failed": True},
+        {"edit": "src/app.py"},
+        {"cmd": "uv run pytest -q tests/test_app.py", "failed": False},
+    ])  # fmt: skip
+    # a fix chained after a setup command still counts
+    assert struggled([
+        {"cmd": "npm test", "failed": True},
+        {"cmd": "node scripts/build-schema.js && npm test", "failed": False},
+    ])  # fmt: skip
+    # an inspection command working later is not the same tool getting fixed
+    assert not struggled([{"cmd": "npx tsc", "failed": True}, {"cmd": "ls src", "failed": False}])

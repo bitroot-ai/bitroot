@@ -30,6 +30,7 @@ from bitroot.domain.memory import (
 from bitroot.domain.scope import scope_tags
 from bitroot.interfaces.cli.common import JsonOption, emit, open_core, when
 from bitroot.services.memory import AnchorSpec, NewMemory
+from bitroot.services.review_comments import fetch_review_comments
 from bitroot.storage.memory import MemoryFilter
 
 
@@ -486,13 +487,27 @@ def observe(
     dry_run: Annotated[
         bool, typer.Option("--dry-run", help="Show what would be suggested; change nothing.")
     ] = False,
+    reviews: Annotated[
+        bool,
+        typer.Option(
+            "--reviews",
+            help="Also read inline review comments on recent merged pull requests "
+            "(needs the GitHub CLI, signed in) and suggest the ones that read like "
+            "guidance (ADR 0098).",
+        ),
+    ] = False,
     project: ProjectOption = Path("."),
     as_json: JsonOption = False,
 ) -> None:
-    """Suggest what BitRoot can see for itself: check commands in build files and
-    recent fix commits. Each waits for your review; nothing is trusted automatically."""
+    """Suggest what BitRoot can see for itself: check commands in build files, recent
+    fix commits and, with --reviews, reviewers' comments. Each waits for your review;
+    nothing is trusted automatically."""
     with open_core(as_json) as core:
-        report = core.memory_observe.observe(project, dry_run=dry_run)
+        comments = None
+        if reviews:
+            root = core.projects.find_project(project).root_path
+            comments = fetch_review_comments(root)
+        report = core.memory_observe.observe(project, dry_run=dry_run, reviews=comments)
 
         def render() -> None:
             verb = "Would suggest" if dry_run else "Suggested"

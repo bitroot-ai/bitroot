@@ -794,6 +794,17 @@ function needAuthor() {
   return null;
 }
 
+// What a memory or suggestion is based on (ADR 0062): links for http(s), text otherwise.
+function evidenceLine(evidence) {
+  if (!evidence || !evidence.length) return null;
+  return h('small', { class: 'evidence' }, 'evidence: ', ...evidence.flatMap((e, i) => [
+    i ? ' · ' : '',
+    /^https?:\/\//.test(e.ref)
+      ? h('a', { href: e.ref, target: '_blank', rel: 'noopener noreferrer' }, `${e.kind} ${e.ref}`)
+      : `${e.kind} ${e.ref}`,
+  ]));
+}
+
 // An agent's suggested memory, waiting for a person (ADR 0034).
 function suggestionItem(p, s, reload) {
   const prov = s.provenance;
@@ -831,6 +842,7 @@ function suggestionItem(p, s, reload) {
     s.anchors && s.anchors.length ? h('div', { class: 'title' }, s.anchors.map((a) => link(codeHash(p.id, targetLabel(a.path, a.symbol)), targetLabel(a.path, a.symbol)))) : null,
     s.tags && s.tags.length ? h('div', { class: 'title' }, s.tags.map((t) => tag('#' + t))) : null,
     s.body ? h('div', { class: 'body' }, s.body) : null,
+    evidenceLine(s.evidence),
     h(
       'div',
       { class: 'actions' },
@@ -1154,7 +1166,7 @@ function agents(p, el) {
   const block = (title, text, label, note) =>
     h('section', { class: 'card' }, h('div', { class: 'head' }, h('h2', null, title), h('button', { class: 'btn ghost sm', type: 'button', onclick: () => copy(text, label) }, 'Copy')), h('pre', { class: 'code' }, text), note ? h('p', { class: 'muted' }, note) : null);
   fill(el, 
-    h('div', { class: 'note plain' }, 'Coding agents reach this project through BitRoot’s MCP server, which the agent starts itself. It only reads, unless you add ', h('code', null, '--allow-writes'), ' to let agents suggest memories (you approve them on the Memory tab, or with ', h('code', null, 'bitroot memory approve'), '; always labelled as the agent’s) and refresh the index.'),
+    h('div', { class: 'note plain' }, 'Coding agents reach this project through BitRoot’s MCP server, which the agent starts itself. Agents can read the index and suggest memories; nothing becomes a memory until you approve it on the Memory tab or with ', h('code', null, 'bitroot memory approve'), ' (always labelled as the agent’s). ', h('code', null, '--no-suggest'), ' turns suggestions off; ', h('code', null, '--allow-writes'), ' also lets agents refresh the index.'),
     about && !about.executable ? h('div', { class: 'note' }, 'Could not find the bitroot executable on PATH; replace the command below with its full path.') : null,
     h(
       'div',

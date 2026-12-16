@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import os
 import re
+import select
 import shutil
 import subprocess
 from dataclasses import dataclass, field
@@ -31,6 +32,9 @@ from bitroot.domain.git_history import GitCommit
 
 EMPTY_TREE = "4b825dc642cb6eb9a060e54bf8d69288fbee4904"  # git's well-known empty tree
 MAX_BLOB_BYTES = 1024 * 1024  # same limit as the scanner: larger files are not parsed
+# How long a blob read waits for `git cat-file` to answer before giving up: a stuck git
+# (seen intermittently in the test suite) must not hang an agent's hook forever.
+BLOB_TIMEOUT_S = 20.0
 _TIMEOUT_SECONDS = 60
 _HUNK = re.compile(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@")
 _SAFE_REV = re.compile(r"^[^\s\-:][^\s:]*$")  # no options, whitespace or path syntax
@@ -302,6 +306,10 @@ class GitRepository:
         try:
             batch.stdin.write(obj.encode() + b"\n")
             batch.stdin.flush()
+            ready, _, _ = select.select([batch.stdout], [], [], BLOB_TIMEOUT_S)
+            if not ready:
+                batch.kill()  # stuck: no point waiting for a clean exit
+                raise OSError(f"no answer for {obj!r} in {BLOB_TIMEOUT_S:.0f} s")
             header = batch.stdout.readline().split()
             if len(header) != 3:  # "<name> missing" / "ambiguous"
                 return None

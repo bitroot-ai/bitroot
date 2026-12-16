@@ -94,6 +94,11 @@ What follows from it:
   briefings or raise false contradiction notes. Offline recall: unchanged for anchored
   rules; for imported rules +1 target, +2 applicable, -9 false positives
   (`docs/benchmarks/qa-2026-12/`). Upgrading rebuilds each project's search documents once.
+- 0.1.0b22 prepared 2026-12-15 from `6138fcf` on `main`: a project with 8 rules or
+  fewer gets all of them in the first briefing (ADR 0094, from internal QA on an
+  unfamiliar repository, `docs/QA_2026-12-15.md`); the tool-hook install message names
+  `BITROOT_HANDOVER=on`. Supersedes 0.1.0b21 on PyPI, whose source commit was not
+  recorded. Wheel SHA-256 `c4dbf8110ecc42d7f4c20904295bc149810990aa56023aebcb4fa8961364f0c1`.
 
 ## Where things stand after P0 (2026-12-07)
 
